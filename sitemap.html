@@ -994,8 +994,222 @@ body.theme-cyber-dark li {
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="CG Sivaganga"/>
   <link rel="apple-touch-icon" href="./icon-192.png"/>
+
+<style id="sitemapLeftSidebarStyles">
+/* Left Sidebar Navigation for sitemap.html (matching all 36 portal pages) */
+.desktop-left-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 262px;
+  height: 100vh;
+  background: linear-gradient(180deg, #071328 0%, #0f172a 55%, #09152b 100%);
+  border-right: 2px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sidebar-header {
+  padding: 14px 14px 12px 14px;
+  border-bottom: 1.5px solid rgba(250, 204, 21, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.92);
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #ffffff;
+  min-width: 0;
+}
+.sidebar-emblem {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.sidebar-title-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.sidebar-main-title {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #fef08a;
+}
+.sidebar-sub-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #93c5fd;
+}
+.sidebar-close-btn {
+  display: none;
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sidebar-nav-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 24px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sidebar-main-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  transition: all 0.2s ease;
+}
+.sidebar-main-btn:hover {
+  background: rgba(30, 58, 138, 0.8);
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: translateX(3px);
+}
+.sidebar-main-btn.active-page {
+  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+  border: 1.5px solid #facc15;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+}
+.sidebar-main-btn .icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.btn-text-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+.menu-ta {
+  font-size: 0.80rem;
+  font-weight: 800;
+  color: inherit;
+}
+.menu-en {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #bae6fd;
+  letter-spacing: 0.3px;
+}
+.sidebar-main-btn.active-page .menu-en {
+  color: #fef08a;
+}
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(3px);
+  z-index: 9985;
+}
+.sidebar-backdrop.open {
+  display: block;
+}
+.mobile-menu-floating-btn {
+  display: none;
+  position: fixed;
+  bottom: 18px;
+  left: 16px;
+  z-index: 9980;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #fef08a;
+  border: 2px solid #facc15;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 900;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  align-items: center;
+  gap: 7px;
+}
+@media (min-width: 993px) {
+  body {
+    padding-left: 262px !important;
+  }
+}
+@media (max-width: 992px) {
+  .desktop-left-sidebar {
+    transform: translateX(-105%);
+  }
+  .desktop-left-sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mobile-menu-floating-btn {
+    display: inline-flex;
+  }
+}
+@media print {
+  .desktop-left-sidebar, .mobile-menu-floating-btn, .sidebar-backdrop {
+    display: none !important;
+  }
+  body {
+    padding-left: 0 !important;
+  }
+}
+</style>
 </head>
 <body>
+
+<!-- Mobile Backdrop & Sidebar Toggle -->
+<div class="sidebar-backdrop no-print" id="sidebarBackdrop" onclick="toggleSidebarMenu()"></div>
+<button class="mobile-menu-floating-btn no-print" id="mobileMenuFloatingBtn" onclick="toggleSidebarMenu()" type="button">
+  <span>🧭</span><span>வழிகாட்டல் மெனு</span>
+</button>
+<!-- Left Sidebar Navigation -->
+<aside class="desktop-left-sidebar no-print" id="desktopLeftSidebar">
+  <div class="sidebar-header">
+    <a class="sidebar-brand" href="index.html" title="முதன்மை முகப்பு">
+      <span class="sidebar-emblem">🏛️</span>
+      <div class="sidebar-title-wrap">
+        <span class="sidebar-main-title">சிவகங்கை மாவட்டம்</span>
+        <span class="sidebar-sub-title">உயர்கல்வி வழிகாட்டுதல் தளம்</span>
+      </div>
+    </a>
+    <button class="sidebar-close-btn" onclick="toggleSidebarMenu()" title="மெனுவை மூடுக" type="button">✕</button>
+  </div>
+  <nav class="sidebar-nav-body">
+    <a class="sidebar-main-btn" href="index.html"><span class="icon">🏠</span><span class="btn-text-group"><span class="menu-ta">முதன்மை முகப்பு</span><span class="menu-en">PORTAL HOME</span></span></a>
+    <a class="sidebar-main-btn" href="01_00_entrance_main.html"><span class="icon">🎯</span><span class="btn-text-group"><span class="menu-ta">நுழைவுத் தேர்வுகள்</span><span class="menu-en">ENTRANCE EXAMS</span></span></a>
+    <a class="sidebar-main-btn" href="02_00_direct_admissions.html"><span class="icon">📈</span><span class="btn-text-group"><span class="menu-ta">நேரடிச் சேர்க்கை</span><span class="menu-en">DIRECT ADMISSIONS</span></span></a>
+    <a class="sidebar-main-btn" href="03_institutes.html"><span class="icon">🏛️</span><span class="btn-text-group"><span class="menu-ta">கல்லூரிகள் அடைவு</span><span class="menu-en">INSTITUTES DIRECTORY</span></span></a>
+    <a class="sidebar-main-btn" href="04_govt_exams.html"><span class="icon">🏆</span><span class="btn-text-group"><span class="menu-ta">அரசுத் தேர்வுகள்</span><span class="menu-en">GOVT COMPETITIVE EXAMS</span></span></a>
+    <a class="sidebar-main-btn" href="05_direct_careers.html"><span class="icon">💼</span><span class="btn-text-group"><span class="menu-ta">திறன் &amp; வேலைவாய்ப்பு</span><span class="menu-en">SKILLS &amp; CAREERS</span></span></a>
+    <a class="sidebar-main-btn" href="06_student_support.html"><span class="icon">🧮</span><span class="btn-text-group"><span class="menu-ta">கட்-ஆஃப் கருவிகள் &amp; உதவி மையம்</span><span class="menu-en">CUTOFF TOOLS &amp; STUDENT SUPPORT</span></span></a>
+    <a class="sidebar-main-btn" href="07_resources_external_portals.html"><span class="icon">📚</span><span class="btn-text-group"><span class="menu-ta">கல்வி வளங்கள் &amp; போர்ட்டல்</span><span class="menu-en">RESOURCES &amp; PORTALS</span></span></a>
+    <a class="sidebar-main-btn active-page" href="sitemap.html"><span class="icon">🗺️</span><span class="btn-text-group"><span class="menu-ta">தள வரைபடம்</span><span class="menu-en">SITE MAP</span></span></a>
+  </nav>
+</aside>
+
 
 <div class="page-wrapper">
 <!-- 0. சர்வதேச அணுகல்தன்மைப் பட்டை, இருமொழி மாற்றி, குரல் தேடல் (International Accessibility & Bilingual Toolbar) -->
@@ -1926,6 +2140,15 @@ document.addEventListener("DOMContentLoaded", renderFlowcharts);
     navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function(){});
   });
 })();
+</script>
+
+<script id="sitemapSidebarToggleScript">
+function toggleSidebarMenu() {
+  var sb = document.getElementById('desktopLeftSidebar');
+  var bd = document.getElementById('sidebarBackdrop');
+  if (sb) sb.classList.toggle('open');
+  if (bd) bd.classList.toggle('open');
+}
 </script>
 </body>
 </html>

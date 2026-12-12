@@ -1822,6 +1822,136 @@ body.theme-cyber-dark li {
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="CG Sivaganga"/>
   <link rel="apple-touch-icon" href="./icon-192.png"/>
+
+<style id="cgPopupModalModeStyles">
+/* Popup Dialog Overlay Mode for Standalone Form Pages */
+@keyframes cgPopupZoomIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+html, body {
+  min-height: 100vh !important;
+  background: radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.28) 0%, transparent 50%),
+              radial-gradient(circle at 85% 88%, rgba(234, 88, 12, 0.22) 0%, transparent 50%),
+              rgba(6, 13, 26, 0.94) !important;
+  backdrop-filter: blur(6px) !important;
+  margin: 0 !important;
+  padding: 20px 12px 44px 12px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+#intlAccessibilityToolbar,
+.portal-top-frame {
+  display: none !important;
+}
+.standalone-container {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 780px !important;
+  margin: 10px auto !important;
+  background: #ffffff !important;
+  border: 2.5px solid #facc15 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(250, 204, 21, 0.35) !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  animation: cgPopupZoomIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.cg-popup-header-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(135deg, #071328 0%, #1e3a8a 60%, #0f172a 100%);
+  border-bottom: 2px solid #facc15;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cg-popup-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cg-popup-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.cg-popup-title-ta {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #fef08a;
+  line-height: 1.25;
+}
+.cg-popup-title-en {
+  font-size: 0.70rem;
+  font-weight: 700;
+  color: #bae6fd;
+  letter-spacing: 0.4px;
+}
+.cg-popup-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cg-popup-switch-link {
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.5);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.cg-popup-switch-link:hover {
+  background: #0284c7;
+  border-color: #fde047;
+  color: #ffffff;
+}
+.cg-popup-close-btn {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1.5px solid #fecaca;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.80rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+.cg-popup-close-btn:hover {
+  background: #b91c1c;
+  transform: scale(1.03);
+}
+@media (max-width: 640px) {
+  html, body {
+    padding: 10px 8px 28px 8px !important;
+  }
+  .standalone-container {
+    border-radius: 16px !important;
+    margin: 4px auto !important;
+  }
+  .cg-popup-header-bar {
+    padding: 11px 12px;
+  }
+  .cg-popup-title-ta {
+    font-size: 0.92rem;
+  }
+}
+</style>
 </head>
 <body>
 <!-- 0. சர்வதேச அணுகல்தன்மைப் பட்டை, இருமொழி மாற்றி, குரல் தேடல் (International Accessibility & Bilingual Toolbar) -->
@@ -1837,6 +1967,20 @@ body.theme-cyber-dark li {
   <button type="button" class="a11y-btn lang-switch-btn" id="btnBilingualToggle" onclick="toggleBilingualMode()" title="இருமொழி மாற்றி: தமிழ் ⇄ English (Switch Language)" aria-label="Switch Language">🌐</button>
 </div>
 <div class="standalone-container">
+<div class="cg-popup-header-bar no-print" role="banner">
+  <div class="cg-popup-title-wrap">
+    <span class="cg-popup-icon">💡</span>
+    <div>
+      <div class="cg-popup-title-ta">இணையதள ஆலோசனைக் களம்</div>
+      <div class="cg-popup-title-en">PORTAL FEEDBACK POPUP • cg.ceosvg.in</div>
+    </div>
+  </div>
+  <div class="cg-popup-actions">
+    <a class="cg-popup-switch-link" href="student_queries.html">✍️ சந்தேகம் கேட்க ➔</a>
+    <button type="button" class="cg-popup-close-btn" onclick="closeCgFormPopup()" title="மூடிவிட்டு முந்தைய பக்கத்திற்குத் திரும்புக">மூடுக ✕</button>
+  </div>
+</div>
+
 <header class="portal-top-frame no-print">
 <!-- Center Branding Stack: 3D Gold Title, Aurora Tagline & English Sub-branding -->
 <div class="top-frame-center-stack">
@@ -2402,6 +2546,23 @@ async function handleFeedbackSubmit(e) {
     navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function(){});
   });
 })();
+</script>
+
+<script id="cgPopupModalBehaviorScript">
+function closeCgFormPopup() {
+  if (document.referrer && document.referrer.indexOf(location.host) !== -1 && window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = 'index.html';
+  }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeCgFormPopup();
+});
+document.addEventListener('click', function(e) {
+  var box = document.querySelector('.standalone-container');
+  if (box && e.target === document.body) closeCgFormPopup();
+});
 </script>
 </body>
 </html>
