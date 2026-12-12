@@ -6003,6 +6003,14 @@ body.theme-cyber-dark li {
   background: #eef2ff;
 }
 </style>
+  <!-- PWA & Play Store (TWA) Support for cg.ceosvg.in -->
+  <link rel="manifest" href="./manifest.json" id="portalManifestLink"/>
+  <meta name="theme-color" content="#0b1120"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="CG Sivaganga"/>
+  <link rel="apple-touch-icon" href="./icon-192.png"/>
 </head>
 <body>
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebarMenu()"></div>
@@ -7256,6 +7264,16 @@ if (document.readyState === 'loading') {
     if (btn) {
       setTimeout(function() { window.updatePortalLastUpdatedDate(); }, 60);
     }
+  });
+})();
+</script>
+<!-- PWA Service Worker Registration (cg.ceosvg.in) -->
+<script>
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function(){});
   });
 })();
 </script>

@@ -1,8 +1,8 @@
 /* ============================================================================
-   SERVICE WORKER (sw.js) — CEO SIVAGANGAI PORTAL & HIGHER EDUCATION GUIDE PWA
-   Supports: portal.ceosvg.in & cg.ceosvg.in (Mobile & Desktop Installable App)
+   SERVICE WORKER (sw.js) — CG SIVAGANGA — HIGHER EDUCATION & CAREER GUIDANCE PWA
+   Domain: cg.ceosvg.in (Mobile & Desktop Installable App)
    ============================================================================ */
-const CACHE_NAME = 'ceosvg-pwa-cache-v4.26';
+const CACHE_NAME = 'ceosvg-cg-pwa-cache-v4.27';
 const CORE_ASSETS = [
   './',
   './index.html',
