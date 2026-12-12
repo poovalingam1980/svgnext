@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.33) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.34) */
 
 /* 1. Service Worker Registration */
 
