@@ -264,7 +264,7 @@ body.theme-dark .horiz-leaf-pill { background: #1e293b; border-color: #475569; c
 @media (max-width: 540px) {
   .home-tools-grid, .gateways-7-grid { grid-template-columns: 1fr; }
 }
-.gw-node-file, #modalCode, .code-badge { display: none !important; }
+.gw-node-file, .leaf-code, #modalCode, .code-badge { display: none !important; }
 </style>
 
 
@@ -1487,7 +1487,7 @@ function renderFlowcharts() {
         const safeD = lf.d.replace(/'/g, "\\'");
         return '<div class="leaf-node-box" style="border-left-color:' + gw.color + ';" onclick="showNodeDetail(\'' + safeT + '\', \'' + safeC + '\', \'' + safeD + '\')">' +
           '<div class="leaf-title">' + lf.t + '</div>' +
-          '<span class="leaf-code">' + lf.c.split("#")[0] + '</span>' +
+          
         '</div>';
       }).join("");
 
@@ -1668,8 +1668,6 @@ function buildFlowchartCanvas() {
 
       ctx.fillStyle = "#0284c7";
       ctx.font = "bold 10.5px 'JetBrains Mono', monospace";
-      ctx.fillText(lf.c.split("#")[0], cx + 16, ly + 34, colW - 26);
-
       ly += leafH;
     });
   });
