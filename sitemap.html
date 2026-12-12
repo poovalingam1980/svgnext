@@ -264,6 +264,7 @@ body.theme-dark .horiz-leaf-pill { background: #1e293b; border-color: #475569; c
 @media (max-width: 540px) {
   .home-tools-grid, .gateways-7-grid { grid-template-columns: 1fr; }
 }
+.gw-node-file, #modalCode, .code-badge { display: none !important; }
 </style>
 
 
@@ -1256,8 +1257,7 @@ body.theme-cyber-dark li {
     <div class="root-node-box" onclick="showNodeDetail('🏠 முதன்மை முகப்பு (Main Home Portal)', 'index.html', '7 முதன்மை வழிகாட்டி வாயில்கள், சர்வதேச Neo-Aurora Bento வண்ணத்திட்டம், அணுகல்தன்மைப் பட்டை, முதன்மைக் கல்வி அலுவலர் செய்தி மற்றும் திருக்குறள் 666.')">
       <div class="root-node-title">🏛️ உயர்கல்வி வழிகாட்டுதல் தளம் — முதன்மை முகப்பு</div>
       <div class="root-node-sub">Higher Education &amp; Career Guidance Portal • Sivagangai District</div>
-      <span class="code-badge">https://www.ceosvg.in/index.html</span>
-    </div>
+      </div>
 
     <div class="v-line"></div>
     <div class="v-arrow"></div>
@@ -1343,11 +1343,8 @@ body.theme-cyber-dark li {
       <h3 id="modalTitle" style="font-size:1.05rem; font-weight:900; color:#1e3a8a;"></h3>
       <button type="button" onclick="closeNodeModal()" style="background:#dc2626; color:#fff; border:none; border-radius:999px; padding:4px 12px; font-weight:800; cursor:pointer;">✕</button>
     </div>
-    <div style="margin-bottom:10px;">
-      <span style="font-size:0.76rem; font-weight:800; color:#475569;">📄 கோப்பு / இணைப்பு (File Path): </span>
-      <code id="modalCode" style="background:#eff6ff; color:#0284c7; padding:3px 8px; border-radius:6px; font-weight:700; font-size:0.80rem;"></code>
-    </div>
     <p id="modalDesc" style="font-size:0.86rem; color:#1e293b; line-height:1.55; background:#f8fafc; padding:12px; border-radius:10px; border-left:4px solid #4f46e5;"></p>
+      <div style="margin-top:14px;"><a id="modalOpenPageBtn" href="index.html" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#ffffff;text-decoration:none;font-weight:800;font-size:0.86rem;padding:9px 18px;border-radius:999px;box-shadow:0 4px 12px rgba(29,78,216,0.3);">🔗 இப்பக்கத்தைத் திறக்க ➔</a></div>
   </div>
 </div>
 
@@ -1500,8 +1497,7 @@ function renderFlowcharts() {
         '<div class="gw-node-header" style="background:' + gw.color + ';" onclick="showNodeDetail(\'' + gw.num + ': ' + gw.title + '\', \'' + gw.file + '\', \'இவ்வாயிலில் மொத்தம் ' + gw.leaves.length + ' வழிகாட்டிப் பிரிவுகள் உள்ளன.\')">' +
           '<span class="gw-num-tag">' + gw.icon + ' ' + gw.num + '</span>' +
           '<div class="gw-node-title">' + gw.title + '</div>' +
-          '<span class="gw-node-file">' + gw.file + '</span>' +
-        '</div>' +
+                  '</div>' +
         '<div class="gw-leaves-stack" style="border-left-color:' + gw.color + ';">' +
           leavesHtml +
         '</div>' +
@@ -1530,8 +1526,7 @@ function renderFlowcharts() {
           '<div class="gw-node-header" style="background:' + gw.color + ';">' +
             '<span class="gw-num-tag">' + gw.icon + ' ' + gw.num + '</span>' +
             '<div class="gw-node-title">' + gw.title + '</div>' +
-            '<span class="gw-node-file">' + gw.file + '</span>' +
-          '</div>' +
+                      '</div>' +
           '<div class="horiz-arrow-cell">➔</div>' +
           '<div class="horiz-pills-wrap">' + pillsHtml + '</div>' +
         '</div>';
@@ -1548,7 +1543,8 @@ function switchFlowView(mode) {
 
 function showNodeDetail(title, code, desc) {
   document.getElementById("modalTitle").textContent = title;
-  document.getElementById("modalCode").textContent = "https://www.ceosvg.in/" + code;
+  var mc = document.getElementById("modalCode"); if (mc) { mc.textContent = ""; mc.style.display = "none"; }
+  var ml = document.getElementById("modalOpenPageBtn"); if (ml && code) { ml.href = code; ml.style.display = "inline-flex"; }
   document.getElementById("modalDesc").textContent = desc;
   document.getElementById("nodeModal").style.display = "flex";
 }
@@ -1598,7 +1594,7 @@ function buildFlowchartCanvas() {
 
   ctx.fillStyle = "#7dd3fc";
   ctx.font = "bold 16px 'Noto Sans Tamil', sans-serif";
-  ctx.fillText("தமிழ்நாடு பள்ளிக் கல்வித்துறை | முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் (https://www.ceosvg.in)", 877, 106, 1640);
+  ctx.fillText("தமிழ்நாடு பள்ளிக் கல்வித்துறை | முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் (cg.ceosvg.in)", 877, 106, 1640);
 
   // ROOT BOX
   ctx.fillStyle = "#0284c7";
@@ -1645,7 +1641,7 @@ function buildFlowchartCanvas() {
     ctx.textAlign = "center";
     ctx.fillStyle = "#fef08a";
     ctx.font = "bold 13px 'Noto Sans Tamil', sans-serif";
-    ctx.fillText(gw.num + " (" + gw.file.split(".")[0] + ")", midX, 267, colW - 10);
+    ctx.fillText(gw.num, midX, 267, colW - 10);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 14.5px 'Noto Sans Tamil', sans-serif";
