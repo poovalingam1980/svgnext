@@ -272,7 +272,7 @@
   updateTopBar(loadAll()[CH.id]);
 
   // Automatic Score Observer across all 28 Maths & Physics result containers
-  const SCORE_SELECTORS = '#score, #scoreBox, #finalScore, #quizresult, #testResult, #practiceResult, #practiceScore, #result, #currentScore';
+  const SCORE_SELECTORS = '#score, #scoreBox, #scorebox, #scorepill, #finalScore, #quizresult, #testResult, #practiceResult, #practiceScore, #result, #currentScore';
   function inspectElement(el) {
     if (!el) return;
     const txt = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
