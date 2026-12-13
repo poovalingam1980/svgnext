@@ -1,0 +1,835 @@
+body {
+      font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+    }
+    .bilingual-term {
+      font-weight: 700;
+      color: #065f46;
+      background-color: #ecfdf5;
+      padding: 0.08rem 0.35rem;
+      border-radius: 0.25rem;
+      border-bottom: 1px dashed #10b981;
+      transition: all 0.2s ease;
+    }
+    .dark .bilingual-term {
+      color: #6ee7b7;
+      background-color: rgba(6, 95, 70, 0.35);
+      border-bottom-color: #34d399;
+    }
+    .hide-english .eng-paren {
+      display: none;
+    }
+    .diagram-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #cbd5e1;
+    }
+    /* Custom thin scrollbar for the fixed left chapter sidebar */
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: rgba(6, 78, 59, 0.4);
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.5);
+      border-radius: 9999px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.8);
+    }
+    body.sidebar-collapsed #chapterSidebar {
+      transform: translateX(-100%);
+    }
+    @media (min-width: 1024px) {
+      body:not(.sidebar-collapsed) #mainContentWrapper {
+        margin-left: 21rem; /* 336px fixed left sidebar width */
+      }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      #mainContentWrapper { margin-left: 0 !important; }
+      .page-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #d1d5db !important; }
+    }
+
+    /* Font size scaling (native root rem scaling so mobile & desktop reflow cleanly) */
+    html[data-font-scale="90"] { font-size: 92%; }
+    html[data-font-scale="100"] { font-size: 100%; }
+    html[data-font-scale="110"] { font-size: 108%; }
+    html[data-font-scale="120"] { font-size: 116%; }
+    html[data-font-scale="130"] { font-size: 124%; }
+
+    /* Active search match pulse */
+    .search-match-active {
+      outline: 3px solid #ef4444 !important;
+      background-color: #fde68a !important;
+      color: #78350f !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+      border-radius: 0.25rem;
+    }
+
+    /* Zoomable diagram images */
+    .page-card img {
+      cursor: zoom-in;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .page-card img:hover {
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Self-test hidden answer state */
+    .exercise-answer-hidden {
+      display: none !important;
+    }
+
+    /* Integrated Lesson Card Voice Reader Active State */
+    .page-card.speaking-card {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .page-card.speaking-card-paused {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45) !important;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .card-audio-btn {
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .card-audio-btn.is-playing {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+      border-color: #047857 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4) !important;
+    }
+    .card-audio-btn.is-paused {
+      background-color: #f59e0b !important;
+      color: #022c22 !important;
+      border-color: #d97706 !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4) !important;
+    }
+
+    /* Bookmark active card border */
+    .page-card.bookmarked-card {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35) !important;
+    }
+
+    /* Mobile & Responsive Alignment Safeguards */
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .page-card, .page-section, .diagram-card {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .page-card img, .page-section img, .diagram-card img {
+      max-width: 100% !important;
+      height: auto !important;
+      object-fit: contain !important;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .bilingual-term {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    @media (max-width: 640px) {
+      #mainContentWrapper main {
+        padding-left: 0.65rem !important;
+        padding-right: 0.65rem !important;
+      }
+      .page-card > div {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+      }
+      .diagram-card {
+        padding: 0.75rem !important;
+      }
+      .chapter-banner {
+        padding: 1rem !important;
+      }
+      table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+    /* Hide non-active sections and chapter banners on initial parse before JS runs */
+    main > .page-section:not(#sec-contents),
+    #ch1-banner, #ch2-banner, #ch3-banner, #ch4-banner, #ch5-banner,
+    #ch6-banner, #ch7-banner, #ch8-banner, #ch9-banner, #ch10-banner,
+    #ch11-banner, #ch12-banner, #ch13-banner, #ch14-banner, #ch15-banner, #ch16-banner, #ch17-banner, #ch18-banner, #ch19-banner, #contents-banner {
+      display: none;
+    }
+
+    /* ==========================================================================
+       International-Standard Academic Color Scheme & Typography System
+       (Inspired by Campbell Biology / Oxford & Cambridge Digital Textbooks)
+       ========================================================================== */
+    :root {
+      --bg-paper: #f4f7f6;
+      --bg-card: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --heading-primary: #0f3d3e;
+      --heading-secondary: #115e59;
+      --accent-teal: #0d9488;
+      --accent-gold: #f59e0b;
+      --border-subtle: #dde5e2;
+    }
+    html.dark {
+      --bg-paper: #0b131e;
+      --bg-card: #131f2e;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --heading-primary: #5eead4;
+      --heading-secondary: #99f6e4;
+      --accent-teal: #14b8a6;
+      --accent-gold: #fbbf24;
+      --border-subtle: #263548;
+    }
+
+    body {
+      font-family: 'Noto Sans Tamil', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-paper) !important;
+      color: var(--text-primary) !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      line-height: 1.85;
+    }
+
+    /* Top Header & Left Navigation Frame Harmonized Palette */
+    #topAppHeader {
+      background: linear-gradient(135deg, #0a2526 0%, #0f3d3e 60%, #115e59 100%) !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28) !important;
+      box-shadow: 0 4px 20px rgba(10, 37, 38, 0.18) !important;
+    }
+    html.dark #topAppHeader {
+      background: linear-gradient(135deg, #07111a 0%, #0d1f2d 100%) !important;
+    }
+
+    #chapterSidebar {
+      background: linear-gradient(180deg, #081e1f 0%, #0c2b2c 100%) !important;
+      border-right: 1px solid rgba(20, 184, 166, 0.25) !important;
+    }
+    html.dark #chapterSidebar {
+      background: linear-gradient(180deg, #07111a 0%, #0b1926 100%) !important;
+    }
+
+    /* Unified International-Standard Chapter Banner */
+    .chapter-banner {
+      background: linear-gradient(135deg, #0c2e30 0%, #115e59 65%, #0f766e 100%) !important;
+      border: 1px solid rgba(20, 184, 166, 0.35) !important;
+      border-left: 5px solid #fbbf24 !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 24px rgba(15, 61, 62, 0.14) !important;
+    }
+    .chapter-banner .unit-pill {
+      background-color: #fbbf24 !important;
+      color: #082021 !important;
+      letter-spacing: 0.05em;
+    }
+    .chapter-banner .chapter-main-title {
+      font-size: clamp(1.2rem, 2vw, 1.58rem) !important;
+      font-weight: 800 !important;
+      line-height: 1.4 !important;
+      letter-spacing: -0.01em;
+      color: #ffffff !important;
+    }
+
+    /* Unified Page Cards & Section Headers Across All 13 Chapters */
+    .page-card {
+      background-color: var(--bg-card) !important;
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05) !important;
+    }
+    .page-card > div:first-child:not(.p-6):not(.grid) {
+      background: linear-gradient(90deg, #0f3d3e 0%, #155e63 100%) !important;
+      color: #ffffff !important;
+      border-bottom: 2px solid rgba(251, 191, 36, 0.4) !important;
+      padding: 1rem 1.5rem !important;
+    }
+    .page-card > div:first-child:not(.p-6):not(.grid) span:first-child {
+      color: #fde68a !important;
+      font-size: 0.74rem !important;
+      letter-spacing: 0.05em !important;
+    }
+    .page-card > div:first-child:not(.p-6):not(.grid) h2 {
+      font-size: clamp(1.08rem, 1.55vw, 1.32rem) !important;
+      font-weight: 700 !important;
+      line-height: 1.45 !important;
+      color: #ffffff !important;
+    }
+    .page-card > div:first-child:not(.p-6):not(.grid) h2 .bilingual-term {
+      background: transparent !important;
+      color: #ffffff !important;
+      border-bottom: none !important;
+      padding: 0 !important;
+    }
+    .page-card > div:first-child:not(.p-6):not(.grid) h2 .eng-paren,
+    .page-card > div:first-child:not(.p-6):not(.grid) h2 span.font-semibold {
+      color: #a7f3d0 !important;
+      font-weight: 600 !important;
+    }
+
+    /* Content Typography Hierarchy (Headings, Body Prose, Lists, Tables) */
+    .page-card h3, .page-section h3 {
+      font-size: clamp(1.04rem, 1.35vw, 1.22rem) !important;
+      font-weight: 700 !important;
+      line-height: 1.48 !important;
+      color: var(--heading-primary) !important;
+      letter-spacing: -0.005em;
+    }
+    .page-card h4, .page-section h4 {
+      font-size: clamp(0.98rem, 1.2vw, 1.1rem) !important;
+      font-weight: 700 !important;
+      line-height: 1.5 !important;
+      color: var(--heading-secondary) !important;
+    }
+
+    /* International Standard Body Text Size & Line-Height for Tamil + English */
+    .page-card p, .page-section p,
+    .page-card li, .page-section li {
+      font-size: clamp(0.96rem, 1.05vw, 1.05rem) !important;
+      line-height: 1.9 !important;
+      color: var(--text-primary);
+    }
+
+    /* Refined Bilingual Key Terms (Clean Academic Highlight without Visual Clutter) */
+    .bilingual-term {
+      font-weight: 600 !important;
+      color: #0b5345 !important;
+      background-color: rgba(13, 148, 136, 0.085) !important;
+      padding: 0.08rem 0.35rem !important;
+      border-radius: 0.3rem !important;
+      border-bottom: 1px solid rgba(13, 148, 136, 0.28) !important;
+    }
+    .bilingual-term .eng-paren {
+      font-weight: 500 !important;
+      color: #0f766e !important;
+      font-size: 0.93em !important;
+    }
+    html.dark .bilingual-term {
+      color: #5eead4 !important;
+      background-color: rgba(20, 184, 166, 0.15) !important;
+      border-bottom-color: rgba(94, 234, 212, 0.3) !important;
+    }
+    html.dark .bilingual-term .eng-paren {
+      color: #99f6e4 !important;
+    }
+
+    /* Diagram Cards & Tables */
+    .diagram-card {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 0.9rem !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    }
+    html.dark .diagram-card {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    table th, table td {
+      font-size: 0.94rem !important;
+      line-height: 1.68 !important;
+    }
+
+    /* Chapter Number Buttons Grid (Matching image_693b44.png) */
+    .ch-num-btn {
+      height: 2.65rem;
+      min-width: 2.85rem;
+      border-radius: 0.85rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f1f5f4;
+      color: #0f172a;
+      border: 1px solid #dce4e2;
+      transition: all 0.18s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .ch-num-btn:hover {
+      background-color: #e2ece9;
+      border-color: #1f8a70;
+    }
+    .ch-num-btn.active-ch-num {
+      background-color: #1f8a70 !important;
+      color: #ffffff !important;
+      border-color: #1f8a70 !important;
+      box-shadow: 0 3px 10px rgba(31, 138, 112, 0.28);
+    }
+    html.dark .ch-num-btn {
+      background-color: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    html.dark .ch-num-btn:hover {
+      background-color: #334155;
+    }
+    /* Sidebar version of chapter number buttons */
+    #chapterSidebar .ch-num-btn {
+      height: 2.25rem;
+      min-width: 2.35rem;
+      font-size: 0.85rem;
+      border-radius: 0.7rem;
+    }
+  
+    /* Fix Unit Header Bars & Dark Section/Table Headers so Tamil titles are crisp white */
+    .bg-emerald-900 h2, .bg-emerald-900 h3, .bg-emerald-900 h4,
+    .bg-emerald-800 h2, .bg-emerald-800 h3, .bg-emerald-800 h4,
+    .bg-teal-900 h2, .bg-teal-900 h3, .bg-teal-900 h4,
+    .bg-indigo-900 h2, .bg-indigo-900 h3, .bg-indigo-900 h4,
+    .bg-indigo-950 h2, .bg-indigo-950 h3, .bg-indigo-950 h4,
+    .bg-purple-900 h2, .bg-purple-900 h3, .bg-purple-900 h4,
+    .bg-cyan-950 h2, .bg-cyan-950 h3, .bg-cyan-950 h4,
+    .bg-amber-900 h2, .bg-amber-900 h3, .bg-amber-900 h4,
+    .text-white > h2, .text-white > h3, .text-white > h4,
+    h2.text-white, h3.text-white, h4.text-white {
+      color: #ffffff !important;
+    }
+    .bg-emerald-900 h3 .eng-paren, .bg-emerald-900 h4 .eng-paren,
+    .bg-indigo-900 h3 .eng-paren, .bg-indigo-900 h4 .eng-paren,
+    .bg-purple-900 h3 .eng-paren, .bg-purple-900 h4 .eng-paren {
+      color: #fde68a !important;
+    }
+
+    /* Unified Creator Card & Portal Footer Palette */
+    :root {
+      --clr-1: #00c2ff;
+      --clr-2: #33ff8c;
+      --clr-3: #ffc640;
+      --clr-4: #e54cff;
+    }
+    .creator-label {
+      font-size: 85% !important;
+      font-weight: 700 !important;
+      color: #f1f5f9 !important;
+      white-space: nowrap !important;
+      opacity: 0.92 !important;
+    }
+    .creator-role {
+      font-size: 85% !important;
+      color: #94a3b8 !important;
+      font-weight: 600 !important;
+      white-space: nowrap !important;
+      opacity: 0.90 !important;
+    }
+    .creator-name-ta, .creator-name-en {
+      background: linear-gradient(90deg, var(--clr-1, #00c2ff) 0%, var(--clr-2, #33ff8c) 25%, var(--clr-3, #ffc640) 50%, var(--clr-4, #e54cff) 75%, var(--clr-1, #00c2ff) 100%) !important;
+      background-size: 300% 100% !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      animation: aurora-text-flow 6s linear infinite !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.3px !important;
+      text-decoration: none !important;
+      white-space: nowrap !important;
+      display: inline-block !important;
+      filter: drop-shadow(0 0 6px rgba(0, 194, 255, 0.45));
+      font-size: 100% !important;
+    }
+    @keyframes aurora-text-flow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes blinkCreatorCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .creator-cursor {
+      display: inline-block !important;
+      font-weight: 300 !important;
+      color: var(--clr-1, #00c2ff) !important;
+      margin-left: 2px !important;
+      animation: blinkCreatorCursor 0.65s infinite !important;
+      text-shadow: 0 0 8px rgba(0, 194, 255, 0.8);
+      flex-shrink: 0 !important;
+    }
+    /* ========================================================
+       EXACT 01_00_ENTRANCE_MAIN.HTML CREATOR CARD & PORTAL FOOTER
+       ======================================================== */
+    .creator-card {
+      background: linear-gradient(135deg, #050811 0%, #0d1527 50%, #050811 100%) !important;
+      border: 1.5px solid rgba(212, 175, 55, 0.45) !important;
+      border-radius: 14px !important;
+      padding: 12px clamp(16px, 2vw, 32px) !important;
+      margin: 20px 0 16px 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 194, 255, 0.15) !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      flex-wrap: wrap !important;
+      gap: 14px !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+
+    .creator-typewriter-wrapper {
+      font-size: clamp(0.74rem, 0.95vw, 0.90rem) !important;
+      color: #f8fafc !important;
+      font-weight: 600 !important;
+      line-height: 1.4 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      flex-wrap: wrap !important;
+      flex: 0 1 auto !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .creator-typewriter-target {
+      display: inline !important;
+      text-align: center !important;
+      white-space: normal !important;
+    }
+
+    .creator-card .footer-phone-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      color: #ffffff !important;
+      padding: 4px 12px !important;
+      border-radius: 999px !important;
+      font-size: 0.84rem !important;
+      font-weight: 800 !important;
+      text-decoration: none !important;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4) !important;
+      transition: all 0.2s ease !important;
+      margin: 0 !important;
+      vertical-align: middle !important;
+      flex-shrink: 0 !important;
+    }
+
+    .portal-footer {
+      text-align: center !important;
+      padding: 22px 18px 20px !important;
+      margin: 20px 0 16px 0 !important;
+      background: linear-gradient(135deg, #091a3e 0%, #0f2b66 50%, #17387d 100%) !important;
+      border: 1.5px solid rgba(212, 175, 55, 0.45) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35) !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      display: block !important;
+    }
+
+    .portal-footer p {
+      margin-bottom: 8px !important;
+      font-weight: 700 !important;
+      color: #ffffff !important;
+      font-size: 0.96rem !important;
+      line-height: 1.6 !important;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85) !important;
+    }
+
+    .portal-footer .footer-phone-link {
+      color: #fde047 !important;
+      text-decoration: none !important;
+      font-weight: 800 !important;
+      background: rgba(0, 0, 0, 0.45) !important;
+      padding: 3px 12px !important;
+      border-radius: 6px !important;
+      border: 1.2px solid rgba(253, 224, 71, 0.6) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      margin-left: 6px !important;
+      vertical-align: middle !important;
+      transition: all 0.2s ease !important;
+    }
+
+    .portal-footer .footer-copyright {
+      font-size: 0.86rem !important;
+      color: #cbd5e1 !important;
+      margin-top: 6px !important;
+      margin-bottom: 0 !important;
+      font-weight: 500 !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6) !important;
+    }
+
+    /* ========================================================
+       MOBILE-FIRST READING & TOUCH ERGONOMICS (<= 768px)
+       ======================================================== */
+    @media (max-width: 768px) {
+      #mainContentWrapper main {
+        padding-left: 0.45rem !important;
+        padding-right: 0.45rem !important;
+        padding-top: 0.4rem !important;
+        gap: 0.75rem !important;
+      }
+      #quickChapterGridBar {
+        padding: 0.65rem 0.75rem !important;
+        border-radius: 0.85rem !important;
+      }
+      .ch-num-btn {
+        height: 2.35rem !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        font-size: 0.88rem !important;
+        border-radius: 0.65rem !important;
+      }
+      .page-card {
+        border-radius: 0.85rem !important;
+      }
+      .page-card > div:first-child:not(.p-6):not(.grid) {
+        padding: 0.75rem 0.9rem !important;
+      }
+      .page-card > div.p-6,
+      .page-card > div.sm\:p-8 {
+        padding: 0.85rem 0.85rem !important;
+      }
+      .page-card p, .page-section p,
+      .page-card li, .page-section li {
+        font-size: 0.98rem !important;
+        line-height: 1.82 !important;
+        text-align: left !important;
+      }
+      .diagram-card {
+        padding: 0.6rem !important;
+        border-radius: 0.75rem !important;
+      }
+      .portal-footer {
+        padding: 16px 12px !important;
+      }
+      .portal-footer p {
+        font-size: 0.84rem !important;
+      }
+      #backToTopBtn {
+        bottom: 3.85rem !important;
+        right: 0.75rem !important;
+      }
+    }
+
+  
+    /* Bulletproof Mobile Sidebar: Hidden by default (< 1024px), shown ONLY with body.sidebar-open */
+    @media (max-width: 1023px) {
+      #chapterSidebar {
+        transform: translateX(-100%) !important;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        z-index: 50 !important;
+        box-shadow: 4px 0 28px rgba(0, 0, 0, 0.75) !important;
+      }
+      body.sidebar-open #chapterSidebar {
+        transform: translateX(0) !important;
+      }
+      #mainContentWrapper {
+        margin-left: 0 !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      #chapterSidebar {
+        transform: translateX(0);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      body.sidebar-collapsed #chapterSidebar {
+        transform: translateX(-100%) !important;
+      }
+      body:not(.sidebar-collapsed) #mainContentWrapper {
+        margin-left: 21rem !important;
+      }
+    }
+
+    /* Diagram Labels Active Recall Self-Test Mode (Enhanced for all chapters & mobile tap) */
+    body.hide-diagram-labels .diagram-card figcaption,
+    body.hide-diagram-labels .diagram-card h4,
+    body.hide-diagram-labels .diagram-card p,
+    body.hide-diagram-labels .diagram-card .bilingual-term,
+    body.hide-diagram-labels .diagram-card table,
+    body.hide-diagram-labels .page-card:not([data-no-bookmark="1"]) img {
+      filter: blur(7px);
+      transition: filter 0.25s ease;
+      user-select: none;
+    }
+    body.hide-diagram-labels .diagram-card:hover figcaption,
+    body.hide-diagram-labels .diagram-card:hover h4,
+    body.hide-diagram-labels .diagram-card:hover p,
+    body.hide-diagram-labels .diagram-card:hover .bilingual-term,
+    body.hide-diagram-labels .diagram-card:hover table,
+    body.hide-diagram-labels .diagram-card:active figcaption,
+    body.hide-diagram-labels .diagram-card:active h4,
+    body.hide-diagram-labels .diagram-card:active p,
+    body.hide-diagram-labels .diagram-card:active .bilingual-term,
+    body.hide-diagram-labels .diagram-card:active table,
+    body.hide-diagram-labels .page-card:not([data-no-bookmark="1"]) img:hover,
+    body.hide-diagram-labels .page-card:not([data-no-bookmark="1"]) img:active,
+    body.hide-diagram-labels .page-card img.diag-revealed {
+      filter: none;
+    }
+
+    /* Flashcard Flip Card & Modal Styles */
+    .flashcard-item {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flashcard-inner {
+      transition: transform 0.4s ease;
+      transform-style: preserve-3d;
+    }
+    .flashcard-item:hover .flashcard-inner {
+      transform: translateY(-2px);
+    }
+    .flashcard-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    /* Dedicated Print View for Saved Bookmarks */
+    @media print {
+      body.printing-bookmarks * {
+        visibility: hidden !important;
+      }
+      body.printing-bookmarks #bookmarksPrintArea,
+      body.printing-bookmarks #bookmarksPrintArea * {
+        visibility: visible !important;
+      }
+      body.printing-bookmarks #bookmarksPrintArea {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+      }
+    }
+
+  
+    /* Paper Themes for Both Normal Webpage & Real Textbook */
+    body.paper-sepia {
+      background-color: #ede0c8 !important;
+      color: #3d2b1f !important;
+    }
+    body.paper-sepia .page-card,
+    body.paper-sepia #quickChapterGridBar {
+      background-color: #fdf6e3 !important;
+      border-color: #d8c39e !important;
+      color: #3b2a1e !important;
+    }
+    body.paper-mint {
+      background-color: #d1fae5 !important;
+      color: #064e3b !important;
+    }
+    body.paper-mint .page-card,
+    body.paper-mint #quickChapterGridBar {
+      background-color: #f0fdf4 !important;
+      border-color: #a7f3d0 !important;
+    }
+    
+    
+    
+
+    /* User Text Highlight Marker */
+    mark.user-bio-highlight {
+      background-color: #fde047;
+      color: #0f172a;
+      padding: 0.05rem 0.25rem;
+      border-radius: 0.25rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      cursor: pointer;
+    }
+    html.dark mark.user-bio-highlight {
+      background-color: #f59e0b;
+      color: #022c22;
+    }
+
+    /* Dedicated Print View for Study Notes */
+    @media print {
+      body.printing-notes * {
+        visibility: hidden !important;
+      }
+      body.printing-notes #notesPrintArea,
+      body.printing-notes #notesPrintArea * {
+        visibility: visible !important;
+      }
+      body.printing-notes #notesPrintArea {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+      }
+    }
+
+  
+
+    /* ==========================================================================
+       Offline Fallback Utility Styles (When cdn.tailwindcss.com is unreachable)
+       ========================================================================== */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .inline { display: inline; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .w-full { width: 100%; }
+    .max-w-7xl { max-width: 80rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .max-w-4xl { max-width: 56rem; }
+    .max-w-3xl { max-width: 48rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .fixed { position: fixed; }
+    .relative { position: relative; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0 { top: 0; }
+    .left-0 { left: 0; }
+    .right-0 { right: 0; }
+    .bottom-0 { bottom: 0; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .overflow-x-auto { overflow-x: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-semibold { font-weight: 600; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .sci-name {
+      font-style: italic;
+      font-family: 'Inter', Georgia, serif;
+      color: #0f766e;
+      font-weight: 600;
+    }
+    html.dark .sci-name {
+      color: #5eead4;
+    }
