@@ -303,7 +303,7 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ============================================================================
-  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.54
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.55
   // 1) Offline Bilingual UI labels across all 44 NCERT chapters
   // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
   // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)
@@ -374,16 +374,86 @@
       // Protect formula/code/option-letter spans from mangled translation
       document.querySelectorAll('code, pre, math, .formula, .eq').forEach(el => el.classList.add('notranslate'));
 
-      function getTranslateLang() {
-        const m = document.cookie.match(/googtrans=\/en\/([a-z]+)/i);
-        return m ? m[1] : 'en';
+      const LANG_KEY = 'cg_ncert_lang_v2';
+
+      function getSavedLang() {
+        try {
+          return localStorage.getItem(LANG_KEY) === 'ta' ? 'ta' : 'en';
+        } catch (e) {
+          return 'en';
+        }
       }
+
+      function setSavedLang(lang) {
+        try {
+          localStorage.setItem(LANG_KEY, lang === 'ta' ? 'ta' : 'en');
+        } catch (e) {}
+      }
+
+      function getAllDomains() {
+        const host = (location.hostname || '').toLowerCase();
+        const domains = [''];
+        if (host && host !== 'localhost' && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+          const parts = host.split('.');
+          for (let i = 0; i <= parts.length - 2; i++) {
+            const d = parts.slice(i).join('.');
+            domains.push(d);
+            domains.push('.' + d);
+          }
+        }
+        return Array.from(new Set(domains));
+      }
+
+      function getAllPaths() {
+        const paths = ['/'];
+        const segs = (location.pathname || '/').split('/').filter(Boolean);
+        let cur = '';
+        for (let i = 0; i < segs.length; i++) {
+          cur += '/' + segs[i];
+          paths.push(cur);
+          paths.push(cur + '/');
+        }
+        return Array.from(new Set(paths));
+      }
+
+      function clearAllGoogTransCookies() {
+        const domains = getAllDomains();
+        const paths = getAllPaths();
+        const exp = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0';
+        for (const p of paths) {
+          for (const d of domains) {
+            const domPart = d ? '; domain=' + d : '';
+            document.cookie = 'googtrans=; ' + exp + '; path=' + p + domPart;
+          }
+        }
+      }
+
+      function setGoogTransCookie(val) {
+        clearAllGoogTransCookies();
+        document.cookie = 'googtrans=' + val + '; path=/; SameSite=Lax';
+      }
+
       function updateLangBtn() {
-        const isTa = getTranslateLang() === 'ta';
+        const isTa = getSavedLang() === 'ta';
         langBtn.textContent = isTa ? '🌐 English (ஆங்கிலம்)' : '🌐 தமிழ் (Tamil)';
         langBtn.style.background = isTa ? '#f97316' : '#10b981';
+        langBtn.title = isTa ? 'ஆங்கிலத்திற்கு மாற்றவும் (Switch to English)' : 'தமிழில் படிக்க (Translate to Tamil)';
       }
-      updateLangBtn();
+
+      function applyComboLang(lang, triesLeft) {
+        const combo = document.querySelector('.goog-te-combo');
+        if (combo) {
+          combo.value = lang;
+          combo.dispatchEvent(new Event('change'));
+          updateLangBtn();
+          return;
+        }
+        if (triesLeft > 0) {
+          setTimeout(() => applyComboLang(lang, triesLeft - 1), 250);
+        } else if (lang === 'ta') {
+          location.reload();
+        }
+      }
 
       function loadGoogleTranslate(autoTarget) {
         window.googleTranslateElementInit = function() {
@@ -394,7 +464,7 @@
               autoDisplay: false
             }, 'cg_google_translate_el');
             if (autoTarget) {
-              setTimeout(() => triggerTranslate(autoTarget), 600);
+              setTimeout(() => applyComboLang(autoTarget, 15), 350);
             }
           }
         };
@@ -405,43 +475,41 @@
           s.async = true;
           document.head.appendChild(s);
         } else if (autoTarget) {
-          triggerTranslate(autoTarget);
+          applyComboLang(autoTarget, 12);
         }
       }
 
-      function setGoogTransCookie(val) {
-        const host = location.hostname;
-        document.cookie = 'googtrans=' + val + '; path=/';
-        if (host && host.includes('.')) {
-          document.cookie = 'googtrans=' + val + '; path=/; domain=.' + host.replace(/^www\./, '');
-        }
+      // Default is strictly English ('en'): wipe any stale googtrans cookies unless user explicitly chose Tamil
+      if (getSavedLang() === 'ta') {
+        setGoogTransCookie('/en/ta');
+        loadGoogleTranslate('ta');
+      } else {
+        clearAllGoogTransCookies();
       }
-
-      function triggerTranslate(lang) {
-        setGoogTransCookie('/en/' + lang);
-        const combo = document.querySelector('.goog-te-combo');
-        if (combo) {
-          combo.value = lang;
-          combo.dispatchEvent(new Event('change'));
-          updateLangBtn();
-        } else {
-          location.reload();
-        }
-      }
-
-      // If user previously selected Tamil, auto-load translator
-      if (getTranslateLang() === 'ta') {
-        loadGoogleTranslate(null);
-      }
+      updateLangBtn();
 
       langBtn.addEventListener('click', () => {
-        const currentlyTa = getTranslateLang() === 'ta';
-        const nextLang = currentlyTa ? 'en' : 'ta';
-        if (nextLang === 'en') {
-          setGoogTransCookie('/en/en');
-          location.reload();
+        const currentlyTa = getSavedLang() === 'ta';
+        if (currentlyTa) {
+          setSavedLang('en');
+          clearAllGoogTransCookies();
+          const combo = document.querySelector('.goog-te-combo');
+          if (combo) {
+            try {
+              combo.value = 'en';
+              combo.dispatchEvent(new Event('change'));
+            } catch (e) {}
+          }
+          clearAllGoogTransCookies();
+          langBtn.textContent = '⏳ English ஏற்றப்படுகிறது...';
+          setTimeout(() => {
+            clearAllGoogTransCookies();
+            location.reload();
+          }, 120);
           return;
         }
+        setSavedLang('ta');
+        setGoogTransCookie('/en/ta');
         langBtn.textContent = '⏳ தமிழ் ஏற்றப்படுகிறது...';
         loadGoogleTranslate('ta');
       });
