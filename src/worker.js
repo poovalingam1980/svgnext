@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.45)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.46)
 // Handles /api/auth, /api/bookmarks, /api/admin-export backed by Cloudflare D1 (DB)
 // Serves all static portal files from ./public via env.ASSETS
 // ============================================================================

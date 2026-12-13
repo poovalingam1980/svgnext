@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.45) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.46) */
 
 /* 1. Service Worker Registration */
 
@@ -609,7 +609,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.45) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.46) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -755,7 +755,53 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       if (tBtn) tBtn.classList.toggle("is-saved", saved);
       if (tTxt) tTxt.textContent = saved ? "சேமிக்கப்பட்டது" : "சேமி";
       if (cnt) cnt.textContent = String(list.length);
+      updateHeaderPill(list.length);
     }
+
+    function updateHeaderPill(count) {
+      var hp = document.getElementById("cgHdrAuthPill");
+      if (!hp) return;
+      var sess = loadSession();
+      if (sess && sess.student) {
+        hp.classList.add("is-logged-in");
+        var shortName = String(sess.student.name || "மாணவர்").slice(0, 18);
+        hp.innerHTML = '<span class="cg-hdr-auth-dot"></span><span>👤 ' + escapeHtml(shortName) + '</span><span class="cg-bm-count">⭐ ' + count + '</span>';
+        hp.title = "எனது கணக்கு & சேமித்த படிப்புகள்";
+      } else {
+        hp.classList.remove("is-logged-in");
+        hp.innerHTML = '<span>👤</span><span>உள்நுழைக / பதிவு</span>' + (count > 0 ? '<span class="cg-bm-count">⭐ ' + count + '</span>' : '');
+        hp.title = "மாணவர் உள்நுழைவு / புதிய பதிவு (Cloudflare D1)";
+      }
+    }
+
+    function injectHeaderPill() {
+      if (document.getElementById("cgHdrAuthPill")) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "cgHdrAuthPill";
+      btn.className = "cg-hdr-auth-pill no-print";
+      btn.onclick = function() {
+        renderList();
+        renderCloudBox();
+        overlay.classList.add("open");
+        var cb = document.getElementById("cgBmCloudBox");
+        if (cb && cb.scrollIntoView) setTimeout(function() { cb.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+      };
+      var hdr = document.querySelector("header.portal-top-frame");
+      if (hdr) {
+        if (hdr.querySelector(".top-frame-side-btn")) btn.classList.add("has-home-btn");
+        hdr.appendChild(btn);
+      } else {
+        var tb = document.getElementById("intlAccessibilityToolbar");
+        if (tb && tb.parentNode) {
+          var bar = document.createElement("div");
+          bar.className = "cg-hdr-auth-fallback-bar no-print";
+          bar.appendChild(btn);
+          tb.parentNode.insertBefore(bar, tb.nextSibling);
+        }
+      }
+    }
+    injectHeaderPill();
 
     function renderCloudBox() {
       var box = document.getElementById("cgBmCloudBox");
@@ -773,6 +819,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
         document.getElementById("cgBmLogoutBtn").onclick = function() {
           saveSession(null);
           renderCloudBox();
+          updateFabState();
           showToast("வெளியேறப்பட்டது (உள்ளூர் சேமிப்பு தொடரும்)");
         };
         return;

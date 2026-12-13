@@ -1,4 +1,4 @@
-/* portal-common.css — cg.ceosvg.in (v4.45, deduplicated) */
+/* portal-common.css — cg.ceosvg.in (v4.46, deduplicated) */
 .portal-layout-wrapper{display: flex !important;flex-direction: row !important;width: 100% !important;min-height: 100vh !important;position: relative !important;align-items: stretch !important;box-sizing: border-box !important}
 .desktop-left-sidebar{width: 280px !important;min-width: 280px !important;max-width: 280px !important;position: sticky !important;top: 0 !important;height: 100vh !important;overflow-y: auto !important;overflow-x: hidden !important;z-index: 1000 !important;display: flex !important;flex-direction: column !important;flex-shrink: 0 !important;box-sizing: border-box !important;background: linear-gradient(180deg,#070b14 0%,#0c1222 35%,#0f172a 70%,#080d1a 100%) !important;border-right: 1.8px solid rgba(212,175,55,0.35) !important;box-shadow: 4px 0 24px rgba(0,0,0,0.5) !important}
 .portal-main-content{flex-grow: 1 !important;flex-shrink: 1 !important;min-width: 0 !important;width: 100% !important;margin-left: 0 !important;padding: 0 clamp(10px,1.8vw,24px) 40px !important;box-sizing: border-box !important;overflow-x: hidden !important}
@@ -277,7 +277,7 @@ body.theme-cyber-dark .resource-card-desc,body.theme-cyber-dark p,body.theme-cyb
 .footer-phone-pill:hover,.creator-card .footer-phone-pill:hover{transform:translateY(-1px) !important;box-shadow:0 5px 14px rgba(16,185,129,0.5) !important;color:#ffffff !important}
 .footer-phone-pill span,.creator-card .footer-phone-pill span{color:#ffffff !important}
 
-/* Hybrid Bookmark & Optional Cloudflare D1 Login UI (v4.45) */
+/* Hybrid Bookmark & Optional Cloudflare D1 Login UI (v4.46) */
 .cg-bm-fab{position:fixed !important;bottom:64px !important;right:14px !important;z-index:9997 !important;display:inline-flex !important;align-items:center !important;gap:0 !important;background:linear-gradient(135deg,#0b132b 0%,#1e293b 100%) !important;border:1.5px solid rgba(250,204,21,0.65) !important;border-radius:999px !important;box-shadow:0 8px 24px rgba(2,6,23,0.45) !important;overflow:hidden !important;font-family:'Noto Sans Tamil','Inter',sans-serif !important}
 .cg-bm-btn{background:transparent !important;border:none !important;color:#f8fafc !important;padding:8px 13px !important;font-size:0.80rem !important;font-weight:800 !important;cursor:pointer !important;display:inline-flex !important;align-items:center !important;gap:5px !important;transition:background 0.2s ease,color 0.2s ease !important;white-space:nowrap !important}
 .cg-bm-btn:hover{background:rgba(255,255,255,0.10) !important}
@@ -309,5 +309,18 @@ body.theme-cyber-dark .resource-card-desc,body.theme-cyber-dark p,body.theme-cyb
 .cg-bm-msg{font-size:0.78rem !important;font-weight:700 !important;margin-top:6px !important;line-height:1.4 !important}
 @media (max-width:600px){.cg-bm-fab{bottom:54px !important;right:8px !important}.cg-bm-btn{padding:6px 10px !important;font-size:0.74rem !important}}
 @media print{.cg-bm-fab,.cg-bm-overlay,.cg-bm-toast{display:none !important}}
+
+
+/* Header Student Login/Register Pill (v4.46) */
+.cg-hdr-auth-pill{position:absolute !important;right:18px !important;top:50% !important;transform:translateY(-50%) !important;z-index:25 !important;display:inline-flex !important;align-items:center !important;gap:7px !important;padding:7px 14px !important;border-radius:999px !important;background:linear-gradient(135deg,rgba(15,23,42,0.92) 0%,rgba(30,41,59,0.95) 100%) !important;border:1.5px solid rgba(250,204,21,0.75) !important;color:#fef08a !important;font-family:'Noto Sans Tamil','Inter',sans-serif !important;font-size:0.80rem !important;font-weight:800 !important;cursor:pointer !important;box-shadow:0 4px 14px rgba(0,0,0,0.38) !important;transition:transform 0.18s ease,box-shadow 0.18s ease,background 0.18s ease !important;white-space:nowrap !important}
+.cg-hdr-auth-pill:hover{transform:translateY(-50%) scale(1.03) !important;box-shadow:0 6px 18px rgba(250,204,21,0.35) !important}
+.cg-hdr-auth-pill.has-home-btn{right:auto !important;left:18px !important}
+.cg-hdr-auth-pill.is-logged-in{background:linear-gradient(135deg,#065f46 0%,#047857 100%) !important;border-color:#34d399 !important;color:#ffffff !important}
+.cg-hdr-auth-dot{width:8px !important;height:8px !important;border-radius:50% !important;background:#4ade80 !important;display:inline-block !important;box-shadow:0 0 8px #4ade80 !important}
+.cg-hdr-auth-fallback-bar{display:flex !important;justify-content:flex-end !important;width:100% !important;margin:4px 0 8px 0 !important}
+.cg-hdr-auth-fallback-bar .cg-hdr-auth-pill{position:static !important;transform:none !important}
+.cg-hdr-auth-fallback-bar .cg-hdr-auth-pill:hover{transform:translateY(-1px) !important}
+@media (max-width:960px){.cg-hdr-auth-pill,.cg-hdr-auth-pill.has-home-btn{position:static !important;left:auto !important;right:auto !important;top:auto !important;transform:none !important;margin:6px auto 2px auto !important;padding:6px 13px !important;font-size:0.76rem !important}.cg-hdr-auth-pill:hover{transform:none !important}}
+@media print{.cg-hdr-auth-pill,.cg-hdr-auth-fallback-bar{display:none !important}}
 
 @media print{.desktop-left-sidebar,.mobile-menu-floating-btn,.floating-back-to-top,.sidebar-backdrop,.quick-nav-marquee-container,.bottom-page-nav-bar,.portal-bottom-action-hub,.cg-portal-modal-overlay,.no-print{display: none !important}html,body,.portal-layout-wrapper,.portal-main-content,.container,.portal-container{margin: 0 !important;padding: 0 !important;width: 100% !important;max-width: 100% !important;background: #ffffff !important;color: #000000 !important;box-shadow: none !important}.card,.section-card,.kural-box,.creator-card,.portal-footer,table,th,td{break-inside: avoid !important;page-break-inside: avoid !important;box-shadow: none !important}}
