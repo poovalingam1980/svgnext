@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.42) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.43) */
 
 /* 1. Service Worker Registration */
 
@@ -606,5 +606,334 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     document.addEventListener('DOMContentLoaded', initFloatingBtt);
   } else {
     initFloatingBtt();
+  }
+})();
+
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.43) */
+(function() {
+  if (window.__ceosvgBookmarkInit) return;
+  window.__ceosvgBookmarkInit = true;
+
+  var rawPath = (window.location.pathname || "").split("/").pop() || "index.html";
+  if (rawPath === "portal_feedback.html" || rawPath === "student_queries.html") return;
+
+  var LS_BM_KEY = "ceosvg_saved_bookmarks_v1";
+  var LS_AUTH_KEY = "ceosvg_student_session_v1";
+
+  function inferCategory(file) {
+    if (file.indexOf("01_") === 0) return "நுழைவுத்தேர்வுகள்";
+    if (file.indexOf("02_") === 0) return "நேரடிச் சேர்க்கை";
+    if (file.indexOf("03_") === 0) return "கல்லூரிகள் அடைவு";
+    if (file.indexOf("04_") === 0) return "அரசுத் தேர்வுகள்";
+    if (file.indexOf("05_") === 0) return "திறன் & வேலைவாய்ப்பு";
+    if (file.indexOf("06_") === 0) return "உதவி மையம்";
+    if (file.indexOf("07_") === 0) return "கல்வி வளங்கள்";
+    if (file.indexOf("neet") !== -1 || file.indexOf("choice_filling") !== -1) return "சாய்ஸ் ஃபில்லிங்";
+    return "உயர்கல்வி வழிகாட்டி";
+  }
+
+  function getCurrentPageMeta() {
+    var title = (document.title || rawPath).split("|")[0].trim();
+    return {
+      page_url: rawPath,
+      course_title: title || rawPath,
+      category: inferCategory(rawPath),
+      saved_at: new Date().toISOString()
+    };
+  }
+
+  function loadBookmarks() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(LS_BM_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveBookmarks(arr) {
+    try { localStorage.setItem(LS_BM_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  function loadSession() {
+    try {
+      var obj = JSON.parse(localStorage.getItem(LS_AUTH_KEY) || "null");
+      return (obj && obj.token && obj.student) ? obj : null;
+    } catch (e) { return null; }
+  }
+
+  function saveSession(obj) {
+    try {
+      if (!obj) localStorage.removeItem(LS_AUTH_KEY);
+      else localStorage.setItem(LS_AUTH_KEY, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("cgBmToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__cgBmToastTimer);
+    window.__cgBmToastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function mergeBookmarks(localList, remoteList) {
+    var map = {};
+    (remoteList || []).forEach(function(it) { if (it && it.page_url) map[it.page_url] = it; });
+    (localList || []).forEach(function(it) { if (it && it.page_url && !map[it.page_url]) map[it.page_url] = it; });
+    return Object.keys(map).map(function(k) { return map[k]; });
+  }
+
+  function cloudSyncAdd(item) {
+    var sess = loadSession();
+    if (!sess) return;
+    fetch("/api/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sess.token },
+      body: JSON.stringify(item)
+    }).catch(function() {});
+  }
+
+  function cloudSyncDelete(pageUrl) {
+    var sess = loadSession();
+    if (!sess) return;
+    fetch("/api/bookmarks?page_url=" + encodeURIComponent(pageUrl), {
+      method: "DELETE",
+      headers: { "Authorization": "Bearer " + sess.token }
+    }).catch(function() {});
+  }
+
+  function initBookmarkUI() {
+    if (document.getElementById("cgBmFab")) return;
+
+    var fab = document.createElement("div");
+    fab.id = "cgBmFab";
+    fab.className = "cg-bm-fab no-print";
+    fab.innerHTML =
+      '<button type="button" class="cg-bm-btn" id="cgBmToggleBtn" title="இந்தப் பக்கத்தைச் சேமிக்க"><span>⭐</span><span id="cgBmToggleTxt">சேமி</span></button>' +
+      '<span class="cg-bm-divider"></span>' +
+      '<button type="button" class="cg-bm-btn" id="cgBmOpenBtn" title="சேமித்த படிப்புகள்"><span>📌</span><span class="cg-bm-count" id="cgBmCountBadge">0</span></button>';
+    document.body.appendChild(fab);
+
+    var toast = document.createElement("div");
+    toast.id = "cgBmToast";
+    toast.className = "cg-bm-toast no-print";
+    document.body.appendChild(toast);
+
+    var overlay = document.createElement("div");
+    overlay.id = "cgBmOverlay";
+    overlay.className = "cg-bm-overlay no-print";
+    overlay.innerHTML =
+      '<div class="cg-bm-modal" role="dialog" aria-label="எனது விருப்பப் படிப்புகள்">' +
+        '<div class="cg-bm-hdr">' +
+          '<h3>⭐ எனது விருப்பப் படிப்புகள் (Saved Courses)</h3>' +
+          '<button type="button" class="cg-bm-close" id="cgBmCloseBtn" aria-label="மூடு">✕</button>' +
+        '</div>' +
+        '<div class="cg-bm-body">' +
+          '<div id="cgBmListWrap"></div>' +
+          '<div class="cg-bm-actions">' +
+            '<button type="button" class="cg-bm-wa" id="cgBmWaBtn">💬 வாட்ஸ்அப்பில் பெற்றோருடன் பகிர்</button>' +
+          '</div>' +
+          '<div class="cg-bm-cloud" id="cgBmCloudBox"></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    var authMode = "login";
+
+    function updateFabState() {
+      var list = loadBookmarks();
+      var saved = list.some(function(it) { return it.page_url === rawPath; });
+      var tBtn = document.getElementById("cgBmToggleBtn");
+      var tTxt = document.getElementById("cgBmToggleTxt");
+      var cnt = document.getElementById("cgBmCountBadge");
+      if (tBtn) tBtn.classList.toggle("is-saved", saved);
+      if (tTxt) tTxt.textContent = saved ? "சேமிக்கப்பட்டது" : "சேமி";
+      if (cnt) cnt.textContent = String(list.length);
+    }
+
+    function renderCloudBox() {
+      var box = document.getElementById("cgBmCloudBox");
+      if (!box) return;
+      var sess = loadSession();
+      if (sess) {
+        box.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<div>' +
+              '<div style="font-size:0.84rem;font-weight:800;color:#065f46;">☁️ Cloud இணைக்கப்பட்டது (Cloudflare D1)</div>' +
+              '<div style="font-size:0.78rem;color:#334155;margin-top:2px;">👤 ' + escapeHtml(sess.student.name) + ' • 📱 ' + escapeHtml(sess.student.mobile) + (sess.student.class_group ? (' • ' + escapeHtml(sess.student.class_group)) : '') + '</div>' +
+            '</div>' +
+            '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-size:0.76rem;font-weight:800;cursor:pointer;">வெளியேறு</button>' +
+          '</div>';
+        document.getElementById("cgBmLogoutBtn").onclick = function() {
+          saveSession(null);
+          renderCloudBox();
+          showToast("வெளியேறப்பட்டது (உள்ளூர் சேமிப்பு தொடரும்)");
+        };
+        return;
+      }
+
+      box.innerHTML =
+        '<div style="font-size:0.82rem;font-weight:800;color:#1e3a8a;">☁️ நிரந்தர Cloud சேமிப்பு (விருப்பம் மட்டும் — Optional)</div>' +
+        '<div style="font-size:0.74rem;color:#475569;margin-top:2px;">வேறொரு மொபைலிலும் எப்பொழுதும் பார்க்க விரும்பினால் மட்டும் உள்நுழையவும்.</div>' +
+        '<div class="cg-bm-tabs">' +
+          '<button type="button" class="cg-bm-tab ' + (authMode === "login" ? "active" : "") + '" id="cgBmTabLogin">உள்நுழைவு (Login)</button>' +
+          '<button type="button" class="cg-bm-tab ' + (authMode === "register" ? "active" : "") + '" id="cgBmTabReg">புதிய பதிவு (Register)</button>' +
+        '</div>' +
+        '<form id="cgBmAuthForm">' +
+          (authMode === "register" ? '<input class="cg-bm-input" id="cgBmName" type="text" placeholder="மாணவர் பெயர் (Student Name)" required maxlength="80"/>' : '') +
+          '<input class="cg-bm-input" id="cgBmMobile" type="tel" inputmode="numeric" placeholder="10-இலக்க அலைபேசி எண் (Mobile)" required maxlength="10"/>' +
+          (authMode === "register" ? '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="+2 பாடப்பிரிவு (விருப்பம் — எ.கா: Bio-Maths / CS)" maxlength="60"/>' : '') +
+          '<input class="cg-bm-input" id="cgBmPin" type="password" inputmode="numeric" placeholder="4-இலக்க எண் PIN (4-digit PIN)" required maxlength="4"/>' +
+          '<button type="submit" class="cg-bm-submit" id="cgBmAuthSubmit">' + (authMode === "register" ? "பதிவு செய்து Cloud இணைக்கவும்" : "உள்நுழைந்து பட்டியலைப் பெறவும்") + '</button>' +
+          '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
+        '</form>';
+
+      document.getElementById("cgBmTabLogin").onclick = function() { authMode = "login"; renderCloudBox(); };
+      document.getElementById("cgBmTabReg").onclick = function() { authMode = "register"; renderCloudBox(); };
+
+      document.getElementById("cgBmAuthForm").onsubmit = function(e) {
+        e.preventDefault();
+        var msgEl = document.getElementById("cgBmAuthMsg");
+        var btn = document.getElementById("cgBmAuthSubmit");
+        var mobile = (document.getElementById("cgBmMobile").value || "").replace(/\D/g, "");
+        var pin = (document.getElementById("cgBmPin").value || "").trim();
+        var payload = { action: authMode, mobile: mobile, pin: pin };
+        if (authMode === "register") {
+          payload.name = (document.getElementById("cgBmName").value || "").trim();
+          payload.class_group = (document.getElementById("cgBmGroup").value || "").trim();
+        }
+        btn.disabled = true;
+        msgEl.style.color = "#1e3a8a";
+        msgEl.textContent = "இணைக்கப்படுகிறது...";
+
+        fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+        .then(function(r) { return r.json().then(function(d) { return { status: r.status, data: d }; }); })
+        .then(function(res) {
+          btn.disabled = false;
+          if (!res.data || !res.data.ok) {
+            msgEl.style.color = "#b91c1c";
+            msgEl.textContent = (res.data && res.data.error) || "உள்நுழைவு தோல்வியடைந்தது.";
+            return;
+          }
+          saveSession({ token: res.data.token, student: res.data.student });
+          var localList = loadBookmarks();
+          var merged = mergeBookmarks(localList, res.data.bookmarks || []);
+          saveBookmarks(merged);
+          updateFabState();
+          renderList();
+          renderCloudBox();
+          showToast("☁️ Cloud இணைக்கப்பட்டது!");
+          if (localList.length > 0) {
+            fetch("/api/bookmarks", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + res.data.token },
+              body: JSON.stringify({ items: localList })
+            }).catch(function() {});
+          }
+        })
+        .catch(function() {
+          btn.disabled = false;
+          msgEl.style.color = "#b45309";
+          msgEl.textContent = "Cloud சேவை (Cloudflare Pages D1) இன்னும் இணைக்கப்படவில்லை. உங்கள் சேமிப்புகள் இந்தக் கருவியில் பாதுகாப்பாக உள்ளன.";
+        });
+      };
+    }
+
+    function renderList() {
+      var wrap = document.getElementById("cgBmListWrap");
+      if (!wrap) return;
+      var list = loadBookmarks();
+      if (!list.length) {
+        wrap.innerHTML = '<div style="text-align:center;padding:18px 10px;color:#64748b;font-size:0.84rem;">இன்னும் எந்தப் படிப்பும் சேமிக்கப்படவில்லை.<br/>பிடித்த பக்கங்களில் கீழே உள்ள <b>⭐ சேமி</b> பொத்தானை அழுத்தவும்.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(function(it) {
+        return '<div class="cg-bm-item">' +
+          '<div><a href="./' + escapeHtml(it.page_url) + '">' + escapeHtml(it.course_title) + '</a><div><span class="cg-bm-cat">' + escapeHtml(it.category || "வழிகாட்டி") + '</span></div></div>' +
+          '<button type="button" class="cg-bm-del" data-del-url="' + escapeHtml(it.page_url) + '">நீக்கு</button>' +
+        '</div>';
+      }).join("");
+
+      wrap.querySelectorAll("[data-del-url]").forEach(function(b) {
+        b.onclick = function() {
+          var u = b.getAttribute("data-del-url");
+          var next = loadBookmarks().filter(function(x) { return x.page_url !== u; });
+          saveBookmarks(next);
+          cloudSyncDelete(u);
+          updateFabState();
+          renderList();
+          showToast("பட்டியலில் இருந்து நீக்கப்பட்டது");
+        };
+      });
+    }
+
+    document.getElementById("cgBmToggleBtn").onclick = function() {
+      var list = loadBookmarks();
+      var exists = list.some(function(it) { return it.page_url === rawPath; });
+      if (exists) {
+        saveBookmarks(list.filter(function(it) { return it.page_url !== rawPath; }));
+        cloudSyncDelete(rawPath);
+        showToast("⭐ சேமிப்பிலிருந்து நீக்கப்பட்டது");
+      } else {
+        var meta = getCurrentPageMeta();
+        list.unshift(meta);
+        saveBookmarks(list);
+        cloudSyncAdd(meta);
+        showToast("⭐ விருப்பப் படிப்புகளில் சேமிக்கப்பட்டது!");
+      }
+      updateFabState();
+    };
+
+    document.getElementById("cgBmOpenBtn").onclick = function() {
+      renderList();
+      renderCloudBox();
+      overlay.classList.add("open");
+    };
+
+    document.getElementById("cgBmCloseBtn").onclick = function() { overlay.classList.remove("open"); };
+    overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove("open"); };
+
+    document.getElementById("cgBmWaBtn").onclick = function() {
+      var list = loadBookmarks();
+      if (!list.length) { showToast("பகிர முதலில் குறைந்தது 1 பக்கத்தைச் சேமிக்கவும்"); return; }
+      var lines = ["⭐ *எனது உயர்கல்வி விருப்பப் படிப்புகள் (cg.ceosvg.in)*", ""];
+      list.forEach(function(it, idx) {
+        lines.push((idx + 1) + ". " + it.course_title);
+        lines.push("   https://cg.ceosvg.in/" + it.page_url);
+      });
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
+    };
+
+    updateFabState();
+
+    // Background silent Cloud sync if already logged in
+    var sess = loadSession();
+    if (sess) {
+      fetch("/api/auth", { headers: { "Authorization": "Bearer " + sess.token } })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(d) {
+          if (d && d.ok && Array.isArray(d.bookmarks)) {
+            saveBookmarks(mergeBookmarks(loadBookmarks(), d.bookmarks));
+            updateFabState();
+          }
+        })
+        .catch(function() {});
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initBookmarkUI);
+  } else {
+    initBookmarkUI();
   }
 })();
