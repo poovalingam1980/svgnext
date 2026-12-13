@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.52)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.53)
 // Handles /api/auth, /api/bookmarks, /api/schools, /api/mcq-score,
 // /api/admin-data, /api/admin-export, /api/admin/schools-upload, /api/admin/school
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)

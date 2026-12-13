@@ -303,7 +303,7 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ============================================================================
-  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.52
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.53
   // 1) Offline Bilingual UI labels across all 42 NCERT chapters
   // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
   // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)
@@ -339,15 +339,37 @@
       gtDiv.style.display = 'none';
       document.body.appendChild(gtDiv);
 
-      // Clean Google Translate banner hide CSS
+      // Completely suppress Google Translate top banner bar & tooltips (2025/2026 VIpgJd + legacy classes)
       const gtStyle = document.createElement('style');
       gtStyle.textContent = `
-        .goog-te-banner-frame.skiptranslate, iframe.goog-te-banner-frame { display: none !important; }
-        body { top: 0px !important; }
+        .goog-te-banner-frame, .goog-te-banner-frame.skiptranslate,
+        iframe.goog-te-banner-frame, iframe.skiptranslate,
+        iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-ORHb-OEVmcd,
+        body > .skiptranslate, #goog-gt-tt, .goog-te-balloon-frame,
+        .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, .VIpgJd-ZVi9od-aZ2wEe-OiiCO {
+          display: none !important; visibility: hidden !important; height: 0 !important; width: 0 !important; opacity: 0 !important; pointer-events: none !important;
+        }
+        html, body { top: 0px !important; margin-top: 0px !important; position: static !important; }
         .goog-tooltip, .goog-tooltip:hover { display: none !important; }
         .goog-text-highlight { background-color: transparent !important; box-shadow: none !important; }
+        font { background: transparent !important; box-shadow: none !important; }
       `;
       document.head.appendChild(gtStyle);
+
+      // Active guard: strip inline body top:40px and hide any injected GT banner iframe immediately
+      function suppressGtBanner() {
+        if (document.body && document.body.style.top && document.body.style.top !== '0px') {
+          document.body.style.top = '0px';
+        }
+        document.querySelectorAll('iframe.skiptranslate, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, body > div.skiptranslate').forEach(el => {
+          if (el.id !== 'cg_google_translate_el') {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('height', '0', 'important');
+          }
+        });
+      }
+      suppressGtBanner();
+      setInterval(suppressGtBanner, 400);
 
       // Protect formula/code/option-letter spans from mangled translation
       document.querySelectorAll('code, pre, math, .formula, .eq').forEach(el => el.classList.add('notranslate'));
@@ -358,7 +380,7 @@
       }
       function updateLangBtn() {
         const isTa = getTranslateLang() === 'ta';
-        langBtn.textContent = isTa ? '🌐 English-க்கு மாற்று' : '🌐 முழுத் தமிழ் (Tamil)';
+        langBtn.textContent = isTa ? '🌐 English (ஆங்கிலம்)' : '🌐 தமிழ் (Tamil)';
         langBtn.style.background = isTa ? '#f97316' : '#10b981';
       }
       updateLangBtn();
