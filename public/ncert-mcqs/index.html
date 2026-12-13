@@ -138,7 +138,7 @@
 <div class="wrap">
   <header class="hero">
     <h1>📝 NCERT தேர்வுப் பயிற்சி மையம் (Class 11 &amp; 12 MCQs)</h1>
-    <div class="sub">Interactive Concept Notes • Simulations &amp; Calculators • Chapter-wise MCQs • Score Tracking &amp; Review</div>
+    <div class="sub">🌐 Bilingual (தமிழ் + English) • Interactive Concept Notes • Chapter-wise MCQs • Score Tracking &amp; Review</div>
     <p>11 மற்றும் 12-ஆம் வகுப்பு NCERT கணிதம் மற்றும் இயற்பியல் பாடங்களுக்கான 42 முழுமையான ஆஃப்லைன் பயிற்சித் தொகுப்புகள். ஒவ்வொரு தேர்வையும் முடித்தவுடன் உங்கள் மதிப்பெண் தானாகப் பதிவாகி, தவறான விடைகளை மீளாய்வு (Review) செய்ய உதவும்.</p>
   </header>
 
@@ -146,6 +146,7 @@
     <div class="dash-head">
       <h2>📊 எனது மதிப்பெண் &amp; மீளாய்வுப் பலகை (My Score &amp; Review Dashboard)</h2>
       <div class="dash-actions">
+        <button type="button" class="act-btn act-toggle" id="hubGlossBtn" style="background:#e0f2fe;color:#0c4a6e;border-color:#7dd3fc;">📖 தமிழ்–ஆங்கிலக் கலைச்சொல் அகராதி</button>
         <button type="button" class="act-btn act-toggle" id="toggleReviewBtn">📋 மதிப்பெண் வரலாறு / மீளாய்வு</button>
         <button type="button" class="act-btn act-wa" id="shareWaBtn">📤 WhatsApp-இல் பகிர்</button>
         <button type="button" class="act-btn act-reset" id="resetScoresBtn">🗑️ வரலாறு அழி</button>
@@ -183,7 +184,7 @@
   <div class="grid" id="chaptersGrid"></div>
 
   <footer class="foot">
-    முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • உயர்கல்வி வழிகாட்டி (CG SVG v4.51) • இறுதிப் புதுப்பிப்பு: 13 டிசம்பர் 2026
+    முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • உயர்கல்வி வழிகாட்டி (CG SVG v4.52) • இறுதிப் புதுப்பிப்பு: 13 டிசம்பர் 2026
   </footer>
 </div>
 
@@ -360,6 +361,47 @@ document.getElementById('resetScoresBtn').addEventListener('click', () => {
 
 renderDashboard();
 renderChapters();
+
+// Hub Bilingual Glossary Modal
+(function() {
+  const btn = document.getElementById('hubGlossBtn');
+  if (!btn) return;
+  let cache = null;
+  const bg = document.createElement('div');
+  bg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;';
+  bg.innerHTML = `<div style="background:#fff;color:#0f172a;border-radius:16px;max-width:640px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.3);">
+    <div style="padding:14px 18px;background:#1e3a8a;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+      <div><strong>📖 NCERT தமிழ் – ஆங்கிலக் கலைச்சொல் அகராதி (190+ சொற்கள்)</strong><div style="font-size:12px;color:#bfdbfe;">11 &amp; 12-ஆம் வகுப்பு கணிதம் &amp; இயற்பியல் — 100% ஆஃப்லைன்</div></div>
+      <button type="button" id="hgClose" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:800;">✕</button>
+    </div>
+    <div style="padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="search" id="hgSearch" placeholder="🔍 English அல்லது தமிழ் சொல் தேடுங்கள்..." style="flex:1;min-width:200px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13.5px;font-family:inherit;"/>
+      <select id="hgSubj" style="padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;">
+        <option value="all">அனைத்தும்</option><option value="Maths">கணிதம்</option><option value="Physics">இயற்பியல்</option>
+      </select>
+    </div>
+    <div id="hgList" style="padding:12px 16px;overflow-y:auto;flex:1;"></div>
+  </div>`;
+  bg.addEventListener('click', (e) => { if (e.target === bg) bg.style.display = 'none'; });
+  document.body.appendChild(bg);
+  document.getElementById('hgClose').onclick = () => { bg.style.display = 'none'; };
+  function render() {
+    const el = document.getElementById('hgList');
+    if (!cache) return;
+    const q = (document.getElementById('hgSearch').value || '').trim().toLowerCase();
+    const s = document.getElementById('hgSubj').value;
+    const rows = cache.filter(r => (s === 'all' || r[2] === s) && (!q || r[0].toLowerCase().includes(q) || r[1].toLowerCase().includes(q)));
+    el.innerHTML = rows.length ? rows.map(r => `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #f1f5f9;gap:10px;"><div><strong>${r[0]}</strong> <span style="font-size:11px;background:#eef2ff;color:#3730a3;padding:2px 6px;border-radius:6px;font-weight:700;">${r[2]}</span></div><div style="color:#0369a1;font-weight:700;text-align:right;">${r[1]}</div></div>`).join('') : '<p style="text-align:center;color:#64748b;">பொருந்தும் சொற்கள் இல்லை.</p>';
+  }
+  document.getElementById('hgSearch').addEventListener('input', render);
+  document.getElementById('hgSubj').addEventListener('change', render);
+  btn.addEventListener('click', () => {
+    bg.style.display = 'flex';
+    if (cache) { render(); return; }
+    fetch('glossary_ta_en.json').then(r => r.json()).then(d => { cache = d; render(); });
+  });
+})();
+
 </script>
 </body>
 </html>

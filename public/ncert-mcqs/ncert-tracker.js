@@ -301,4 +301,211 @@
     }
   });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  // ============================================================================
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.52
+  // 1) Offline Bilingual UI labels across all 42 NCERT chapters
+  // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
+  // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)
+  // ============================================================================
+  (function initNcertBilingual() {
+    const topBar = document.getElementById('cgNcertTopBar');
+    if (topBar) topBar.classList.add('notranslate');
+    const toastEl = document.getElementById('cgNcertToast');
+    if (toastEl) toastEl.classList.add('notranslate');
+    const modalBgEl = document.getElementById('cgNcertModalBg');
+    if (modalBgEl) modalBgEl.classList.add('notranslate');
+
+    // Add Bilingual buttons to sticky top bar
+    const rightGroup = topBar ? topBar.querySelector('.cg-nt-right') : null;
+    if (rightGroup) {
+      const glossBtn = document.createElement('button');
+      glossBtn.type = 'button';
+      glossBtn.id = 'cgNtGlossBtn';
+      glossBtn.style.cssText = 'background:#e0f2fe;color:#0c4a6e;';
+      glossBtn.textContent = '📖 கலைச்சொற்கள்';
+      rightGroup.insertBefore(glossBtn, rightGroup.firstChild);
+
+      const langBtn = document.createElement('button');
+      langBtn.type = 'button';
+      langBtn.id = 'cgNtLangBtn';
+      langBtn.style.cssText = 'background:#10b981;color:#ffffff;';
+      langBtn.textContent = '🌐 தமிழ் / EN';
+      rightGroup.insertBefore(langBtn, rightGroup.firstChild);
+
+      // Hidden Google Translate mount
+      const gtDiv = document.createElement('div');
+      gtDiv.id = 'cg_google_translate_el';
+      gtDiv.style.display = 'none';
+      document.body.appendChild(gtDiv);
+
+      // Clean Google Translate banner hide CSS
+      const gtStyle = document.createElement('style');
+      gtStyle.textContent = `
+        .goog-te-banner-frame.skiptranslate, iframe.goog-te-banner-frame { display: none !important; }
+        body { top: 0px !important; }
+        .goog-tooltip, .goog-tooltip:hover { display: none !important; }
+        .goog-text-highlight { background-color: transparent !important; box-shadow: none !important; }
+      `;
+      document.head.appendChild(gtStyle);
+
+      // Protect formula/code/option-letter spans from mangled translation
+      document.querySelectorAll('code, pre, math, .formula, .eq').forEach(el => el.classList.add('notranslate'));
+
+      function getTranslateLang() {
+        const m = document.cookie.match(/googtrans=\/en\/([a-z]+)/i);
+        return m ? m[1] : 'en';
+      }
+      function updateLangBtn() {
+        const isTa = getTranslateLang() === 'ta';
+        langBtn.textContent = isTa ? '🌐 English-க்கு மாற்று' : '🌐 முழுத் தமிழ் (Tamil)';
+        langBtn.style.background = isTa ? '#f97316' : '#10b981';
+      }
+      updateLangBtn();
+
+      function loadGoogleTranslate(autoTarget) {
+        window.googleTranslateElementInit = function() {
+          if (window.google && window.google.translate) {
+            new window.google.translate.TranslateElement({
+              pageLanguage: 'en',
+              includedLanguages: 'ta,en',
+              autoDisplay: false
+            }, 'cg_google_translate_el');
+            if (autoTarget) {
+              setTimeout(() => triggerTranslate(autoTarget), 600);
+            }
+          }
+        };
+        if (!document.getElementById('cgGtScript')) {
+          const s = document.createElement('script');
+          s.id = 'cgGtScript';
+          s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+          s.async = true;
+          document.head.appendChild(s);
+        } else if (autoTarget) {
+          triggerTranslate(autoTarget);
+        }
+      }
+
+      function setGoogTransCookie(val) {
+        const host = location.hostname;
+        document.cookie = 'googtrans=' + val + '; path=/';
+        if (host && host.includes('.')) {
+          document.cookie = 'googtrans=' + val + '; path=/; domain=.' + host.replace(/^www\./, '');
+        }
+      }
+
+      function triggerTranslate(lang) {
+        setGoogTransCookie('/en/' + lang);
+        const combo = document.querySelector('.goog-te-combo');
+        if (combo) {
+          combo.value = lang;
+          combo.dispatchEvent(new Event('change'));
+          updateLangBtn();
+        } else {
+          location.reload();
+        }
+      }
+
+      // If user previously selected Tamil, auto-load translator
+      if (getTranslateLang() === 'ta') {
+        loadGoogleTranslate(null);
+      }
+
+      langBtn.addEventListener('click', () => {
+        const currentlyTa = getTranslateLang() === 'ta';
+        const nextLang = currentlyTa ? 'en' : 'ta';
+        if (nextLang === 'en') {
+          setGoogTransCookie('/en/en');
+          location.reload();
+          return;
+        }
+        langBtn.textContent = '⏳ தமிழ் ஏற்றப்படுகிறது...';
+        loadGoogleTranslate('ta');
+      });
+
+      // Offline Bilingual Glossary Modal
+      let glossCache = null;
+      const glossBg = document.createElement('div');
+      glossBg.id = 'cgGlossBg';
+      glossBg.className = 'notranslate';
+      glossBg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:10002;display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,"Noto Sans Tamil",sans-serif;';
+      glossBg.innerHTML = `<div style="background:#fff;color:#0f172a;border-radius:16px;max-width:600px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.3);">
+        <div style="padding:14px 18px;background:#1e3a8a;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+          <div><strong style="font-size:15px;">📖 NCERT தமிழ் – ஆங்கிலக் கலைச்சொல் அகராதி</strong><div style="font-size:12px;color:#bfdbfe;">100% ஆஃப்லைன் — கணிதம் &amp; இயற்பியல்</div></div>
+          <button type="button" id="cgGlossClose" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:800;">✕</button>
+        </div>
+        <div style="padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="search" id="cgGlossSearch" placeholder="🔍 English அல்லது தமிழ் சொல் தேடுங்கள் (எ.கா: Velocity / விசை)..." style="flex:1;min-width:200px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13.5px;"/>
+          <select id="cgGlossSubj" style="padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;">
+            <option value="all">அனைத்தும்</option>
+            <option value="Maths">கணிதம் (Maths)</option>
+            <option value="Physics">இயற்பியல் (Physics)</option>
+          </select>
+        </div>
+        <div id="cgGlossList" style="padding:12px 16px;overflow-y:auto;flex:1;"></div>
+      </div>`;
+      glossBg.addEventListener('click', (e) => { if (e.target === glossBg) glossBg.style.display = 'none'; });
+      document.body.appendChild(glossBg);
+      document.getElementById('cgGlossClose').onclick = () => { glossBg.style.display = 'none'; };
+
+      function renderGloss() {
+        const listEl = document.getElementById('cgGlossList');
+        if (!glossCache) { listEl.innerHTML = '<p style="color:#64748b;">ஏற்றப்படுகிறது...</p>'; return; }
+        const q = (document.getElementById('cgGlossSearch').value || '').trim().toLowerCase();
+        const sf = document.getElementById('cgGlossSubj').value;
+        const rows = glossCache.filter(item => {
+          if (sf !== 'all' && item[2] !== sf) return false;
+          if (q && !(item[0].toLowerCase().includes(q) || item[1].toLowerCase().includes(q))) return false;
+          return true;
+        });
+        listEl.innerHTML = rows.length ? rows.map(r => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #f1f5f9;gap:10px;">
+            <div><strong style="color:#0f172a;font-size:13.5px;">${r[0]}</strong> <span style="font-size:11px;background:#eef2ff;color:#3730a3;padding:2px 6px;border-radius:6px;font-weight:700;">${r[2]}</span></div>
+            <div style="color:#0369a1;font-weight:700;font-size:13.5px;text-align:right;">${r[1]}</div>
+          </div>
+        `).join('') : '<p style="text-align:center;color:#64748b;">பொருந்தும் சொற்கள் இல்லை.</p>';
+      }
+
+      document.getElementById('cgGlossSearch').addEventListener('input', renderGloss);
+      document.getElementById('cgGlossSubj').addEventListener('change', renderGloss);
+
+      glossBtn.addEventListener('click', () => {
+        document.getElementById('cgGlossSubj').value = CH.subj === 'maths' ? 'Maths' : 'Physics';
+        glossBg.style.display = 'flex';
+        if (glossCache) { renderGloss(); return; }
+        fetch('../glossary_ta_en.json').then(r => r.json()).then(d => {
+          glossCache = d;
+          renderGloss();
+        }).catch(() => {
+          document.getElementById('cgGlossList').innerHTML = '<p style="color:#dc2626;">அகராதி ஏற்ற முடியவில்லை.</p>';
+        });
+      });
+    }
+
+    // Offline Bilingual UI enhancement on standard chapter buttons (non-destructive)
+    const UI_MAP = [
+      [/^Submit Quiz$/i, 'Submit Quiz (சமர்ப்பி)'],
+      [/^Submit Test$/i, 'Submit Test (தேர்வை முடி)'],
+      [/^Submit Exam$/i, 'Submit Exam (தேர்வை முடி)'],
+      [/^Reset Quiz$/i, 'Reset Quiz (மீண்டும்)'],
+      [/^Restart Quiz$/i, 'Restart Quiz (மீண்டும்)'],
+      [/^Start Test$/i, 'Start Test (தேர்வு தொடங்கு)'],
+      [/^Review Answers$/i, 'Review Answers (மீளாய்வு)'],
+      [/^Show Review$/i, 'Show Review (மீளாய்வு)'],
+      [/^Check Answers$/i, 'Check Answers (சரிபார்)']
+    ];
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.closest('#cgNcertTopBar, #cgNcertModalBg, #cgGlossBg')) return;
+      const t = (btn.textContent || '').trim();
+      for (const [rePat, rep] of UI_MAP) {
+        if (rePat.test(t)) {
+          btn.textContent = rep;
+          btn.classList.add('notranslate');
+          break;
+        }
+      }
+    });
+  })();
+
 })();
