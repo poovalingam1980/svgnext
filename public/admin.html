@@ -1,244 +1,594 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="robots" content="noindex, nofollow"/>
-  <title>நிர்வாகி கட்டுப்பாட்டுப் பலகை (Admin Dashboard) | cg.ceosvg.in</title>
-  <link rel="icon" href="./icon-192.png"/>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:'Noto Sans Tamil','Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#071328 0%,#0f172a 55%,#1e1b4b 100%);color:#f8fafc;min-height:100vh}
-    .wrap{max-width:1180px;margin:0 auto;padding:20px 14px 48px}
-    .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(250,204,21,0.45);border-radius:16px;padding:14px 20px;margin-bottom:18px}
-    .topbar h1{margin:0;font-size:1.15rem;color:#fef08a}
-    .topbar small{color:#94a3b8;font-size:0.78rem;display:block;margin-top:2px}
-    .btn{border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
-    .btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}
-    .btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
-    .btn-red{background:#fee2e2;color:#b91c1c;padding:5px 10px;font-size:0.75rem}
-    .btn-ghost{background:rgba(255,255,255,0.12);color:#f8fafc}
-    .login-card{max-width:420px;margin:64px auto;background:#ffffff;color:#0f172a;border-radius:18px;border:2px solid #facc15;padding:24px 22px;box-shadow:0 24px 60px rgba(0,0,0,0.5)}
-    .login-card h2{margin:0 0 6px;font-size:1.1rem;color:#1e3a8a}
-    .login-card p{margin:0 0 16px;font-size:0.82rem;color:#475569}
-    .input{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.9rem;margin-bottom:12px;font-family:inherit}
-    .err{color:#b91c1c;font-size:0.82rem;font-weight:700;margin-top:8px;min-height:18px}
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
-    .kpi{background:rgba(255,255,255,0.97);color:#0f172a;border-radius:14px;padding:14px 16px;border-left:5px solid #2563eb;box-shadow:0 8px 20px rgba(0,0,0,0.22)}
-    .kpi.g{border-left-color:#10b981}.kpi.y{border-left-color:#f59e0b}.kpi.p{border-left-color:#8b5cf6}
-    .kpi .lbl{font-size:0.78rem;color:#475569;font-weight:700}
-    .kpi .val{font-size:1.65rem;font-weight:900;color:#0f172a;margin-top:4px}
-    .panel{background:#ffffff;color:#0f172a;border-radius:16px;padding:16px;box-shadow:0 14px 36px rgba(0,0,0,0.3)}
-    .controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-    .tabs{display:flex;gap:6px;flex-wrap:wrap}
-    .tab{padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:800;font-size:0.82rem;cursor:pointer}
-    .tab.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
-    .search-box{padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.84rem;min-width:220px;font-family:inherit}
-    .tbl-wrap{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;font-size:0.82rem}
-    th,td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:middle}
-    th{background:#f1f5f9;color:#1e293b;font-weight:800;white-space:nowrap}
-    tr:hover td{background:#f8fafc}
-    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:#e0f2fe;color:#0369a1}
-    .badge.m{background:#dcfce7;color:#166534}.badge.d{background:#ede9fe;color:#5b21b6}
-    .export-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-    .hidden{display:none !important}
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>நிர்வாகி பலகை (Admin Dashboard) | CG SVG — சிவகங்கை மாவட்டம்</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #1e3a8a; --accent: #4f46e5; --green: #059669; --amber: #d97706; --red: #dc2626; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Noto Sans Tamil', 'Inter', system-ui, sans-serif; line-height: 1.5; }
+  .topbar {
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 60%, #4f46e5 100%);
+    color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.22);
+  }
+  .topbar h1 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  .btn-light { background: #fff; color: #0f172a; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-soft { background: #e2e8f0; color: #0f172a; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+  #loginBox {
+    max-width: 440px; margin: 60px auto; background: #fff; border-radius: 18px; padding: 28px;
+    border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(15,23,42,0.1); border-top: 5px solid var(--primary);
+  }
+  .inp { width: 100%; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-family: inherit; }
+  .inp:focus { outline: none; border-color: var(--accent); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: #fff; border-radius: 14px; padding: 16px; border: 1px solid var(--border); border-top: 4px solid var(--accent); box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+  .kpi-val { font-size: 1.65rem; font-weight: 800; color: var(--primary); }
+  .kpi-lbl { font-size: 0.8rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { background: #fff; color: #334155; border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(30,58,138,0.25); }
+  .panel { display: none; background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
+  .panel.active { display: block; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+  .filter-group .inp { width: auto; min-width: 170px; padding: 8px 11px; font-size: 13px; }
+  .tbl-wrap { overflow-x: auto; max-height: 600px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f8fafc; color: #1e293b; font-weight: 800; position: sticky; top: 0; z-index: 2; }
+  tr:hover td { background: #f8fafc; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+  .b-green { background: #dcfce7; color: #166534; }
+  .b-amber { background: #fef3c7; color: #92400e; }
+  .b-red { background: #fee2e2; color: #991b1b; }
+  .b-blue { background: #dbeafe; color: #1e40af; }
+  .upload-card { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .add-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 12px 0 16px; background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
+  .msg { font-size: 13px; font-weight: 700; margin-top: 8px; }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="loginView" class="login-card">
-      <h2>🔐 நிர்வாகி உள்நுழைவு (Admin Login)</h2>
-      <p>முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • <b>cg.ceosvg.in</b> (Cloudflare D1)</p>
-      <form id="adminLoginForm">
-        <input type="password" id="adminKeyInput" class="input" placeholder="நிர்வாகி கடவுச்சொல் (ADMIN_KEY)" required autocomplete="current-password"/>
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginBtn">உள்நுழைக (Sign In)</button>
-        <div id="loginErr" class="err"></div>
-      </form>
-      <div style="margin-top:14px;text-align:center;">
-        <a href="./index.html" style="font-size:0.80rem;color:#2563eb;font-weight:700;text-decoration:none;">← உயர்கல்வி வழிகாட்டி முகப்புக்குத் திரும்புக</a>
-      </div>
-    </div>
+<div class="topbar">
+  <h1>🛡️ நிர்வாகி கட்டுப்பாட்டுப் பலகை — CG SVG (சிவகங்கை மாவட்டம்)</h1>
+  <div class="top-actions">
+    <a class="btn btn-light" href="index.html">🏠 இணையதளம்</a>
+    <button type="button" class="btn btn-soft" id="refreshBtn" style="display:none;" onclick="loadDashboard()">🔄 புதுப்பி</button>
+    <button type="button" class="btn btn-red" id="logoutBtn" style="display:none;" onclick="adminLogout()">🚪 வெளியேறு</button>
+  </div>
+</div>
 
-    <div id="dashView" class="hidden">
-      <div class="topbar">
-        <div>
-          <h1>🏛️ நிர்வாகி கட்டுப்பாட்டுப் பலகை — cg.ceosvg.in</h1>
-          <small>Cloudflare D1 நேரலைத் தரவு (`cg_ceosvg_db`) • மாணவர் உள்நுழைவு & ⭐ விருப்பப் படிப்புகள்</small>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost" id="refreshBtn">🔄 புதுப்பி</button>
-          <a href="./index.html" class="btn btn-ghost" style="text-decoration:none;">🏠 தளம்</a>
-          <button type="button" class="btn btn-red" id="logoutBtn" style="padding:8px 14px;font-size:0.82rem;">🚪 வெளியேறு</button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">👨‍🎓 பதிவு செய்த மாணவர்கள்</div><div class="val" id="kpiStudents">0</div></div>
-        <div class="kpi y"><div class="lbl">⭐ மொத்த சேமிப்புகள்</div><div class="val" id="kpiBookmarks">0</div></div>
-        <div class="kpi g"><div class="lbl">🔑 மொத்த உள்நுழைவுகள்</div><div class="val" id="kpiLogins">0</div></div>
-        <div class="kpi p"><div class="lbl">📅 இன்று உள்நுழைந்தவர்கள்</div><div class="val" id="kpiToday">0</div></div>
-      </div>
-
-      <div class="export-row">
-        <button type="button" class="btn btn-green" data-export="students">📥 மாணவர் பட்டியல் (Excel CSV)</button>
-        <button type="button" class="btn btn-green" data-export="bookmarks">📥 சேமித்த படிப்புகள் (Excel CSV)</button>
-        <button type="button" class="btn btn-green" data-export="logs">📥 உள்நுழைவு வரலாறு (Excel CSV)</button>
-      </div>
-
-      <div class="panel">
-        <div class="controls">
-          <div class="tabs">
-            <button type="button" class="tab active" data-tab="students">👨‍🎓 மாணவர்கள்</button>
-            <button type="button" class="tab" data-tab="bookmarks">⭐ சேமித்த படிப்புகள்</button>
-            <button type="button" class="tab" data-tab="logs">🕒 உள்நுழைவு வரலாறு</button>
-          </div>
-          <input type="search" id="searchInput" class="search-box" placeholder="🔍 பெயர் / எண் / படிப்பு தேடு..."/>
-        </div>
-        <div class="tbl-wrap" id="tableContainer"></div>
-      </div>
-    </div>
+<div class="wrap">
+  <div id="loginBox">
+    <h2 style="margin:0 0 6px;color:#1e3a8a;font-size:1.25rem;">🔐 நிர்வாகி உள்நுழைவு (CEO Office)</h2>
+    <p style="margin:0 0 16px;font-size:0.86rem;color:#475569;">சிவகங்கை மாவட்டப் பள்ளிகள் பட்டியல், பள்ளி வாரியான மாணவர் பதிவு மற்றும் NCERT MCQ மதிப்பெண் அறிக்கைகளைப் பார்வையிட ADMIN_KEY உள்ளிடவும்.</p>
+    <form id="adminLoginForm">
+      <input type="password" id="adminKeyInput" class="inp" placeholder="ADMIN_KEY கடவுச்சொல் உள்ளிடவும்" required style="margin-bottom:12px;"/>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;">🔓 உள்நுழைக (Sign In)</button>
+      <div id="loginMsg" class="msg" style="color:#dc2626;"></div>
+    </form>
   </div>
 
-  <script>
-    (function() {
-      var SS_KEY = "ceosvg_admin_key_sess";
-      var state = { key: "", tab: "students", data: null };
+  <div id="dashboard" style="display:none;">
+    <div class="kpi-grid">
+      <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">👨‍🎓 பதிவு செய்த மாணவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kSchools">0</div><div class="kpi-lbl">🏫 பதிவான பள்ளிகள் (செயலில்)</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kMcqAtt">0</div><div class="kpi-lbl">📝 MCQ தேர்வு முயற்சிகள்</div></div>
+      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val" id="kAvgPct">0%</div><div class="kpi-lbl">🏆 மாவட்ட சராசரி மதிப்பெண்</div></div>
+      <div class="kpi" style="border-top-color:#7c3aed;"><div class="kpi-val" id="kToday">0</div><div class="kpi-lbl">⚡ இன்று செயலில் உள்ளவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#0f172a;"><div class="kpi-val" id="kBm">0</div><div class="kpi-lbl">⭐ மொத்த Bookmarks</div></div>
+    </div>
 
-      function esc(s) {
-        return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-      }
+    <div class="tabs">
+      <button type="button" class="tab active" onclick="openTab('schoolStats', this)">📊 பள்ளி வாரியான அறிக்கை</button>
+      <button type="button" class="tab" onclick="openTab('mcqScores', this)">📝 மாணவர் MCQ மதிப்பெண்கள்</button>
+      <button type="button" class="tab" onclick="openTab('schoolsMaster', this)">🏫 பள்ளிகள் பட்டியல் பதிவேற்றம்</button>
+      <button type="button" class="tab" onclick="openTab('students', this)">👨‍🎓 மாணவர்கள்</button>
+      <button type="button" class="tab" onclick="openTab('logs', this)">🔐 Logs &amp; Bookmarks</button>
+    </div>
 
-      function fetchDashboard(key) {
-        var errEl = document.getElementById("loginErr");
-        var btn = document.getElementById("loginBtn");
-        if (btn) btn.disabled = true;
-        if (errEl) errEl.textContent = "";
+    <!-- TAB 1: SCHOOL-WISE ANALYTICS -->
+    <section id="tab_schoolStats" class="panel active">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <select id="ssBlock" class="inp" onchange="renderSchoolStats()"><option value="">அனைத்து ஒன்றியங்கள் (All Blocks)</option></select>
+          <input type="search" id="ssSearch" class="inp" placeholder="🔍 பள்ளி பெயர் / UDISE தேடு..." oninput="renderSchoolStats()"/>
+          <label style="font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="ssActiveOnly" onchange="renderSchoolStats()"/> பதிவு உள்ள பள்ளிகள் மட்டும்
+          </label>
+        </div>
+        <button type="button" class="btn btn-green" onclick="downloadCsv('school_stats')">📥 பள்ளி அறிக்கை CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ஒன்றியம் (Block)</th>
+              <th>UDISE &amp; பள்ளி</th>
+              <th>நிலை</th>
+              <th>பதிவு மாணவர்கள்</th>
+              <th>MCQ எழுதியோர்</th>
+              <th>முயற்சிகள்</th>
+              <th>சராசரி %</th>
+              <th>சிறந்தது %</th>
+              <th>விவரம்</th>
+            </tr>
+          </thead>
+          <tbody id="ssBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-        return fetch("/api/admin-data", { headers: { "x-admin-key": key } })
-          .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
-          .then(function(res) {
-            if (btn) btn.disabled = false;
-            if (!res.ok || !res.data || !res.data.ok) {
-              sessionStorage.removeItem(SS_KEY);
-              if (errEl) errEl.textContent = (res.data && res.data.error) || "அணுகல் மறுக்கப்பட்டது.";
-              return false;
-            }
-            state.key = key;
-            state.data = res.data;
-            sessionStorage.setItem(SS_KEY, key);
-            document.getElementById("loginView").classList.add("hidden");
-            document.getElementById("dashView").classList.remove("hidden");
-            renderKPIs();
-            renderTable();
-            return true;
-          })
-          .catch(function() {
-            if (btn) btn.disabled = false;
-            if (errEl) errEl.textContent = "சேவையகத்துடன் இணைக்க முடியவில்லை.";
-            return false;
-          });
-      }
+    <!-- TAB 2: STUDENT MCQ SCORES -->
+    <section id="tab_mcqScores" class="panel">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <select id="mqBlock" class="inp" onchange="renderMcqScores()"><option value="">அனைத்து ஒன்றியங்கள்</option></select>
+          <select id="mqClass" class="inp" onchange="renderMcqScores()">
+            <option value="">அனைத்து வகுப்புகள்</option>
+            <option value="11">11-ஆம் வகுப்பு</option>
+            <option value="12">12-ஆம் வகுப்பு</option>
+          </select>
+          <select id="mqSubj" class="inp" onchange="renderMcqScores()">
+            <option value="">அனைத்து பாடங்கள்</option>
+            <option value="Maths">கணிதம் (Maths)</option>
+            <option value="Physics">இயற்பியல் (Physics)</option>
+          </select>
+          <input type="search" id="mqSearch" class="inp" placeholder="🔍 மாணவர் / பள்ளி / பாடம் தேடு..." oninput="renderMcqScores()"/>
+        </div>
+        <button type="button" class="btn btn-green" onclick="downloadCsv('mcq_scores')">📥 MCQ மதிப்பெண்கள் CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>மாணவர் &amp; அலைபேசி</th>
+              <th>ஒன்றியம் &amp; பள்ளி</th>
+              <th>வகுப்பு &amp; பாடம்</th>
+              <th>அத்தியாயம்</th>
+              <th>மதிப்பெண்</th>
+              <th>சதவீதம்</th>
+              <th>நேரம் (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="mqBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-      function renderKPIs() {
-        var st = (state.data && state.data.stats) || {};
-        document.getElementById("kpiStudents").textContent = st.total_students || 0;
-        document.getElementById("kpiBookmarks").textContent = st.total_bookmarks || 0;
-        document.getElementById("kpiLogins").textContent = st.total_logins || 0;
-        document.getElementById("kpiToday").textContent = st.active_today || 0;
-      }
+    <!-- TAB 3: SCHOOLS MASTER UPLOAD -->
+    <section id="tab_schoolsMaster" class="panel">
+      <div class="upload-card">
+        <h3 style="margin:0 0 6px;color:#1e3a8a;">📤 சிவகங்கை மாவட்டப் பள்ளிகள் பட்டியல் பதிவேற்றம் (CSV Bulk Upload)</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:#475569;">உங்கள் <strong>Sivagangai_Schools_Master_portal_ceosvg_in.csv</strong> கோப்பை நேரடியாகத் தேர்ந்தெடுத்துப் பதிவேற்றலாம் — அல்லது கீழே உள்ள 1-Click பொத்தான் மூலம் ஏற்கனவே இணைக்கப்பட்டுள்ள <strong>309 சிவகங்கை மாவட்டப் பள்ளிகளை</strong> உடனே D1 தரவுத்தளத்தில் சேர்க்கலாம்.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" class="inp" style="max-width:340px;background:#fff;"/>
+          <button type="button" class="btn btn-primary" onclick="uploadSelectedCsv()">⬆️ CSV பதிவேற்று (Upload to D1)</button>
+          <button type="button" class="btn btn-green" onclick="loadDefault309Schools()">⚡ 309 சிவகங்கை பள்ளிகளை D1-இல் ஏற்று</button>
+          <button type="button" class="btn btn-soft" onclick="downloadSampleSchoolCsv()">📄 மாதிரி CSV</button>
+          <button type="button" class="btn btn-soft" onclick="downloadCsv('schools')">📥 தற்போதைய D1 பட்டியல்</button>
+        </div>
+        <div id="uploadMsg" class="msg" style="color:#065f46;"></div>
+      </div>
 
-      function renderTable() {
-        var box = document.getElementById("tableContainer");
-        var q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-        var rows = (state.data && state.data[state.tab]) || [];
-        if (q) {
-          rows = rows.filter(function(r) { return JSON.stringify(r).toLowerCase().indexOf(q) !== -1; });
-        }
-        if (!rows.length) {
-          box.innerHTML = '<p style="text-align:center;color:#64748b;padding:24px;">தரவு எதுவும் இல்லை.</p>';
-          return;
-        }
-        if (state.tab === "students") {
-          box.innerHTML = '<table><thead><tr><th>#</th><th>பெயர்</th><th>அலைபேசி</th><th>+2 குரூப்</th><th>உள்நுழைவுகள்</th><th>கடைசி உள்நுழைவு (UTC)</th><th>செயல்</th></tr></thead><tbody>' +
-            rows.map(function(r, i) {
-              return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.mobile)+'</td><td>'+esc(r.class_group || "-")+'</td><td><span class="badge">'+esc(r.login_count)+'</span></td><td>'+esc(r.last_login_at)+'</td><td><button type="button" class="btn btn-red" data-del-sid="'+esc(r.id)+'">நீக்கு</button></td></tr>';
-            }).join("") + '</tbody></table>';
-          box.querySelectorAll("[data-del-sid]").forEach(function(b) {
-            b.onclick = function() {
-              var sid = b.getAttribute("data-del-sid");
-              if (!confirm("இந்த மாணவர் பதிவையும் அவரது Bookmarks-களையும் நீக்கவா?")) return;
-              fetch("/api/admin-data?student_id=" + encodeURIComponent(sid), {
-                method: "DELETE",
-                headers: { "x-admin-key": state.key }
-              }).then(function() { fetchDashboard(state.key); });
-            };
-          });
-        } else if (state.tab === "bookmarks") {
-          box.innerHTML = '<table><thead><tr><th>#</th><th>மாணவர்</th><th>அலைபேசி</th><th>சேமித்த படிப்பு / பக்கம்</th><th>பிரிவு</th><th>சேமித்த நேரம்</th></tr></thead><tbody>' +
-            rows.map(function(r, i) {
-              return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.mobile)+'</td><td><a href="./'+esc(r.page_url)+'" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;">'+esc(r.course_title)+'</a></td><td><span class="badge">'+esc(r.category || "-")+'</span></td><td>'+esc(r.saved_at)+'</td></tr>';
-            }).join("") + '</tbody></table>';
-        } else {
-          box.innerHTML = '<table><thead><tr><th>#</th><th>மாணவர்</th><th>அலைபேசி</th><th>கருவி</th><th>நடவடிக்கை</th><th>நேரம் (UTC)</th></tr></thead><tbody>' +
-            rows.map(function(r, i) {
-              var cls = r.device_type === "mobile" ? "m" : "d";
-              return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.mobile)+'</td><td><span class="badge '+cls+'">'+esc(r.device_type)+'</span></td><td>'+esc(r.action)+'</td><td>'+esc(r.logged_at)+'</td></tr>';
-            }).join("") + '</tbody></table>';
-        }
-      }
+      <details style="margin-bottom:14px;">
+        <summary style="cursor:pointer;font-weight:800;color:#1e3a8a;font-size:13.5px;">➕ தனிப் பள்ளி சேர் (Add Single School)</summary>
+        <form id="singleSchoolForm" class="add-form">
+          <input class="inp" id="addUdise" placeholder="UDISE குறியீடு *" required/>
+          <input class="inp" id="addBlock" placeholder="ஒன்றியம் (Block) *" required/>
+          <input class="inp" id="addNameEn" placeholder="School Name (English) *" required/>
+          <input class="inp" id="addNameTa" placeholder="பள்ளியின் பெயர் (தமிழ்)"/>
+          <select class="inp" id="addLevel"><option value="HSS">HSS</option><option value="HS">HS</option><option value="MS">MS</option></select>
+          <button type="submit" class="btn btn-primary">💾 சேமி</button>
+        </form>
+      </details>
 
-      document.getElementById("adminLoginForm").onsubmit = function(e) {
-        e.preventDefault();
-        var k = (document.getElementById("adminKeyInput").value || "").trim();
-        if (k) fetchDashboard(k);
-      };
+      <div class="filter-bar">
+        <div class="filter-group">
+          <select id="smBlock" class="inp" onchange="renderSchoolsMaster()"><option value="">அனைத்து ஒன்றியங்கள்</option></select>
+          <input type="search" id="smSearch" class="inp" placeholder="🔍 UDISE / பள்ளி தேடு..." oninput="renderSchoolsMaster()"/>
+        </div>
+        <span id="smCount" style="font-size:13px;font-weight:700;color:#475569;"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>UDISE</th><th>ஒன்றியம் (Block)</th><th>பள்ளியின் பெயர் (English &amp; தமிழ்)</th><th>வகை / நிலை</th><th>நீக்கு</th></tr>
+          </thead>
+          <tbody id="smBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-      document.getElementById("logoutBtn").onclick = function() {
-        sessionStorage.removeItem(SS_KEY);
-        state.key = "";
-        state.data = null;
-        document.getElementById("adminKeyInput").value = "";
-        document.getElementById("dashView").classList.add("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
-      };
+    <!-- TAB 4: STUDENTS -->
+    <section id="tab_students" class="panel">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <select id="stBlock" class="inp" onchange="renderStudents()"><option value="">அனைத்து ஒன்றியங்கள்</option></select>
+          <input type="search" id="stSearch" class="inp" placeholder="🔍 பெயர் / அலைபேசி / பள்ளி தேடு..." oninput="renderStudents()"/>
+        </div>
+        <button type="button" class="btn btn-green" onclick="downloadCsv('students')">📥 மாணவர்கள் CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>பெயர் &amp; அலைபேசி</th><th>ஒன்றியம் &amp; பள்ளி</th><th>வகுப்பு/பிரிவு</th><th>MCQ முயற்சி</th><th>சராசரி %</th><th>உள்நுழைவு</th><th>கடைசி வருகை</th><th>செயல்</th></tr>
+          </thead>
+          <tbody id="stBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-      document.getElementById("refreshBtn").onclick = function() {
-        if (state.key) fetchDashboard(state.key);
-      };
+    <!-- TAB 5: LOGS & BOOKMARKS -->
+    <section id="tab_logs" class="panel">
+      <div class="filter-bar">
+        <h3 style="margin:0;font-size:1rem;">⭐ சமீபத்திய Bookmarks &amp; உள்நுழைவுப் பதிவுகள்</h3>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-green" onclick="downloadCsv('bookmarks')">📥 Bookmarks CSV</button>
+          <button type="button" class="btn btn-soft" onclick="downloadCsv('logs')">📥 Logs CSV</button>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="margin-bottom:16px;max-height:300px;">
+        <table>
+          <thead><tr><th>மாணவர்</th><th>பாடப்பிரிவு / பக்கம்</th><th>பகுப்பு</th><th>தேதி</th></tr></thead>
+          <tbody id="bmBody"></tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap" style="max-height:300px;">
+        <table>
+          <thead><tr><th>மாணவர்</th><th>சாதனம்</th><th>செயல்</th><th>நேரம்</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
 
-      document.getElementById("searchInput").oninput = renderTable;
+<script>
+const KEY_STORAGE = 'ceosvg_admin_key_v1';
+let DATA = { stats: {}, students: [], schools: [], school_stats: [], mcq_scores: [], bookmarks: [], logs: [] };
 
-      document.querySelectorAll(".tab").forEach(function(t) {
-        t.onclick = function() {
-          document.querySelectorAll(".tab").forEach(function(x) { x.classList.remove("active"); });
-          t.classList.add("active");
-          state.tab = t.getAttribute("data-tab");
-          renderTable();
-        };
-      });
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
-      document.querySelectorAll("[data-export]").forEach(function(b) {
-        b.onclick = function() {
-          var type = b.getAttribute("data-export");
-          fetch("/api/admin-export?type=" + encodeURIComponent(type), {
-            headers: { "x-admin-key": state.key }
-          })
-          .then(function(r) { return r.blob(); })
-          .then(function(blob) {
-            var a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = "cg_ceosvg_" + type + ".csv";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-          });
-        };
-      });
+function getKey() { return sessionStorage.getItem(KEY_STORAGE) || ''; }
 
-      var saved = sessionStorage.getItem(SS_KEY);
-      if (saved) fetchDashboard(saved);
-    })();
-  </script>
+function openTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab_' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function adminLogout() {
+  sessionStorage.removeItem(KEY_STORAGE);
+  location.reload();
+}
+
+document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const k = document.getElementById('adminKeyInput').value.trim();
+  sessionStorage.setItem(KEY_STORAGE, k);
+  await loadDashboard();
+});
+
+async function loadDashboard() {
+  const k = getKey();
+  if (!k) return;
+  const msg = document.getElementById('loginMsg');
+  msg.textContent = 'சரிபார்க்கப்படுகிறது...';
+  try {
+    const res = await fetch('/api/admin-data', { headers: { 'x-admin-key': k } });
+    const d = await res.json();
+    if (!res.ok || !d.ok) {
+      msg.textContent = d.error || 'உள்நுழைவு தோல்வி.';
+      sessionStorage.removeItem(KEY_STORAGE);
+      return;
+    }
+    DATA = d;
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('refreshBtn').style.display = 'inline-flex';
+    document.getElementById('logoutBtn').style.display = 'inline-flex';
+
+    document.getElementById('kStudents').textContent = d.stats.total_students || 0;
+    document.getElementById('kSchools').textContent = (d.stats.total_schools || 0) + ' (' + (d.stats.active_schools || 0) + ')';
+    document.getElementById('kMcqAtt').textContent = d.stats.total_mcq_attempts || 0;
+    document.getElementById('kAvgPct').textContent = (d.stats.avg_mcq_pct || 0) + '%';
+    document.getElementById('kToday').textContent = d.stats.active_today || 0;
+    document.getElementById('kBm').textContent = d.stats.total_bookmarks || 0;
+
+    populateBlockDropdowns();
+    renderSchoolStats();
+    renderMcqScores();
+    renderSchoolsMaster();
+    renderStudents();
+    renderLogsAndBm();
+  } catch (err) {
+    msg.textContent = 'இணைப்புப் பிழை: ' + err.message;
+  }
+}
+
+function populateBlockDropdowns() {
+  const set = new Set();
+  (DATA.schools || []).forEach(s => { if (s.block_name) set.add(s.block_name); });
+  (DATA.school_stats || []).forEach(s => { if (s.block_name) set.add(s.block_name); });
+  const blocks = Array.from(set).sort();
+  ['ssBlock', 'mqBlock', 'smBlock', 'stBlock'].forEach(id => {
+    const el = document.getElementById(id);
+    const cur = el.value;
+    el.innerHTML = '<option value="">அனைத்து ஒன்றியங்கள் (' + blocks.length + ')</option>' +
+      blocks.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('');
+    el.value = cur;
+  });
+}
+
+function pctBadge(p) {
+  const cls = p >= 80 ? 'b-green' : (p >= 60 ? 'b-amber' : 'b-red');
+  return '<span class="badge ' + cls + '">' + p + '%</span>';
+}
+
+function renderSchoolStats() {
+  const blk = document.getElementById('ssBlock').value;
+  const q = (document.getElementById('ssSearch').value || '').trim().toLowerCase();
+  const activeOnly = document.getElementById('ssActiveOnly').checked;
+  const list = (DATA.school_stats || []).filter(s => {
+    if (blk && s.block_name !== blk) return false;
+    if (activeOnly && s.registered_students === 0) return false;
+    if (q) {
+      const hay = (s.school_name_en + ' ' + s.school_name_ta + ' ' + s.udise + ' ' + s.block_name).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('ssBody').innerHTML = list.length ? list.map(s => `
+    <tr>
+      <td>${esc(s.block_name)}</td>
+      <td><strong>${esc(s.school_name_ta || s.school_name_en)}</strong><br><span style="font-size:11.5px;color:#64748b;">${esc(s.school_name_en)} ${s.udise ? '• ' + esc(s.udise) : ''}</span></td>
+      <td><span class="badge b-blue">${esc(s.level || '-')}</span></td>
+      <td><strong>${s.registered_students}</strong></td>
+      <td>${s.mcq_students}</td>
+      <td>${s.total_attempts}</td>
+      <td>${s.total_attempts ? pctBadge(s.avg_pct) : '-'}</td>
+      <td>${s.total_attempts ? pctBadge(s.best_pct) : '-'}</td>
+      <td><button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:12px;" onclick="viewSchoolScores('${esc(s.school_name_en)}')">🔍 பார்</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">தரவு எதுவும் இல்லை. முதலில் பள்ளிகள் பட்டியலைப் பதிவேற்றவும்.</td></tr>';
+}
+
+function viewSchoolScores(schoolName) {
+  document.getElementById('mqSearch').value = schoolName;
+  openTab('mcqScores', document.querySelectorAll('.tab')[1]);
+  renderMcqScores();
+}
+
+function renderMcqScores() {
+  const blk = document.getElementById('mqBlock').value;
+  const cls = document.getElementById('mqClass').value;
+  const subj = document.getElementById('mqSubj').value;
+  const q = (document.getElementById('mqSearch').value || '').trim().toLowerCase();
+  const list = (DATA.mcq_scores || []).filter(m => {
+    if (blk && m.block_name !== blk) return false;
+    if (cls && String(m.class_name) !== cls) return false;
+    if (subj && m.subject !== subj) return false;
+    if (q) {
+      const hay = (m.student_name + ' ' + m.mobile + ' ' + m.school_name + ' ' + m.chapter_title + ' ' + m.block_name).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('mqBody').innerHTML = list.length ? list.map(m => `
+    <tr>
+      <td><strong>${esc(m.student_name)}</strong><br><span style="font-size:11.5px;color:#64748b;">${esc(m.mobile)}</span></td>
+      <td>${esc(m.school_name || '-')}<br><span style="font-size:11.5px;color:#64748b;">${esc(m.block_name || '')}</span></td>
+      <td>Class ${esc(m.class_name)} • ${esc(m.subject)}</td>
+      <td>${esc(m.chapter_title)}</td>
+      <td><strong>${m.score} / ${m.total}</strong></td>
+      <td>${pctBadge(m.pct)}</td>
+      <td style="font-size:11.5px;color:#64748b;">${esc(m.submitted_at)}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">MCQ மதிப்பெண் பதிவுகள் இன்னும் இல்லை.</td></tr>';
+}
+
+function renderSchoolsMaster() {
+  const blk = document.getElementById('smBlock').value;
+  const q = (document.getElementById('smSearch').value || '').trim().toLowerCase();
+  const list = (DATA.schools || []).filter(s => {
+    if (blk && s.block_name !== blk) return false;
+    if (q) {
+      const hay = (s.udise + ' ' + s.school_name_en + ' ' + s.school_name_ta + ' ' + s.block_name).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('smCount').textContent = 'மொத்தம்: ' + list.length + ' பள்ளிகள்';
+  document.getElementById('smBody').innerHTML = list.length ? list.map(s => `
+    <tr>
+      <td><code>${esc(s.udise)}</code></td>
+      <td>${esc(s.block_name)}</td>
+      <td><strong>${esc(s.school_name_ta || '')}</strong><br><span style="font-size:12px;color:#475569;">${esc(s.school_name_en)}</span></td>
+      <td>${esc(s.management || '-')} / <strong>${esc(s.level || '-')}</strong></td>
+      <td><button type="button" class="btn btn-red" style="padding:4px 9px;font-size:11.5px;" onclick="deleteSchool('${esc(s.udise)}')">🗑️</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">D1-இல் பள்ளிகள் இன்னும் பதிவேற்றப்படவில்லை. மேலே உள்ள "⚡ 309 சிவகங்கை பள்ளிகளை D1-இல் ஏற்று" பொத்தானை அழுத்தவும்.</td></tr>';
+}
+
+function renderStudents() {
+  const blk = document.getElementById('stBlock').value;
+  const q = (document.getElementById('stSearch').value || '').trim().toLowerCase();
+  const list = (DATA.students || []).filter(s => {
+    if (blk && s.block_name !== blk) return false;
+    if (q) {
+      const hay = (s.name + ' ' + s.mobile + ' ' + (s.school_name || '') + ' ' + (s.block_name || '') + ' ' + (s.class_group || '')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('stBody').innerHTML = list.length ? list.map(s => `
+    <tr>
+      <td><strong>${esc(s.name)}</strong><br><span style="font-size:11.5px;color:#64748b;">${esc(s.mobile)}</span></td>
+      <td>${esc(s.school_name || '-')}<br><span style="font-size:11.5px;color:#64748b;">${esc(s.block_name || '')}</span></td>
+      <td>${esc(s.class_group || '-')}</td>
+      <td>${s.mcq_attempts || 0}</td>
+      <td>${s.mcq_attempts ? pctBadge(s.avg_mcq_pct) : '-'}</td>
+      <td>${s.login_count || 1}</td>
+      <td style="font-size:11.5px;color:#64748b;">${esc(s.last_login_at)}</td>
+      <td><button type="button" class="btn btn-red" style="padding:4px 9px;font-size:11.5px;" onclick="deleteStudent(${s.id}, '${esc(s.name)}')">🗑️</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">மாணவர் பதிவுகள் இல்லை.</td></tr>';
+}
+
+function renderLogsAndBm() {
+  document.getElementById('bmBody').innerHTML = (DATA.bookmarks || []).map(b => `
+    <tr><td>${esc(b.name)} (${esc(b.mobile)})</td><td>${esc(b.course_title)}</td><td>${esc(b.category)}</td><td style="font-size:11.5px;">${esc(b.saved_at)}</td></tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b;">Bookmarks இல்லை</td></tr>';
+
+  document.getElementById('logBody').innerHTML = (DATA.logs || []).map(l => `
+    <tr><td>${esc(l.name)} (${esc(l.mobile)})</td><td>${esc(l.device_type)}</td><td>${esc(l.action)}</td><td style="font-size:11.5px;">${esc(l.logged_at)}</td></tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b;">Logs இல்லை</td></tr>';
+}
+
+// RFC-4180 CSV parser supporting quoted fields & UTF-8 BOM
+function parseCsvText(text) {
+  const rows = [];
+  let row = [], cur = '', inQ = false;
+  text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"' && text[i+1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cur.trim()); cur = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i+1] === '\n') i++;
+        row.push(cur.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+        row = []; cur = '';
+      } else cur += ch;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur.trim()); if (row.some(c => c !== '')) rows.push(row); }
+  if (rows.length < 2) return [];
+  const hdr = rows[0].map(h => h.trim());
+  return rows.slice(1).map(cols => {
+    const o = {};
+    hdr.forEach((h, idx) => { o[h] = cols[idx] || ''; });
+    return {
+      udise: o['UDISE'] || o['udise'] || '',
+      uno: o['U.NO'] || o['uno'] || '',
+      dge_no: o['DGE NO'] || o['dge_no'] || '',
+      block_name: o['Block'] || o['block_name'] || o['block'] || '',
+      assembly: o['Assembly'] || o['assembly'] || '',
+      school_name_en: o['School Name (English)'] || o['school_name_en'] || o['school_name'] || '',
+      school_name_ta: o['பள்ளியின் பெயர் (தமிழ்)'] || o['school_name_ta'] || '',
+      management: o['MANAGEMENT_1'] || o['management'] || '',
+      level: o['Level'] || o['level'] || ''
+    };
+  }).filter(r => r.udise && (r.school_name_en || r.school_name_ta));
+}
+
+async function sendSchoolsToD1(schoolsList) {
+  const msg = document.getElementById('uploadMsg');
+  msg.style.color = '#1e3a8a';
+  msg.textContent = '⏳ ' + schoolsList.length + ' பள்ளிகள் Cloudflare D1-இல் பதிவேற்றப்படுகின்றன...';
+  const res = await fetch('/api/admin/schools-upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+    body: JSON.stringify({ schools: schoolsList })
+  });
+  const d = await res.json();
+  if (!res.ok || !d.ok) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '❌ பிழை: ' + (d.error || 'Upload failed');
+    return;
+  }
+  msg.style.color = '#059669';
+  msg.textContent = '✅ ' + d.upserted + ' பள்ளிகள் வெற்றிகரமாக Cloudflare D1-இல் பதிவேற்றப்பட்டன!';
+  await loadDashboard();
+}
+
+async function uploadSelectedCsv() {
+  const f = document.getElementById('csvFileInput').files[0];
+  if (!f) { alert('முதலில் CSV கோப்பைத் தேர்ந்தெடுக்கவும்.'); return; }
+  const txt = await f.text();
+  const parsed = parseCsvText(txt);
+  if (!parsed.length) { alert('சரியான UDISE மற்றும் பள்ளிப் பெயர் உள்ள வரிகள் CSV-இல் இல்லை.'); return; }
+  await sendSchoolsToD1(parsed);
+}
+
+async function loadDefault309Schools() {
+  const r = await fetch('/sivagangai_schools.json');
+  const list = await r.json();
+  if (!Array.isArray(list) || !list.length) { alert('பள்ளிகள் பட்டியல் கிடைக்கவில்லை.'); return; }
+  await sendSchoolsToD1(list);
+}
+
+document.getElementById('singleSchoolForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await sendSchoolsToD1([{
+    udise: document.getElementById('addUdise').value.trim(),
+    block_name: document.getElementById('addBlock').value.trim(),
+    school_name_en: document.getElementById('addNameEn').value.trim(),
+    school_name_ta: document.getElementById('addNameTa').value.trim(),
+    level: document.getElementById('addLevel').value
+  }]);
+  e.target.reset();
+});
+
+async function deleteSchool(udise) {
+  if (!confirm('UDISE ' + udise + ' பள்ளியை நீக்க விரும்புகிறீர்களா?')) return;
+  await fetch('/api/admin/school?udise=' + encodeURIComponent(udise), { method: 'DELETE', headers: { 'x-admin-key': getKey() } });
+  await loadDashboard();
+}
+
+async function deleteStudent(id, name) {
+  if (!confirm(name + ' என்ற மாணவர் பதிவை நீக்க விரும்புகிறீர்களா?')) return;
+  await fetch('/api/admin-data?student_id=' + id, { method: 'DELETE', headers: { 'x-admin-key': getKey() } });
+  await loadDashboard();
+}
+
+async function downloadCsv(type) {
+  const res = await fetch('/api/admin-export?type=' + encodeURIComponent(type), { headers: { 'x-admin-key': getKey() } });
+  if (!res.ok) { alert('CSV பதிவிறக்கம் தோல்வி.'); return; }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cg_ceosvg_' + type + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadSampleSchoolCsv() {
+  const sample = "\uFEFFUDISE,Block,School Name (English),பள்ளியின் பெயர் (தமிழ்),MANAGEMENT_1,Level\r\n33231200101,12 Sivagangai,\"GOVT. HSS, SIVAGANGAI\",அரசு மேல்நிலைப்பள்ளி சிவகங்கை,1G,HSS\r\n";
+  const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Sivagangai_Schools_Sample.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+if (getKey()) loadDashboard();
+</script>
 </body>
 </html>

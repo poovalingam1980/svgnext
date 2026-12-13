@@ -57,7 +57,27 @@
     all[CH.id] = prev;
     saveAll(all);
     updateTopBar(prev);
-    showToast(score, total, pct, prev.bestPct);
+    let syncedCloud = false;
+    try {
+      const sess = JSON.parse(localStorage.getItem('ceosvg_student_session_v1') || 'null');
+      if (sess && sess.token) {
+        syncedCloud = true;
+        fetch('/api/mcq-score', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+          body: JSON.stringify({
+            chapter_id: CH.id,
+            class_name: CH.cls,
+            subject: CH.subj === 'maths' ? 'Maths' : 'Physics',
+            chapter_title: 'Ch ' + CH.ch + ': ' + CH.en,
+            score: score,
+            total: total,
+            mode: prev.lastMode
+          })
+        }).catch(() => {});
+      }
+    } catch (e) {}
+    showToast(score, total, pct, prev.bestPct, syncedCloud);
   }
 
   // Inject styles for top navigation & review bar
@@ -142,10 +162,10 @@
   toast.id = 'cgNcertToast';
   document.body.appendChild(toast);
 
-  function showToast(score, total, pct, bestPct) {
+  function showToast(score, total, pct, bestPct, syncedCloud) {
     const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி செய்க!');
     toast.innerHTML = `
-      <div style="font-weight:800;font-size:14px;margin-bottom:4px;">${grade} மதிப்பெண் சேமிக்கப்பட்டது</div>
+      <div style="font-weight:800;font-size:14px;margin-bottom:4px;">${grade} ${syncedCloud ? "☁️ Cloud-இல் பதிவானது" : "💾 மதிப்பெண் சேமிக்கப்பட்டது"}</div>
       <div style="font-size:13px;color:#cbd5e1;">தற்போதைய மதிப்பெண்: <strong style="color:#34d399;">${score}/${total} (${pct}%)</strong> | சிறந்தது: <strong>${bestPct}%</strong></div>
       <div style="margin-top:8px;display:flex;gap:8px;">
         <a href="../index.html#my-scores" style="background:#38bdf8;color:#0f172a;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">📊 முழு மதிப்பெண் பலகை</a>

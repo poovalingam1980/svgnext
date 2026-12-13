@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.49) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.50) */
 
 /* 1. Service Worker Registration */
 
@@ -609,7 +609,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.49) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.50) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -812,7 +812,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
             '<div>' +
               '<div style="font-size:0.84rem;font-weight:800;color:#065f46;">☁️ Cloud இணைக்கப்பட்டது (Cloudflare D1)</div>' +
-              '<div style="font-size:0.78rem;color:#334155;margin-top:2px;">👤 ' + escapeHtml(sess.student.name) + ' • 📱 ' + escapeHtml(sess.student.mobile) + (sess.student.class_group ? (' • ' + escapeHtml(sess.student.class_group)) : '') + '</div>' +
+              '<div style="font-size:0.78rem;color:#334155;margin-top:2px;">👤 ' + escapeHtml(sess.student.name) + ' • 📱 ' + escapeHtml(sess.student.mobile) + (sess.student.class_group ? (' • ' + escapeHtml(sess.student.class_group)) : '') + '</div>' + (sess.student.school_name ? ('<div style="font-size:0.74rem;color:#1e40af;margin-top:2px;font-weight:700;">🏫 ' + escapeHtml(sess.student.school_name) + (sess.student.block_name ? (' (' + escapeHtml(sess.student.block_name) + ')') : '') + '</div>') : '') +
             '</div>' +
             '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-size:0.76rem;font-weight:800;cursor:pointer;">வெளியேறு</button>' +
           '</div>';
@@ -835,7 +835,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
         '<form id="cgBmAuthForm">' +
           (authMode === "register" ? '<input class="cg-bm-input" id="cgBmName" type="text" placeholder="மாணவர் பெயர் (Student Name)" required maxlength="80"/>' : '') +
           '<input class="cg-bm-input" id="cgBmMobile" type="tel" inputmode="numeric" placeholder="10-இலக்க அலைபேசி எண் (Mobile)" required maxlength="10"/>' +
-          (authMode === "register" ? '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="+2 பாடப்பிரிவு (விருப்பம் — எ.கா: Bio-Maths / CS)" maxlength="60"/>' : '') +
+          (authMode === "register" ? (
+            '<select class="cg-bm-input" id="cgBmBlock" style="background:#fff;"><option value="">📍 ஒன்றியம் தேர்வு செய்க (Select Block — Sivagangai)</option></select>' +
+            '<input class="cg-bm-input" id="cgBmSchoolSearch" type="search" placeholder="🔍 பள்ளி பெயர் தேடுங்கள் (தமிழ் / English)..." autocomplete="off"/>' +
+            '<select class="cg-bm-input" id="cgBmSchool" style="background:#fff;"><option value="">🏫 பள்ளியைத் தேர்வு செய்க (Select School)</option></select>' +
+            '<input class="cg-bm-input" id="cgBmSchoolOther" type="text" placeholder="பிற பள்ளி எனில் பெயரை உள்ளிடவும்" maxlength="140" style="display:none;"/>' +
+            '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="வகுப்பு & பாடப்பிரிவு (எ.கா: 12 Bio-Maths / 11 CS)" maxlength="60"/>'
+          ) : '') +
           '<input class="cg-bm-input" id="cgBmPin" type="password" inputmode="numeric" placeholder="4-இலக்க எண் PIN (4-digit PIN)" required maxlength="4"/>' +
           '<button type="submit" class="cg-bm-submit" id="cgBmAuthSubmit">' + (authMode === "register" ? "பதிவு செய்து Cloud இணைக்கவும்" : "உள்நுழைந்து பட்டியலைப் பெறவும்") + '</button>' +
           '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
@@ -843,6 +849,74 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
       document.getElementById("cgBmTabLogin").onclick = function() { authMode = "login"; renderCloudBox(); };
       document.getElementById("cgBmTabReg").onclick = function() { authMode = "register"; renderCloudBox(); };
+
+      if (authMode === "register") {
+        (function initSchoolPicker() {
+          var blockSel = document.getElementById("cgBmBlock");
+          var searchInp = document.getElementById("cgBmSchoolSearch");
+          var schoolSel = document.getElementById("cgBmSchool");
+          var otherInp = document.getElementById("cgBmSchoolOther");
+          if (!blockSel || !schoolSel) return;
+
+          function populate(list) {
+            window.__cgSchoolsCache = list || [];
+            var blocks = [];
+            list.forEach(function(s) {
+              if (s.block_name && blocks.indexOf(s.block_name) === -1) blocks.push(s.block_name);
+            });
+            blocks.sort();
+            blockSel.innerHTML = '<option value="">📍 அனைத்து ஒன்றியங்கள் (' + blocks.length + ' Blocks)</option>' +
+              blocks.map(function(b) { return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>'; }).join('') +
+              '<option value="__OTHER__">பிற மாவட்டம் / தனியார் (Other)</option>';
+
+            function filterSchools() {
+              var b = blockSel.value;
+              var q = (searchInp.value || "").trim().toLowerCase();
+              if (b === "__OTHER__") {
+                schoolSel.innerHTML = '<option value="__OTHER__">பிற பள்ளி (கீழே உள்ளிடவும்)</option>';
+                otherInp.style.display = "block";
+                return;
+              }
+              otherInp.style.display = "none";
+              var filtered = list.filter(function(s) {
+                if (b && s.block_name !== b) return false;
+                if (q) {
+                  var hay = ((s.school_name_en || "") + " " + (s.school_name_ta || "") + " " + (s.udise || "") + " " + (s.block_name || "")).toLowerCase();
+                  if (hay.indexOf(q) === -1) return false;
+                }
+                return true;
+              });
+              schoolSel.innerHTML = '<option value="">🏫 பள்ளியைத் தேர்வு செய்க (' + filtered.length + ' பள்ளிகள்)</option>' +
+                filtered.slice(0, 320).map(function(s) {
+                  var lbl = (s.school_name_ta ? (s.school_name_ta + ' — ') : '') + (s.school_name_en || '') + (s.level ? (' [' + s.level + ']') : '');
+                  return '<option value="' + escapeHtml(s.udise) + '" data-name="' + escapeHtml(s.school_name_en || s.school_name_ta) + '" data-block="' + escapeHtml(s.block_name || '') + '">' + escapeHtml(lbl) + '</option>';
+                }).join('') +
+                '<option value="__OTHER__">பட்டியலில் இல்லை — பிற பள்ளி</option>';
+            }
+
+            blockSel.onchange = filterSchools;
+            searchInp.oninput = filterSchools;
+            schoolSel.onchange = function() {
+              otherInp.style.display = (schoolSel.value === "__OTHER__") ? "block" : "none";
+            };
+            filterSchools();
+          }
+
+          if (window.__cgSchoolsCache && window.__cgSchoolsCache.length) {
+            populate(window.__cgSchoolsCache);
+            return;
+          }
+          fetch("/api/schools").then(function(r) { return r.json(); }).then(function(d) {
+            if (d && d.ok && Array.isArray(d.schools) && d.schools.length) {
+              populate(d.schools);
+            } else {
+              return fetch("/sivagangai_schools.json").then(function(r2) { return r2.json(); }).then(populate);
+            }
+          }).catch(function() {
+            fetch("/sivagangai_schools.json").then(function(r2) { return r2.json(); }).then(populate).catch(function() {});
+          });
+        })();
+      }
 
       document.getElementById("cgBmAuthForm").onsubmit = function(e) {
         e.preventDefault();
@@ -854,6 +928,19 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
         if (authMode === "register") {
           payload.name = (document.getElementById("cgBmName").value || "").trim();
           payload.class_group = (document.getElementById("cgBmGroup").value || "").trim();
+          var schSel = document.getElementById("cgBmSchool");
+          var blkSel = document.getElementById("cgBmBlock");
+          var othInp = document.getElementById("cgBmSchoolOther");
+          if (schSel && schSel.value && schSel.value !== "__OTHER__") {
+            var opt = schSel.options[schSel.selectedIndex];
+            payload.school_udise = schSel.value;
+            payload.school_name = (opt && opt.getAttribute("data-name")) || opt.textContent || "";
+            payload.block_name = (opt && opt.getAttribute("data-block")) || (blkSel ? blkSel.value : "");
+          } else if (othInp && othInp.value.trim()) {
+            payload.school_udise = "";
+            payload.school_name = othInp.value.trim();
+            payload.block_name = (blkSel && blkSel.value && blkSel.value !== "__OTHER__") ? blkSel.value : "Other";
+          }
         }
         btn.disabled = true;
         msgEl.style.color = "#1e3a8a";
