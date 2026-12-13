@@ -2023,7 +2023,7 @@ document.addEventListener('DOMContentLoaded', function() {
   ];
 
   function runCreatorTypewriter() {
-    if (hasTyped) return;
+    if (hasTyped || window.__ceosvgCreatorTypedDone) return; window.__ceosvgCreatorTypedDone = true;
     const container = document.getElementById('creatorTypewriterTarget');
     const cursor = document.getElementById('creatorCursor');
     const phonePill = document.getElementById('footerPhonePill');

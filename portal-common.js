@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.38) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.39) */
 
 /* 1. Service Worker Registration */
 
@@ -490,7 +490,8 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   ];
 
   function runCreatorTypewriter() {
-    if (hasTyped) return;
+    if (hasTyped || window.__ceosvgCreatorTypedDone) return;
+    window.__ceosvgCreatorTypedDone = true;
     const container = document.getElementById('creatorTypewriterTarget');
     const cursor = document.getElementById('creatorCursor');
     const phonePill = document.getElementById('footerPhonePill');
