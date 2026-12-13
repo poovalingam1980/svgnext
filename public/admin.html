@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <title>நிர்வாகி கட்டுப்பாட்டுப் பலகை (Admin Dashboard) | cg.ceosvg.in</title>
+  <link rel="icon" href="./icon-192.png"/>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Noto Sans Tamil','Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#071328 0%,#0f172a 55%,#1e1b4b 100%);color:#f8fafc;min-height:100vh}
+    .wrap{max-width:1180px;margin:0 auto;padding:20px 14px 48px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(250,204,21,0.45);border-radius:16px;padding:14px 20px;margin-bottom:18px}
+    .topbar h1{margin:0;font-size:1.15rem;color:#fef08a}
+    .topbar small{color:#94a3b8;font-size:0.78rem;display:block;margin-top:2px}
+    .btn{border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+    .btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}
+    .btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+    .btn-red{background:#fee2e2;color:#b91c1c;padding:5px 10px;font-size:0.75rem}
+    .btn-ghost{background:rgba(255,255,255,0.12);color:#f8fafc}
+    .login-card{max-width:420px;margin:64px auto;background:#ffffff;color:#0f172a;border-radius:18px;border:2px solid #facc15;padding:24px 22px;box-shadow:0 24px 60px rgba(0,0,0,0.5)}
+    .login-card h2{margin:0 0 6px;font-size:1.1rem;color:#1e3a8a}
+    .login-card p{margin:0 0 16px;font-size:0.82rem;color:#475569}
+    .input{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.9rem;margin-bottom:12px;font-family:inherit}
+    .err{color:#b91c1c;font-size:0.82rem;font-weight:700;margin-top:8px;min-height:18px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+    .kpi{background:rgba(255,255,255,0.97);color:#0f172a;border-radius:14px;padding:14px 16px;border-left:5px solid #2563eb;box-shadow:0 8px 20px rgba(0,0,0,0.22)}
+    .kpi.g{border-left-color:#10b981}.kpi.y{border-left-color:#f59e0b}.kpi.p{border-left-color:#8b5cf6}
+    .kpi .lbl{font-size:0.78rem;color:#475569;font-weight:700}
+    .kpi .val{font-size:1.65rem;font-weight:900;color:#0f172a;margin-top:4px}
+    .panel{background:#ffffff;color:#0f172a;border-radius:16px;padding:16px;box-shadow:0 14px 36px rgba(0,0,0,0.3)}
+    .controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .tab{padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:800;font-size:0.82rem;cursor:pointer}
+    .tab.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+    .search-box{padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.84rem;min-width:220px;font-family:inherit}
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:0.82rem}
+    th,td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:middle}
+    th{background:#f1f5f9;color:#1e293b;font-weight:800;white-space:nowrap}
+    tr:hover td{background:#f8fafc}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:#e0f2fe;color:#0369a1}
+    .badge.m{background:#dcfce7;color:#166534}.badge.d{background:#ede9fe;color:#5b21b6}
+    .export-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginView" class="login-card">
+      <h2>🔐 நிர்வாகி உள்நுழைவு (Admin Login)</h2>
+      <p>முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • <b>cg.ceosvg.in</b> (Cloudflare D1)</p>
+      <form id="adminLoginForm">
+        <input type="password" id="adminKeyInput" class="input" placeholder="நிர்வாகி கடவுச்சொல் (ADMIN_KEY)" required autocomplete="current-password"/>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginBtn">உள்நுழைக (Sign In)</button>
+        <div id="loginErr" class="err"></div>
+      </form>
+      <div style="margin-top:14px;text-align:center;">
+        <a href="./index.html" style="font-size:0.80rem;color:#2563eb;font-weight:700;text-decoration:none;">← உயர்கல்வி வழிகாட்டி முகப்புக்குத் திரும்புக</a>
+      </div>
+    </div>
+
+    <div id="dashView" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>🏛️ நிர்வாகி கட்டுப்பாட்டுப் பலகை — cg.ceosvg.in</h1>
+          <small>Cloudflare D1 நேரலைத் தரவு (`cg_ceosvg_db`) • மாணவர் உள்நுழைவு & ⭐ விருப்பப் படிப்புகள்</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" id="refreshBtn">🔄 புதுப்பி</button>
+          <a href="./index.html" class="btn btn-ghost" style="text-decoration:none;">🏠 தளம்</a>
+          <button type="button" class="btn btn-red" id="logoutBtn" style="padding:8px 14px;font-size:0.82rem;">🚪 வெளியேறு</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">👨‍🎓 பதிவு செய்த மாணவர்கள்</div><div class="val" id="kpiStudents">0</div></div>
+        <div class="kpi y"><div class="lbl">⭐ மொத்த சேமிப்புகள்</div><div class="val" id="kpiBookmarks">0</div></div>
+        <div class="kpi g"><div class="lbl">🔑 மொத்த உள்நுழைவுகள்</div><div class="val" id="kpiLogins">0</div></div>
+        <div class="kpi p"><div class="lbl">📅 இன்று உள்நுழைந்தவர்கள்</div><div class="val" id="kpiToday">0</div></div>
+      </div>
+
+      <div class="export-row">
+        <button type="button" class="btn btn-green" data-export="students">📥 மாணவர் பட்டியல் (Excel CSV)</button>
+        <button type="button" class="btn btn-green" data-export="bookmarks">📥 சேமித்த படிப்புகள் (Excel CSV)</button>
+        <button type="button" class="btn btn-green" data-export="logs">📥 உள்நுழைவு வரலாறு (Excel CSV)</button>
+      </div>
+
+      <div class="panel">
+        <div class="controls">
+          <div class="tabs">
+            <button type="button" class="tab active" data-tab="students">👨‍🎓 மாணவர்கள்</button>
+            <button type="button" class="tab" data-tab="bookmarks">⭐ சேமித்த படிப்புகள்</button>
+            <button type="button" class="tab" data-tab="logs">🕒 உள்நுழைவு வரலாறு</button>
+          </div>
+          <input type="search" id="searchInput" class="search-box" placeholder="🔍 பெயர் / எண் / படிப்பு தேடு..."/>
+        </div>
+        <div class="tbl-wrap" id="tableContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var SS_KEY = "ceosvg_admin_key_sess";
+      var state = { key: "", tab: "students", data: null };
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      }
+
+      function fetchDashboard(key) {
+        var errEl = document.getElementById("loginErr");
+        var btn = document.getElementById("loginBtn");
+        if (btn) btn.disabled = true;
+        if (errEl) errEl.textContent = "";
+
+        return fetch("/api/admin-data", { headers: { "x-admin-key": key } })
+          .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+          .then(function(res) {
+            if (btn) btn.disabled = false;
+            if (!res.ok || !res.data || !res.data.ok) {
+              sessionStorage.removeItem(SS_KEY);
+              if (errEl) errEl.textContent = (res.data && res.data.error) || "அணுகல் மறுக்கப்பட்டது.";
+              return false;
+            }
+            state.key = key;
+            state.data = res.data;
+            sessionStorage.setItem(SS_KEY, key);
+            document.getElementById("loginView").classList.add("hidden");
+            document.getElementById("dashView").classList.remove("hidden");
+            renderKPIs();
+            renderTable();
+            return true;
+          })
+          .catch(function() {
+            if (btn) btn.disabled = false;
+            if (errEl) errEl.textContent = "சேவையகத்துடன் இணைக்க முடியவில்லை.";
+            return false;
+          });
+      }
+
+      function renderKPIs() {
+        var st = (state.data && state.data.stats) || {};
+        document.getElementById("kpiStudents").textContent = st.total_students || 0;
+        document.getElementById("kpiBookmarks").textContent = st.total_bookmarks || 0;
+        document.getElementById("kpiLogins").textContent = st.total_logins || 0;
+        document.getElementById("kpiToday").textContent = st.active_today || 0;
+      }
+
+      function renderTable() {
+        var box = document.getElementById("tableContainer");
+        var q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        var rows = (state.data && state.data[state.tab]) || [];
+        if (q) {
+          rows = rows.filter(function(r) { return JSON.stringify(r).toLowerCase().indexOf(q) !== -1; });
+        }
+        if (!rows.length) {
+          box.innerHTML = '<p style="text-align:center;color:#64748b;padding:24px;">தரவு எதுவும் இல்லை.</p>';
+          return;
+        }
+        if (state.tab === "students") {
+          box.innerHTML = '<table><thead><tr><th>#</th><th>பெயர்</th><th>அலைபேசி</th><th>+2 குரூப்</th><th>உள்நுழைவுகள்</th><th>கடைசி உள்நுழைவு (UTC)</th><th>செயல்</th></tr></thead><tbody>' +
+            rows.map(function(r, i) {
+              return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.mobile)+'</td><td>'+esc(r.class_group || "-")+'</td><td><span class="badge">'+esc(r.login_count)+'</span></td><td>'+esc(r.last_login_at)+'</td><td><button type="button" class="btn btn-red" data-del-sid="'+esc(r.id)+'">நீக்கு</button></td></tr>';
+            }).join("") + '</tbody></table>';
+          box.querySelectorAll("[data-del-sid]").forEach(function(b) {
+            b.onclick = function() {
+              var sid = b.getAttribute("data-del-sid");
+              if (!confirm("இந்த மாணவர் பதிவையும் அவரது Bookmarks-களையும் நீக்கவா?")) return;
+              fetch("/api/admin-data?student_id=" + encodeURIComponent(sid), {
+                method: "DELETE",
+                headers: { "x-admin-key": state.key }
+              }).then(function() { fetchDashboard(state.key); });
+            };
+          });
+        } else if (state.tab === "bookmarks") {
+          box.innerHTML = '<table><thead><tr><th>#</th><th>மாணவர்</th><th>அலைபேசி</th><th>சேமித்த படிப்பு / பக்கம்</th><th>பிரிவு</th><th>சேமித்த நேரம்</th></tr></thead><tbody>' +
+            rows.map(function(r, i) {
+              return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.mobile)+'</td><td><a href="./'+esc(r.page_url)+'" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;">'+esc(r.course_title)+'</a></td><td><span class="badge">'+esc(r.category || "-")+'</span></td><td>'+esc(r.saved_at)+'</td></tr>';
+            }).join("") + '</tbody></table>';
+        } else {
+          box.innerHTML = '<table><thead><tr><th>#</th><th>மாணவர்</th><th>அலைபேசி</th><th>கருவி</th><th>நடவடிக்கை</th><th>நேரம் (UTC)</th></tr></thead><tbody>' +
+            rows.map(function(r, i) {
+              var cls = r.device_type === "mobile" ? "m" : "d";
+              return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.mobile)+'</td><td><span class="badge '+cls+'">'+esc(r.device_type)+'</span></td><td>'+esc(r.action)+'</td><td>'+esc(r.logged_at)+'</td></tr>';
+            }).join("") + '</tbody></table>';
+        }
+      }
+
+      document.getElementById("adminLoginForm").onsubmit = function(e) {
+        e.preventDefault();
+        var k = (document.getElementById("adminKeyInput").value || "").trim();
+        if (k) fetchDashboard(k);
+      };
+
+      document.getElementById("logoutBtn").onclick = function() {
+        sessionStorage.removeItem(SS_KEY);
+        state.key = "";
+        state.data = null;
+        document.getElementById("adminKeyInput").value = "";
+        document.getElementById("dashView").classList.add("hidden");
+        document.getElementById("loginView").classList.remove("hidden");
+      };
+
+      document.getElementById("refreshBtn").onclick = function() {
+        if (state.key) fetchDashboard(state.key);
+      };
+
+      document.getElementById("searchInput").oninput = renderTable;
+
+      document.querySelectorAll(".tab").forEach(function(t) {
+        t.onclick = function() {
+          document.querySelectorAll(".tab").forEach(function(x) { x.classList.remove("active"); });
+          t.classList.add("active");
+          state.tab = t.getAttribute("data-tab");
+          renderTable();
+        };
+      });
+
+      document.querySelectorAll("[data-export]").forEach(function(b) {
+        b.onclick = function() {
+          var type = b.getAttribute("data-export");
+          fetch("/api/admin-export?type=" + encodeURIComponent(type), {
+            headers: { "x-admin-key": state.key }
+          })
+          .then(function(r) { return r.blob(); })
+          .then(function(blob) {
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "cg_ceosvg_" + type + ".csv";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          });
+        };
+      });
+
+      var saved = sessionStorage.getItem(SS_KEY);
+      if (saved) fetchDashboard(saved);
+    })();
+  </script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.44)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.45)
 // Handles /api/auth, /api/bookmarks, /api/admin-export backed by Cloudflare D1 (DB)
 // Serves all static portal files from ./public via env.ASSETS
 // ============================================================================
@@ -325,12 +325,60 @@ async function handleAdminExport(request, env) {
   });
 }
 
+
+async function handleAdminData(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  const expectedKey = env.ADMIN_KEY || "";
+  if (!expectedKey) return jsonResponse({ ok: false, error: "ADMIN_KEY secret is not configured." }, 503);
+
+  const providedKey = request.headers.get("x-admin-key") || "";
+  if (!safeEqual(providedKey, expectedKey)) {
+    return jsonResponse({ ok: false, error: "தவறான நிர்வாகி கடவுச்சொல் (Invalid Admin Key)." }, 403);
+  }
+
+  if (request.method === "DELETE") {
+    const url = new URL(request.url);
+    const sid = Number(url.searchParams.get("student_id") || 0);
+    if (!sid) return jsonResponse({ ok: false, error: "student_id required." }, 400);
+    await env.DB.prepare("DELETE FROM students WHERE id = ?").bind(sid).run();
+    return jsonResponse({ ok: true, deleted_id: sid });
+  }
+
+  if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+
+  const [studentsRes, bookmarksRes, logsRes, todayRes] = await Promise.all([
+    env.DB.prepare("SELECT id, mobile, name, class_group, login_count, created_at, last_login_at FROM students ORDER BY last_login_at DESC LIMIT 500").all(),
+    env.DB.prepare("SELECT b.id, s.mobile, s.name, s.class_group, b.course_title, b.page_url, b.category, b.saved_at FROM bookmarks b JOIN students s ON b.student_id = s.id ORDER BY b.saved_at DESC LIMIT 500").all(),
+    env.DB.prepare("SELECT l.id, s.mobile, s.name, l.device_type, l.action, l.logged_at FROM login_logs l JOIN students s ON l.student_id = s.id ORDER BY l.logged_at DESC LIMIT 300").all(),
+    env.DB.prepare("SELECT COUNT(*) AS cnt FROM students WHERE date(last_login_at) = date('now')").first()
+  ]);
+
+  const students = studentsRes.results || [];
+  const bookmarks = bookmarksRes.results || [];
+  const logs = logsRes.results || [];
+  const totalLogins = students.reduce((acc, s) => acc + (Number(s.login_count) || 0), 0);
+
+  return jsonResponse({
+    ok: true,
+    stats: {
+      total_students: students.length,
+      total_bookmarks: bookmarks.length,
+      total_logins: totalLogins,
+      active_today: Number(todayRes && todayRes.cnt ? todayRes.cnt : 0)
+    },
+    students,
+    bookmarks,
+    logs
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/auth") return handleAuth(request, env);
     if (url.pathname === "/api/bookmarks") return handleBookmarks(request, env);
     if (url.pathname === "/api/admin-export") return handleAdminExport(request, env);
+    if (url.pathname === "/api/admin-data") return handleAdminData(request, env);
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("Not Found", { status: 404 });
   }
