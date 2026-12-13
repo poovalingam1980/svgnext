@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.40) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.41) */
 
 /* 1. Service Worker Registration */
 
@@ -29,26 +29,10 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     "July", "August", "September", "October", "November", "December"
   ];
 
+  window.PORTAL_LAST_UPDATED = { day: 13, month: 11, year: 2026 };
+
   function getCurrentPortalDateParts() {
-    var now = new Date();
-    try {
-      var fmt = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Kolkata",
-        day: "numeric",
-        month: "numeric",
-        year: "numeric"
-      });
-      var parts = fmt.formatToParts(now);
-      var day = now.getDate(), month = now.getMonth(), year = now.getFullYear();
-      for (var i = 0; i < parts.length; i++) {
-        if (parts[i].type === "day") day = parseInt(parts[i].value, 10);
-        if (parts[i].type === "month") month = parseInt(parts[i].value, 10) - 1;
-        if (parts[i].type === "year") year = parseInt(parts[i].value, 10);
-      }
-      return { day: day, month: month, year: year };
-    } catch (e) {
-      return { day: now.getDate(), month: now.getMonth(), year: now.getFullYear() };
-    }
+    return window.PORTAL_LAST_UPDATED;
   }
 
   window.updatePortalLastUpdatedDate = function(langOverride) {
