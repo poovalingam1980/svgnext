@@ -12,7 +12,20 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Noto Sans Tamil', system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 14px 48px; }
+  .wrap { max-width: 100%; width: 100%; margin: 0 auto; padding: 14px 20px 44px; }
+  @media (max-width: 768px) {
+    .wrap { padding: 10px 10px 36px; }
+    .topbar { padding: 14px 14px; border-radius: 12px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi { padding: 12px; }
+    .kpi-val { font-size: 1.25rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .tab-btn { white-space: nowrap; padding: 7px 13px; font-size: 0.8rem; }
+    .panel { padding: 12px; border-radius: 12px; }
+    .filter-group .inp { min-width: 100%; width: 100%; }
+    .tbl-wrap { -webkit-overflow-scrolling: touch; }
+    th, td { padding: 8px 8px; font-size: 0.78rem; }
+  }
   .topbar {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #3730a3 100%);
     color: #fff; border-radius: 16px; padding: 18px 22px; margin-bottom: 18px;
@@ -89,7 +102,7 @@
   <header class="topbar">
     <div>
       <h1>🏛️ CEO Executive Dashboard — Sivagangai District</h1>
-      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.67)</div>
+      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.68)</div>
     </div>
     <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
       <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
@@ -189,7 +202,7 @@
       <div class="tbl-wrap">
         <table>
           <thead>
-            <tr><th>பள்ளியின் பெயர் (School Name)</th><th>Unique No &amp; UDISE</th><th>ஒன்றியம் (Block)</th><th>வகை</th><th>Students</th><th>MCQ பங்கேற்பு</th><th>முயற்சிகள்</th><th>சராசரி %</th></tr>
+            <tr><th style="width:52px;text-align:center;">வ.எண் / S.No</th><th>பள்ளியின் பெயர் (School Name)</th><th>Unique No &amp; UDISE</th><th>ஒன்றியம் (Block)</th><th>வகை</th><th>Students</th><th>MCQ பங்கேற்பு</th><th>முயற்சிகள்</th><th>சராசரி %</th></tr>
           </thead>
           <tbody id="scBody"></tbody>
         </table>
@@ -332,12 +345,21 @@ function renderSchools() {
     if (q && !`${s.uno || ''} ${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name}`.toLowerCase().includes(q)) return false;
     return true;
   });
+  rows.sort((a, b) => {
+    const ua = String(a.uno || '').trim(), ub = String(b.uno || '').trim();
+    const na = ua ? Number(ua) : NaN, nb = ub ? Number(ub) : NaN;
+    if (ua && ub && Number.isFinite(na) && Number.isFinite(nb)) return na !== nb ? na - nb : (a.school_name_en || '').localeCompare(b.school_name_en || '');
+    if (ua && Number.isFinite(na)) return -1;
+    if (ub && Number.isFinite(nb)) return 1;
+    return (a.school_name_en || '').localeCompare(b.school_name_en || '');
+  });
   const cntEl = document.getElementById('scCountLbl');
   if (cntEl) cntEl.textContent = `Showing ${rows.length} schools • ${rows.length} பள்ளிகள்`;
   const mgmtText = m => m === '1G' ? 'Govt' : (m === '2A' ? 'Aided' : (m === '3P' ? 'Private' : (m || '-')));
-  document.getElementById('scBody').innerHTML = rows.map(s => {
+  document.getElementById('scBody').innerHTML = rows.map((s, idx) => {
     const avgCls = s.avg_pct >= 75 ? 'pill-g' : (s.avg_pct >= 50 ? 'pill-y' : 'pill-r');
     return `<tr>
+      <td style="text-align:center;font-weight:800;color:#475569;">${idx + 1}</td>
       <td><strong>${esc(s.school_name_en)}</strong>${s.school_name_ta ? `<div style="font-size:0.76rem;color:#64748b;">${esc(s.school_name_ta)}</div>` : ''}</td>
       <td>${s.uno ? `<span style="font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:6px;margin-right:4px;">#${esc(s.uno)}</span>` : ''}<code>${esc(s.udise || '-')}</code></td>
       <td>${esc(s.block_name)}</td>
@@ -347,7 +369,7 @@ function renderSchools() {
       <td>${s.total_attempts}</td>
       <td>${s.total_attempts ? `<span class="pill ${avgCls}">${s.avg_pct}%</span>` : '-'}</td>
     </tr>`;
-  }).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">பொருந்தும் பள்ளிகள் இல்லை.</td></tr>';
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:#64748b;">பொருந்தும் பள்ளிகள் இல்லை.</td></tr>';
 }
 
 function renderSubjects() {

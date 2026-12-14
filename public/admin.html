@@ -28,7 +28,21 @@
   .btn-green { background: var(--green); color: #fff; }
   .btn-red { background: var(--red); color: #fff; }
   .btn-soft { background: #e2e8f0; color: #0f172a; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+  .wrap { max-width: 100%; width: 100%; margin: 0 auto; padding: 16px 20px 44px; }
+  @media (max-width: 768px) {
+    .topbar { padding: 10px 12px; }
+    .topbar h1 { font-size: 0.96rem; }
+    .wrap { padding: 10px 10px 36px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi { padding: 12px; }
+    .kpi-val { font-size: 1.3rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .tab { white-space: nowrap; padding: 7px 13px; font-size: 12.5px; }
+    .panel { padding: 12px; border-radius: 12px; }
+    .filter-group .inp { min-width: 100%; width: 100%; }
+    .tbl-wrap { -webkit-overflow-scrolling: touch; }
+    th, td { padding: 7px 8px; font-size: 12px; }
+  }
   #loginBox {
     max-width: 440px; margin: 60px auto; background: #fff; border-radius: 18px; padding: 28px;
     border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(15,23,42,0.1); border-top: 5px solid var(--primary);
@@ -334,6 +348,7 @@
         <table>
           <thead>
             <tr>
+              <th style="width:52px;text-align:center;">வ.எண்<br/><span style="font-size:10px;font-weight:600;">S.No</span></th>
               <th>Unique No &amp; UDISE / Category</th>
               <th>Block &amp; School Name</th>
               <th>📧 School Email &amp; 💬 HM WhatsApp</th>
@@ -893,7 +908,14 @@ async function bulkSetSchoolLogin(mode) {
   if (mode === 'stateboard_hss_only') {
     if (!confirm('மாநிலப் பாடத்திட்ட மேல்நிலைப்பள்ளிகள் (State Board HSS) மட்டும் செயல்பாட்டில் இருக்கவும், மற்ற அனைத்துப் பள்ளிகளின் (HS / MS / CBSE / ICSE) உள்நுழைவையும் தற்காலிகமாக முடக்கவும் விரும்புகிறீர்களா?')) return;
   } else {
-    const rows = getFilteredAccountSchools();
+    const rows = getFilteredAccountSchools().slice().sort((a, b) => {
+    const ua = String(a.uno || '').trim(), ub = String(b.uno || '').trim();
+    const na = ua ? Number(ua) : NaN, nb = ub ? Number(ub) : NaN;
+    if (ua && ub && Number.isFinite(na) && Number.isFinite(nb)) return na !== nb ? na - nb : (a.school_name_en || '').localeCompare(b.school_name_en || '');
+    if (ua && Number.isFinite(na)) return -1;
+    if (ub && Number.isFinite(nb)) return 1;
+    return (a.school_name_en || '').localeCompare(b.school_name_en || '');
+  });
     if (!rows.length) { alert('No schools match current filters.'); return; }
     const label = mode === 'activate_filtered' ? 'முடக்கம் நீக்கி செயல்பாட்டிற்குக் கொண்டுவர' : 'தற்காலிகமாக முடக்க';
     if (!confirm(`தற்போது வடிகட்டப்பட்டுள்ள ${rows.length} பள்ளிகளின் உள்நுழைவை ${label} விரும்புகிறீர்களா?`)) return;
@@ -1009,7 +1031,7 @@ function renderAccountSchools() {
   const suspCnt = rows.filter(s => s.login_enabled === false).length;
   const contactCnt = rows.filter(s => s.school_email && s.hm_whatsapp).length;
   document.getElementById('accSchCount').textContent = `Filtered: ${rows.length} | Active: ${activeCnt} | Suspended: ${suspCnt} | Email & WA: ${contactCnt}`;
-  document.getElementById('accSchBody').innerHTML = rows.map(s => {
+  document.getElementById('accSchBody').innerHTML = rows.map((s, idx) => {
     const contactHtml = (s.school_email || s.hm_whatsapp)
       ? `<div style="font-size:12px;">
            ${s.hm_name ? `<div><strong>👤 ${esc(s.hm_name)}</strong></div>` : ''}
@@ -1018,6 +1040,7 @@ function renderAccountSchools() {
          </div>`
       : '<span style="font-size:12px;color:#94a3b8;">⏳ First login pending</span>';
     return `<tr>
+      <td style="text-align:center;font-weight:800;color:#475569;">${idx + 1}</td>
       <td>
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${s.uno ? `<span style="font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:6px;">#${esc(s.uno)}</span>` : ""}<code>${esc(s.udise)}</code></div>
         <div style="margin-top:3px;">
@@ -1042,7 +1065,7 @@ function renderAccountSchools() {
         </div>
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No schools match the selected filters.</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No schools match the selected filters.</td></tr>';
 }
 
 function renderPublicUsers() {
@@ -1225,7 +1248,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.67: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.68: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1303,7 +1326,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.67: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.68: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1345,7 +1368,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.67: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.68: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1593,7 +1616,7 @@ async function deleteNotif(id) {
   loadNotificationsAndLogs();
 }
 
-// ===== v4.67: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+// ===== v4.68: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
 function downloadContactsTemplateCsv() {
   const csv = [
     'UNIQUE_NO,UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',

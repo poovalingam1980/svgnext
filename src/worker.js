@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.67)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.68)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -150,6 +150,22 @@ function isStateBoardSchool(sc) {
   const nm = String((sc && sc.school_name_en) || "").toUpperCase();
   if (nm.includes("CBSE") || nm.includes("ICSE") || nm.includes("KENDRIYA VIDYALAYA") || nm.includes("JAWAHAR NAVODAYA")) return false;
   return true;
+}
+
+function compareByUno(a, b) {
+  const ua = String((a && a.uno) || "").trim();
+  const ub = String((b && b.uno) || "").trim();
+  const na = ua ? Number(ua) : NaN;
+  const nb = ub ? Number(ub) : NaN;
+  const aNum = ua !== "" && Number.isFinite(na);
+  const bNum = ub !== "" && Number.isFinite(nb);
+  if (aNum && bNum) return na !== nb ? na - nb : String(a.school_name_en || "").localeCompare(String(b.school_name_en || ""));
+  if (aNum) return -1;
+  if (bNum) return 1;
+  if (ua && ub && ua !== ub) return ua.localeCompare(ub);
+  if (ua) return -1;
+  if (ub) return 1;
+  return String((a && a.school_name_en) || "").localeCompare(String((b && b.school_name_en) || ""));
 }
 
 function isStateBoardHss(sc) {
@@ -996,6 +1012,7 @@ async function buildDistrictAnalytics(db, opts = {}) {
 
     return {
       udise: r.udise,
+      uno: r.uno || "",
       block_name: r.block_name,
       assembly: r.assembly,
       school_name_en: r.school_name_en,
@@ -1008,7 +1025,7 @@ async function buildDistrictAnalytics(db, opts = {}) {
       avg_pct: r.total_attempts ? Math.round((r.pct_sum / r.total_attempts) * 10) / 10 : 0,
       best_pct: r.best_pct
     };
-  }).sort((a, b) => (b.registered_students - a.registered_students) || (b.avg_pct - a.avg_pct) || a.block_name.localeCompare(b.block_name));
+  }).sort(compareByUno);
 
   const blockStats = Array.from(blockMap.values()).map((b) => ({
     block_name: b.block_name,
@@ -1248,6 +1265,7 @@ async function handleAdminAccounts(request, env) {
         last_login_at: u ? u.last_login_at : ""
       };
     });
+    schoolAccounts.sort(compareByUno);
     const mailTransport = env.GAS_MAIL_WEBHOOK_URL ? "apps_script" : (env.RESEND_API_KEY ? "resend" : "none");
     return jsonResponse({
       ok: true,
