@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.64) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.65) */
 
 /* 1. Service Worker Registration */
 
@@ -192,13 +192,13 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     backdrop.innerHTML = [
       '<div class="univ-search-modal" role="dialog" aria-label="குரல் வழித் தேடல்">',
       '  <div class="univ-search-modal-header">',
-      '    <div class="univ-search-modal-title">🎤 குரல் வழி & உடனடிப் பக்கத் தேடல்</div>',
-      '    <button type="button" class="univ-search-close-btn" id="univSearchCloseBtn">✕ மூடுக</button>',
+      '    <div class="univ-search-modal-title">🎤 Voice & Instant Page Search • குரல் வழித் தேடல்</div>',
+      '    <button type="button" class="univ-search-close-btn" id="univSearchCloseBtn">✕ Close / மூடுக</button>',
       '  </div>',
       '  <div class="univ-search-input-wrap">',
-      '    <input type="text" id="univSearchInput" class="univ-search-input" placeholder="இப்பக்கத்தில் தேடச் சொல்லை உள்ளிடவும் அல்லது பேசவும்..." />',
+      '    <input type="text" id="univSearchInput" class="univ-search-input" placeholder="Type or speak to search this page / இப்பக்கத்தில் தேடவும்..." />',
       '  </div>',
-      '  <div id="univSearchResults" class="univ-search-results">இப்பக்கத்தில் உள்ள தலைப்புகள், அட்டவணைகள் மற்றும் விவரங்களைத் தேடலாம்...</div>',
+      '  <div id="univSearchResults" class="univ-search-results">Search headings, tables & details on this page • இப்பக்கத்தில் உள்ள விவரங்களைத் தேடலாம்...</div>',
       '</div>'
     ].join("");
     document.body.appendChild(backdrop);
@@ -222,7 +222,7 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     if (!resBox) return;
     var query = (q || "").trim().toLowerCase();
     if (!query) {
-      resBox.innerHTML = "இப்பக்கத்தில் உள்ள தலைப்புகள், அட்டவணைகள் மற்றும் விவரங்களைத் தேடலாம்.";
+      resBox.innerHTML = "Search headings, tables & details on this page • இப்பக்கத்தில் உள்ள விவரங்களைத் தேடலாம்.";
       return;
     }
     var nodes = document.querySelectorAll("h1, h2, h3, h4, p, li, td, th, .resource-card, .card, .res-card");
@@ -609,7 +609,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.64) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.65) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -715,9 +715,9 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     fab.id = "cgBmFab";
     fab.className = "cg-bm-fab no-print";
     fab.innerHTML =
-      '<button type="button" class="cg-bm-btn" id="cgBmToggleBtn" title="இந்தப் பக்கத்தைச் சேமிக்க"><span>⭐</span><span id="cgBmToggleTxt">சேமி</span></button>' +
+      '<button type="button" class="cg-bm-btn" id="cgBmToggleBtn" title="Save this page • இந்தப் பக்கத்தைச் சேமிக்க"><span>⭐</span><span id="cgBmToggleTxt">சேமி</span></button>' +
       '<span class="cg-bm-divider"></span>' +
-      '<button type="button" class="cg-bm-btn" id="cgBmOpenBtn" title="சேமித்த படிப்புகள்"><span>📌</span><span class="cg-bm-count" id="cgBmCountBadge">0</span></button>';
+      '<button type="button" class="cg-bm-btn" id="cgBmOpenBtn" title="Saved Courses • சேமித்த படிப்புகள்"><span>📌</span><span class="cg-bm-count" id="cgBmCountBadge">0</span></button>';
     document.body.appendChild(fab);
 
     var toast = document.createElement("div");
@@ -753,7 +753,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       var tTxt = document.getElementById("cgBmToggleTxt");
       var cnt = document.getElementById("cgBmCountBadge");
       if (tBtn) tBtn.classList.toggle("is-saved", saved);
-      if (tTxt) tTxt.textContent = saved ? "சேமிக்கப்பட்டது" : "சேமி";
+      if (tTxt) tTxt.textContent = saved ? "Saved • சேமிக்கப்பட்டது" : "Save • சேமி";
       if (cnt) cnt.textContent = String(list.length);
       updateHeaderPill(list.length);
     }
@@ -764,13 +764,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       var sess = loadSession();
       if (sess && sess.student) {
         hp.classList.add("is-logged-in");
-        var shortName = String(sess.student.name || "மாணவர்").slice(0, 18);
+        var shortName = String(sess.student.name || "Student").slice(0, 18);
         hp.innerHTML = '<span class="cg-hdr-auth-dot"></span><span>👤 ' + escapeHtml(shortName) + '</span><span class="cg-bm-count">⭐ ' + count + '</span>';
-        hp.title = "எனது கணக்கு & சேமித்த படிப்புகள்";
+        hp.title = "My Account & Saved Courses • எனது கணக்கு";
       } else {
         hp.classList.remove("is-logged-in");
-        hp.innerHTML = '<span>👤</span><span>உள்நுழைக / பதிவு</span>' + (count > 0 ? '<span class="cg-bm-count">⭐ ' + count + '</span>' : '');
-        hp.title = "மாணவர் உள்நுழைவு / புதிய பதிவு (Cloudflare D1)";
+        hp.innerHTML = '<span>👤</span><span>Login / Register • உள்நுழைக / பதிவு</span>' + (count > 0 ? '<span class="cg-bm-count">⭐ ' + count + '</span>' : '');
+        hp.title = "Login / Register • மாணவர் / பள்ளி / பொதுமக்கள் உள்நுழைவு (Cloudflare D1)";
       }
     }
 
@@ -1193,13 +1193,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       if (!wrap) return;
       var list = loadBookmarks();
       if (!list.length) {
-        wrap.innerHTML = '<div style="text-align:center;padding:18px 10px;color:#64748b;font-size:0.84rem;">இன்னும் எந்தப் படிப்பும் சேமிக்கப்படவில்லை.<br/>பிடித்த பக்கங்களில் கீழே உள்ள <b>⭐ சேமி</b> பொத்தானை அழுத்தவும்.</div>';
+        wrap.innerHTML = '<div style="text-align:center;padding:18px 10px;color:#64748b;font-size:0.84rem;">No courses saved yet • இன்னும் எந்தப் படிப்பும் சேமிக்கப்படவில்லை.<br/>பிடித்த பக்கங்களில் கீழே உள்ள <b>⭐ சேமி</b> பொத்தானை அழுத்தவும்.</div>';
         return;
       }
       wrap.innerHTML = list.map(function(it) {
         return '<div class="cg-bm-item">' +
           '<div><a href="./' + escapeHtml(it.page_url) + '">' + escapeHtml(it.course_title) + '</a><div><span class="cg-bm-cat">' + escapeHtml(it.category || "வழிகாட்டி") + '</span></div></div>' +
-          '<button type="button" class="cg-bm-del" data-del-url="' + escapeHtml(it.page_url) + '">நீக்கு</button>' +
+          '<button type="button" class="cg-bm-del" data-del-url="' + escapeHtml(it.page_url) + '">Remove / நீக்கு</button>' +
         '</div>';
       }).join("");
 
@@ -1211,7 +1211,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           cloudSyncDelete(u);
           updateFabState();
           renderList();
-          showToast("பட்டியலில் இருந்து நீக்கப்பட்டது");
+          showToast("Removed from list • பட்டியலில் இருந்து நீக்கப்பட்டது");
         };
       });
     }
@@ -1222,13 +1222,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       if (exists) {
         saveBookmarks(list.filter(function(it) { return it.page_url !== rawPath; }));
         cloudSyncDelete(rawPath);
-        showToast("⭐ சேமிப்பிலிருந்து நீக்கப்பட்டது");
+        showToast("⭐ Removed from saved • சேமிப்பிலிருந்து நீக்கப்பட்டது");
       } else {
         var meta = getCurrentPageMeta();
         list.unshift(meta);
         saveBookmarks(list);
         cloudSyncAdd(meta);
-        showToast("⭐ விருப்பப் படிப்புகளில் சேமிக்கப்பட்டது!");
+        showToast("⭐ Saved to bookmarks! • விருப்பப் படிப்புகளில் சேமிக்கப்பட்டது!");
       }
       updateFabState();
     };
@@ -1244,7 +1244,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
     document.getElementById("cgBmWaBtn").onclick = function() {
       var list = loadBookmarks();
-      if (!list.length) { showToast("பகிர முதலில் குறைந்தது 1 பக்கத்தைச் சேமிக்கவும்"); return; }
+      if (!list.length) { showToast("Save at least 1 page first to share • பகிர முதலில் 1 பக்கத்தைச் சேமிக்கவும்"); return; }
       var lines = ["⭐ *எனது உயர்கல்வி விருப்பப் படிப்புகள் (cg.ceosvg.in)*", ""];
       list.forEach(function(it, idx) {
         lines.push((idx + 1) + ". " + it.course_title);
@@ -1279,7 +1279,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.64: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.65: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1307,7 +1307,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
         bell.type = "button";
         bell.title = "CEO Office Notifications / அறிவிப்புகள்";
         bell.style.cssText = "position:fixed;right:18px;bottom:142px;z-index:9990;background:linear-gradient(135deg,#1d4ed8,#0f766e);color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 8px 24px rgba(15,23,42,0.28);cursor:pointer;display:flex;align-items:center;gap:6px;";
-        bell.innerHTML = '🔔 <span>அறிவிப்புகள்</span>' + (unread > 0 ? '<span id="cgNotifBadge" style="background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:900;">' + unread + '</span>' : '');
+        bell.innerHTML = '🔔 <span>Alerts • அறிவிப்புகள்</span>' + (unread > 0 ? '<span id="cgNotifBadge" style="background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:900;">' + unread + '</span>' : '');
         document.body.appendChild(bell);
 
         var modal = document.createElement("div");

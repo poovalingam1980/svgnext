@@ -163,9 +163,9 @@
   document.body.appendChild(toast);
 
   function showToast(score, total, pct, bestPct, syncedCloud) {
-    const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி செய்க!');
+    const grade = pct >= 80 ? '🌟 Excellent! • மிகச் சிறப்பு!' : (pct >= 60 ? '👍 Good! • நன்று!' : '💪 Keep Practicing! • மேலும் பயிற்சி செய்க!');
     toast.innerHTML = `
-      <div style="font-weight:800;font-size:14px;margin-bottom:4px;">${grade} ${syncedCloud ? "☁️ Cloud-இல் பதிவானது" : "💾 மதிப்பெண் சேமிக்கப்பட்டது"}</div>
+      <div style="font-weight:800;font-size:14px;margin-bottom:4px;">${grade} ${syncedCloud ? "☁️ Cloud-இல் பதிவானது" : "💾 Score Saved • மதிப்பெண் சேமிக்கப்பட்டது"}</div>
       <div style="font-size:13px;color:#cbd5e1;">தற்போதைய மதிப்பெண்: <strong style="color:#34d399;">${score}/${total} (${pct}%)</strong> | சிறந்தது: <strong>${bestPct}%</strong></div>
       <div style="margin-top:8px;display:flex;gap:8px;">
         <a href="../index.html#my-scores" style="background:#38bdf8;color:#0f172a;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">📊 முழு மதிப்பெண் பலகை</a>
@@ -190,7 +190,7 @@
     if (rec && rec.attempts > 0) {
       b.textContent = `🏆 சிறந்தது: ${rec.bestScore}/${rec.bestTotal} (${rec.bestPct}%) • ${rec.attempts} முயற்சி`;
     } else {
-      b.textContent = '📊 மதிப்பெண்: தொடங்கவில்லை';
+      b.textContent = '📊 Score: Not Started • தொடங்கவில்லை';
     }
   }
 
@@ -303,7 +303,7 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ============================================================================
-  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.64
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.65
   // 1) Offline Bilingual UI labels across all 58 NCERT chapters
   // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
   // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)
@@ -323,7 +323,7 @@
       glossBtn.type = 'button';
       glossBtn.id = 'cgNtGlossBtn';
       glossBtn.style.cssText = 'background:#e0f2fe;color:#0c4a6e;';
-      glossBtn.textContent = '📖 கலைச்சொற்கள்';
+      glossBtn.textContent = '📖 Glossary • கலைச்சொற்கள்';
       rightGroup.insertBefore(glossBtn, rightGroup.firstChild);
 
       const langBtn = document.createElement('button');
@@ -542,7 +542,7 @@
 
       function renderGloss() {
         const listEl = document.getElementById('cgGlossList');
-        if (!glossCache) { listEl.innerHTML = '<p style="color:#64748b;">ஏற்றப்படுகிறது...</p>'; return; }
+        if (!glossCache) { listEl.innerHTML = '<p style="color:#64748b;">Loading... • ஏற்றப்படுகிறது...</p>'; return; }
         const q = (document.getElementById('cgGlossSearch').value || '').trim().toLowerCase();
         const sf = document.getElementById('cgGlossSubj').value;
         const rows = glossCache.filter(item => {
@@ -555,7 +555,7 @@
             <div><strong style="color:#0f172a;font-size:13.5px;">${r[0]}</strong> <span style="font-size:11px;background:#eef2ff;color:#3730a3;padding:2px 6px;border-radius:6px;font-weight:700;">${r[2]}</span></div>
             <div style="color:#0369a1;font-weight:700;font-size:13.5px;text-align:right;">${r[1]}</div>
           </div>
-        `).join('') : '<p style="text-align:center;color:#64748b;">பொருந்தும் சொற்கள் இல்லை.</p>';
+        `).join('') : '<p style="text-align:center;color:#64748b;">No matching terms found • பொருந்தும் சொற்கள் இல்லை.</p>';
       }
 
       document.getElementById('cgGlossSearch').addEventListener('input', renderGloss);
@@ -569,7 +569,7 @@
           glossCache = d;
           renderGloss();
         }).catch(() => {
-          document.getElementById('cgGlossList').innerHTML = '<p style="color:#dc2626;">அகராதி ஏற்ற முடியவில்லை.</p>';
+          document.getElementById('cgGlossList').innerHTML = '<p style="color:#dc2626;">Could not load glossary • அகராதி ஏற்ற முடியவில்லை.</p>';
         });
       });
     }
@@ -603,7 +603,7 @@
 
 
 /* =========================================================================
-   v4.64: AUTO-HIDE LEGACY OFFLINE NAME/SCHOOL/ROLL INPUTS & FILL FROM EMIS
+   v4.65: AUTO-HIDE LEGACY OFFLINE NAME/SCHOOL/ROLL INPUTS & FILL FROM EMIS
    ========================================================================= */
 (function cgHideOfflineRegFields() {
   function run() {

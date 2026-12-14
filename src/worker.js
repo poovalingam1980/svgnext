@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.64)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.65)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -596,7 +596,7 @@ async function handleSchoolData(request, env) {
   const udise = session.udise;
 
   const [schoolRow, userRow, studentsRes, mcqRes] = await Promise.all([
-    env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools WHERE udise = ?").bind(udise).first(),
+    env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools WHERE udise = ?").bind(udise).first(),
     env.DB.prepare("SELECT must_change_password, login_count, last_login_at FROM portal_users WHERE id = ?").bind(session.user_id).first(),
     env.DB.prepare(`SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
                            s.login_count, s.created_at, s.last_login_at,
@@ -1177,7 +1177,7 @@ async function handleAdminAccounts(request, env) {
 
   if (request.method === "GET") {
     const [schoolsRes, usersRes] = await Promise.all([
-      env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+      env.DB.prepare("SELECT udise, uno, block_name, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
       env.DB.prepare("SELECT id, role, username, display_name, school_udise, block_name, must_change_password, active, login_count, created_at, last_login_at FROM portal_users ORDER BY role ASC, last_login_at DESC").all()
     ]);
     const users = usersRes.results || [];
@@ -1186,6 +1186,7 @@ async function handleAdminAccounts(request, env) {
       const u = schoolUserMap.get(sc.udise);
       return {
         udise: sc.udise,
+        uno: sc.uno || "",
         block_name: sc.block_name || "",
         school_name_en: sc.school_name_en || "",
         school_name_ta: sc.school_name_ta || "",
@@ -1303,9 +1304,10 @@ async function handleAdminAccounts(request, env) {
     if (action === "update_school_contact" || action === "update_school_details") {
       const udise = String(body.udise || "").replace(/\D/g, "");
       if (!UDISE_RE.test(udise)) return jsonResponse({ ok: false, error: "11-digit UDISE required." }, 400);
-      const existing = await env.DB.prepare("SELECT udise, school_name_en, school_name_ta, block_name, level, management FROM schools WHERE udise = ?").bind(udise).first();
+      const existing = await env.DB.prepare("SELECT udise, uno, school_name_en, school_name_ta, block_name, level, management FROM schools WHERE udise = ?").bind(udise).first();
       if (!existing) return jsonResponse({ ok: false, error: "School not found for UDISE " + udise }, 404);
 
+      const uno = body.uno !== undefined ? String(body.uno || "").trim().slice(0, 20) : (existing.uno || "");
       const schoolNameEn = body.school_name_en !== undefined ? String(body.school_name_en || "").trim().slice(0, 160) : (existing.school_name_en || "");
       const schoolNameTa = body.school_name_ta !== undefined ? String(body.school_name_ta || "").trim().slice(0, 160) : (existing.school_name_ta || "");
       const blockName = body.block_name !== undefined ? String(body.block_name || "").trim().slice(0, 80) : (existing.block_name || "");
@@ -1321,17 +1323,17 @@ async function handleAdminAccounts(request, env) {
 
       await env.DB.prepare(
         `UPDATE schools
-         SET school_name_en = ?, school_name_ta = ?, block_name = ?, level = ?, management = ?,
+         SET uno = ?, school_name_en = ?, school_name_ta = ?, block_name = ?, level = ?, management = ?,
              school_email = ?, hm_name = ?, hm_whatsapp = ?, profile_updated_at = datetime('now'), updated_at = datetime('now')
          WHERE udise = ?`
-      ).bind(schoolNameEn, schoolNameTa, blockName, level, management, schoolEmail, hmName, hmWhatsapp, udise).run();
+      ).bind(uno, schoolNameEn, schoolNameTa, blockName, level, management, schoolEmail, hmName, hmWhatsapp, udise).run();
 
       await env.DB.prepare(
         "UPDATE portal_users SET display_name = ?, block_name = ? WHERE role = 'school' AND username = ?"
       ).bind(schoolNameEn, blockName, udise).run();
 
       return jsonResponse({
-        ok: true, udise,
+        ok: true, udise, uno,
         school_name_en: schoolNameEn, school_name_ta: schoolNameTa,
         block_name: blockName, level, management, mgmt_group: normalizeMgmtGroup(management),
         school_email: schoolEmail, hm_name: hmName, hm_whatsapp: hmWhatsapp
@@ -1361,6 +1363,7 @@ async function handleAdminAccounts(request, env) {
           if (warnings.length < 25) warnings.push(`UDISE ${udise}: Not found in D1 schools master`);
           continue;
         }
+        const uno = String(r.uno || r.unique_no || "").trim().slice(0, 20);
         const hmName = String(r.hm_name || "").trim().slice(0, 100);
         const rawEmail = String(r.school_email || "").trim().toLowerCase().slice(0, 120);
         const rawMob = String(r.hm_whatsapp || "").replace(/\D/g, "");
@@ -1380,13 +1383,14 @@ async function handleAdminAccounts(request, env) {
         stmts.push(
           env.DB.prepare(
             `UPDATE schools
-             SET school_email = COALESCE(NULLIF(?, ''), school_email),
+             SET uno = COALESCE(NULLIF(?, ''), uno),
+                 school_email = COALESCE(NULLIF(?, ''), school_email),
                  hm_name = COALESCE(NULLIF(?, ''), hm_name),
                  hm_whatsapp = COALESCE(NULLIF(?, ''), hm_whatsapp),
                  profile_updated_at = datetime('now'),
                  updated_at = datetime('now')
              WHERE udise = ?`
-          ).bind(validEmail, hmName, validMob, udise)
+          ).bind(uno, validEmail, hmName, validMob, udise)
         );
         updated++;
       }

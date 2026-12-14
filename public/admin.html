@@ -96,10 +96,9 @@
     <div class="tabs">
       <button type="button" class="tab active" onclick="openTab('schoolStats', this)">📊 School-wise Report • பள்ளி அறிக்கை</button>
       <button type="button" class="tab" onclick="openTab('mcqScores', this)">📝 MCQ Scores • மதிப்பெண்கள்</button>
-      <button type="button" class="tab" onclick="openTab('schoolsMaster', this)">🏫 Schools Master (309) • பள்ளிகள்</button>
       <button type="button" class="tab" onclick="openTab('students', this)">👨‍🎓 Students (EMIS) • மாணவர்கள்</button>
       <button type="button" class="tab" onclick="openTab('logs', this)">📋 Logs &amp; Bookmarks</button>
-      <button type="button" class="tab" onclick="openTab('accounts', this); loadAccounts();">🔐 Accounts &amp; Passwords (309 Schools / CEO)</button>
+      <button type="button" class="tab" onclick="openTab('accounts', this); loadAccounts();">🏫 Schools Master &amp; Accounts (309 / CEO) • பள்ளிகள் &amp; கடவுச்சொல்</button>
       <button type="button" class="tab" onclick="openTab('comms', this); loadCommsTab();">📢 Bulk Mail &amp; Notifications • மின்னஞ்சல் &amp; அறிவிப்புகள்</button>
     </div>
 
@@ -169,50 +168,6 @@
             </tr>
           </thead>
           <tbody id="mqBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 3: SCHOOLS MASTER UPLOAD -->
-    <section id="tab_schoolsMaster" class="panel">
-      <div class="upload-card">
-        <h3 style="margin:0 0 6px;color:#1e3a8a;">📤 சிவகங்கை மாவட்டப் பள்ளிகள் பட்டியல் பதிவேற்றம் (CSV Bulk Upload)</h3>
-        <p style="margin:0 0 12px;font-size:13px;color:#475569;">உங்கள் <strong>Sivagangai_Schools_Master_portal_ceosvg_in.csv</strong> கோப்பை நேரடியாகத் தேர்ந்தெடுத்துப் பதிவேற்றலாம் — அல்லது கீழே உள்ள 1-Click பொத்தான் மூலம் ஏற்கனவே இணைக்கப்பட்டுள்ள <strong>309 சிவகங்கை மாவட்டப் பள்ளிகளை</strong> உடனே D1 தரவுத்தளத்தில் சேர்க்கலாம்.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <input type="file" id="csvFileInput" accept=".csv,text/csv" class="inp" style="max-width:340px;background:#fff;"/>
-          <button type="button" class="btn btn-primary" onclick="uploadSelectedCsv()">⬆️ CSV பதிவேற்று (Upload to D1)</button>
-          <button type="button" class="btn btn-green" onclick="loadDefault309Schools()">⚡ 309 சிவகங்கை பள்ளிகளை D1-இல் ஏற்று</button>
-          <button type="button" class="btn btn-soft" onclick="downloadSampleSchoolCsv()">📄 மாதிரி CSV</button>
-          <button type="button" class="btn btn-soft" onclick="downloadCsv('schools')">📥 தற்போதைய D1 பட்டியல்</button>
-        </div>
-        <div id="uploadMsg" class="msg" style="color:#065f46;"></div>
-      </div>
-
-      <details style="margin-bottom:14px;">
-        <summary style="cursor:pointer;font-weight:800;color:#1e3a8a;font-size:13.5px;">➕ தனிப் பள்ளி சேர் (Add Single School)</summary>
-        <form id="singleSchoolForm" class="add-form">
-          <input class="inp" id="addUdise" placeholder="UDISE குறியீடு *" required/>
-          <input class="inp" id="addBlock" placeholder="ஒன்றியம் (Block) *" required/>
-          <input class="inp" id="addNameEn" placeholder="School Name (English) *" required/>
-          <input class="inp" id="addNameTa" placeholder="பள்ளியின் பெயர் (தமிழ்)"/>
-          <select class="inp" id="addLevel"><option value="HSS">HSS</option><option value="HS">HS</option><option value="MS">MS</option></select>
-          <button type="submit" class="btn btn-primary">💾 சேமி</button>
-        </form>
-      </details>
-
-      <div class="filter-bar">
-        <div class="filter-group">
-          <select id="smBlock" class="inp" onchange="renderSchoolsMaster()"><option value="">அனைத்து ஒன்றியங்கள்</option></select>
-          <input type="search" id="smSearch" class="inp" placeholder="🔍 UDISE / பள்ளி தேடு..." oninput="renderSchoolsMaster()"/>
-        </div>
-        <span id="smCount" style="font-size:13px;font-weight:700;color:#475569;"></span>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr><th>UDISE</th><th>ஒன்றியம் (Block)</th><th>பள்ளியின் பெயர் (English &amp; தமிழ்)</th><th>வகை / நிலை</th><th>நீக்கு</th></tr>
-          </thead>
-          <tbody id="smBody"></tbody>
         </table>
       </div>
     </section>
@@ -306,9 +261,9 @@
       </div>
 
       <div class="upload-card" style="background:#ecfdf5;border-color:#6ee7b7;">
-        <h3 style="margin:0 0 6px;color:#065f46;">📥 Bulk Upload HM Name, WhatsApp &amp; School Email (.xlsx / .csv)</h3>
+        <h3 style="margin:0 0 6px;color:#065f46;">📥 Bulk Upload Unique No, HM Name, WhatsApp &amp; School Email (.xlsx / .csv)</h3>
         <p style="margin:0 0 10px;font-size:12.5px;color:#047857;line-height:1.5;">
-          பள்ளிகளின் <b>UDISE_NO</b>, <b>HM_Name</b> (தலைமையாசிரியர் பெயர்), <b>HM_Mobile / HM_WhatsApp</b>, <b>School_Gmail_Old / School_Email</b> ஆகியவற்றை கொண்ட Excel (.xlsx) அல்லது CSV கோப்பை பதிவேற்றம் செய்து ஒரே கிளிக்கில் D1 தரவுத்தளத்துடன் இணைக்கலாம். (அலைபேசி எண்கள் பொதுத் தளத்தில் வெளியிடப்படாமல் பாதுகாப்பான D1 தரவுத்தளத்தில் மட்டுமே சேமிக்கப்படும்.)
+          பள்ளிகளின் <b>UNIQUE_NO</b> (தனி எண்), <b>UDISE_NO</b>, <b>HM_Name</b> (தலைமையாசிரியர் பெயர்), <b>HM_Mobile / HM_WhatsApp</b>, <b>School_Gmail_Old / School_Email</b> ஆகியவற்றை கொண்ட Excel (.xlsx) அல்லது CSV கோப்பை பதிவேற்றம் செய்து ஒரே கிளிக்கில் D1 தரவுத்தளத்துடன் இணைக்கலாம். (அலைபேசி எண்கள் பொதுத் தளத்தில் வெளியிடப்படாமல் பாதுகாப்பான D1 தரவுத்தளத்தில் மட்டுமே சேமிக்கப்படும்.)
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
           <input type="file" id="contactsFileInput" accept=".xlsx,.csv" class="inp" style="max-width:340px;background:#fff;padding:7px 10px;"/>
@@ -318,6 +273,29 @@
         <div id="contactsUploadMsg" class="msg" style="color:#065f46;margin-top:8px;"></div>
         <div id="contactsUploadWarnings" style="display:none;margin-top:8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:12px;color:#92400e;max-height:160px;overflow:auto;"></div>
       </div>
+
+      <details style="margin-bottom:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;">
+        <summary style="cursor:pointer;font-weight:800;color:#1e3a8a;font-size:13.5px;">📤 Schools Master CSV Upload / 1-Click Load 309 Schools / ➕ Add Single School • பள்ளிகள் முதன்மைப் பட்டியல்</summary>
+        <div style="margin-top:12px;">
+          <p style="margin:0 0 10px;font-size:12.5px;color:#475569;">Upload <strong>Sivagangai_Schools_Master_portal_ceosvg_in.csv</strong> or click 1-Click to seed all <strong>309 Sivagangai District Schools</strong> into Cloudflare D1 (சிவகங்கை மாவட்ட 309 பள்ளிகளை D1-இல் ஏற்றலாம்).</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" class="inp" style="max-width:320px;background:#fff;"/>
+            <button type="button" class="btn btn-primary" onclick="uploadSelectedCsv()">⬆️ Upload CSV • பதிவேற்று</button>
+            <button type="button" class="btn btn-green" onclick="loadDefault309Schools()">⚡ Load 309 Schools to D1</button>
+            <button type="button" class="btn btn-soft" onclick="downloadSampleSchoolCsv()">📄 Sample CSV</button>
+          </div>
+          <div id="uploadMsg" class="msg" style="color:#065f46;margin-bottom:10px;"></div>
+          <form id="singleSchoolForm" class="add-form" style="margin-top:8px;">
+            <input class="inp" id="addUdise" placeholder="UDISE Code *" required/>
+            <input class="inp" id="addUno" placeholder="Unique No (UNO)"/>
+            <input class="inp" id="addBlock" placeholder="Block / ஒன்றியம் *" required/>
+            <input class="inp" id="addNameEn" placeholder="School Name (English) *" required/>
+            <input class="inp" id="addNameTa" placeholder="பள்ளியின் பெயர் (தமிழ்)"/>
+            <select class="inp" id="addLevel"><option value="HSS">HSS</option><option value="HS">HS</option><option value="MS">MS</option></select>
+            <button type="submit" class="btn btn-primary">➕ Add School • சேர்</button>
+          </form>
+        </div>
+      </details>
 
       <div class="upload-card" style="background:#eef2ff;border-color:#c7d2fe;">
         <h3 style="margin:0 0 8px;color:#1e3a8a;">🏛️ CEO Executive Login Account Setup / Password Reset</h3>
@@ -332,7 +310,7 @@
 
       <div class="filter-bar">
         <div class="filter-group">
-          <input type="search" id="accSchSearch" class="inp" placeholder="🔍 Search UDISE / School / Email / HM WhatsApp..." oninput="renderAccountSchools()"/>
+          <input type="search" id="accSchSearch" class="inp" placeholder="🔍 Search Unique No / UDISE / School / Email / HM WhatsApp..." oninput="renderAccountSchools()"/>
         </div>
         <span id="accSchCount" style="font-size:13px;font-weight:700;color:#475569;"></span>
       </div>
@@ -345,7 +323,7 @@
         <table>
           <thead>
             <tr>
-              <th>UDISE &amp; Category</th>
+              <th>Unique No &amp; UDISE / Category</th>
               <th>Block &amp; School Name</th>
               <th>📧 School Email &amp; 💬 HM WhatsApp</th>
               <th>Login Status</th>
@@ -536,7 +514,7 @@
     </div>
     <form id="editSchoolForm" onsubmit="saveEditSchoolModal(event)">
       <input type="hidden" id="esUdise"/>
-      <div style="font-size:12.5px;color:#0f766e;font-weight:800;margin-bottom:10px;">11-Digit UDISE: <code id="esUdiseLbl"></code></div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;"><div style="font-size:12.5px;color:#0f766e;font-weight:800;">11-Digit UDISE: <code id="esUdiseLbl"></code></div><div style="display:flex;align-items:center;gap:6px;"><label for="esUno" style="font-size:12px;font-weight:800;color:#92400e;">Unique No (UNO):</label><input type="text" id="esUno" class="inp" placeholder="e.g. 101" style="width:110px;padding:4px 8px;"/></div></div>
       <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">School Name (பள்ளிப் பெயர்) *</label>
       <input type="text" id="esNameEn" class="inp" required style="width:100%;margin-bottom:10px;"/>
       <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">School Name in Tamil (தமிழ்ப் பெயர் - விருப்பம்)</label>
@@ -658,7 +636,7 @@ function populateBlockDropdowns() {
   (DATA.schools || []).forEach(s => { if (s.block_name) set.add(s.block_name); });
   (DATA.school_stats || []).forEach(s => { if (s.block_name) set.add(s.block_name); });
   const blocks = Array.from(set).sort();
-  ['ssBlock', 'mqBlock', 'smBlock', 'stBlock'].forEach(id => {
+  ['ssBlock', 'mqBlock', 'stBlock'].forEach(id => {
     const el = document.getElementById(id);
     const cur = el.value;
     el.innerHTML = '<option value="">அனைத்து ஒன்றியங்கள் (' + blocks.length + ')</option>' +
@@ -735,26 +713,7 @@ function renderMcqScores() {
 }
 
 function renderSchoolsMaster() {
-  const blk = document.getElementById('smBlock').value;
-  const q = (document.getElementById('smSearch').value || '').trim().toLowerCase();
-  const list = (DATA.schools || []).filter(s => {
-    if (blk && s.block_name !== blk) return false;
-    if (q) {
-      const hay = (s.udise + ' ' + s.school_name_en + ' ' + s.school_name_ta + ' ' + s.block_name).toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-  document.getElementById('smCount').textContent = 'மொத்தம்: ' + list.length + ' பள்ளிகள்';
-  document.getElementById('smBody').innerHTML = list.length ? list.map(s => `
-    <tr>
-      <td><code>${esc(s.udise)}</code></td>
-      <td>${esc(s.block_name)}</td>
-      <td><strong>${esc(s.school_name_ta || '')}</strong><br><span style="font-size:12px;color:#475569;">${esc(s.school_name_en)}</span></td>
-      <td>${esc(s.management || '-')} / <strong>${esc(s.level || '-')}</strong></td>
-      <td><button type="button" class="btn btn-red" style="padding:4px 9px;font-size:11.5px;" onclick="deleteSchool('${esc(s.udise)}')">🗑️</button></td>
-    </tr>
-  `).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">D1-இல் பள்ளிகள் இன்னும் பதிவேற்றப்படவில்லை. மேலே உள்ள "⚡ 309 சிவகங்கை பள்ளிகளை D1-இல் ஏற்று" பொத்தானை அழுத்தவும்.</td></tr>';
+  if (ACCOUNTS_DATA && ACCOUNTS_DATA.schools && ACCOUNTS_DATA.schools.length) renderAccountSchools();
 }
 
 function renderStudents() {
@@ -874,6 +833,7 @@ document.getElementById('singleSchoolForm').addEventListener('submit', async (e)
   e.preventDefault();
   await sendSchoolsToD1([{
     udise: document.getElementById('addUdise').value.trim(),
+      uno: (document.getElementById('addUno') ? document.getElementById('addUno').value.trim() : ''),
     block_name: document.getElementById('addBlock').value.trim(),
     school_name_en: document.getElementById('addNameEn').value.trim(),
     school_name_ta: document.getElementById('addNameTa').value.trim(),
@@ -958,7 +918,7 @@ function getFilteredAccountSchools() {
     const hasContact = !!(s.school_email && s.hm_whatsapp);
     if (cst === 'updated' && !hasContact) return false;
     if (cst === 'pending' && hasContact) return false;
-    if (q && !`${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name} ${s.school_email} ${s.hm_name} ${s.hm_whatsapp}`.toLowerCase().includes(q)) return false;
+    if (q && !`${s.uno || ""} ${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name} ${s.school_email} ${s.hm_name} ${s.hm_whatsapp}`.toLowerCase().includes(q)) return false;
     return true;
   });
 }
@@ -978,13 +938,13 @@ function renderAccountSchools() {
       : '<span style="font-size:12px;color:#94a3b8;">⏳ First login pending</span>';
     return `<tr>
       <td>
-        <code>${esc(s.udise)}</code>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${s.uno ? `<span style="font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:6px;">#${esc(s.uno)}</span>` : ""}<code>${esc(s.udise)}</code></div>
         <div style="margin-top:3px;">
           <span style="font-size:11px;font-weight:800;background:#e0e7ff;color:#3730a3;padding:2px 6px;border-radius:6px;">${esc(s.level || '-')}</span>
           <span style="font-size:11px;font-weight:800;background:#f0fdfa;color:#0f766e;padding:2px 6px;border-radius:6px;">${esc(mgmtLabel(s.mgmt_group, s.management))}</span>
         </div>
       </td>
-      <td><strong>${esc(s.school_name_en)}</strong><div style="font-size:11.5px;color:#64748b;">${esc(s.block_name)}</div></td>
+      <td><strong>${esc(s.school_name_en)}</strong>${s.school_name_ta ? `<div style="font-size:11.5px;color:#334155;">${esc(s.school_name_ta)}</div>` : ""}<div style="font-size:11.5px;color:#64748b;">📍 ${esc(s.block_name)}</div></td>
       <td>${contactHtml}</td>
       <td>
         ${s.has_account ? (s.must_change_password ? '<span style="color:#d97706;font-weight:800;">🔑 Temp PIN</span>' : '<span style="color:#059669;font-weight:800;">✅ Active</span>') : '<span style="color:#94a3b8;">Not Created</span>'}
@@ -994,6 +954,7 @@ function renderAccountSchools() {
         <div style="display:flex;flex-wrap:wrap;gap:4px;">
           <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="resetSingleSchoolPwd('${esc(s.udise)}')">🔑 Reset &amp; Send</button>
           <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="openEditSchoolModal('${esc(s.udise)}')">✏️ Edit / திருத்து</button>
+          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;color:#dc2626;" title="Delete School / நீக்கு" onclick="deleteSchool('${esc(s.udise)}')">🗑️</button>
         </div>
       </td>
     </tr>`;
@@ -1180,12 +1141,13 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.64: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.65: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
   document.getElementById('esUdise').value = s.udise;
   document.getElementById('esUdiseLbl').textContent = s.udise;
+  document.getElementById('esUno').value = s.uno || '';
   document.getElementById('esNameEn').value = s.school_name_en || '';
   document.getElementById('esNameTa').value = s.school_name_ta || '';
   const blocks = Array.from(new Set((ACCOUNTS_DATA.school_accounts || []).map(x => x.block_name).filter(Boolean))).sort();
@@ -1224,6 +1186,7 @@ async function saveEditSchoolModal(e) {
     const payload = {
       action: 'update_school_details',
       udise: document.getElementById('esUdise').value,
+      uno: document.getElementById('esUno').value.trim(),
       school_name_en: document.getElementById('esNameEn').value.trim(),
       school_name_ta: document.getElementById('esNameTa').value.trim(),
       block_name: document.getElementById('esBlock').value,
@@ -1256,7 +1219,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.64: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.65: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1298,7 +1261,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.64: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.65: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1546,11 +1509,11 @@ async function deleteNotif(id) {
   loadNotificationsAndLogs();
 }
 
-// ===== v4.64: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+// ===== v4.65: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
 function downloadContactsTemplateCsv() {
   const csv = [
-    'UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',
-    '33231106101,"GOVT. HS , VALASAIPATTI","KANNAPPAN A",9786507092,ghsvalasaipatti@gmail.com'
+    'UNIQUE_NO,UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',
+    '101,33231106101,"GOVT. HS , VALASAIPATTI","KANNAPPAN A",9786507092,ghsvalasaipatti@gmail.com'
   ].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
@@ -1723,6 +1686,7 @@ function mapContactRowsFromGrid(grid) {
     }
     return -1;
   };
+  const iUno = findCol(['uniqueno', 'uno', 'uniquenumber', 'uniqueid', 'schoolno']);
   const iUdise = findCol(['udiseno', 'udise', 'udisecode', 'schooludise', 'udiseid']);
   const iHm = findCol(['hmname', 'headmastername', 'headmaster', 'principalname', 'hm']);
   const iMob = findCol(['hmmobile', 'hmwhatsapp', 'whatsappnumber', 'whatsappno', 'whatsapp', 'mobileno', 'mobilenumber', 'mobile', 'phone', 'contactno']);
@@ -1741,6 +1705,7 @@ function mapContactRowsFromGrid(grid) {
     const udise = String(g[iUdise] ?? '').replace(/\D/g, '').slice(0, 11);
     if (!udise) continue;
     rows.push({
+      uno: iUno >= 0 ? String(g[iUno] ?? '').trim() : '',
       udise,
       hm_name: iHm >= 0 ? String(g[iHm] ?? '').trim() : '',
       hm_whatsapp: iMob >= 0 ? String(g[iMob] ?? '').replace(/\D/g, '') : '',
