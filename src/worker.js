@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.65)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.66)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -133,7 +133,8 @@ async function ensureExtendedSchema(db) {
       "school_email TEXT DEFAULT ''",
       "hm_name TEXT DEFAULT ''",
       "hm_whatsapp TEXT DEFAULT ''",
-      "profile_updated_at TEXT DEFAULT ''"
+      "profile_updated_at TEXT DEFAULT ''",
+      "login_enabled INTEGER DEFAULT 1"
     ]) {
       try { await db.prepare(`ALTER TABLE schools ADD COLUMN ${col}`).run(); } catch {}
     }
@@ -141,6 +142,18 @@ async function ensureExtendedSchema(db) {
   } catch (e) {
     // Non-fatal if already initialized
   }
+}
+
+function isStateBoardSchool(sc) {
+  const mgmt = String((sc && sc.management) || "").trim().toUpperCase();
+  if (mgmt === "6CB" || mgmt === "5IC" || mgmt === "4CG" || mgmt.includes("CBSE") || mgmt.includes("ICSE")) return false;
+  const nm = String((sc && sc.school_name_en) || "").toUpperCase();
+  if (nm.includes("CBSE") || nm.includes("ICSE") || nm.includes("KENDRIYA VIDYALAYA") || nm.includes("JAWAHAR NAVODAYA")) return false;
+  return true;
+}
+
+function isStateBoardHss(sc) {
+  return isStateBoardSchool(sc) && String((sc && sc.level) || "").trim().toUpperCase() === "HSS";
 }
 
 function generateSaltHex(len = 16) {
@@ -524,11 +537,26 @@ async function handleSchoolAuth(request, env) {
       return jsonResponse({ ok: false, error: "கடவுச்சொல்லை உள்ளிடவும் (Password required)." }, 400);
     }
 
-    const user = await env.DB.prepare(
-      "SELECT id, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active, login_count FROM portal_users WHERE role = 'school' AND username = ?"
-    ).bind(udise).first();
-    if (!user || !user.active) {
+    const [user, sc] = await Promise.all([
+      env.DB.prepare(
+        "SELECT id, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active, login_count FROM portal_users WHERE role = 'school' AND username = ?"
+      ).bind(udise).first(),
+      env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level, login_enabled FROM schools WHERE udise = ?").bind(udise).first()
+    ]);
+    if (sc && Number(sc.login_enabled) === 0) {
+      return jsonResponse({
+        ok: false,
+        error: "உங்கள் பள்ளி உள்நுழைவு தற்காலிகமாக நிறுத்தி வைக்கப்பட்டுள்ளது (தற்போது மாநிலப் பாடத்திட்ட மேல்நிலைப்பள்ளிகளுக்கு மட்டுமே MCQ பயிற்சி செயல்பாட்டில் உள்ளது). • School login is temporarily suspended by CEO Office."
+      }, 403);
+    }
+    if (!user) {
       return jsonResponse({ ok: false, error: "இந்த UDISE குறியீட்டிற்கு School Login இன்னும் உருவாக்கப்படவில்லை. மாவட்ட Admin-ஐ அணுகவும்." }, 404);
+    }
+    if (!user.active) {
+      return jsonResponse({
+        ok: false,
+        error: "உங்கள் பள்ளி உள்நுழைவு தற்காலிகமாக நிறுத்தி வைக்கப்பட்டுள்ளது. • School login is temporarily suspended by CEO Office."
+      }, 403);
     }
     const checkHash = await hashPin(password, user.pin_salt);
     if (!safeEqual(checkHash, user.pin_hash)) {
@@ -536,7 +564,6 @@ async function handleSchoolAuth(request, env) {
     }
 
     await env.DB.prepare("UPDATE portal_users SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?").bind(user.id).run();
-    const sc = await env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools WHERE udise = ?").bind(udise).first();
     const schoolName = (sc && (sc.school_name_en || sc.school_name_ta)) || user.display_name || udise;
     const blockName = (sc && sc.block_name) || user.block_name || "";
 
@@ -596,8 +623,8 @@ async function handleSchoolData(request, env) {
   const udise = session.udise;
 
   const [schoolRow, userRow, studentsRes, mcqRes] = await Promise.all([
-    env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools WHERE udise = ?").bind(udise).first(),
-    env.DB.prepare("SELECT must_change_password, login_count, last_login_at FROM portal_users WHERE id = ?").bind(session.user_id).first(),
+    env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at, login_enabled FROM schools WHERE udise = ?").bind(udise).first(),
+    env.DB.prepare("SELECT active, must_change_password, login_count, last_login_at FROM portal_users WHERE id = ?").bind(session.user_id).first(),
     env.DB.prepare(`SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
                            s.login_count, s.created_at, s.last_login_at,
                            COUNT(m.id) AS mcq_attempts, COALESCE(ROUND(AVG(m.pct), 1), 0) AS avg_mcq_pct,
@@ -613,6 +640,12 @@ async function handleSchoolData(request, env) {
                     ORDER BY m.submitted_at DESC LIMIT 1000`).bind(udise).all()
   ]);
 
+  if ((schoolRow && Number(schoolRow.login_enabled) === 0) || (userRow && Number(userRow.active) === 0)) {
+    return jsonResponse({
+      ok: false,
+      error: "உங்கள் பள்ளி உள்நுழைவு தற்காலிகமாக நிறுத்தி வைக்கப்பட்டுள்ளது. • School login is temporarily suspended by CEO Office."
+    }, 403);
+  }
   const students = studentsRes.results || [];
   const mcqScores = mcqRes.results || [];
   const mcqParticipants = new Set(mcqScores.map((m) => m.student_id)).size;
@@ -797,33 +830,30 @@ async function handleCeoAuth(request, env) {
   const action = String(body.action || "login").trim().toLowerCase();
 
   if (action === "login") {
-    const username = String(body.username || "ceo_svg").trim().toLowerCase();
     const password = String(body.password || "").trim();
-    if (!username || !password) {
-      return jsonResponse({ ok: false, error: "பயனர் பெயர் மற்றும் கடவுச்சொல்லை உள்ளிடவும்." }, 400);
+    if (!password) {
+      return jsonResponse({ ok: false, error: "CEO கடவுச்சொல்லை உள்ளிடவும் (CEO Password required)." }, 400);
     }
 
-    const user = await env.DB.prepare(
-      "SELECT id, username, display_name, pin_hash, pin_salt, active FROM portal_users WHERE role = 'ceo' AND lower(username) = ?"
-    ).bind(username).first();
-
-    if (user && user.active) {
+    const ceoUsersRes = await env.DB.prepare(
+      "SELECT id, username, display_name, pin_hash, pin_salt, active FROM portal_users WHERE role = 'ceo' AND active = 1"
+    ).all();
+    const ceoUsers = ceoUsersRes.results || [];
+    for (const user of ceoUsers) {
       const checkHash = await hashPin(password, user.pin_salt);
-      if (!safeEqual(checkHash, user.pin_hash)) {
-        return jsonResponse({ ok: false, error: "தவறான CEO கடவுச்சொல் (Invalid CEO Password)." }, 401);
+      if (safeEqual(checkHash, user.pin_hash)) {
+        await env.DB.prepare("UPDATE portal_users SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?").bind(user.id).run();
+        const token = await createSessionToken({ role: "ceo", user_id: user.id, username: user.username, display_name: user.display_name || "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" }, secret, 60 * 60 * 24 * 7);
+        return jsonResponse({ ok: true, role: "ceo", token, ceo: { username: user.username, display_name: user.display_name || "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" } });
       }
-      await env.DB.prepare("UPDATE portal_users SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?").bind(user.id).run();
-      const token = await createSessionToken({ role: "ceo", user_id: user.id, username: user.username, display_name: user.display_name || "CEO, Sivagangai" }, secret, 60 * 60 * 24 * 7);
-      return jsonResponse({ ok: true, role: "ceo", token, ceo: { username: user.username, display_name: user.display_name || "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" } });
     }
 
-    // Optional Cloudflare env fallback if CEO_PASSWORD secret is configured
     if (env.CEO_PASSWORD && safeEqual(password, env.CEO_PASSWORD)) {
-      const token = await createSessionToken({ role: "ceo", user_id: 0, username, display_name: "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" }, secret, 60 * 60 * 24 * 7);
-      return jsonResponse({ ok: true, role: "ceo", token, ceo: { username, display_name: "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" } });
+      const token = await createSessionToken({ role: "ceo", user_id: 0, username: "ceo_svg", display_name: "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" }, secret, 60 * 60 * 24 * 7);
+      return jsonResponse({ ok: true, role: "ceo", token, ceo: { username: "ceo_svg", display_name: "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" } });
     }
 
-    return jsonResponse({ ok: false, error: "தவறான CEO பயனர் பெயர் / கடவுச்சொல் (அல்லது Admin பலகையில் CEO கணக்கு உருவாக்கவும்)." }, 401);
+    return jsonResponse({ ok: false, error: "தவறான CEO கடவுச்சொல் (Invalid CEO Password — அல்லது Admin பலகையில் CEO கடவுச்சொல் அமைக்கவும்)." }, 401);
   }
 
   if (action === "change_password") {
@@ -845,19 +875,26 @@ async function handleCeoAuth(request, env) {
   return jsonResponse({ ok: false, error: "Unsupported action." }, 400);
 }
 
-async function buildDistrictAnalytics(db) {
+async function buildDistrictAnalytics(db, opts = {}) {
+  const stateBoardOnly = !!(opts && opts.stateBoardOnly);
   const [studentsRes, schoolsRes, mcqRes, publicCntRes, todayRes] = await Promise.all([
     db.prepare("SELECT id, school_udise, school_name, block_name, class_group, login_count FROM students").all(),
-    db.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+    db.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
     db.prepare(`SELECT m.student_id, s.school_udise, s.school_name, s.block_name, m.class_name, m.subject, m.pct
                 FROM mcq_scores m JOIN students s ON m.student_id = s.id`).all(),
     db.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first(),
     db.prepare("SELECT COUNT(*) AS cnt FROM students WHERE date(last_login_at) = date('now')").first()
   ]);
 
-  const students = studentsRes.results || [];
-  const schools = schoolsRes.results || [];
-  const mcqScores = mcqRes.results || [];
+  const allSchools = schoolsRes.results || [];
+  const schools = stateBoardOnly ? allSchools.filter(isStateBoardSchool) : allSchools;
+  const sbSet = stateBoardOnly ? new Set(schools.map((s) => s.udise)) : null;
+  const students = stateBoardOnly
+    ? (studentsRes.results || []).filter((st) => sbSet.has(st.school_udise))
+    : (studentsRes.results || []);
+  const mcqScores = stateBoardOnly
+    ? (mcqRes.results || []).filter((m) => sbSet.has(m.school_udise))
+    : (mcqRes.results || []);
 
   const statMap = new Map();
   const blockMap = new Map();
@@ -1027,8 +1064,8 @@ async function handleCeoData(request, env) {
   if (!session || session.role !== "ceo") {
     return jsonResponse({ ok: false, error: "Unauthorized CEO session." }, 401);
   }
-  const data = await buildDistrictAnalytics(env.DB);
-  return jsonResponse({ ok: true, ceo: { username: session.username, display_name: session.display_name }, ...data });
+  const data = await buildDistrictAnalytics(env.DB, { stateBoardOnly: true });
+  return jsonResponse({ ok: true, state_board_only: true, ceo: { username: session.username, display_name: session.display_name }, ...data });
 }
 
 async function handleCeoExport(request, env) {
@@ -1040,7 +1077,7 @@ async function handleCeoExport(request, env) {
   if (!session || session.role !== "ceo") {
     return jsonResponse({ ok: false, error: "Unauthorized CEO session." }, 401);
   }
-  const data = await buildDistrictAnalytics(env.DB);
+  const data = await buildDistrictAnalytics(env.DB, { stateBoardOnly: true });
   const type = (new URL(request.url).searchParams.get("type") || "school_stats").toLowerCase();
   if (type === "block_summary") {
     return toCsvResponse(data.block_stats, "ceo_sivagangai_block_summary.csv");
@@ -1177,7 +1214,7 @@ async function handleAdminAccounts(request, env) {
 
   if (request.method === "GET") {
     const [schoolsRes, usersRes] = await Promise.all([
-      env.DB.prepare("SELECT udise, uno, block_name, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+      env.DB.prepare("SELECT udise, uno, block_name, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at, COALESCE(login_enabled, 1) AS login_enabled FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
       env.DB.prepare("SELECT id, role, username, display_name, school_udise, block_name, must_change_password, active, login_count, created_at, last_login_at FROM portal_users ORDER BY role ASC, last_login_at DESC").all()
     ]);
     const users = usersRes.results || [];
@@ -1197,6 +1234,9 @@ async function handleAdminAccounts(request, env) {
         hm_name: sc.hm_name || "",
         hm_whatsapp: sc.hm_whatsapp || "",
         profile_updated_at: sc.profile_updated_at || "",
+        login_enabled: Number(sc.login_enabled) !== 0 && (!u || !!u.active),
+        is_state_board: isStateBoardSchool(sc),
+        is_state_board_hss: isStateBoardHss(sc),
         has_account: !!u,
         must_change_password: u ? !!u.must_change_password : false,
         login_count: u ? u.login_count : 0,
@@ -1338,6 +1378,58 @@ async function handleAdminAccounts(request, env) {
         block_name: blockName, level, management, mgmt_group: normalizeMgmtGroup(management),
         school_email: schoolEmail, hm_name: hmName, hm_whatsapp: hmWhatsapp
       });
+    }
+
+    if (action === "delete_school") {
+      const udise = String(body.udise || "").trim();
+      if (!udise) return jsonResponse({ ok: false, error: "udise is required." }, 400);
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM portal_users WHERE role = 'school' AND username = ?").bind(udise),
+        env.DB.prepare("DELETE FROM schools WHERE udise = ?").bind(udise)
+      ]);
+      return jsonResponse({ ok: true, deleted_udise: udise });
+    }
+
+    if (action === "toggle_school_login") {
+      const udise = String(body.udise || "").trim();
+      const enabled = body.enabled ? 1 : 0;
+      if (!udise) return jsonResponse({ ok: false, error: "udise is required." }, 400);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE schools SET login_enabled = ?, updated_at = datetime('now') WHERE udise = ?").bind(enabled, udise),
+        env.DB.prepare("UPDATE portal_users SET active = ? WHERE role = 'school' AND username = ?").bind(enabled, udise)
+      ]);
+      return jsonResponse({ ok: true, udise, login_enabled: !!enabled });
+    }
+
+    if (action === "bulk_set_school_login") {
+      const mode = String(body.mode || "").trim().toLowerCase();
+      if (mode === "stateboard_hss_only") {
+        const allRes = await env.DB.prepare("SELECT udise, management, level, school_name_en FROM schools").all();
+        const stmts = [];
+        let activeCount = 0;
+        let suspendedCount = 0;
+        for (const sc of (allRes.results || [])) {
+          const en = isStateBoardHss(sc) ? 1 : 0;
+          if (en) activeCount++; else suspendedCount++;
+          stmts.push(env.DB.prepare("UPDATE schools SET login_enabled = ?, updated_at = datetime('now') WHERE udise = ?").bind(en, sc.udise));
+          stmts.push(env.DB.prepare("UPDATE portal_users SET active = ? WHERE role = 'school' AND username = ?").bind(en, sc.udise));
+        }
+        for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+        return jsonResponse({ ok: true, mode, active_count: activeCount, suspended_count: suspendedCount });
+      }
+      if (mode === "suspend_filtered" || mode === "activate_filtered") {
+        const udises = Array.isArray(body.udises) ? body.udises.map((u) => String(u || "").trim()).filter(Boolean) : [];
+        if (!udises.length) return jsonResponse({ ok: false, error: "No schools selected." }, 400);
+        const en = mode === "activate_filtered" ? 1 : 0;
+        const stmts = [];
+        for (const u of udises) {
+          stmts.push(env.DB.prepare("UPDATE schools SET login_enabled = ?, updated_at = datetime('now') WHERE udise = ?").bind(en, u));
+          stmts.push(env.DB.prepare("UPDATE portal_users SET active = ? WHERE role = 'school' AND username = ?").bind(en, u));
+        }
+        for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+        return jsonResponse({ ok: true, mode, updated: udises.length, login_enabled: !!en });
+      }
+      return jsonResponse({ ok: false, error: "Invalid mode." }, 400);
     }
 
     if (action === "bulk_upload_school_contacts") {
@@ -1564,7 +1656,10 @@ async function handleAdminSchoolsUpload(request, env) {
   if (request.method === "DELETE") {
     const udise = (new URL(request.url).searchParams.get("udise") || "").trim();
     if (!udise) return jsonResponse({ ok: false, error: "udise is required." }, 400);
-    await env.DB.prepare("DELETE FROM schools WHERE udise = ?").bind(udise).run();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM portal_users WHERE role = 'school' AND username = ?").bind(udise),
+      env.DB.prepare("DELETE FROM schools WHERE udise = ?").bind(udise)
+    ]);
     return jsonResponse({ ok: true, deleted_udise: udise });
   }
 

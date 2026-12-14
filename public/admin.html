@@ -240,12 +240,23 @@
             <option value="updated">✅ Email &amp; WhatsApp Updated</option>
             <option value="pending">⏳ Contact Pending</option>
           </select>
+          <select id="accLoginStatus" class="inp" onchange="renderAccountSchools()" style="background:#fff;">
+            <option value="">🔐 Login Access: All</option>
+            <option value="active">✅ Active (செயல்பாட்டில்)</option>
+            <option value="suspended">⏸️ Suspended (முடக்கப்பட்டவை)</option>
+          </select>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
           <button type="button" class="btn btn-primary" onclick="bulkGenerateSchools('missing_only')">⚡ Generate Temp Passwords (Filtered New)</button>
           <button type="button" class="btn btn-soft" onclick="bulkGenerateSchools('reset_all')">🔄 Reset All Filtered Schools</button>
           <button type="button" class="btn btn-green" id="btnDlCredCsv" style="display:none;" onclick="downloadLastCredCsv()">📥 Download Generated Passwords CSV</button>
           <button type="button" class="btn btn-soft" onclick="downloadCsv('schools')">📥 Export All 309 Contacts CSV</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #99f6e4;">
+          <span style="font-size:12px;font-weight:800;color:#0f766e;">🚦 Login Access Control (உள்நுழைவு கட்டுப்பாடு):</span>
+          <button type="button" class="btn btn-primary" style="background:#b45309;font-size:12px;padding:6px 11px;" onclick="bulkSetSchoolLogin('stateboard_hss_only')">🎯 State Board HSS Only (மற்றவை முடக்கு)</button>
+          <button type="button" class="btn btn-green" style="font-size:12px;padding:6px 11px;" onclick="bulkSetSchoolLogin('activate_filtered')">▶️ Unfreeze Filtered (முடக்கம் நீக்கு)</button>
+          <button type="button" class="btn btn-red" style="font-size:12px;padding:6px 11px;" onclick="bulkSetSchoolLogin('suspend_filtered')">⏸️ Suspend Filtered (தற்காலிக முடக்கம்)</button>
         </div>
         <div id="bulkPwdMsg" class="msg" style="color:#0f766e;"></div>
         <div id="genDispatchBox" style="display:none;margin-top:12px;background:#fff;border:1.5px solid #0f766e;border-radius:12px;padding:12px;max-height:280px;overflow:auto;">
@@ -298,12 +309,12 @@
       </details>
 
       <div class="upload-card" style="background:#eef2ff;border-color:#c7d2fe;">
-        <h3 style="margin:0 0 8px;color:#1e3a8a;">🏛️ CEO Executive Login Account Setup / Password Reset</h3>
+        <h3 style="margin:0 0 8px;color:#1e3a8a;">🏛️ CEO Executive Password Setup / Reset (கடவுச்சொல் மட்டும்)</h3>
         <form id="ceoAccountForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <input class="inp" id="ceoAdmUser" value="ceo_svg" placeholder="Username (e.g. ceo_svg)" style="max-width:170px;background:#fff;" required/>
-          <input class="inp" id="ceoAdmName" value="முதன்மைக் கல்வி அலுவலர், சிவகங்கை" placeholder="Display Name" style="max-width:260px;background:#fff;" required/>
-          <input class="inp" id="ceoAdmPwd" type="password" placeholder="New Password (6+ chars)" style="max-width:220px;background:#fff;" minlength="6" required/>
-          <button type="submit" class="btn btn-primary">💾 Save CEO Account</button>
+          <input type="hidden" id="ceoAdmUser" value="ceo_svg"/>
+          <input type="hidden" id="ceoAdmName" value="முதன்மைக் கல்வி அலுவலர், சிவகங்கை"/>
+          <input class="inp" id="ceoAdmPwd" type="password" placeholder="New CEO Password (6+ chars) / புதிய CEO கடவுச்சொல்" style="max-width:300px;background:#fff;" minlength="6" required/>
+          <button type="submit" class="btn btn-primary">💾 Save CEO Password</button>
         </form>
         <div id="ceoAdmMsg" class="msg" style="color:#1e3a8a;"></div>
       </div>
@@ -843,9 +854,74 @@ document.getElementById('singleSchoolForm').addEventListener('submit', async (e)
 });
 
 async function deleteSchool(udise) {
-  if (!confirm('UDISE ' + udise + ' பள்ளியை நீக்க விரும்புகிறீர்களா?')) return;
-  await fetch('/api/admin/school?udise=' + encodeURIComponent(udise), { method: 'DELETE', headers: { 'x-admin-key': getKey() } });
-  await loadDashboard();
+  if (!confirm('UDISE ' + udise + ' பள்ளியை நிரந்தரமாக நீக்க விரும்புகிறீர்களா? (Delete school permanently?)')) return;
+  try {
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'delete_school', udise })
+    });
+    const d = await res.json();
+    if (!d.ok) {
+      alert('நீக்க முடியவில்லை (Delete failed): ' + (d.error || 'Unknown error'));
+      return;
+    }
+    await Promise.all([loadDashboard(), loadAccounts()]);
+  } catch (err) {
+    alert('பிழை (Error): ' + err.message);
+  }
+}
+
+async function toggleSchoolLogin(udise, enable) {
+  try {
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'toggle_school_login', udise, enabled: !!enable })
+    });
+    const d = await res.json();
+    if (!d.ok) { alert(d.error || 'Update failed'); return; }
+    await loadAccounts();
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+async function bulkSetSchoolLogin(mode) {
+  const msg = document.getElementById('bulkPwdMsg');
+  let payload = { action: 'bulk_set_school_login', mode };
+  if (mode === 'stateboard_hss_only') {
+    if (!confirm('மாநிலப் பாடத்திட்ட மேல்நிலைப்பள்ளிகள் (State Board HSS) மட்டும் செயல்பாட்டில் இருக்கவும், மற்ற அனைத்துப் பள்ளிகளின் (HS / MS / CBSE / ICSE) உள்நுழைவையும் தற்காலிகமாக முடக்கவும் விரும்புகிறீர்களா?')) return;
+  } else {
+    const rows = getFilteredAccountSchools();
+    if (!rows.length) { alert('No schools match current filters.'); return; }
+    const label = mode === 'activate_filtered' ? 'முடக்கம் நீக்கி செயல்பாட்டிற்குக் கொண்டுவர' : 'தற்காலிகமாக முடக்க';
+    if (!confirm(`தற்போது வடிகட்டப்பட்டுள்ள ${rows.length} பள்ளிகளின் உள்நுழைவை ${label} விரும்புகிறீர்களா?`)) return;
+    payload.udises = rows.map(s => s.udise);
+  }
+  msg.style.color = '#0f766e';
+  msg.textContent = '⏳ Updating school login access...';
+  try {
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (!d.ok) { msg.style.color = '#dc2626'; msg.textContent = d.error || 'Failed.'; return; }
+    msg.style.color = '#059669';
+    if (mode === 'stateboard_hss_only') {
+      msg.textContent = `✅ State Board HSS (${d.active_count} பள்ளிகள்) Active • மற்ற ${d.suspended_count} பள்ளிகளின் உள்நுழைவு தற்காலிகமாக முடக்கப்பட்டது!`;
+    } else {
+      msg.textContent = d.login_enabled
+        ? `✅ ${d.updated} பள்ளிகளின் உள்நுழைவு முடக்கம் நீக்கப்பட்டது (Activated)!`
+        : `⏸️ ${d.updated} பள்ளிகளின் உள்நுழைவு தற்காலிகமாக முடக்கப்பட்டது (Suspended)!`;
+    }
+    await loadAccounts();
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Error: ' + err.message;
+  }
 }
 
 async function deleteStudent(id, name) {
@@ -910,6 +986,7 @@ function getFilteredAccountSchools() {
   const mgmt = (document.getElementById('accMgmt').value || '').toLowerCase();
   const blk = document.getElementById('accBlock').value || '';
   const cst = document.getElementById('accContactStatus').value || '';
+  const lst = (document.getElementById('accLoginStatus') ? document.getElementById('accLoginStatus').value : '') || '';
   const q = (document.getElementById('accSchSearch').value || '').trim().toLowerCase();
   return (ACCOUNTS_DATA.school_accounts || []).filter(s => {
     if (lvl && String(s.level || '').toUpperCase() !== lvl) return false;
@@ -918,6 +995,9 @@ function getFilteredAccountSchools() {
     const hasContact = !!(s.school_email && s.hm_whatsapp);
     if (cst === 'updated' && !hasContact) return false;
     if (cst === 'pending' && hasContact) return false;
+    const isEnabled = s.login_enabled !== false;
+    if (lst === 'active' && !isEnabled) return false;
+    if (lst === 'suspended' && isEnabled) return false;
     if (q && !`${s.uno || ""} ${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name} ${s.school_email} ${s.hm_name} ${s.hm_whatsapp}`.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -925,9 +1005,10 @@ function getFilteredAccountSchools() {
 
 function renderAccountSchools() {
   const rows = getFilteredAccountSchools();
-  const activeCnt = rows.filter(s => s.has_account).length;
+  const activeCnt = rows.filter(s => s.has_account && s.login_enabled !== false).length;
+  const suspCnt = rows.filter(s => s.login_enabled === false).length;
   const contactCnt = rows.filter(s => s.school_email && s.hm_whatsapp).length;
-  document.getElementById('accSchCount').textContent = `Filtered: ${rows.length} | Active Logins: ${activeCnt} | Email & WA Saved: ${contactCnt}`;
+  document.getElementById('accSchCount').textContent = `Filtered: ${rows.length} | Active: ${activeCnt} | Suspended: ${suspCnt} | Email & WA: ${contactCnt}`;
   document.getElementById('accSchBody').innerHTML = rows.map(s => {
     const contactHtml = (s.school_email || s.hm_whatsapp)
       ? `<div style="font-size:12px;">
@@ -947,13 +1028,16 @@ function renderAccountSchools() {
       <td><strong>${esc(s.school_name_en)}</strong>${s.school_name_ta ? `<div style="font-size:11.5px;color:#334155;">${esc(s.school_name_ta)}</div>` : ""}<div style="font-size:11.5px;color:#64748b;">📍 ${esc(s.block_name)}</div></td>
       <td>${contactHtml}</td>
       <td>
-        ${s.has_account ? (s.must_change_password ? '<span style="color:#d97706;font-weight:800;">🔑 Temp PIN</span>' : '<span style="color:#059669;font-weight:800;">✅ Active</span>') : '<span style="color:#94a3b8;">Not Created</span>'}
+        ${s.login_enabled === false
+          ? '<span style="color:#dc2626;font-weight:800;">⏸️ Suspended • முடக்கம்</span>'
+          : (s.has_account ? (s.must_change_password ? '<span style="color:#d97706;font-weight:800;">🔑 Temp PIN</span>' : '<span style="color:#059669;font-weight:800;">✅ Active</span>') : '<span style="color:#94a3b8;">Not Created</span>')}
         <div style="font-size:11px;color:#64748b;">Logins: ${s.login_count || 0}</div>
       </td>
       <td>
         <div style="display:flex;flex-wrap:wrap;gap:4px;">
-          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="resetSingleSchoolPwd('${esc(s.udise)}')">🔑 Reset &amp; Send</button>
-          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="openEditSchoolModal('${esc(s.udise)}')">✏️ Edit / திருத்து</button>
+          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;${s.login_enabled === false ? 'background:#dcfce7;color:#166534;' : 'background:#fef3c7;color:#92400e;'}" onclick="toggleSchoolLogin('${esc(s.udise)}', ${s.login_enabled === false ? 'true' : 'false'})">${s.login_enabled === false ? '▶️ Unfreeze' : '⏸️ Pause'}</button>
+          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="resetSingleSchoolPwd('${esc(s.udise)}')">🔑 Reset</button>
+          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="openEditSchoolModal('${esc(s.udise)}')">✏️ Edit</button>
           <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;color:#dc2626;" title="Delete School / நீக்கு" onclick="deleteSchool('${esc(s.udise)}')">🗑️</button>
         </div>
       </td>
@@ -1141,7 +1225,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.65: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.66: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1219,7 +1303,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.65: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.66: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1261,7 +1345,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.65: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.66: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1509,7 +1593,7 @@ async function deleteNotif(id) {
   loadNotificationsAndLogs();
 }
 
-// ===== v4.65: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+// ===== v4.66: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
 function downloadContactsTemplateCsv() {
   const csv = [
     'UNIQUE_NO,UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',

@@ -88,8 +88,8 @@
 <div class="wrap">
   <header class="topbar">
     <div>
-      <h1>🏛️ CEO Executive Dashboard — Sivagangai District <span class="ro-badge">👁️ Read-Only</span></h1>
-      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.65)</div>
+      <h1>🏛️ CEO Executive Dashboard — Sivagangai District</h1>
+      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.66)</div>
     </div>
     <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
       <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
@@ -102,10 +102,7 @@
     <h2 style="margin:0 0 6px;color:#1e3a8a;">🏛️ CEO Executive Login • முதன்மைக் கல்வி அலுவலர்</h2>
     <p style="margin:0 0 16px;font-size:0.84rem;color:#475569;">மாவட்ட அளவிலான 12 ஒன்றியங்கள் &amp; 309 பள்ளிகளின் முன்னேற்ற அறிக்கையைப் பார்வையிட உள்நுழையவும்.</p>
     <form id="ceoLoginForm">
-      <div class="field">
-        <label>CEO Username / பயனர் பெயர்</label>
-        <input class="inp" id="inUser" type="text" value="ceo_svg" required/>
-      </div>
+
       <div class="field">
         <label>Password / கடவுச்சொல்</label>
         <input class="inp" id="inPwd" type="password" placeholder="CEO கடவுச்சொல்" required/>
@@ -232,7 +229,6 @@ function switchTab(name, btn) {
 
 document.getElementById('ceoLoginForm').onsubmit = async (e) => {
   e.preventDefault();
-  const username = document.getElementById('inUser').value.trim();
   const password = document.getElementById('inPwd').value.trim();
   const msg = document.getElementById('loginMsg');
   const btn = document.getElementById('loginBtn');
@@ -243,7 +239,7 @@ document.getElementById('ceoLoginForm').onsubmit = async (e) => {
     const r = await fetch('/api/ceo-auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', username, password })
+      body: JSON.stringify({ action: 'login', password })
     });
     const d = await r.json();
     btn.disabled = false;

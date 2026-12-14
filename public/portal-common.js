@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.65) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.66) */
 
 /* 1. Service Worker Registration */
 
@@ -609,7 +609,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.65) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.66) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -898,9 +898,8 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       } else if (activeLoginRole === "ceo") {
         formHtml =
           '<form id="cgBmCeoForm">' +
-            '<input class="cg-bm-input" id="cgCeoUser" type="text" value="ceo_svg" placeholder="CEO Username / பயனர் பெயர்" required/>' +
             '<input class="cg-bm-input" id="cgCeoPwd" type="password" placeholder="CEO Password / கடவுச்சொல்" required/>' +
-            '<button type="submit" class="cg-bm-submit" style="background:#1e3a8a;" id="cgCeoSubmit">🏛️ Open CEO Dashboard (Read-Only) / CEO பலகை</button>' +
+            '<button type="submit" class="cg-bm-submit" style="background:#1e3a8a;" id="cgCeoSubmit">🏛️ Open CEO Dashboard / CEO பலகை</button>' +
             '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">District Executive Overview: 12 Blocks &amp; 309 Schools (Read-Only).</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
@@ -1148,7 +1147,6 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "login",
-              username: (document.getElementById("cgCeoUser").value || "").trim(),
               password: (document.getElementById("cgCeoPwd").value || "").trim()
             })
           })
@@ -1279,7 +1277,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.65: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.66: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
