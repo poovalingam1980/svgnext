@@ -1,4 +1,4 @@
--- cg.ceosvg.in v4.58 — 5-Role RBAC & 10-Digit EMIS D1 Schema
+-- cg.ceosvg.in v4.59 — 5-Role RBAC & 10-Digit EMIS D1 Schema
 -- Note: src/worker.js auto-creates these tables idempotently via ensureExtendedSchema(env.DB)
 
 CREATE TABLE IF NOT EXISTS portal_users (

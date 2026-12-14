@@ -102,11 +102,12 @@
   <header class="topbar">
     <div>
       <h1>🏫 School Dashboard • பள்ளி உள்நுழைவு</h1>
-      <div class="sub" id="hdrSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • cg.ceosvg.in (v4.58)</div>
+      <div class="sub" id="hdrSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • cg.ceosvg.in (v4.59)</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
       <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
-      <button type="button" id="btnChangePwdTop" class="btn btn-ghost" style="display:none;" onclick="openPwdModal()">🔐 Change Password / கடவுச்சொல்</button>
+      <button type="button" id="btnProfileTop" class="btn btn-ghost" style="display:none;" onclick="openProfileModal()">✏️ School Profile / விவரம்</button>
+      <button type="button" id="btnChangePwdTop" class="btn btn-ghost" style="display:none;" onclick="openPwdModal()">🔐 Password / கடவுச்சொல்</button>
       <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutSchool()">Logout / வெளியேறு</button>
     </div>
   </header>
@@ -132,8 +133,8 @@
   <!-- DASHBOARD VIEW -->
   <section id="dashView" style="display:none;">
     <div id="mustChangeBanner" class="banner-warn" style="display:none;">
-      <div><strong>⚠️ பாதுகாப்பு அறிவுறுத்தல்:</strong> இது உங்கள் முதல் உள்நுழைவு (அல்லது Reset செய்யப்பட்ட கடவுச்சொல்). உடனடியாகப் புதிய பாதுகாப்பான கடவுச்சொல்லை அமைக்கவும்.</div>
-      <button type="button" class="btn btn-amber" onclick="openPwdModal()">🔐 புதிய கடவுச்சொல் அமைக்க</button>
+      <div><strong>⚠️ First-Login Setup / முதல் உள்நுழைவு:</strong> Please register your School Email, HM WhatsApp Number &amp; set a new password (பள்ளி மின்னஞ்சல், தலைமையாசிரியர் WhatsApp எண் &amp; புதிய கடவுச்சொல்லைப் பதிவு செய்யவும்).</div>
+      <button type="button" class="btn btn-amber" onclick="openProfileModal()">✏️ Email, WhatsApp &amp; Password அமைக்க</button>
     </div>
 
     <div class="kpi-grid">
@@ -252,6 +253,38 @@
   </div>
 </div>
 
+
+<!-- SCHOOL FIRST-LOGIN PROFILE & SECURITY SETUP MODAL -->
+<div class="modal-bg" id="profileModal">
+  <div class="modal-box" style="max-width:490px;">
+    <h3 style="margin:0 0 6px;color:#0f766e;">🏫 School Profile &amp; Contact Setup • பள்ளி விவரம்</h3>
+    <p style="margin:0 0 12px;font-size:0.82rem;color:#475569;">Register your official School Email &amp; Headmaster WhatsApp Number. These details will be visible in the District Admin Dashboard for official communication.</p>
+    <form id="schoolProfileForm">
+      <div class="field">
+        <label>School Official Email ID / பள்ளி மின்னஞ்சல் *</label>
+        <input class="inp" id="profEmail" type="email" placeholder="e.g. ghss.sivagangai@gmail.com" required/>
+      </div>
+      <div class="field">
+        <label>Headmaster / Principal Name / தலைமையாசிரியர் பெயர் *</label>
+        <input class="inp" id="profHmName" type="text" placeholder="e.g. Dr. K. Selvam" maxlength="100" required/>
+      </div>
+      <div class="field">
+        <label>Headmaster WhatsApp Number (10-Digit) / தலைமையாசிரியர் WhatsApp எண் *</label>
+        <input class="inp" id="profHmWa" type="tel" inputmode="numeric" maxlength="10" placeholder="e.g. 9842100000" required/>
+      </div>
+      <div class="field" id="profPwdWrap">
+        <label id="profPwdLbl">New School Password (Min 6 chars) / புதிய கடவுச்சொல் *</label>
+        <input class="inp" id="profNewPwd" type="password" placeholder="Enter new password (6+ chars)" minlength="6"/>
+      </div>
+      <div class="msg" id="profMsg"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn btn-soft" id="profCloseBtn" onclick="document.getElementById('profileModal').style.display='none'">Later / பிறகு</button>
+        <button type="submit" class="btn btn-primary" id="profSaveBtn">💾 Save Profile / சேமி</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 const SESS_KEY = 'ceosvg_school_session_v1';
 let SDATA = { school: {}, stats: {}, students: [], mcq_scores: [] };
@@ -334,13 +367,17 @@ async function loadDashboard() {
     SDATA = d;
     document.getElementById('loginView').style.display = 'none';
     document.getElementById('dashView').style.display = 'block';
+    document.getElementById('btnProfileTop').style.display = 'inline-flex';
     document.getElementById('btnChangePwdTop').style.display = 'inline-flex';
     document.getElementById('btnLogout').style.display = 'inline-flex';
 
     const sc = d.school || {};
     document.getElementById('hdrSub').textContent =
       `${sc.school_name_en || sc.udise} ${sc.school_name_ta ? '(' + sc.school_name_ta + ')' : ''} • UDISE: ${sc.udise} • ${sc.block_name || ''}`;
-    document.getElementById('mustChangeBanner').style.display = d.must_change_password ? 'flex' : 'none';
+    const contactTxt = (sc.school_email || sc.hm_whatsapp) ? (` • 📧 ${sc.school_email || '-'} • 💬 ${sc.hm_whatsapp || '-'}`) : '';
+    document.getElementById('hdrSub').textContent += contactTxt;
+    document.getElementById('mustChangeBanner').style.display = d.needs_profile_setup ? 'flex' : 'none';
+    if (d.needs_profile_setup) openProfileModal(true);
 
     document.getElementById('kStudents').textContent = d.stats.registered_students || 0;
     document.getElementById('kMcqStu').textContent = d.stats.mcq_participants || 0;
@@ -464,6 +501,59 @@ function exportCsv(type) {
   if (!sess) return;
   window.location.href = `/api/school-export?type=${encodeURIComponent(type)}&token=${encodeURIComponent(sess.token)}`;
 }
+
+
+function openProfileModal(isMandatory) {
+  const sc = SDATA.school || {};
+  document.getElementById('profEmail').value = sc.school_email || '';
+  document.getElementById('profHmName').value = sc.hm_name || '';
+  document.getElementById('profHmWa').value = sc.hm_whatsapp || '';
+  document.getElementById('profNewPwd').value = '';
+  document.getElementById('profMsg').textContent = '';
+  const mustPwd = !!SDATA.must_change_password;
+  document.getElementById('profNewPwd').required = mustPwd;
+  document.getElementById('profPwdLbl').textContent = mustPwd
+    ? 'New School Password (Required — Min 6 chars) / புதிய கடவுச்சொல் *'
+    : 'Change Password (Optional — leave blank to keep current) / கடவுச்சொல் (விருப்பம்)';
+  document.getElementById('profCloseBtn').style.display = (isMandatory && mustPwd) ? 'none' : 'inline-flex';
+  document.getElementById('profileModal').style.display = 'flex';
+}
+
+document.getElementById('schoolProfileForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const sess = getSess();
+  if (!sess) return;
+  const msg = document.getElementById('profMsg');
+  const btn = document.getElementById('profSaveBtn');
+  btn.disabled = true;
+  msg.style.color = '#0f766e';
+  msg.textContent = 'Saving... / சேமிக்கப்படுகிறது...';
+  try {
+    const r = await fetch('/api/school-profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({
+        school_email: document.getElementById('profEmail').value.trim(),
+        hm_name: document.getElementById('profHmName').value.trim(),
+        hm_whatsapp: document.getElementById('profHmWa').value.replace(/\D/g, ''),
+        new_password: document.getElementById('profNewPwd').value.trim()
+      })
+    });
+    const d = await r.json();
+    btn.disabled = false;
+    if (!d.ok) { msg.style.color = '#dc2626'; msg.textContent = d.error || 'Failed to save.'; return; }
+    msg.style.color = '#059669';
+    msg.textContent = d.message;
+    setTimeout(() => {
+      document.getElementById('profileModal').style.display = 'none';
+      loadDashboard();
+    }, 900);
+  } catch {
+    btn.disabled = false;
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Network error.';
+  }
+};
 
 if (getSess()) loadDashboard();
 </script>

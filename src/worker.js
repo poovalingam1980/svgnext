@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.58)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.59)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -12,6 +12,15 @@ const MOBILE_RE = /^[6-9]\d{9}$/;
 const UDISE_RE = /^\d{11}$/;
 const PIN_RE = /^\d{4}$/;
 const PASS_RE = /^.{4,64}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function normalizeMgmtGroup(m) {
+  const s = String(m || "").trim().toUpperCase();
+  if (s === "1G" || s === "4CG" || s.includes("GOVT") || s.includes("GOVERNMENT")) return "govt";
+  if (s === "2A" || s.includes("AIDED")) return "aided";
+  if (s === "3P" || s === "5IC" || s === "6CB" || s.includes("PRIV") || s.includes("MATRIC") || s.includes("CBSE") || s.includes("ICSE")) return "private";
+  return "other";
+}
 
 let _schemaReady = false;
 
@@ -91,6 +100,14 @@ async function ensureExtendedSchema(db) {
       "emis_id TEXT DEFAULT ''"
     ]) {
       try { await db.prepare(`ALTER TABLE students ADD COLUMN ${col}`).run(); } catch {}
+    }
+    for (const col of [
+      "school_email TEXT DEFAULT ''",
+      "hm_name TEXT DEFAULT ''",
+      "hm_whatsapp TEXT DEFAULT ''",
+      "profile_updated_at TEXT DEFAULT ''"
+    ]) {
+      try { await db.prepare(`ALTER TABLE schools ADD COLUMN ${col}`).run(); } catch {}
     }
     _schemaReady = true;
   } catch (e) {
@@ -551,7 +568,7 @@ async function handleSchoolData(request, env) {
   const udise = session.udise;
 
   const [schoolRow, userRow, studentsRes, mcqRes] = await Promise.all([
-    env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools WHERE udise = ?").bind(udise).first(),
+    env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools WHERE udise = ?").bind(udise).first(),
     env.DB.prepare("SELECT must_change_password, login_count, last_login_at FROM portal_users WHERE id = ?").bind(session.user_id).first(),
     env.DB.prepare(`SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
                            s.login_count, s.created_at, s.last_login_at,
@@ -579,6 +596,11 @@ async function handleSchoolData(request, env) {
   return jsonResponse({
     ok: true,
     must_change_password: !!(userRow && userRow.must_change_password),
+    needs_profile_setup: !!(
+      (userRow && userRow.must_change_password) ||
+      !(schoolRow && schoolRow.school_email) ||
+      !(schoolRow && schoolRow.hm_whatsapp)
+    ),
     school: schoolRow || { udise, school_name_en: session.school_name || udise, block_name: session.block_name || "" },
     stats: {
       registered_students: students.length,
@@ -663,6 +685,73 @@ async function handleSchoolResetStudentPin(request, env) {
     emis_id: st.emis_id,
     school_name: st.school_name || session.school_name || "",
     new_pin: newPin
+  });
+}
+
+
+async function handleSchoolProfile(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "school" || !session.udise) {
+    return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
+  }
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+
+  const schoolEmail = String(body.school_email || "").trim().toLowerCase().slice(0, 120);
+  const hmName = String(body.hm_name || "").trim().slice(0, 100);
+  const hmWhatsapp = String(body.hm_whatsapp || "").replace(/\D/g, "");
+  const newPassword = String(body.new_password || "").trim();
+
+  if (!EMAIL_RE.test(schoolEmail)) {
+    return jsonResponse({ ok: false, error: "சரியான பள்ளி மின்னஞ்சல் முகவரியை உள்ளிடவும் (Valid school email required)." }, 400);
+  }
+  if (!MOBILE_RE.test(hmWhatsapp)) {
+    return jsonResponse({ ok: false, error: "சரியான 10-இலக்க தலைமையாசிரியர் WhatsApp எண்ணை உள்ளிடவும் (Valid 10-digit WhatsApp required)." }, 400);
+  }
+  if (hmName.length < 2) {
+    return jsonResponse({ ok: false, error: "தலைமையாசிரியர் பெயரை உள்ளிடவும் (Enter Headmaster name)." }, 400);
+  }
+
+  const userRow = await env.DB.prepare("SELECT must_change_password FROM portal_users WHERE id = ?").bind(session.user_id).first();
+  if (userRow && userRow.must_change_password && newPassword.length < 6) {
+    return jsonResponse({ ok: false, error: "முதல் உள்நுழைவில் புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்) அவசியம் (Minimum 6-char new password required)." }, 400);
+  }
+  if (newPassword && newPassword.length < 6) {
+    return jsonResponse({ ok: false, error: "புதிய கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும் (Min 6 characters)." }, 400);
+  }
+
+  const existingSchool = await env.DB.prepare("SELECT udise FROM schools WHERE udise = ?").bind(session.udise).first();
+  if (existingSchool) {
+    await env.DB.prepare(
+      "UPDATE schools SET school_email = ?, hm_name = ?, hm_whatsapp = ?, profile_updated_at = datetime('now') WHERE udise = ?"
+    ).bind(schoolEmail, hmName, hmWhatsapp, session.udise).run();
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO schools (udise, block_name, school_name_en, school_email, hm_name, hm_whatsapp, profile_updated_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'))"
+    ).bind(session.udise, session.block_name || "", session.school_name || session.udise, schoolEmail, hmName, hmWhatsapp).run();
+  }
+
+  let passwordUpdated = false;
+  if (newPassword) {
+    const salt = generateSaltHex(16);
+    const hash = await hashPin(newPassword, salt);
+    await env.DB.prepare(
+      "UPDATE portal_users SET pin_hash = ?, pin_salt = ?, must_change_password = 0 WHERE id = ? AND role = 'school'"
+    ).bind(hash, salt, session.user_id).run();
+    passwordUpdated = true;
+  }
+
+  return jsonResponse({
+    ok: true,
+    school_email: schoolEmail,
+    hm_name: hmName,
+    hm_whatsapp: hmWhatsapp,
+    password_updated: passwordUpdated,
+    message: "பள்ளி மின்னஞ்சல் & தலைமையாசிரியர் WhatsApp விவரங்கள் வெற்றிகரமாகப் பதிவு செய்யப்பட்டன!"
   });
 }
 
@@ -1060,7 +1149,7 @@ async function handleAdminAccounts(request, env) {
 
   if (request.method === "GET") {
     const [schoolsRes, usersRes] = await Promise.all([
-      env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta, level FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+      env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
       env.DB.prepare("SELECT id, role, username, display_name, school_udise, block_name, must_change_password, active, login_count, created_at, last_login_at FROM portal_users ORDER BY role ASC, last_login_at DESC").all()
     ]);
     const users = usersRes.results || [];
@@ -1069,10 +1158,16 @@ async function handleAdminAccounts(request, env) {
       const u = schoolUserMap.get(sc.udise);
       return {
         udise: sc.udise,
-        block_name: sc.block_name,
-        school_name_en: sc.school_name_en,
-        school_name_ta: sc.school_name_ta,
-        level: sc.level,
+        block_name: sc.block_name || "",
+        school_name_en: sc.school_name_en || "",
+        school_name_ta: sc.school_name_ta || "",
+        management: sc.management || "",
+        mgmt_group: normalizeMgmtGroup(sc.management),
+        level: sc.level || "",
+        school_email: sc.school_email || "",
+        hm_name: sc.hm_name || "",
+        hm_whatsapp: sc.hm_whatsapp || "",
+        profile_updated_at: sc.profile_updated_at || "",
         has_account: !!u,
         must_change_password: u ? !!u.must_change_password : false,
         login_count: u ? u.login_count : 0,
@@ -1094,15 +1189,24 @@ async function handleAdminAccounts(request, env) {
 
     if (action === "bulk_generate_schools") {
       const mode = String(body.mode || "missing_only").toLowerCase();
+      const filterLevel = String(body.level || "").trim().toUpperCase();
+      const filterMgmt = String(body.mgmt_group || "").trim().toLowerCase();
+      const filterBlock = String(body.block_name || "").trim();
+
       const [schoolsRes, existingRes] = await Promise.all([
-        env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+        env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
         env.DB.prepare("SELECT username FROM portal_users WHERE role = 'school'").all()
       ]);
       const existingSet = new Set((existingRes.results || []).map((r) => r.username));
-      const targets = (schoolsRes.results || []).filter((sc) => mode === "reset_all" || !existingSet.has(sc.udise));
+      const targets = (schoolsRes.results || []).filter((sc) => {
+        if (filterLevel && String(sc.level || "").toUpperCase() !== filterLevel) return false;
+        if (filterMgmt && normalizeMgmtGroup(sc.management) !== filterMgmt) return false;
+        if (filterBlock && String(sc.block_name || "") !== filterBlock) return false;
+        return mode === "reset_all" || !existingSet.has(sc.udise);
+      });
 
       if (!targets.length) {
-        return jsonResponse({ ok: true, generated: 0, credentials: [], message: "அனைத்து பள்ளிகளுக்கும் ஏற்கனவே கடவுச்சொல் உருவாக்கப்பட்டுள்ளது." });
+        return jsonResponse({ ok: true, generated: 0, credentials: [], message: "தேர்ந்தெடுக்கப்பட்ட பிரிவில் புதிய பள்ளிகள் எதுவும் இல்லை." });
       }
 
       const credentials = [];
@@ -1115,7 +1219,12 @@ async function handleAdminAccounts(request, env) {
         credentials.push({
           udise: sc.udise,
           block_name: sc.block_name || "",
+          level: sc.level || "",
+          management: sc.management || "",
+          mgmt_group: normalizeMgmtGroup(sc.management),
           school_name: name,
+          school_email: sc.school_email || "",
+          hm_whatsapp: sc.hm_whatsapp || "",
           temp_password: pwd
         });
         stmts.push(
@@ -1145,7 +1254,7 @@ async function handleAdminAccounts(request, env) {
       const udise = String(body.udise || "").replace(/\D/g, "");
       if (!UDISE_RE.test(udise)) return jsonResponse({ ok: false, error: "11-digit UDISE required." }, 400);
       const pwd = String(body.password || "").trim() || generateRandomDigits(6);
-      const sc = await env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta FROM schools WHERE udise = ?").bind(udise).first();
+      const sc = await env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta, level, management, school_email, hm_whatsapp FROM schools WHERE udise = ?").bind(udise).first();
       const name = (sc && (sc.school_name_en || sc.school_name_ta)) || udise;
       const block = (sc && sc.block_name) || "";
       const salt = generateSaltHex(16);
@@ -1158,7 +1267,61 @@ async function handleAdminAccounts(request, env) {
            pin_hash = excluded.pin_hash, pin_salt = excluded.pin_salt,
            must_change_password = 1, active = 1`
       ).bind(udise, name, udise, block, hash, salt).run();
-      return jsonResponse({ ok: true, udise, school_name: name, block_name: block, temp_password: pwd });
+      return jsonResponse({ ok: true, udise, school_name: name, block_name: block, level: (sc && sc.level) || "", management: (sc && sc.management) || "", school_email: (sc && sc.school_email) || "", hm_whatsapp: (sc && sc.hm_whatsapp) || "", temp_password: pwd });
+    }
+
+    if (action === "update_school_contact") {
+      const udise = String(body.udise || "").replace(/\D/g, "");
+      if (!UDISE_RE.test(udise)) return jsonResponse({ ok: false, error: "11-digit UDISE required." }, 400);
+      const schoolEmail = String(body.school_email || "").trim().toLowerCase().slice(0, 120);
+      const hmName = String(body.hm_name || "").trim().slice(0, 100);
+      const hmWhatsapp = String(body.hm_whatsapp || "").replace(/\D/g, "").slice(0, 10);
+      if (schoolEmail && !EMAIL_RE.test(schoolEmail)) return jsonResponse({ ok: false, error: "Invalid email format." }, 400);
+      if (hmWhatsapp && !MOBILE_RE.test(hmWhatsapp)) return jsonResponse({ ok: false, error: "Invalid 10-digit WhatsApp number." }, 400);
+      await env.DB.prepare(
+        "UPDATE schools SET school_email = ?, hm_name = ?, hm_whatsapp = ?, profile_updated_at = datetime('now') WHERE udise = ?"
+      ).bind(schoolEmail, hmName, hmWhatsapp, udise).run();
+      return jsonResponse({ ok: true, udise, school_email: schoolEmail, hm_name: hmName, hm_whatsapp: hmWhatsapp });
+    }
+
+    if (action === "send_school_email") {
+      const toEmail = String(body.to_email || "").trim().toLowerCase();
+      const udise = String(body.udise || "").trim();
+      const schoolName = String(body.school_name || udise).trim();
+      const tempPwd = String(body.temp_password || "").trim();
+      if (!EMAIL_RE.test(toEmail)) return jsonResponse({ ok: false, error: "Valid recipient email required." }, 400);
+      if (!env.RESEND_API_KEY) {
+        return jsonResponse({ ok: false, fallback_mailto: true, error: "RESEND_API_KEY not configured; use Gmail Compose." }, 200);
+      }
+      const subject = `cg.ceosvg.in School Login Credentials — ${schoolName} (UDISE: ${udise})`;
+      const textBody = [
+        `Dear Headmaster / Principal (${schoolName}),`,
+        ``,
+        `Your School Login credentials for Sivagangai District Higher Education & Career Guidance Portal (https://cg.ceosvg.in/school-dashboard.html) are ready:`,
+        ``,
+        `11-Digit UDISE Code: ${udise}`,
+        `Temporary Password: ${tempPwd}`,
+        `Portal Link: https://cg.ceosvg.in/school-dashboard.html`,
+        ``,
+        `On your first login, please register your School Official Email ID, Headmaster WhatsApp Number, and set a new password.`,
+        ``,
+        `Chief Educational Office, Sivagangai District.`
+      ].join("\n");
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: env.EMAIL_FROM || "CG Sivagangai <onboarding@resend.dev>",
+          to: [toEmail],
+          subject,
+          text: textBody
+        })
+      });
+      if (!r.ok) {
+        const errTxt = await r.text();
+        return jsonResponse({ ok: false, fallback_mailto: true, error: "Email API error: " + errTxt.slice(0, 140) }, 200);
+      }
+      return jsonResponse({ ok: true, sent_via: "resend", to: toEmail });
     }
 
     if (action === "upsert_ceo") {
@@ -1279,7 +1442,7 @@ async function handleAdminExport(request, env) {
              FROM login_logs l JOIN students s ON l.student_id = s.id ORDER BY l.logged_at DESC LIMIT 5000`;
     filename = "cg_ceosvg_login_logs.csv";
   } else if (type === "schools") {
-    query = `SELECT udise, uno, dge_no, block_name, assembly, school_name_en, school_name_ta, management, level, updated_at
+    query = `SELECT udise, uno, dge_no, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at, updated_at
              FROM schools ORDER BY block_name ASC, school_name_en ASC`;
     filename = "cg_ceosvg_schools_master.csv";
   } else if (type === "mcq_scores") {
@@ -1452,6 +1615,7 @@ export default {
     if (p === "/api/school-auth") return handleSchoolAuth(request, env);
     if (p === "/api/school-data") return handleSchoolData(request, env);
     if (p === "/api/school-export") return handleSchoolExport(request, env);
+    if (p === "/api/school-profile") return handleSchoolProfile(request, env);
     if (p === "/api/school/reset-student-pin") return handleSchoolResetStudentPin(request, env);
     if (p === "/api/ceo-auth") return handleCeoAuth(request, env);
     if (p === "/api/ceo-data") return handleCeoData(request, env);
