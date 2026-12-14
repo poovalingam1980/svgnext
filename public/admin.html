@@ -100,6 +100,7 @@
       <button type="button" class="tab" onclick="openTab('students', this)">👨‍🎓 Students (EMIS) • மாணவர்கள்</button>
       <button type="button" class="tab" onclick="openTab('logs', this)">📋 Logs &amp; Bookmarks</button>
       <button type="button" class="tab" onclick="openTab('accounts', this); loadAccounts();">🔐 Accounts &amp; Passwords (309 Schools / CEO)</button>
+      <button type="button" class="tab" onclick="openTab('comms', this); loadCommsTab();">📢 Bulk Mail &amp; Notifications • மின்னஞ்சல் &amp; அறிவிப்புகள்</button>
     </div>
 
     <!-- TAB 1: SCHOOL-WISE ANALYTICS -->
@@ -321,7 +322,12 @@
         </div>
         <span id="accSchCount" style="font-size:13px;font-weight:700;color:#475569;"></span>
       </div>
-      <div class="tbl-wrap" style="max-height:380px;margin-bottom:20px;">
+      
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;">
+            <button type="button" class="btn btn-primary" id="btnAutoSendCreds" onclick="autoSendGeneratedCreds()">🚀 Auto-Send All via Apps Script (Email உள்ள பள்ளிகளுக்கு)</button>
+            <span id="autoSendCredsStatus" style="font-size:12.5px;font-weight:700;color:#0f766e;"></span>
+          </div>
+          <div class="tbl-wrap" style="max-height:380px;margin-bottom:20px;">
         <table>
           <thead>
             <tr>
@@ -347,6 +353,223 @@
         </table>
       </div>
     </section>
+
+    <!-- TAB 7: BULK MAIL (APPS SCRIPT) & PORTAL NOTIFICATIONS -->
+    <section id="tab_comms" class="panel">
+      <!-- Apps Script Status & Quota Bar -->
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:12px 16px;margin-bottom:16px;">
+        <div>
+          <div style="font-weight:900;color:#0f766e;font-size:0.95rem;">📧 Automated Email Engine (Google Apps Script / Resend)</div>
+          <div id="mailTransportBadge" style="font-size:12.5px;color:#334155;margin-top:3px;">Checking email transport &amp; daily quota...</div>
+        </div>
+        <button type="button" class="btn btn-soft" onclick="refreshMailQuota()">🔄 Refresh Daily Quota</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;margin-bottom:18px;">
+        <!-- A. BULK SCHOOL EMAIL COMPOSER -->
+        <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px;">
+          <h3 style="margin:0 0 6px;font-size:1rem;color:#0f172a;">📨 Bulk Email to Schools • பள்ளிகளுக்கு மொத்த மின்னஞ்சல்</h3>
+          <p style="margin:0 0 12px;font-size:12.5px;color:#475569;">வகைப்பாடு வாரியாகப் பள்ளிகளைத் தேர்ந்தெடுத்து, Google Apps Script வழியாகத் தானியங்கி மின்னஞ்சல் அனுப்பவும் (10 பள்ளிகள் வீதம் பாதுகாப்பாக அனுப்பப்படும்).</p>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+            <select id="bmLevel" class="inp" onchange="updateBulkMailPreview()">
+              <option value="">All Levels (HS/HSS/MS)</option>
+              <option value="HSS">HSS (Higher Secondary)</option>
+              <option value="HS">HS (High School)</option>
+              <option value="MS">MS (Middle School)</option>
+            </select>
+            <select id="bmMgmt" class="inp" onchange="updateBulkMailPreview()">
+              <option value="">All Management</option>
+              <option value="govt">Govt (அரசு)</option>
+              <option value="aided">Aided (உதவிபெறும்)</option>
+              <option value="private">Private (தனியார்)</option>
+            </select>
+            <select id="bmBlock" class="inp" onchange="updateBulkMailPreview()">
+              <option value="">All 12 Blocks</option>
+            </select>
+          </div>
+          <div id="bmTargetCount" style="font-size:12.5px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:7px 10px;margin-bottom:10px;">
+            Matching schools with registered Email: 0
+          </div>
+
+          <input type="text" id="bmSubject" class="inp" placeholder="Subject / மின்னஞ்சல் தலைப்பு (எ.கா: 12-ஆம் வகுப்பு உயர்கல்வி வழிகாட்டுதல் சுற்றறிக்கை)" style="width:100%;margin-bottom:8px;"/>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;font-size:11.5px;align-items:center;">
+            <span style="color:#64748b;font-weight:700;">Insert Tag:</span>
+            <button type="button" class="btn btn-soft" style="padding:2px 7px;font-size:11px;" onclick="insertBmTag('{{school_name}}')">{{school_name}}</button>
+            <button type="button" class="btn btn-soft" style="padding:2px 7px;font-size:11px;" onclick="insertBmTag('{{udise}}')">{{udise}}</button>
+            <button type="button" class="btn btn-soft" style="padding:2px 7px;font-size:11px;" onclick="insertBmTag('{{block_name}}')">{{block_name}}</button>
+            <button type="button" class="btn btn-soft" style="padding:2px 7px;font-size:11px;" onclick="insertBmTag('{{hm_name}}')">{{hm_name}}</button>
+          </div>
+          <textarea id="bmMessage" class="inp" rows="6" placeholder="Dear {{hm_name}} ({{school_name}}),&#10;&#10;உங்கள் செய்தியை இங்கே தட்டச்சு செய்யவும்..." style="width:100%;margin-bottom:10px;resize:vertical;"></textarea>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-primary" id="btnSendBulkMail" onclick="sendBulkSchoolMail()">🚀 Send Bulk Email (Apps Script)</button>
+            <button type="button" class="btn btn-green" onclick="exportFilteredEmailsCsv()">📥 Export Email List CSV</button>
+          </div>
+          <div id="bmProgressBox" style="display:none;margin-top:10px;">
+            <div style="background:#e2e8f0;border-radius:999px;height:10px;overflow:hidden;">
+              <div id="bmProgressBar" style="background:#059669;height:100%;width:0%;transition:width .25s;"></div>
+            </div>
+            <div id="bmProgressText" style="font-size:12.5px;font-weight:700;color:#0f766e;margin-top:5px;"></div>
+          </div>
+        </div>
+
+        <!-- B. PORTAL NOTIFICATIONS COMPOSER -->
+        <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px;">
+          <h3 style="margin:0 0 6px;font-size:1rem;color:#0f172a;">🔔 Send Portal Notification • அறிவிப்பு அனுப்ப</h3>
+          <p style="margin:0 0 12px;font-size:12.5px;color:#475569;">பள்ளிகள், பதிவு செய்த மாணவர்கள் மற்றும் பொதுமக்களின் முகப்பில் உடனடியாகத் தோன்றும் அறிவிப்புகளை வெளியிடவும்.</p>
+
+          <form id="notifForm" onsubmit="createPortalNotification(event)">
+            <input type="text" id="nfTitle" class="inp" placeholder="Notification Title / அறிவிப்புத் தலைப்பு *" required style="width:100%;margin-bottom:8px;"/>
+            <textarea id="nfMsg" class="inp" rows="3" placeholder="Notification Message / அறிவிப்பு விவரம் *" required style="width:100%;margin-bottom:8px;resize:vertical;"></textarea>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <select id="nfAudience" class="inp" onchange="toggleNotifAudienceFields()">
+                <option value="all">🌐 All (Schools + Registered Users)</option>
+                <option value="schools">🏫 All Schools Only (309 பள்ளிகள்)</option>
+                <option value="school_category">🏷️ Specific School Category (வகைப்பாடு)</option>
+                <option value="specific_school">🎯 Specific School (UDISE)</option>
+                <option value="students">👨‍🎓 Registered Students Only (மாணவர்கள்)</option>
+                <option value="public">👥 Registered Public Users Only (பொதுமக்கள்)</option>
+              </select>
+              <select id="nfPriority" class="inp">
+                <option value="normal">🔵 Normal (சாதாரண)</option>
+                <option value="important">🟠 Important (முக்கியம்)</option>
+                <option value="urgent">🔴 Urgent (அவசரம்)</option>
+              </select>
+            </div>
+
+            <div id="nfCatRow" style="display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;">
+              <select id="nfLevel" class="inp">
+                <option value="">All Levels</option>
+                <option value="HSS">HSS</option>
+                <option value="HS">HS</option>
+                <option value="MS">MS</option>
+              </select>
+              <select id="nfMgmt" class="inp">
+                <option value="">All Mgmt</option>
+                <option value="govt">Govt</option>
+                <option value="aided">Aided</option>
+                <option value="private">Private</option>
+              </select>
+              <select id="nfBlock" class="inp"><option value="">All Blocks</option></select>
+            </div>
+
+            <div id="nfUdiseRow" style="display:none;margin-bottom:8px;">
+              <input type="tel" id="nfUdise" class="inp" maxlength="11" placeholder="Enter 11-Digit School UDISE Code" style="width:100%;"/>
+            </div>
+
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:10px;">
+              <input type="url" id="nfUrl" class="inp" placeholder="Optional Link URL (எ.கா: https://cg.ceosvg.in/...)" />
+              <input type="date" id="nfExpires" class="inp" title="Expiry Date (Optional)" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">📢 Publish Notification • அறிவிப்பை வெளியிடு</button>
+            <div id="nfStatus" style="font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- C. PUBLISHED NOTIFICATIONS TABLE -->
+      <div class="filter-bar" style="margin-top:8px;">
+        <h3 style="margin:0;font-size:1rem;">📋 Published Notifications • வெளியிடப்பட்ட அறிவிப்புகள்</h3>
+        <button type="button" class="btn btn-soft" onclick="loadNotificationsAndLogs()">🔄 Refresh</button>
+      </div>
+      <div class="tbl-wrap" style="max-height:280px;margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Title &amp; Message</th>
+              <th>Audience</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="notifListBody"></tbody>
+        </table>
+      </div>
+
+      <!-- D. RECENT AUTOMATED MAIL LOGS -->
+      <div class="filter-bar">
+        <h3 style="margin:0;font-size:1rem;">📬 Recent Automated Email Logs • அனுப்பப்பட்ட மின்னஞ்சல் பதிவுகள்</h3>
+      </div>
+      <div class="tbl-wrap" style="max-height:240px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>UDISE &amp; School</th>
+              <th>Recipient Email</th>
+              <th>Subject</th>
+              <th>Engine &amp; Status</th>
+            </tr>
+          </thead>
+          <tbody id="mailLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- EDIT SCHOOL MASTER & CONTACT MODAL -->
+<div id="editSchoolModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;padding:22px;box-shadow:0 24px 48px rgba(0,0,0,0.3);max-height:92vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:1.08rem;color:#0f172a;">✏️ Edit School Details • பள்ளி விவரம் திருத்தம்</h3>
+      <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeEditSchoolModal()">✕</button>
+    </div>
+    <form id="editSchoolForm" onsubmit="saveEditSchoolModal(event)">
+      <input type="hidden" id="esUdise"/>
+      <div style="font-size:12.5px;color:#0f766e;font-weight:800;margin-bottom:10px;">11-Digit UDISE: <code id="esUdiseLbl"></code></div>
+      <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">School Name (பள்ளிப் பெயர்) *</label>
+      <input type="text" id="esNameEn" class="inp" required style="width:100%;margin-bottom:10px;"/>
+      <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">School Name in Tamil (தமிழ்ப் பெயர் - விருப்பம்)</label>
+      <input type="text" id="esNameTa" class="inp" style="width:100%;margin-bottom:10px;"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Block (ஒன்றியம்)</label>
+          <select id="esBlock" class="inp" style="width:100%;"></select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Level (நிலை)</label>
+          <select id="esLevel" class="inp" style="width:100%;">
+            <option value="HSS">HSS</option>
+            <option value="HS">HS</option>
+            <option value="MS">MS</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Management (வகை)</label>
+          <select id="esMgmt" class="inp" style="width:100%;">
+            <option value="1G">1G — Govt (அரசு)</option>
+            <option value="4CG">4CG — Central Govt</option>
+            <option value="2A">2A — Aided (உதவிபெறும்)</option>
+            <option value="3P">3P — Private (தனியார்)</option>
+            <option value="6CB">6CB — CBSE (தனியார்)</option>
+            <option value="5IC">5IC — ICSE (தனியார்)</option>
+          </select>
+        </div>
+      </div>
+      <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">School Official Email (பள்ளி மின்னஞ்சல்)</label>
+      <input type="email" id="esEmail" class="inp" placeholder="school@gmail.com" style="width:100%;margin-bottom:10px;"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Headmaster Name (தலைமையாசிரியர்)</label>
+          <input type="text" id="esHmName" class="inp" placeholder="HM Name" style="width:100%;"/>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">HM 10-Digit WhatsApp (வாட்ஸ்ஆப்)</label>
+          <input type="tel" id="esHmWa" class="inp" maxlength="10" placeholder="9876543210" style="width:100%;"/>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-soft" onclick="closeEditSchoolModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="esSaveBtn">💾 Save Changes • சேமி</button>
+      </div>
+      <div id="esMsg" style="font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+    </form>
   </div>
 </div>
 
@@ -756,7 +979,7 @@ function renderAccountSchools() {
       <td>
         <div style="display:flex;flex-wrap:wrap;gap:4px;">
           <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="resetSingleSchoolPwd('${esc(s.udise)}')">🔑 Reset &amp; Send</button>
-          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="editSchoolContact('${esc(s.udise)}', '${esc(s.school_email).replace(/'/g,"\\'")}', '${esc(s.hm_name).replace(/'/g,"\\'")}', '${esc(s.hm_whatsapp)}')">✏️ Contact</button>
+          <button type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11.5px;" onclick="openEditSchoolModal('${esc(s.udise)}')">✏️ Edit / திருத்து</button>
         </div>
       </td>
     </tr>`;
@@ -942,6 +1165,372 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   msg.textContent = `✅ CEO account (${d.username}) saved successfully!`;
   document.getElementById('ceoAdmPwd').value = '';
 };
+
+// ===== v4.60: SCHOOL MASTER EDIT MODAL =====
+function openEditSchoolModal(udise) {
+  const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
+  if (!s) return;
+  document.getElementById('esUdise').value = s.udise;
+  document.getElementById('esUdiseLbl').textContent = s.udise;
+  document.getElementById('esNameEn').value = s.school_name_en || '';
+  document.getElementById('esNameTa').value = s.school_name_ta || '';
+  const blocks = Array.from(new Set((ACCOUNTS_DATA.school_accounts || []).map(x => x.block_name).filter(Boolean))).sort();
+  const blkSel = document.getElementById('esBlock');
+  blkSel.innerHTML = blocks.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+  if (s.block_name && !blocks.includes(s.block_name)) {
+    blkSel.innerHTML += `<option value="${esc(s.block_name)}">${esc(s.block_name)}</option>`;
+  }
+  blkSel.value = s.block_name || '';
+  document.getElementById('esLevel').value = (s.level || 'HSS').toUpperCase();
+  const mgmtSel = document.getElementById('esMgmt');
+  const curMgmt = (s.management || '1G').toUpperCase();
+  if (!Array.from(mgmtSel.options).some(o => o.value === curMgmt)) {
+    mgmtSel.innerHTML += `<option value="${esc(curMgmt)}">${esc(curMgmt)}</option>`;
+  }
+  mgmtSel.value = curMgmt;
+  document.getElementById('esEmail').value = s.school_email || '';
+  document.getElementById('esHmName').value = s.hm_name || '';
+  document.getElementById('esHmWa').value = s.hm_whatsapp || '';
+  document.getElementById('esMsg').textContent = '';
+  document.getElementById('editSchoolModal').style.display = 'flex';
+}
+
+function closeEditSchoolModal() {
+  document.getElementById('editSchoolModal').style.display = 'none';
+}
+
+async function saveEditSchoolModal(e) {
+  e.preventDefault();
+  const msg = document.getElementById('esMsg');
+  const btn = document.getElementById('esSaveBtn');
+  btn.disabled = true;
+  msg.style.color = '#0f766e';
+  msg.textContent = '⏳ Saving school details...';
+  try {
+    const payload = {
+      action: 'update_school_details',
+      udise: document.getElementById('esUdise').value,
+      school_name_en: document.getElementById('esNameEn').value.trim(),
+      school_name_ta: document.getElementById('esNameTa').value.trim(),
+      block_name: document.getElementById('esBlock').value,
+      level: document.getElementById('esLevel').value,
+      management: document.getElementById('esMgmt').value,
+      school_email: document.getElementById('esEmail').value.trim(),
+      hm_name: document.getElementById('esHmName').value.trim(),
+      hm_whatsapp: document.getElementById('esHmWa').value.replace(/\D/g, '').slice(0, 10)
+    };
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (!d.ok) {
+      msg.style.color = '#dc2626';
+      msg.textContent = d.error || 'Save failed.';
+      btn.disabled = false;
+      return;
+    }
+    msg.style.color = '#059669';
+    msg.textContent = '✅ School details updated successfully!';
+    await loadAccounts();
+    setTimeout(() => { closeEditSchoolModal(); btn.disabled = false; }, 650);
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Error: ' + err.message;
+    btn.disabled = false;
+  }
+}
+
+// ===== v4.60: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+async function autoSendGeneratedCreds() {
+  const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
+  const statusEl = document.getElementById('autoSendCredsStatus');
+  if (!withEmail.length) {
+    alert('None of the generated schools have a saved Email ID yet. Click "✏️ Edit / திருத்து" to add emails or use Gmail / WhatsApp buttons.');
+    return;
+  }
+  if (!confirm(`Auto-send temporary passwords via Google Apps Script to ${withEmail.length} schools with registered email IDs?`)) return;
+  const btn = document.getElementById('btnAutoSendCreds');
+  btn.disabled = true;
+  let sent = 0, failed = 0, lastQuota = null;
+  const subjTpl = 'cg.ceosvg.in School Login Credentials — {{school_name}} (UDISE: {{udise}})';
+  const msgTpl = 'Dear Headmaster / Principal ({{school_name}}),\n\nYour School Login credentials for Sivagangai District Higher Education & Career Guidance Portal (https://cg.ceosvg.in/school-dashboard.html) are ready:\n\n11-Digit UDISE Code: {{udise}}\nTemporary Password: {{temp_password}}\nPortal Link: https://cg.ceosvg.in/school-dashboard.html\n\nOn your first login, please register your School Official Email ID, Headmaster WhatsApp Number, and set a new password.\n\nChief Educational Office, Sivagangai District.';
+
+  for (let i = 0; i < withEmail.length; i += 10) {
+    const chunk = withEmail.slice(i, i + 10).map(c => ({
+      udise: c.udise, school_name: c.school_name, block_name: c.block_name || '',
+      hm_name: 'Headmaster / Principal', to_email: c.school_email, temp_password: c.temp_password
+    }));
+    statusEl.textContent = `⏳ Sending ${i + 1}–${Math.min(i + 10, withEmail.length)} of ${withEmail.length}...`;
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'send_bulk_school_mail', recipients: chunk, subject: subjTpl, message_template: msgTpl })
+    });
+    const d = await res.json();
+    if (!d.ok) {
+      statusEl.style.color = '#dc2626';
+      statusEl.textContent = '⚠️ ' + (d.error || 'Apps Script not configured.');
+      btn.disabled = false;
+      return;
+    }
+    sent += d.sent_count || 0;
+    failed += d.failed_count || 0;
+    if (d.remaining_quota !== undefined && d.remaining_quota !== null) lastQuota = d.remaining_quota;
+  }
+  statusEl.style.color = '#059669';
+  statusEl.textContent = `✅ Sent: ${sent}, Failed: ${failed}` + (lastQuota !== null ? ` • Daily Quota Left: ${lastQuota}` : '');
+  btn.disabled = false;
+}
+
+// ===== v4.60: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+async function loadCommsTab() {
+  if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
+    await loadAccounts();
+  }
+  populateCommsBlocks();
+  updateBulkMailPreview();
+  refreshMailQuota();
+  loadNotificationsAndLogs();
+}
+
+function populateCommsBlocks() {
+  const blocks = Array.from(new Set((ACCOUNTS_DATA.school_accounts || []).map(s => s.block_name).filter(Boolean))).sort();
+  ['bmBlock', 'nfBlock'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    el.innerHTML = `<option value="">All ${blocks.length} Blocks</option>` + blocks.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    el.value = cur;
+  });
+}
+
+function getFilteredBulkMailSchools() {
+  const lvl = document.getElementById('bmLevel').value;
+  const mgmt = document.getElementById('bmMgmt').value;
+  const blk = document.getElementById('bmBlock').value;
+  return (ACCOUNTS_DATA.school_accounts || []).filter(s => {
+    if (lvl && (s.level || '').toUpperCase() !== lvl) return false;
+    if (mgmt && s.mgmt_group !== mgmt) return false;
+    if (blk && s.block_name !== blk) return false;
+    return true;
+  });
+}
+
+function updateBulkMailPreview() {
+  const allMatched = getFilteredBulkMailSchools();
+  const withEmail = allMatched.filter(s => s.school_email && s.school_email.includes('@'));
+  document.getElementById('bmTargetCount').textContent =
+    `Matching Schools: ${allMatched.length} • Schools with Registered Email: ${withEmail.length}`;
+}
+
+function insertBmTag(tag) {
+  const ta = document.getElementById('bmMessage');
+  const start = ta.selectionStart || ta.value.length;
+  ta.value = ta.value.slice(0, start) + tag + ta.value.slice(ta.selectionEnd || start);
+  ta.focus();
+}
+
+async function refreshMailQuota() {
+  const badge = document.getElementById('mailTransportBadge');
+  badge.textContent = 'Checking Apps Script / Email quota...';
+  try {
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'mail_quota' })
+    });
+    const d = await res.json();
+    if (d.transport === 'apps_script' && d.ok) {
+      badge.innerHTML = `<span style="color:#059669;font-weight:800;">🟢 Google Apps Script Connected</span> • Remaining Daily Email Quota: <strong style="color:#0f766e;font-size:14px;">${d.remaining_quota}</strong> emails left today`;
+    } else if (d.transport === 'apps_script' && !d.ok) {
+      badge.innerHTML = `<span style="color:#dc2626;font-weight:800;">⚠️ Apps Script Error:</span> ${esc(d.error || 'Check GAS_MAIL_SECRET')}`;
+    } else if (d.transport === 'resend') {
+      badge.innerHTML = `<span style="color:#059669;font-weight:800;">🟢 Resend API Active</span> (Optional: set <code>GAS_MAIL_WEBHOOK_URL</code> to switch to free Google Apps Script)`;
+    } else {
+      badge.innerHTML = `<span style="color:#d97706;font-weight:800;">🟡 Manual Mode</span> — Deploy <code>School_Password_Mailer.gs</code> &amp; set Cloudflare Secrets <code>GAS_MAIL_WEBHOOK_URL</code> + <code>GAS_MAIL_SECRET</code> for 1-click Auto-Mail.`;
+    }
+  } catch (err) {
+    badge.textContent = 'Quota check error: ' + err.message;
+  }
+}
+
+async function sendBulkSchoolMail() {
+  const subject = document.getElementById('bmSubject').value.trim();
+  const message = document.getElementById('bmMessage').value.trim();
+  const targets = getFilteredBulkMailSchools().filter(s => s.school_email && s.school_email.includes('@'));
+  if (!targets.length) { alert('No schools with registered email match the selected filters.'); return; }
+  if (!subject || !message) { alert('Please enter both Subject and Message.'); return; }
+  if (!confirm(`Send automated email via Google Apps Script to ${targets.length} schools?`)) return;
+
+  const btn = document.getElementById('btnSendBulkMail');
+  const pBox = document.getElementById('bmProgressBox');
+  const pBar = document.getElementById('bmProgressBar');
+  const pTxt = document.getElementById('bmProgressText');
+  btn.disabled = true;
+  pBox.style.display = 'block';
+  pBar.style.width = '4%';
+
+  let sent = 0, failed = 0, lastQuota = null;
+  for (let i = 0; i < targets.length; i += 10) {
+    const chunk = targets.slice(i, i + 10).map(s => ({
+      udise: s.udise, school_name: s.school_name_en, block_name: s.block_name,
+      hm_name: s.hm_name || 'Headmaster / Principal', to_email: s.school_email
+    }));
+    pTxt.style.color = '#0f766e';
+    pTxt.textContent = `⏳ Sending batch ${i + 1}–${Math.min(i + 10, targets.length)} of ${targets.length}...`;
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'send_bulk_school_mail', recipients: chunk, subject, message_template: message })
+    });
+    const d = await res.json();
+    if (!d.ok) {
+      pTxt.style.color = '#dc2626';
+      pTxt.textContent = '⚠️ Stopped: ' + (d.error || 'Email engine not configured.');
+      btn.disabled = false;
+      return;
+    }
+    sent += d.sent_count || 0;
+    failed += d.failed_count || 0;
+    if (d.remaining_quota !== undefined && d.remaining_quota !== null) lastQuota = d.remaining_quota;
+    const pct = Math.round((Math.min(i + 10, targets.length) / targets.length) * 100);
+    pBar.style.width = pct + '%';
+  }
+
+  pTxt.style.color = '#059669';
+  pTxt.textContent = `✅ Completed! Sent: ${sent}, Failed: ${failed}` + (lastQuota !== null ? ` • Remaining Daily Quota: ${lastQuota}` : '');
+  btn.disabled = false;
+  refreshMailQuota();
+  loadNotificationsAndLogs();
+}
+
+function exportFilteredEmailsCsv() {
+  const targets = getFilteredBulkMailSchools().filter(s => s.school_email && s.school_email.includes('@'));
+  if (!targets.length) { alert('No schools with email match the filters.'); return; }
+  const escCsv = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+  const lines = ['UDISE,Block,Level,Management,School_Name,HM_Name,School_Email,HM_WhatsApp'];
+  targets.forEach(s => lines.push([escCsv(s.udise), escCsv(s.block_name), escCsv(s.level), escCsv(s.management), escCsv(s.school_name_en), escCsv(s.hm_name), escCsv(s.school_email), escCsv(s.hm_whatsapp)].join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sivagangai_filtered_school_emails.csv';
+  a.click();
+}
+
+function toggleNotifAudienceFields() {
+  const aud = document.getElementById('nfAudience').value;
+  document.getElementById('nfCatRow').style.display = aud === 'school_category' ? 'grid' : 'none';
+  document.getElementById('nfUdiseRow').style.display = aud === 'specific_school' ? 'block' : 'none';
+}
+
+async function createPortalNotification(e) {
+  e.preventDefault();
+  const st = document.getElementById('nfStatus');
+  st.style.color = '#0f766e';
+  st.textContent = '⏳ Publishing notification...';
+  const payload = {
+    action: 'create',
+    title: document.getElementById('nfTitle').value.trim(),
+    message: document.getElementById('nfMsg').value.trim(),
+    target_audience: document.getElementById('nfAudience').value,
+    priority: document.getElementById('nfPriority').value,
+    filter_level: document.getElementById('nfLevel').value,
+    filter_mgmt: document.getElementById('nfMgmt').value,
+    filter_block: document.getElementById('nfBlock').value,
+    target_udise: document.getElementById('nfUdise').value.trim(),
+    action_url: document.getElementById('nfUrl').value.trim(),
+    expires_at: document.getElementById('nfExpires').value.trim()
+  };
+  const res = await fetch('/api/admin/notifications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+    body: JSON.stringify(payload)
+  });
+  const d = await res.json();
+  if (!d.ok) {
+    st.style.color = '#dc2626';
+    st.textContent = d.error || 'Failed to publish.';
+    return;
+  }
+  st.style.color = '#059669';
+  st.textContent = '✅ Notification published live!';
+  document.getElementById('notifForm').reset();
+  toggleNotifAudienceFields();
+  loadNotificationsAndLogs();
+}
+
+async function loadNotificationsAndLogs() {
+  try {
+    const res = await fetch('/api/admin/notifications', { headers: { 'x-admin-key': getKey() } });
+    const d = await res.json();
+    if (!d.ok) return;
+    const notifs = d.notifications || [];
+    const audMap = {
+      all: '🌐 All Users & Schools',
+      schools: '🏫 All Schools',
+      school_category: '🏷️ School Category',
+      specific_school: '🎯 Specific School',
+      students: '👨‍🎓 Students',
+      public: '👥 Public Users'
+    };
+    const priMap = {
+      urgent: '<span class="badge b-red">🔴 Urgent</span>',
+      important: '<span class="badge b-amber">🟠 Important</span>',
+      normal: '<span class="badge b-blue">🔵 Normal</span>'
+    };
+    document.getElementById('notifListBody').innerHTML = notifs.map(n => {
+      let audExtra = '';
+      if (n.target_audience === 'school_category') {
+        audExtra = `<div style="font-size:11px;color:#64748b;">${esc([n.filter_level || 'All', n.filter_mgmt || 'All', n.filter_block || 'All'].join(' / '))}</div>`;
+      } else if (n.target_audience === 'specific_school') {
+        audExtra = `<div style="font-size:11px;color:#64748b;">UDISE: ${esc(n.target_udise)}</div>`;
+      }
+      return `<tr>
+        <td><strong>${esc(n.title)}</strong><div style="font-size:12px;color:#475569;margin-top:2px;">${esc(n.message)}</div>${n.action_url ? `<a href="${esc(n.action_url)}" target="_blank" style="font-size:11.5px;color:#1d4ed8;">🔗 Link</a>` : ''}</td>
+        <td>${audMap[n.target_audience] || esc(n.target_audience)}${audExtra}</td>
+        <td>${priMap[n.priority] || priMap.normal}</td>
+        <td>${n.active ? '<span class="badge b-green">Active</span>' : '<span class="badge" style="background:#e2e8f0;color:#475569;">Paused</span>'}</td>
+        <td style="font-size:11.5px;color:#64748b;">${esc((n.created_at || '').slice(0, 16))}</td>
+        <td>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-soft" style="padding:3px 7px;font-size:11.5px;" onclick="toggleNotif(${n.id}, ${n.active ? 0 : 1})">${n.active ? '⏸️ Pause' : '▶️ Activate'}</button>
+            <button type="button" class="btn btn-soft" style="padding:3px 7px;font-size:11.5px;color:#dc2626;" onclick="deleteNotif(${n.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No notifications published yet.</td></tr>';
+
+    const logs = d.mail_logs || [];
+    document.getElementById('mailLogBody').innerHTML = logs.map(m => `<tr>
+      <td style="font-size:11.5px;color:#64748b;">${esc((m.sent_at || '').slice(0, 16))}</td>
+      <td><code>${esc(m.school_udise || '-')}</code><div style="font-size:11.5px;font-weight:700;">${esc(m.school_name || '')}</div></td>
+      <td style="font-size:12px;">${esc(m.recipient_email)}</td>
+      <td style="font-size:12px;">${esc(m.subject)}</td>
+      <td>${m.status === 'sent' ? '<span class="badge b-green">✅ Sent (' + esc(m.transport) + ')</span>' : '<span class="badge b-red">❌ Failed</span><div style="font-size:11px;color:#dc2626;">' + esc(m.error_msg) + '</div>'}</td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No automated emails sent yet.</td></tr>';
+  } catch {}
+}
+
+async function toggleNotif(id, active) {
+  await fetch('/api/admin/notifications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+    body: JSON.stringify({ action: 'toggle', id, active })
+  });
+  loadNotificationsAndLogs();
+}
+
+async function deleteNotif(id) {
+  if (!confirm('Delete this notification permanently?')) return;
+  await fetch('/api/admin/notifications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+    body: JSON.stringify({ action: 'delete', id })
+  });
+  loadNotificationsAndLogs();
+}
 </script>
 </body>
 </html>

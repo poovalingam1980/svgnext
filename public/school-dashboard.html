@@ -102,7 +102,7 @@
   <header class="topbar">
     <div>
       <h1>🏫 School Dashboard • பள்ளி உள்நுழைவு</h1>
-      <div class="sub" id="hdrSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • cg.ceosvg.in (v4.59)</div>
+      <div class="sub" id="hdrSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • cg.ceosvg.in (v4.60)</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
       <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
@@ -135,6 +135,14 @@
     <div id="mustChangeBanner" class="banner-warn" style="display:none;">
       <div><strong>⚠️ First-Login Setup / முதல் உள்நுழைவு:</strong> Please register your School Email, HM WhatsApp Number &amp; set a new password (பள்ளி மின்னஞ்சல், தலைமையாசிரியர் WhatsApp எண் &amp; புதிய கடவுச்சொல்லைப் பதிவு செய்யவும்).</div>
       <button type="button" class="btn btn-amber" onclick="openProfileModal()">✏️ Email, WhatsApp &amp; Password அமைக்க</button>
+    </div>
+
+    <div id="schoolNotifBox" style="display:none;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:14px 16px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <strong style="color:#1e3a8a;font-size:0.95rem;">🔔 CEO Office Notifications • மாவட்டக் கல்வி அலுவலக அறிவிப்புகள் (<span id="schoolNotifCount">0</span>)</strong>
+        <button type="button" class="btn btn-soft" style="padding:4px 10px;font-size:12px;" onclick="markSchoolNotifsRead()">✓ Mark All Read</button>
+      </div>
+      <div id="schoolNotifList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
     <div class="kpi-grid">
@@ -386,6 +394,7 @@ async function loadDashboard() {
 
     renderStudents();
     renderMcqs();
+    loadSchoolNotifications(sc);
   } catch {}
 }
 
@@ -556,6 +565,50 @@ document.getElementById('schoolProfileForm').onsubmit = async (e) => {
 };
 
 if (getSess()) loadDashboard();
+
+let SCHOOL_NOTIFS = [];
+async function loadSchoolNotifications(sc) {
+  try {
+    const q = new URLSearchParams({ role: 'school', udise: sc.udise || '', level: sc.level || '', block: sc.block_name || '' });
+    const r = await fetch('/api/notifications?' + q.toString());
+    const d = await r.json();
+    if (!d.ok || !Array.isArray(d.notifications) || !d.notifications.length) {
+      document.getElementById('schoolNotifBox').style.display = 'none';
+      return;
+    }
+    SCHOOL_NOTIFS = d.notifications;
+    const seen = JSON.parse(localStorage.getItem('ceosvg_school_seen_notifs_v1') || '[]');
+    const unread = SCHOOL_NOTIFS.filter(n => !seen.includes(n.id)).length;
+    document.getElementById('schoolNotifCount').textContent = unread > 0 ? `${unread} New / ${SCHOOL_NOTIFS.length} Total` : `${SCHOOL_NOTIFS.length}`;
+    const priStyle = {
+      urgent: 'border-left:4px solid #dc2626;background:#fef2f2;',
+      important: 'border-left:4px solid #d97706;background:#fffbeb;',
+      normal: 'border-left:4px solid #2563eb;background:#ffffff;'
+    };
+    const priTag = {
+      urgent: '<span class="pill pill-r">🔴 URGENT</span>',
+      important: '<span class="pill pill-y">🟠 IMPORTANT</span>',
+      normal: '<span class="pill pill-g">🔵 INFO</span>'
+    };
+    document.getElementById('schoolNotifList').innerHTML = SCHOOL_NOTIFS.map(n => `
+      <div style="padding:10px 12px;border-radius:10px;border:1px solid #dbeafe;${priStyle[n.priority] || priStyle.normal}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:#0f172a;font-size:0.9rem;">${priTag[n.priority] || ''} ${esc(n.title)}</strong>
+          <span style="font-size:11px;color:#64748b;">${esc((n.created_at || '').slice(0, 10))}</span>
+        </div>
+        <div style="font-size:0.84rem;color:#334155;margin-top:4px;white-space:pre-line;">${esc(n.message)}</div>
+        ${n.action_url ? `<a href="${esc(n.action_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:800;color:#1d4ed8;">🔗 Open Link / இணைப்பைத் திற →</a>` : ''}
+      </div>
+    `).join('');
+    document.getElementById('schoolNotifBox').style.display = 'block';
+  } catch {}
+}
+
+function markSchoolNotifsRead() {
+  const ids = SCHOOL_NOTIFS.map(n => n.id);
+  localStorage.setItem('ceosvg_school_seen_notifs_v1', JSON.stringify(ids));
+  document.getElementById('schoolNotifCount').textContent = `${SCHOOL_NOTIFS.length} (All Read)`;
+}
 </script>
 </body>
 </html>

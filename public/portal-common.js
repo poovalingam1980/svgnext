@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.59) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.60) */
 
 /* 1. Service Worker Registration */
 
@@ -609,7 +609,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.59) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.60) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -1275,4 +1275,81 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   } else {
     initBookmarkUI();
   }
+})();
+
+
+/* =========================================================================
+   v4.60: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   ========================================================================= */
+(function initPortalUserNotifications() {
+  function run() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem("ceosvg_student_session_v1") || "null"); } catch (e) {}
+    if (!raw || !raw.token) return; // Show specifically for registered logged-in Students & Public Users
+    var role = raw.role === "public" ? "public" : "student";
+    var udise = (raw.student && raw.student.school_udise) ? raw.student.school_udise : "";
+
+    fetch("/api/notifications?role=" + encodeURIComponent(role) + "&udise=" + encodeURIComponent(udise))
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(d) {
+        if (!d || !d.ok || !Array.isArray(d.notifications) || !d.notifications.length) return;
+        var list = d.notifications;
+        var seen = [];
+        try { seen = JSON.parse(localStorage.getItem("ceosvg_seen_notif_ids_v1") || "[]"); } catch (e) {}
+        var unread = list.filter(function(n) { return seen.indexOf(n.id) === -1; }).length;
+
+        var escH = function(s) {
+          return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+        };
+
+        var bell = document.createElement("button");
+        bell.id = "cgUserNotifBell";
+        bell.type = "button";
+        bell.title = "CEO Office Notifications / அறிவிப்புகள்";
+        bell.style.cssText = "position:fixed;right:18px;bottom:142px;z-index:9990;background:linear-gradient(135deg,#1d4ed8,#0f766e);color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 8px 24px rgba(15,23,42,0.28);cursor:pointer;display:flex;align-items:center;gap:6px;";
+        bell.innerHTML = '🔔 <span>அறிவிப்புகள்</span>' + (unread > 0 ? '<span id="cgNotifBadge" style="background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:900;">' + unread + '</span>' : '');
+        document.body.appendChild(bell);
+
+        var modal = document.createElement("div");
+        modal.id = "cgUserNotifModal";
+        modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:10050;align-items:center;justify-content:center;padding:16px;";
+        var itemsHtml = list.map(function(n) {
+          var bc = n.priority === "urgent" ? "#dc2626" : (n.priority === "important" ? "#d97706" : "#2563eb");
+          var bg = n.priority === "urgent" ? "#fef2f2" : (n.priority === "important" ? "#fffbeb" : "#f8fafc");
+          var tag = n.priority === "urgent" ? "🔴 URGENT" : (n.priority === "important" ? "🟠 IMPORTANT" : "🔵 INFO");
+          return '<div style="padding:11px 13px;border-radius:10px;border:1px solid #e2e8f0;border-left:4px solid ' + bc + ';background:' + bg + ';margin-bottom:9px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+            + '<strong style="color:#0f172a;font-size:13.5px;">' + tag + ' • ' + escH(n.title) + '</strong>'
+            + '<span style="font-size:11px;color:#64748b;">' + escH((n.created_at || "").slice(0, 10)) + '</span>'
+            + '</div>'
+            + '<div style="font-size:13px;color:#334155;margin-top:5px;line-height:1.5;white-space:pre-line;">' + escH(n.message) + '</div>'
+            + (n.action_url ? '<a href="' + escH(n.action_url) + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:800;color:#1d4ed8;">🔗 இணைப்பைத் திற / Open Link →</a>' : '')
+            + '</div>';
+        }).join("");
+
+        modal.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:500px;width:100%;max-height:85vh;overflow-y:auto;padding:20px;box-shadow:0 24px 48px rgba(0,0,0,0.3);font-family:inherit;">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
+          + '<h3 style="margin:0;font-size:16px;color:#0f172a;">🔔 Notifications • அறிவிப்புகள்</h3>'
+          + '<button type="button" id="cgNotifCloseBtn" style="border:none;background:#f1f5f9;border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer;">✕</button>'
+          + '</div>'
+          + itemsHtml
+          + '<div style="text-align:right;margin-top:8px;"><button type="button" id="cgNotifReadBtn" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:800;font-size:12.5px;cursor:pointer;">✓ Mark All Read / அனைத்தும் படித்தேன்</button></div>'
+          + '</div>';
+        document.body.appendChild(modal);
+
+        bell.onclick = function() { modal.style.display = "flex"; };
+        modal.onclick = function(e) { if (e.target === modal) modal.style.display = "none"; };
+        document.getElementById("cgNotifCloseBtn").onclick = function() { modal.style.display = "none"; };
+        document.getElementById("cgNotifReadBtn").onclick = function() {
+          var allIds = list.map(function(n) { return n.id; });
+          try { localStorage.setItem("ceosvg_seen_notif_ids_v1", JSON.stringify(allIds)); } catch (e) {}
+          var b = document.getElementById("cgNotifBadge");
+          if (b) b.remove();
+          modal.style.display = "none";
+        };
+      })
+      .catch(function() {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
 })();

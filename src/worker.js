@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.59)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.60)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -91,6 +91,34 @@ async function ensureExtendedSchema(db) {
       saved_at TEXT DEFAULT (datetime('now')),
       UNIQUE(user_id, page_url),
       FOREIGN KEY (user_id) REFERENCES portal_users(id) ON DELETE CASCADE
+    )`).run();
+
+    await db.prepare(`CREATE TABLE IF NOT EXISTS portal_notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      target_audience TEXT NOT NULL DEFAULT 'all',
+      filter_level TEXT DEFAULT '',
+      filter_mgmt TEXT DEFAULT '',
+      filter_block TEXT DEFAULT '',
+      target_udise TEXT DEFAULT '',
+      priority TEXT NOT NULL DEFAULT 'normal',
+      action_url TEXT DEFAULT '',
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      expires_at TEXT DEFAULT ''
+    )`).run();
+
+    await db.prepare(`CREATE TABLE IF NOT EXISTS mail_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      recipient_email TEXT NOT NULL,
+      school_udise TEXT DEFAULT '',
+      school_name TEXT DEFAULT '',
+      subject TEXT NOT NULL,
+      transport TEXT DEFAULT 'apps_script',
+      status TEXT DEFAULT 'sent',
+      error_msg TEXT DEFAULT '',
+      sent_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`).run();
 
     for (const col of [
@@ -1174,8 +1202,10 @@ async function handleAdminAccounts(request, env) {
         last_login_at: u ? u.last_login_at : ""
       };
     });
+    const mailTransport = env.GAS_MAIL_WEBHOOK_URL ? "apps_script" : (env.RESEND_API_KEY ? "resend" : "none");
     return jsonResponse({
       ok: true,
+      mail_transport: mailTransport,
       school_accounts: schoolAccounts,
       ceo_accounts: users.filter((u) => u.role === "ceo"),
       public_users: users.filter((u) => u.role === "public")
@@ -1270,18 +1300,56 @@ async function handleAdminAccounts(request, env) {
       return jsonResponse({ ok: true, udise, school_name: name, block_name: block, level: (sc && sc.level) || "", management: (sc && sc.management) || "", school_email: (sc && sc.school_email) || "", hm_whatsapp: (sc && sc.hm_whatsapp) || "", temp_password: pwd });
     }
 
-    if (action === "update_school_contact") {
+    if (action === "update_school_contact" || action === "update_school_details") {
       const udise = String(body.udise || "").replace(/\D/g, "");
       if (!UDISE_RE.test(udise)) return jsonResponse({ ok: false, error: "11-digit UDISE required." }, 400);
+      const existing = await env.DB.prepare("SELECT udise, school_name_en, school_name_ta, block_name, level, management FROM schools WHERE udise = ?").bind(udise).first();
+      if (!existing) return jsonResponse({ ok: false, error: "School not found for UDISE " + udise }, 404);
+
+      const schoolNameEn = body.school_name_en !== undefined ? String(body.school_name_en || "").trim().slice(0, 160) : (existing.school_name_en || "");
+      const schoolNameTa = body.school_name_ta !== undefined ? String(body.school_name_ta || "").trim().slice(0, 160) : (existing.school_name_ta || "");
+      const blockName = body.block_name !== undefined ? String(body.block_name || "").trim().slice(0, 80) : (existing.block_name || "");
+      const level = body.level !== undefined ? String(body.level || "").trim().toUpperCase().slice(0, 16) : (existing.level || "");
+      const management = body.management !== undefined ? String(body.management || "").trim().toUpperCase().slice(0, 24) : (existing.management || "");
       const schoolEmail = String(body.school_email || "").trim().toLowerCase().slice(0, 120);
       const hmName = String(body.hm_name || "").trim().slice(0, 100);
       const hmWhatsapp = String(body.hm_whatsapp || "").replace(/\D/g, "").slice(0, 10);
+
+      if (!schoolNameEn) return jsonResponse({ ok: false, error: "School Name is required." }, 400);
       if (schoolEmail && !EMAIL_RE.test(schoolEmail)) return jsonResponse({ ok: false, error: "Invalid email format." }, 400);
       if (hmWhatsapp && !MOBILE_RE.test(hmWhatsapp)) return jsonResponse({ ok: false, error: "Invalid 10-digit WhatsApp number." }, 400);
+
       await env.DB.prepare(
-        "UPDATE schools SET school_email = ?, hm_name = ?, hm_whatsapp = ?, profile_updated_at = datetime('now') WHERE udise = ?"
-      ).bind(schoolEmail, hmName, hmWhatsapp, udise).run();
-      return jsonResponse({ ok: true, udise, school_email: schoolEmail, hm_name: hmName, hm_whatsapp: hmWhatsapp });
+        `UPDATE schools
+         SET school_name_en = ?, school_name_ta = ?, block_name = ?, level = ?, management = ?,
+             school_email = ?, hm_name = ?, hm_whatsapp = ?, profile_updated_at = datetime('now'), updated_at = datetime('now')
+         WHERE udise = ?`
+      ).bind(schoolNameEn, schoolNameTa, blockName, level, management, schoolEmail, hmName, hmWhatsapp, udise).run();
+
+      await env.DB.prepare(
+        "UPDATE portal_users SET display_name = ?, block_name = ? WHERE role = 'school' AND username = ?"
+      ).bind(schoolNameEn, blockName, udise).run();
+
+      return jsonResponse({
+        ok: true, udise,
+        school_name_en: schoolNameEn, school_name_ta: schoolNameTa,
+        block_name: blockName, level, management, mgmt_group: normalizeMgmtGroup(management),
+        school_email: schoolEmail, hm_name: hmName, hm_whatsapp: hmWhatsapp
+      });
+    }
+
+    if (action === "mail_quota") {
+      if (env.GAS_MAIL_WEBHOOK_URL) {
+        const qr = await callGasMailer(env, { action: "quota" });
+        if (qr.ok) {
+          return jsonResponse({ ok: true, transport: "apps_script", remaining_quota: qr.remaining_quota });
+        }
+        return jsonResponse({ ok: false, transport: "apps_script", error: qr.error || "Apps Script quota check failed." }, 200);
+      }
+      if (env.RESEND_API_KEY) {
+        return jsonResponse({ ok: true, transport: "resend", remaining_quota: null });
+      }
+      return jsonResponse({ ok: true, transport: "none", remaining_quota: null });
     }
 
     if (action === "send_school_email") {
@@ -1290,11 +1358,8 @@ async function handleAdminAccounts(request, env) {
       const schoolName = String(body.school_name || udise).trim();
       const tempPwd = String(body.temp_password || "").trim();
       if (!EMAIL_RE.test(toEmail)) return jsonResponse({ ok: false, error: "Valid recipient email required." }, 400);
-      if (!env.RESEND_API_KEY) {
-        return jsonResponse({ ok: false, fallback_mailto: true, error: "RESEND_API_KEY not configured; use Gmail Compose." }, 200);
-      }
-      const subject = `cg.ceosvg.in School Login Credentials — ${schoolName} (UDISE: ${udise})`;
-      const textBody = [
+      const subject = String(body.subject || `cg.ceosvg.in School Login Credentials — ${schoolName} (UDISE: ${udise})`).trim();
+      const textBody = String(body.body || [
         `Dear Headmaster / Principal (${schoolName}),`,
         ``,
         `Your School Login credentials for Sivagangai District Higher Education & Career Guidance Portal (https://cg.ceosvg.in/school-dashboard.html) are ready:`,
@@ -1306,22 +1371,75 @@ async function handleAdminAccounts(request, env) {
         `On your first login, please register your School Official Email ID, Headmaster WhatsApp Number, and set a new password.`,
         ``,
         `Chief Educational Office, Sivagangai District.`
-      ].join("\n");
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: env.EMAIL_FROM || "CG Sivagangai <onboarding@resend.dev>",
-          to: [toEmail],
-          subject,
-          text: textBody
-        })
-      });
-      if (!r.ok) {
-        const errTxt = await r.text();
-        return jsonResponse({ ok: false, fallback_mailto: true, error: "Email API error: " + errTxt.slice(0, 140) }, 200);
+      ].join("\n"));
+      const htmlBody = buildSchoolEmailHtml(subject, textBody, udise, schoolName, tempPwd);
+      const resMail = await sendViaConfiguredTransport(env, { to: toEmail, subject, textBody, htmlBody, udise, schoolName });
+      await logMailAttempt(env.DB, toEmail, udise, schoolName, subject, resMail.sent_via || "none", resMail.ok ? "sent" : "failed", resMail.error || "");
+      return jsonResponse(resMail, 200);
+    }
+
+    if (action === "send_bulk_school_mail") {
+      const recipients = Array.isArray(body.recipients) ? body.recipients.slice(0, 15) : [];
+      const subjectTpl = String(body.subject || "").trim().slice(0, 200);
+      const msgTpl = String(body.message_template || "").trim().slice(0, 6000);
+      if (!recipients.length) return jsonResponse({ ok: false, error: "No recipients provided." }, 400);
+      if (!subjectTpl || !msgTpl) return jsonResponse({ ok: false, error: "Subject and message are required." }, 400);
+
+      const renderTpl = (tpl, rec) => tpl
+        .replace(/\{\{school_name\}\}/gi, String(rec.school_name || rec.udise || ""))
+        .replace(/\{\{udise\}\}/gi, String(rec.udise || ""))
+        .replace(/\{\{block_name\}\}/gi, String(rec.block_name || ""))
+        .replace(/\{\{hm_name\}\}/gi, String(rec.hm_name || "Headmaster / Principal"))
+        .replace(/\{\{temp_password\}\}/gi, String(rec.temp_password || ""));
+
+      const prepared = [];
+      for (const rec of recipients) {
+        const to = String(rec.to_email || "").trim().toLowerCase();
+        if (!EMAIL_RE.test(to)) continue;
+        const sub = renderTpl(subjectTpl, rec);
+        const txt = renderTpl(msgTpl, rec);
+        const htm = buildSchoolEmailHtml(sub, txt, rec.udise || "", rec.school_name || "", rec.temp_password || "");
+        prepared.push({ to, subject: sub, body: txt, htmlBody: htm, udise: rec.udise || "", school_name: rec.school_name || "" });
       }
-      return jsonResponse({ ok: true, sent_via: "resend", to: toEmail });
+      if (!prepared.length) return jsonResponse({ ok: false, error: "No valid recipient email addresses in this batch." }, 400);
+
+      if (env.GAS_MAIL_WEBHOOK_URL) {
+        const gasRes = await callGasMailer(env, { action: "send_batch", messages: prepared });
+        if (!gasRes.ok) {
+          return jsonResponse({ ok: false, fallback_mailto: true, error: gasRes.error || "Apps Script batch send failed." }, 200);
+        }
+        const results = Array.isArray(gasRes.results) ? gasRes.results : [];
+        for (const r of results) {
+          const item = prepared.find((m) => m.to === r.to && m.udise === r.udise) || prepared[0];
+          await logMailAttempt(env.DB, r.to || "", r.udise || "", item ? item.school_name : "", item ? item.subject : subjectTpl, "apps_script", r.ok ? "sent" : "failed", r.error || "");
+        }
+        return jsonResponse({
+          ok: true,
+          sent_via: "apps_script",
+          sent_count: gasRes.sent_count || 0,
+          failed_count: gasRes.failed_count || 0,
+          remaining_quota: gasRes.remaining_quota,
+          results
+        });
+      }
+
+      if (env.RESEND_API_KEY) {
+        let sentCount = 0, failedCount = 0;
+        const results = [];
+        for (const m of prepared) {
+          const r = await sendViaResend(env, m.to, m.subject, m.body, m.htmlBody);
+          if (r.ok) sentCount++; else failedCount++;
+          results.push({ udise: m.udise, to: m.to, ok: r.ok, error: r.error || "" });
+          await logMailAttempt(env.DB, m.to, m.udise, m.school_name, m.subject, "resend", r.ok ? "sent" : "failed", r.error || "");
+        }
+        return jsonResponse({ ok: true, sent_via: "resend", sent_count: sentCount, failed_count: failedCount, remaining_quota: null, results });
+      }
+
+      return jsonResponse({
+        ok: false,
+        fallback_mailto: true,
+        error: "GAS_MAIL_WEBHOOK_URL (Google Apps Script) or RESEND_API_KEY is not configured in Cloudflare Secrets."
+      }, 200);
     }
 
     if (action === "upsert_ceo") {
@@ -1605,6 +1723,235 @@ async function handleAdminData(request, env) {
   });
 }
 
+function escapeHtmlSimple(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildSchoolEmailHtml(subject, textBody, udise, schoolName, tempPwd) {
+  const safeBody = escapeHtmlSimple(textBody).replace(/\n/g, "<br>");
+  const credBox = tempPwd ? `
+    <div style="margin:14px 0;padding:12px 14px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:10px;font-family:Arial,sans-serif;">
+      <div style="font-size:13px;color:#0f766e;font-weight:700;margin-bottom:6px;">🏫 School Login Details (cg.ceosvg.in)</div>
+      <div style="font-size:14px;color:#0f172a;"><strong>11-Digit UDISE:</strong> ${escapeHtmlSimple(udise)}</div>
+      <div style="font-size:15px;color:#0f766e;margin-top:4px;"><strong>Temporary Password:</strong> <code style="background:#fff;padding:2px 8px;border-radius:6px;border:1px solid #99f6e4;">${escapeHtmlSimple(tempPwd)}</code></div>
+      <div style="margin-top:10px;"><a href="https://cg.ceosvg.in/school-dashboard.html" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:700;font-size:13px;">Open School Dashboard →</a></div>
+    </div>` : "";
+  return `
+  <div style="max-width:620px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+    <div style="background:#0f172a;color:#ffffff;padding:16px 20px;">
+      <div style="font-size:12px;color:#93c5fd;font-weight:700;">SIVAGANGAI DISTRICT • SCHOOL EDUCATION DEPARTMENT</div>
+      <div style="font-size:17px;font-weight:800;margin-top:4px;">${escapeHtmlSimple(subject)}</div>
+    </div>
+    <div style="padding:18px 20px;font-size:14px;line-height:1.6;background:#ffffff;">
+      ${safeBody}
+      ${credBox}
+    </div>
+    <div style="background:#f8fafc;padding:12px 20px;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;">
+      Chief Educational Office, Sivagangai District • <a href="https://cg.ceosvg.in" style="color:#1d4ed8;">https://cg.ceosvg.in</a>
+    </div>
+  </div>`;
+}
+
+async function callGasMailer(env, payload) {
+  const url = String(env.GAS_MAIL_WEBHOOK_URL || "").trim();
+  if (!url) return { ok: false, error: "GAS_MAIL_WEBHOOK_URL not configured." };
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ ...payload, secret: String(env.GAS_MAIL_SECRET || "").trim() }),
+      redirect: "follow"
+    });
+    const txt = await r.text();
+    let d;
+    try { d = JSON.parse(txt); } catch {
+      return { ok: false, error: "Apps Script non-JSON response (check Web App access='Anyone'): " + txt.slice(0, 120) };
+    }
+    return d;
+  } catch (err) {
+    return { ok: false, error: "Apps Script network error: " + String(err && err.message ? err.message : err) };
+  }
+}
+
+async function sendViaResend(env, toEmail, subject, textBody, htmlBody) {
+  if (!env.RESEND_API_KEY) return { ok: false, error: "RESEND_API_KEY not configured." };
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM || "CG Sivagangai <onboarding@resend.dev>",
+      to: [toEmail],
+      subject,
+      text: textBody,
+      html: htmlBody || undefined
+    })
+  });
+  if (!r.ok) {
+    const errTxt = await r.text();
+    return { ok: false, error: "Resend API error: " + errTxt.slice(0, 140) };
+  }
+  return { ok: true, sent_via: "resend", to: toEmail };
+}
+
+async function sendViaConfiguredTransport(env, { to, subject, textBody, htmlBody, udise, schoolName }) {
+  if (env.GAS_MAIL_WEBHOOK_URL) {
+    const g = await callGasMailer(env, { action: "send_single", to, subject, body: textBody, htmlBody, udise, school_name: schoolName });
+    if (g.ok) return { ok: true, sent_via: "apps_script", to, remaining_quota: g.remaining_quota };
+    return { ok: false, fallback_mailto: true, sent_via: "apps_script", error: g.error || "Apps Script send failed." };
+  }
+  if (env.RESEND_API_KEY) {
+    const r = await sendViaResend(env, to, subject, textBody, htmlBody);
+    if (r.ok) return r;
+    return { ok: false, fallback_mailto: true, sent_via: "resend", error: r.error };
+  }
+  return { ok: false, fallback_mailto: true, sent_via: "none", error: "GAS_MAIL_WEBHOOK_URL not configured; use Gmail Compose." };
+}
+
+async function logMailAttempt(db, toEmail, udise, schoolName, subject, transport, status, errorMsg) {
+  try {
+    await db.prepare(
+      "INSERT INTO mail_logs (recipient_email, school_udise, school_name, subject, transport, status, error_msg) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(
+      String(toEmail || "").slice(0, 120),
+      String(udise || "").slice(0, 20),
+      String(schoolName || "").slice(0, 140),
+      String(subject || "").slice(0, 200),
+      String(transport || "none").slice(0, 30),
+      String(status || "sent").slice(0, 20),
+      String(errorMsg || "").slice(0, 200)
+    ).run();
+  } catch {}
+}
+
+async function handlePublicNotifications(request, env) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
+  if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  await ensureExtendedSchema(env.DB);
+  const url = new URL(request.url);
+  const role = String(url.searchParams.get("role") || "all").trim().toLowerCase();
+  const udise = String(url.searchParams.get("udise") || "").replace(/\D/g, "");
+  let level = String(url.searchParams.get("level") || "").trim().toUpperCase();
+  let mgmtGroup = String(url.searchParams.get("mgmt") || "").trim().toLowerCase();
+  let block = String(url.searchParams.get("block") || "").trim();
+
+  if (role === "school" && udise && (!level || !mgmtGroup || !block)) {
+    const sc = await env.DB.prepare("SELECT level, management, block_name FROM schools WHERE udise = ?").bind(udise).first();
+    if (sc) {
+      if (!level) level = String(sc.level || "").toUpperCase();
+      if (!mgmtGroup) mgmtGroup = normalizeMgmtGroup(sc.management);
+      if (!block) block = String(sc.block_name || "");
+    }
+  }
+
+  const res = await env.DB.prepare(
+    `SELECT id, title, message, target_audience, filter_level, filter_mgmt, filter_block, target_udise, priority, action_url, created_at, expires_at
+     FROM portal_notifications
+     WHERE active = 1 AND (expires_at = '' OR expires_at >= date('now'))
+     ORDER BY CASE priority WHEN 'urgent' THEN 1 WHEN 'important' THEN 2 ELSE 3 END, id DESC
+     LIMIT 40`
+  ).all();
+
+  const rows = (res.results || []).filter((n) => {
+    const aud = String(n.target_audience || "all").toLowerCase();
+    if (role === "ceo") return true;
+    if (aud === "all") return true;
+    if (role === "student") {
+      if (aud === "students") return true;
+      if (aud === "specific_school" && udise && n.target_udise === udise) return true;
+      return false;
+    }
+    if (role === "public") return aud === "public";
+    if (role === "school") {
+      if (aud === "schools") return true;
+      if (aud === "specific_school") return !!udise && n.target_udise === udise;
+      if (aud === "school_category") {
+        if (n.filter_level && String(n.filter_level).toUpperCase() !== level) return false;
+        if (n.filter_mgmt && String(n.filter_mgmt).toLowerCase() !== mgmtGroup) return false;
+        if (n.filter_block && String(n.filter_block) !== block) return false;
+        return true;
+      }
+      return false;
+    }
+    return false;
+  });
+
+  return jsonResponse({ ok: true, notifications: rows });
+}
+
+async function handleAdminNotifications(request, env) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
+  if (!verifyAdminKey(request, env)) return jsonResponse({ ok: false, error: "Admin authorization required." }, 401);
+  await ensureExtendedSchema(env.DB);
+
+  if (request.method === "GET") {
+    const [notifRes, mailRes] = await Promise.all([
+      env.DB.prepare("SELECT * FROM portal_notifications ORDER BY id DESC LIMIT 100").all(),
+      env.DB.prepare("SELECT * FROM mail_logs ORDER BY id DESC LIMIT 60").all()
+    ]);
+    return jsonResponse({
+      ok: true,
+      mail_transport: env.GAS_MAIL_WEBHOOK_URL ? "apps_script" : (env.RESEND_API_KEY ? "resend" : "none"),
+      notifications: notifRes.results || [],
+      mail_logs: mailRes.results || []
+    });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+    const action = String(body.action || "").trim().toLowerCase();
+
+    if (action === "create") {
+      const title = String(body.title || "").trim().slice(0, 160);
+      const message = String(body.message || "").trim().slice(0, 2000);
+      const targetAudience = String(body.target_audience || "all").trim().toLowerCase();
+      const filterLevel = String(body.filter_level || "").trim().toUpperCase().slice(0, 16);
+      const filterMgmt = String(body.filter_mgmt || "").trim().toLowerCase().slice(0, 16);
+      const filterBlock = String(body.filter_block || "").trim().slice(0, 80);
+      const targetUdise = String(body.target_udise || "").replace(/\D/g, "").slice(0, 11);
+      const priority = ["normal", "important", "urgent"].includes(String(body.priority || "").toLowerCase())
+        ? String(body.priority).toLowerCase() : "normal";
+      const actionUrl = String(body.action_url || "").trim().slice(0, 300);
+      const expiresAt = String(body.expires_at || "").trim().slice(0, 20);
+
+      if (!title || !message) return jsonResponse({ ok: false, error: "Title and message are required." }, 400);
+      if (targetAudience === "specific_school" && !UDISE_RE.test(targetUdise)) {
+        return jsonResponse({ ok: false, error: "Valid 11-digit UDISE required for Specific School notification." }, 400);
+      }
+
+      const ins = await env.DB.prepare(
+        `INSERT INTO portal_notifications (title, message, target_audience, filter_level, filter_mgmt, filter_block, target_udise, priority, action_url, active, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
+      ).bind(title, message, targetAudience, filterLevel, filterMgmt, filterBlock, targetUdise, priority, actionUrl, expiresAt).run();
+
+      return jsonResponse({ ok: true, id: ins.meta ? ins.meta.last_row_id : null });
+    }
+
+    if (action === "toggle") {
+      const id = Number(body.id || 0);
+      const active = body.active ? 1 : 0;
+      if (!id) return jsonResponse({ ok: false, error: "Notification id required." }, 400);
+      await env.DB.prepare("UPDATE portal_notifications SET active = ? WHERE id = ?").bind(active, id).run();
+      return jsonResponse({ ok: true, id, active });
+    }
+
+    if (action === "delete") {
+      const id = Number(body.id || 0);
+      if (!id) return jsonResponse({ ok: false, error: "Notification id required." }, 400);
+      await env.DB.prepare("DELETE FROM portal_notifications WHERE id = ?").bind(id).run();
+      return jsonResponse({ ok: true, deleted_id: id });
+    }
+
+    return jsonResponse({ ok: false, error: "Unsupported notification action." }, 400);
+  }
+
+  return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1625,6 +1972,8 @@ export default {
     if (p === "/api/admin-export") return handleAdminExport(request, env);
     if (p === "/api/admin-data") return handleAdminData(request, env);
     if (p === "/api/admin/accounts") return handleAdminAccounts(request, env);
+    if (p === "/api/notifications") return handlePublicNotifications(request, env);
+    if (p === "/api/admin/notifications") return handleAdminNotifications(request, env);
     if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return handleAdminSchoolsUpload(request, env);
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("Not Found", { status: 404 });
