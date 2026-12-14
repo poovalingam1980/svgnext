@@ -141,7 +141,7 @@
   document.head.appendChild(style);
 
   // Build Sticky Top Bar
-  const subjTa = CH.subj === 'maths' ? 'கணிதம்' : 'இயற்பியல்';
+  const subjTa = CH.subj === 'maths' ? 'கணிதம்' : (CH.subj === 'chemistry' ? 'வேதியியல்' : 'இயற்பியல்');
   const bar = document.createElement('div');
   bar.id = 'cgNcertTopBar';
   bar.innerHTML = `
@@ -272,7 +272,7 @@
   updateTopBar(loadAll()[CH.id]);
 
   // Automatic Score Observer across all 28 Maths & Physics result containers
-  const SCORE_SELECTORS = '#score, #scoreBox, #scorebox, #scorepill, #finalScore, #quizresult, #testResult, #practiceResult, #practiceScore, #result, #currentScore';
+  const SCORE_SELECTORS = '#score, #scoreBox, #scorebox, #scorepill, #finalScore, #quizresult, #testResult, #examResult, #creativeScore, #practiceResult, #practiceScore, #result, #currentScore';
   function inspectElement(el) {
     if (!el) return;
     const txt = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
@@ -303,8 +303,8 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ============================================================================
-  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.55
-  // 1) Offline Bilingual UI labels across all 44 NCERT chapters
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.56
+  // 1) Offline Bilingual UI labels across all 58 NCERT chapters
   // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
   // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)
   // ============================================================================
@@ -522,7 +522,7 @@
       glossBg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:10002;display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,"Noto Sans Tamil",sans-serif;';
       glossBg.innerHTML = `<div style="background:#fff;color:#0f172a;border-radius:16px;max-width:600px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.3);">
         <div style="padding:14px 18px;background:#1e3a8a;color:#fff;display:flex;justify-content:space-between;align-items:center;">
-          <div><strong style="font-size:15px;">📖 NCERT தமிழ் – ஆங்கிலக் கலைச்சொல் அகராதி</strong><div style="font-size:12px;color:#bfdbfe;">100% ஆஃப்லைன் — கணிதம் &amp; இயற்பியல்</div></div>
+          <div><strong style="font-size:15px;">📖 NCERT தமிழ் – ஆங்கிலக் கலைச்சொல் அகராதி</strong><div style="font-size:12px;color:#bfdbfe;">100% ஆஃப்லைன் — கணிதம், இயற்பியல் &amp; வேதியியல்</div></div>
           <button type="button" id="cgGlossClose" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:800;">✕</button>
         </div>
         <div style="padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;gap:8px;flex-wrap:wrap;">
@@ -531,6 +531,7 @@
             <option value="all">அனைத்தும்</option>
             <option value="Maths">கணிதம் (Maths)</option>
             <option value="Physics">இயற்பியல் (Physics)</option>
+            <option value="Chemistry">வேதியியல் (Chemistry)</option>
           </select>
         </div>
         <div id="cgGlossList" style="padding:12px 16px;overflow-y:auto;flex:1;"></div>
@@ -561,7 +562,7 @@
       document.getElementById('cgGlossSubj').addEventListener('change', renderGloss);
 
       glossBtn.addEventListener('click', () => {
-        document.getElementById('cgGlossSubj').value = CH.subj === 'maths' ? 'Maths' : 'Physics';
+        document.getElementById('cgGlossSubj').value = CH.subj === 'maths' ? 'Maths' : (CH.subj === 'chemistry' ? 'Chemistry' : 'Physics');
         glossBg.style.display = 'flex';
         if (glossCache) { renderGloss(); return; }
         fetch('../glossary_ta_en.json').then(r => r.json()).then(d => {
