@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.68) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.69) */
 
 /* 1. Service Worker Registration */
 
@@ -29,13 +29,20 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     "July", "August", "September", "October", "November", "December"
   ];
 
-  window.PORTAL_LAST_UPDATED = { day: 13, month: 11, year: 2026 };
+  window.PORTAL_LAST_UPDATED = { day: 14, month: 11, year: 2026 };
 
   function getCurrentPortalDateParts() {
     return window.PORTAL_LAST_UPDATED;
   }
 
   window.updatePortalLastUpdatedDate = function(langOverride) {
+    var pName = (window.location.pathname || "/").split("/").pop().toLowerCase();
+    var isHome = (pName === "" || pName === "index.html") && (window.location.pathname || "/").indexOf("/ncert-mcqs") === -1;
+    if (!isHome) {
+      var nonHomeNodes = document.querySelectorAll(".footer-last-updated, #footerAutoUpdatedBadge");
+      for (var k = 0; k < nonHomeNodes.length; k++) nonHomeNodes[k].style.display = "none";
+      return;
+    }
     var d = getCurrentPortalDateParts();
     var isEn = false;
     if (langOverride) {
@@ -609,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.68) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.69) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -1277,7 +1284,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.68: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.69: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {

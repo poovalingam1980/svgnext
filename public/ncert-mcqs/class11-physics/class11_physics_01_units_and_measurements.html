@@ -48,5 +48,5 @@ function renderDashboard(){let r=JSON.parse(localStorage.getItem('units_measurem
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function exportCSV(){let r=JSON.parse(localStorage.getItem('units_measurements_records')||'[]');if(!r.length){alert('No records to export.');return;}let rows=[['Student','School','Class','Roll','Score','Total','Percentage','Date'],...r.map(x=>[x.name,x.school,x.className,x.roll,x.score,x.total,x.percent,x.date])];let csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='units_and_measurements_teacher_records.csv';a.click();URL.revokeObjectURL(a.href);}
 </script>
-<script src="../ncert-tracker.js?v=4.68" defer></script>
+<script src="../ncert-tracker.js?v=4.69" defer></script>
 </body></html>

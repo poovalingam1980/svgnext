@@ -2,13 +2,13 @@
    SERVICE WORKER (sw.js) — CG SIVAGANGA — HIGHER EDUCATION & CAREER GUIDANCE PWA
    Domain: cg.ceosvg.in (Mobile & Desktop Installable App)
    ============================================================================ */
-const CACHE_NAME = 'ceosvg-cg-pwa-cache-v4.68';
+const CACHE_NAME = 'ceosvg-cg-pwa-cache-v4.69';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './portal-common.css?v=4.68',
-  './portal-common.js?v=4.68',
+  './portal-common.css?v=4.69',
+  './portal-common.js?v=4.69',
   './icon-192.png',
   './icon-512.png',
   './01_00_entrance_main.html',
