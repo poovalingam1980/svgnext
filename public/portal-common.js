@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.62) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.63) */
 
 /* 1. Service Worker Registration */
 
@@ -609,7 +609,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.62) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.63) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -1279,7 +1279,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.62: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.63: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
