@@ -305,6 +305,20 @@
         </div>
       </div>
 
+      <div class="upload-card" style="background:#ecfdf5;border-color:#6ee7b7;">
+        <h3 style="margin:0 0 6px;color:#065f46;">📥 Bulk Upload HM Name, WhatsApp &amp; School Email (.xlsx / .csv)</h3>
+        <p style="margin:0 0 10px;font-size:12.5px;color:#047857;line-height:1.5;">
+          பள்ளிகளின் <b>UDISE_NO</b>, <b>HM_Name</b> (தலைமையாசிரியர் பெயர்), <b>HM_Mobile / HM_WhatsApp</b>, <b>School_Gmail_Old / School_Email</b> ஆகியவற்றை கொண்ட Excel (.xlsx) அல்லது CSV கோப்பை பதிவேற்றம் செய்து ஒரே கிளிக்கில் D1 தரவுத்தளத்துடன் இணைக்கலாம். (அலைபேசி எண்கள் பொதுத் தளத்தில் வெளியிடப்படாமல் பாதுகாப்பான D1 தரவுத்தளத்தில் மட்டுமே சேமிக்கப்படும்.)
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <input type="file" id="contactsFileInput" accept=".xlsx,.csv" class="inp" style="max-width:340px;background:#fff;padding:7px 10px;"/>
+          <button type="button" class="btn btn-green" id="btnUploadContacts" onclick="uploadSchoolContactsFile()">📤 Upload &amp; Link Contacts</button>
+          <button type="button" class="btn btn-soft" onclick="downloadContactsTemplateCsv()">📋 Sample CSV Template</button>
+        </div>
+        <div id="contactsUploadMsg" class="msg" style="color:#065f46;margin-top:8px;"></div>
+        <div id="contactsUploadWarnings" style="display:none;margin-top:8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:12px;color:#92400e;max-height:160px;overflow:auto;"></div>
+      </div>
+
       <div class="upload-card" style="background:#eef2ff;border-color:#c7d2fe;">
         <h3 style="margin:0 0 8px;color:#1e3a8a;">🏛️ CEO Executive Login Account Setup / Password Reset</h3>
         <form id="ceoAccountForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -1166,7 +1180,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.63: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.64: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1242,7 +1256,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.63: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.64: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1284,7 +1298,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.63: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.64: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1531,6 +1545,277 @@ async function deleteNotif(id) {
   });
   loadNotificationsAndLogs();
 }
+
+// ===== v4.64: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+function downloadContactsTemplateCsv() {
+  const csv = [
+    'UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',
+    '33231106101,"GOVT. HS , VALASAIPATTI","KANNAPPAN A",9786507092,ghsvalasaipatti@gmail.com'
+  ].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'school_contacts_template.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  const src = String(text || '').replace(/^\uFEFF/, '');
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { cell += '"'; i++; }
+        else inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\r') {
+        if (src[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else if (ch === '\n') {
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(v => String(v || '').trim() !== ''));
+}
+
+async function inflateRawBytes(bytes) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('Your browser does not support native .xlsx decompression. Please save as CSV and upload.');
+  }
+  const ds = new DecompressionStream('deflate-raw');
+  const writer = ds.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  const ab = await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(ab);
+}
+
+async function unzipXlsxEntries(arrayBuffer) {
+  const u8 = new Uint8Array(arrayBuffer);
+  const dv = new DataView(arrayBuffer);
+  let eocd = -1;
+  const minPos = Math.max(0, u8.length - 65557);
+  for (let i = u8.length - 22; i >= minPos; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Invalid .xlsx file (ZIP central directory not found).');
+  const cdSize = dv.getUint32(eocd + 12, true);
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8');
+  const files = {};
+  let pos = cdOffset;
+  const cdEnd = cdOffset + cdSize;
+  while (pos + 46 <= cdEnd && dv.getUint32(pos, true) === 0x02014b50) {
+    const method = dv.getUint16(pos + 10, true);
+    const compSize = dv.getUint32(pos + 20, true);
+    const nameLen = dv.getUint16(pos + 28, true);
+    const extraLen = dv.getUint16(pos + 30, true);
+    const commentLen = dv.getUint16(pos + 32, true);
+    const localOffset = dv.getUint32(pos + 42, true);
+    const name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+    if (name === 'xl/sharedStrings.xml' || /^xl\/worksheets\/sheet\d+\.xml$/i.test(name)) {
+      const lNameLen = dv.getUint16(localOffset + 26, true);
+      const lExtraLen = dv.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      const compSlice = u8.subarray(dataStart, dataStart + compSize);
+      const raw = method === 0 ? compSlice : (method === 8 ? await inflateRawBytes(compSlice) : null);
+      if (raw) files[name] = dec.decode(raw);
+    }
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  return files;
+}
+
+function colRefToIndex(ref) {
+  const letters = String(ref || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+  let idx = 0;
+  for (let i = 0; i < letters.length; i++) {
+    idx = idx * 26 + (letters.charCodeAt(i) - 64);
+  }
+  return idx > 0 ? idx - 1 : -1;
+}
+
+function normalizeCellNumber(v) {
+  const s = String(v || '').trim();
+  if (/^\d+(\.\d+)?[eE][+-]?\d+$/.test(s)) {
+    const n = Number(s);
+    if (Number.isFinite(n)) return Math.round(n).toString();
+  }
+  if (/^\d+\.0+$/.test(s)) return s.split('.')[0];
+  return s;
+}
+
+async function parseXlsxRows(arrayBuffer) {
+  const files = await unzipXlsxEntries(arrayBuffer);
+  const parser = new DOMParser();
+  const shared = [];
+  if (files['xl/sharedStrings.xml']) {
+    const sDoc = parser.parseFromString(files['xl/sharedStrings.xml'], 'application/xml');
+    const sis = sDoc.getElementsByTagName('si');
+    for (let i = 0; i < sis.length; i++) {
+      const ts = sis[i].getElementsByTagName('t');
+      let txt = '';
+      for (let j = 0; j < ts.length; j++) txt += ts[j].textContent || '';
+      shared.push(txt);
+    }
+  }
+  const sheetKey = files['xl/worksheets/sheet1.xml']
+    ? 'xl/worksheets/sheet1.xml'
+    : Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k)).sort()[0];
+  if (!sheetKey) throw new Error('Worksheet not found inside .xlsx file.');
+  const wDoc = parser.parseFromString(files[sheetKey], 'application/xml');
+  const rowNodes = wDoc.getElementsByTagName('row');
+  const out = [];
+  for (let i = 0; i < rowNodes.length; i++) {
+    const cNodes = rowNodes[i].getElementsByTagName('c');
+    const rowArr = [];
+    for (let j = 0; j < cNodes.length; j++) {
+      const c = cNodes[j];
+      const ref = c.getAttribute('r') || '';
+      const colIdx = colRefToIndex(ref);
+      const t = c.getAttribute('t') || '';
+      let val = '';
+      if (t === 's') {
+        const vNode = c.getElementsByTagName('v')[0];
+        const sIdx = vNode ? parseInt(vNode.textContent, 10) : -1;
+        val = (sIdx >= 0 && sIdx < shared.length) ? shared[sIdx] : '';
+      } else if (t === 'inlineStr') {
+        const ts = c.getElementsByTagName('t');
+        for (let k = 0; k < ts.length; k++) val += ts[k].textContent || '';
+      } else {
+        const vNode = c.getElementsByTagName('v')[0];
+        val = vNode ? normalizeCellNumber(vNode.textContent) : '';
+      }
+      if (colIdx >= 0) rowArr[colIdx] = val;
+      else rowArr.push(val);
+    }
+    if (rowArr.some(v => String(v || '').trim() !== '')) out.push(rowArr);
+  }
+  return out;
+}
+
+function mapContactRowsFromGrid(grid) {
+  if (!grid || grid.length < 2) return { error: 'File has no data rows.' };
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const header = grid[0].map(norm);
+  const findCol = (aliases) => {
+    for (const a of aliases) {
+      const idx = header.indexOf(a);
+      if (idx >= 0) return idx;
+    }
+    for (const a of aliases) {
+      const idx = header.findIndex(h => h && h.includes(a));
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  };
+  const iUdise = findCol(['udiseno', 'udise', 'udisecode', 'schooludise', 'udiseid']);
+  const iHm = findCol(['hmname', 'headmastername', 'headmaster', 'principalname', 'hm']);
+  const iMob = findCol(['hmmobile', 'hmwhatsapp', 'whatsappnumber', 'whatsappno', 'whatsapp', 'mobileno', 'mobilenumber', 'mobile', 'phone', 'contactno']);
+  const iEmail = findCol(['schoolgmailold', 'schoolemail', 'schoolgmail', 'officialemail', 'emailaddress', 'emailid', 'email', 'gmail']);
+
+  if (iUdise < 0) {
+    return { error: 'UDISE column not found. Expected header like UDISE_NO or UDISE.' };
+  }
+  if (iHm < 0 && iMob < 0 && iEmail < 0) {
+    return { error: 'No contact columns found (expected HM_Name, HM_Mobile/WhatsApp, or School_Email/School_Gmail_Old).' };
+  }
+
+  const rows = [];
+  for (let r = 1; r < grid.length; r++) {
+    const g = grid[r] || [];
+    const udise = String(g[iUdise] ?? '').replace(/\D/g, '').slice(0, 11);
+    if (!udise) continue;
+    rows.push({
+      udise,
+      hm_name: iHm >= 0 ? String(g[iHm] ?? '').trim() : '',
+      hm_whatsapp: iMob >= 0 ? String(g[iMob] ?? '').replace(/\D/g, '') : '',
+      school_email: iEmail >= 0 ? String(g[iEmail] ?? '').trim().toLowerCase() : ''
+    });
+  }
+  return { rows };
+}
+
+async function uploadSchoolContactsFile() {
+  const inp = document.getElementById('contactsFileInput');
+  const msg = document.getElementById('contactsUploadMsg');
+  const warnBox = document.getElementById('contactsUploadWarnings');
+  const btn = document.getElementById('btnUploadContacts');
+  warnBox.style.display = 'none';
+  warnBox.innerHTML = '';
+
+  const file = inp && inp.files && inp.files[0];
+  if (!file) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '⚠️ தயவுசெய்து .xlsx அல்லது .csv கோப்பைத் தேர்ந்தெடுக்கவும்.';
+    return;
+  }
+
+  btn.disabled = true;
+  msg.style.color = '#0f766e';
+  msg.textContent = '⏳ கோப்பு படிக்கப்படுகிறது (' + file.name + ')...';
+
+  try {
+    let grid = [];
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith('.xlsx')) {
+      const ab = await file.arrayBuffer();
+      grid = await parseXlsxRows(ab);
+    } else if (lower.endsWith('.csv')) {
+      const txt = await file.text();
+      grid = parseCsvRows(txt);
+    } else {
+      throw new Error('Only .xlsx and .csv files are supported.');
+    }
+
+    const mapped = mapContactRowsFromGrid(grid);
+    if (mapped.error) throw new Error(mapped.error);
+    if (!mapped.rows.length) throw new Error('No valid UDISE rows found in the uploaded file.');
+
+    msg.textContent = `⏳ ${mapped.rows.length} பள்ளிகளின் விவரங்கள் D1 தரவுத்தளத்தில் இணைக்கப்படுகின்றன...`;
+
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'bulk_upload_school_contacts', rows: mapped.rows })
+    });
+    const d = await res.json();
+    if (!d.ok) throw new Error(d.error || 'Upload failed.');
+
+    msg.style.color = '#059669';
+    msg.textContent = `✅ மொத்தம் ${d.total_received} பதிவுகளில் ${d.updated} பள்ளிகளின் தலைமையாசிரியர் பெயர், WhatsApp & Email வெற்றிகரமாக இணைக்கப்பட்டது!` +
+      (d.not_found ? ` (${d.not_found} UDISE-கள் முதன்மைப் பட்டியலில் இல்லை)` : '');
+
+    if (Array.isArray(d.warnings) && d.warnings.length) {
+      warnBox.style.display = 'block';
+      warnBox.innerHTML = `<strong>⚠️ கவனிக்க வேண்டியவை (${d.warnings.length}):</strong><ul style="margin:6px 0 0 18px;padding:0;">` +
+        d.warnings.map(w => `<li>${esc(w)}</li>`).join('') +
+        `</ul><div style="margin-top:6px;color:#78350f;">குறிப்பு: தவறான எண் உள்ள பள்ளிகளுக்கும் அவற்றின் சரியான தலைமையாசிரியர் பெயர் மற்றும் மின்னஞ்சல் முகவரி சேமிக்கப்பட்டுள்ளது; அலைபேசி எண்ணை மட்டும் கீழே உள்ள ✏️ Edit மூலம் சரிசெய்யலாம்.</div>`;
+    }
+
+    await loadAccounts();
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '❌ பிழை: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 </script>
 </body>
 </html>

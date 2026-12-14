@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.63)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.64)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -1335,6 +1335,72 @@ async function handleAdminAccounts(request, env) {
         school_name_en: schoolNameEn, school_name_ta: schoolNameTa,
         block_name: blockName, level, management, mgmt_group: normalizeMgmtGroup(management),
         school_email: schoolEmail, hm_name: hmName, hm_whatsapp: hmWhatsapp
+      });
+    }
+
+    if (action === "bulk_upload_school_contacts") {
+      const rows = Array.isArray(body.rows) ? body.rows : [];
+      if (!rows.length) return jsonResponse({ ok: false, error: "No rows provided." }, 400);
+      const existingRes = await env.DB.prepare("SELECT udise FROM schools").all();
+      const existingSet = new Set((existingRes.results || []).map((r) => String(r.udise || "").trim()));
+
+      let updated = 0;
+      let notFound = 0;
+      const warnings = [];
+      const stmts = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i] || {};
+        const udise = String(r.udise || "").replace(/\D/g, "").slice(0, 11);
+        if (!UDISE_RE.test(udise)) {
+          warnings.push(`Row ${i + 2}: Invalid UDISE (${r.udise || ""})`);
+          continue;
+        }
+        if (!existingSet.has(udise)) {
+          notFound++;
+          if (warnings.length < 25) warnings.push(`UDISE ${udise}: Not found in D1 schools master`);
+          continue;
+        }
+        const hmName = String(r.hm_name || "").trim().slice(0, 100);
+        const rawEmail = String(r.school_email || "").trim().toLowerCase().slice(0, 120);
+        const rawMob = String(r.hm_whatsapp || "").replace(/\D/g, "");
+        const mob10 = rawMob.length >= 10 ? rawMob.slice(-10) : rawMob;
+
+        let validEmail = "";
+        if (rawEmail) {
+          if (EMAIL_RE.test(rawEmail)) validEmail = rawEmail;
+          else if (warnings.length < 25) warnings.push(`UDISE ${udise}: Invalid email (${rawEmail})`);
+        }
+        let validMob = "";
+        if (rawMob) {
+          if (MOBILE_RE.test(mob10)) validMob = mob10;
+          else if (warnings.length < 25) warnings.push(`UDISE ${udise}: Invalid 10-digit WhatsApp (${rawMob})`);
+        }
+
+        stmts.push(
+          env.DB.prepare(
+            `UPDATE schools
+             SET school_email = COALESCE(NULLIF(?, ''), school_email),
+                 hm_name = COALESCE(NULLIF(?, ''), hm_name),
+                 hm_whatsapp = COALESCE(NULLIF(?, ''), hm_whatsapp),
+                 profile_updated_at = datetime('now'),
+                 updated_at = datetime('now')
+             WHERE udise = ?`
+          ).bind(validEmail, hmName, validMob, udise)
+        );
+        updated++;
+      }
+
+      for (let i = 0; i < stmts.length; i += 50) {
+        await env.DB.batch(stmts.slice(i, i + 50));
+      }
+
+      return jsonResponse({
+        ok: true,
+        total_received: rows.length,
+        updated,
+        not_found: notFound,
+        warnings
       });
     }
 
