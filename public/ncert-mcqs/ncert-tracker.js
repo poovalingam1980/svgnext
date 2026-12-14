@@ -303,7 +303,7 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ============================================================================
-  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.56
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.57
   // 1) Offline Bilingual UI labels across all 58 NCERT chapters
   // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
   // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)

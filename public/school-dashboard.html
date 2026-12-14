@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🏫 பள்ளி உள்நுழைவு (School Dashboard) — cg.ceosvg.in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --primary: #0f766e; --primary-dark: #115e59; --accent: #0284c7; --warn: #d97706; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans Tamil', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 14px 48px; }
+  .topbar {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0369a1 100%);
+    color: #fff; border-radius: 16px; padding: 18px 22px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    box-shadow: 0 10px 26px rgba(15,23,42,0.18);
+  }
+  .topbar h1 { margin: 0; font-size: clamp(1.15rem, 2.5vw, 1.55rem); font-weight: 800; }
+  .topbar .sub { font-size: 0.84rem; color: #ccfbf1; margin-top: 3px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 15px; font-weight: 800; font-size: 0.84rem;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .btn-primary { background: #0f766e; color: #fff; }
+  .btn-primary:hover { background: #115e59; }
+  .btn-green { background: #059669; color: #fff; }
+  .btn-amber { background: #f59e0b; color: #fff; }
+  .btn-soft { background: #e2e8f0; color: #0f172a; }
+  .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+  .login-card {
+    max-width: 440px; margin: 40px auto; background: var(--card); border-radius: 18px; padding: 26px;
+    border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(15,23,42,0.1);
+  }
+  .login-card h2 { margin: 0 0 6px; color: #0f766e; font-size: 1.2rem; }
+  .inp {
+    width: 100%; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    font-size: 0.92rem; font-family: inherit; background: #fff; color: var(--text);
+  }
+  .inp:focus { outline: none; border-color: #0f766e; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+  .msg { font-size: 0.84rem; font-weight: 700; margin-top: 10px; min-height: 18px; }
+
+  .banner-warn {
+    background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px;
+    border-top: 4px solid var(--primary); box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .kpi-val { font-size: 1.55rem; font-weight: 800; color: #0f172a; }
+  .kpi-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1.5px solid var(--border); background: #fff; color: #334155; border-radius: 999px;
+    padding: 8px 16px; font-weight: 800; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+  .panel.active { display: block; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .filter-group .inp { width: auto; min-width: 170px; padding: 8px 11px; font-size: 0.84rem; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+  th { background: #f8fafc; font-weight: 800; color: #1e293b; white-space: nowrap; }
+  tr:hover td { background: #f8fafc; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+  .pill-g { background: #d1fae5; color: #065f46; }
+  .pill-y { background: #fef3c7; color: #92400e; }
+  .pill-r { background: #fee2e2; color: #991b1b; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 9999;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-box {
+    background: #fff; border-radius: 16px; max-width: 460px; width: 100%; padding: 22px;
+    box-shadow: 0 20px 48px rgba(0,0,0,0.3);
+  }
+  .pin-display {
+    font-size: 2rem; font-weight: 900; letter-spacing: 6px; text-align: center;
+    background: #f0fdfa; border: 2px dashed #0f766e; color: #0f766e;
+    border-radius: 12px; padding: 14px; margin: 14px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <h1>🏫 பள்ளி உள்நுழைவு — School Dashboard</h1>
+      <div class="sub" id="hdrSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • cg.ceosvg.in (v4.57)</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <a href="index.html" class="btn btn-ghost">🏠 முகப்பு</a>
+      <button type="button" id="btnChangePwdTop" class="btn btn-ghost" style="display:none;" onclick="openPwdModal()">🔐 கடவுச்சொல் மாற்று</button>
+      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutSchool()">வெளியேறு</button>
+    </div>
+  </header>
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-card">
+    <h2>🏫 பள்ளி உள்நுழைவு (School Login)</h2>
+    <p style="margin:0 0 16px;font-size:0.84rem;color:#475569;">உங்கள் பள்ளியின் <strong>11-இலக்க UDISE குறியீடு</strong> மற்றும் நிர்வாகி வழங்கிய கடவுச்சொல்லை உள்ளிடவும்.</p>
+    <form id="schoolLoginForm">
+      <div class="field">
+        <label>11-இலக்க பள்ளி UDISE Code</label>
+        <input class="inp" id="inUdise" type="tel" inputmode="numeric" maxlength="11" placeholder="எ.கா: 33230100101" required/>
+      </div>
+      <div class="field">
+        <label>கடவுச்சொல் (School Password)</label>
+        <input class="inp" id="inPwd" type="password" placeholder="கடவுச்சொல் உள்ளிடவும்" required/>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginSubmitBtn">🔓 பள்ளிப் பலகை திறக்க</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="dashView" style="display:none;">
+    <div id="mustChangeBanner" class="banner-warn" style="display:none;">
+      <div><strong>⚠️ பாதுகாப்பு அறிவுறுத்தல்:</strong> இது உங்கள் முதல் உள்நுழைவு (அல்லது Reset செய்யப்பட்ட கடவுச்சொல்). உடனடியாகப் புதிய பாதுகாப்பான கடவுச்சொல்லை அமைக்கவும்.</div>
+      <button type="button" class="btn btn-amber" onclick="openPwdModal()">🔐 புதிய கடவுச்சொல் அமைக்க</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">பதிவு செய்த மாணவர்கள் (EMIS)</div></div>
+      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kMcqStu">0</div><div class="kpi-lbl">MCQ தேர்வு எழுதிய மாணவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#7c3aed;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl">மொத்த MCQ முயற்சிகள்</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl">பள்ளி சராசரி மதிப்பெண்</div></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('students', this)">👨‍🎓 பள்ளி மாணவர்கள் &amp; PIN Reset</button>
+      <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 மாணவர் MCQ மதிப்பெண்கள்</button>
+    </div>
+
+    <!-- TAB 1: STUDENTS + FORGOT PIN RESET -->
+    <div id="panel_students" class="panel active">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <input type="search" class="inp" id="stSearch" placeholder="🔍 மாணவர் பெயர் / 10-இலக்க EMIS ID / வகுப்பு..." oninput="renderStudents()"/>
+        </div>
+        <button type="button" class="btn btn-green" onclick="exportCsv('students')">📥 மாணவர் பட்டியல் CSV</button>
+      </div>
+      <div style="font-size:0.82rem;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:9px 12px;margin-bottom:12px;">
+        💡 <strong>மாணவர் PIN மறந்துவிட்டால்:</strong> அந்த மாணவருக்கு எதிரே உள்ள <strong>🔑 புதிய PIN உருவாக்கு</strong> பொத்தானை அழுத்தி, புதிய 4-இலக்க PIN-ஐ நகலெடுத்து அல்லது WhatsApp மூலம் மாணவருக்குப் பகிரலாம்.
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>மாணவர் பெயர்</th>
+              <th>10-இலக்க EMIS ID</th>
+              <th>வகுப்பு / பிரிவு</th>
+              <th>MCQ முயற்சிகள்</th>
+              <th>சராசரி %</th>
+              <th>கடைசி வருகை</th>
+              <th>PIN Reset</th>
+            </tr>
+          </thead>
+          <tbody id="stBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: SCHOOL MCQ SCORES -->
+    <div id="panel_mcqs" class="panel">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <select class="inp" id="mqClass" onchange="renderMcqs()">
+            <option value="">அனைத்து வகுப்புகள்</option>
+            <option value="11">11-ஆம் வகுப்பு</option>
+            <option value="12">12-ஆம் வகுப்பு</option>
+          </select>
+          <select class="inp" id="mqSubj" onchange="renderMcqs()">
+            <option value="">அனைத்து பாடங்கள்</option>
+            <option value="Maths">கணிதம் (Maths)</option>
+            <option value="Physics">இயற்பியல் (Physics)</option>
+            <option value="Chemistry">வேதியியல் (Chemistry)</option>
+          </select>
+          <input type="search" class="inp" id="mqSearch" placeholder="🔍 மாணவர் / EMIS / அத்தியாயம்..." oninput="renderMcqs()"/>
+        </div>
+        <button type="button" class="btn btn-green" onclick="exportCsv('mcq_scores')">📥 MCQ மதிப்பெண்கள் CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>மாணவர் &amp; EMIS ID</th>
+              <th>வகுப்பு &amp; பாடம்</th>
+              <th>அத்தியாயம்</th>
+              <th>மதிப்பெண்</th>
+              <th>சதவீதம்</th>
+              <th>நேரம் (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="mqBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- STUDENT PIN RESET MODAL -->
+<div class="modal-bg" id="pinModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px;color:#0f766e;">🔑 மாணவர் புதிய PIN உருவாக்கப்பட்டது</h3>
+    <p id="pinModalMeta" style="margin:0;font-size:0.86rem;color:#334155;"></p>
+    <div class="pin-display" id="pinModalVal">----</div>
+    <p style="font-size:0.8rem;color:#64748b;margin:0 0 14px;">இந்தப் புதிய 4-இலக்க PIN-ஐ மாணவரிடம் பகிரவும். மாணவர் தனது 10-இலக்க EMIS ID மற்றும் இந்த PIN மூலம் உடனே உள்நுழையலாம்.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" onclick="copyResetPin()">📋 நகலெடு (Copy)</button>
+      <button type="button" class="btn btn-green" onclick="sharePinWhatsApp()">💬 WhatsApp பகிர்</button>
+      <button type="button" class="btn btn-soft" onclick="document.getElementById('pinModal').style.display='none'">மூடு</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE SCHOOL PASSWORD MODAL -->
+<div class="modal-bg" id="pwdModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#0f766e;">🔐 பள்ளி கடவுச்சொல் மாற்றம்</h3>
+    <form id="changePwdForm">
+      <div class="field">
+        <label>புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்/எண்கள்)</label>
+        <input class="inp" id="newPwd1" type="password" minlength="6" required/>
+      </div>
+      <div class="field">
+        <label>புதிய கடவுச்சொல்லை உறுதி செய்க</label>
+        <input class="inp" id="newPwd2" type="password" minlength="6" required/>
+      </div>
+      <div class="msg" id="pwdMsg"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn btn-soft" onclick="document.getElementById('pwdModal').style.display='none'">ரத்து</button>
+        <button type="submit" class="btn btn-primary">💾 கடவுச்சொல் சேமி</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const SESS_KEY = 'ceosvg_school_session_v1';
+let SDATA = { school: {}, stats: {}, students: [], mcq_scores: [] };
+let lastResetInfo = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function getSess() {
+  try { return JSON.parse(sessionStorage.getItem(SESS_KEY) || localStorage.getItem(SESS_KEY) || 'null'); }
+  catch { return null; }
+}
+function saveSess(obj) {
+  if (!obj) { sessionStorage.removeItem(SESS_KEY); localStorage.removeItem(SESS_KEY); return; }
+  const str = JSON.stringify(obj);
+  sessionStorage.setItem(SESS_KEY, str);
+  localStorage.setItem(SESS_KEY, str);
+}
+
+function logoutSchool() {
+  saveSess(null);
+  location.reload();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel_' + name).classList.add('active');
+}
+
+function openPwdModal() {
+  document.getElementById('pwdMsg').textContent = '';
+  document.getElementById('newPwd1').value = '';
+  document.getElementById('newPwd2').value = '';
+  document.getElementById('pwdModal').style.display = 'flex';
+}
+
+document.getElementById('schoolLoginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const udise = document.getElementById('inUdise').value.replace(/\D/g, '');
+  const password = document.getElementById('inPwd').value.trim();
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginSubmitBtn');
+  btn.disabled = true;
+  msg.style.color = '#0f766e';
+  msg.textContent = 'சரிபார்க்கப்படுகிறது...';
+  try {
+    const r = await fetch('/api/school-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', udise, password })
+    });
+    const d = await r.json();
+    btn.disabled = false;
+    if (!d.ok) {
+      msg.style.color = '#dc2626';
+      msg.textContent = d.error || 'உள்நுழைவு தோல்வியடைந்தது.';
+      return;
+    }
+    saveSess({ token: d.token, school: d.school });
+    loadDashboard();
+  } catch {
+    btn.disabled = false;
+    msg.style.color = '#dc2626';
+    msg.textContent = 'இணைய இணைப்புப் பிழை. மீண்டும் முயற்சிக்கவும்.';
+  }
+};
+
+async function loadDashboard() {
+  const sess = getSess();
+  if (!sess || !sess.token) return;
+  try {
+    const r = await fetch('/api/school-data', { headers: { 'Authorization': 'Bearer ' + sess.token } });
+    const d = await r.json();
+    if (!d.ok) {
+      saveSess(null);
+      return;
+    }
+    SDATA = d;
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('dashView').style.display = 'block';
+    document.getElementById('btnChangePwdTop').style.display = 'inline-flex';
+    document.getElementById('btnLogout').style.display = 'inline-flex';
+
+    const sc = d.school || {};
+    document.getElementById('hdrSub').textContent =
+      `${sc.school_name_en || sc.udise} ${sc.school_name_ta ? '(' + sc.school_name_ta + ')' : ''} • UDISE: ${sc.udise} • ${sc.block_name || ''}`;
+    document.getElementById('mustChangeBanner').style.display = d.must_change_password ? 'flex' : 'none';
+
+    document.getElementById('kStudents').textContent = d.stats.registered_students || 0;
+    document.getElementById('kMcqStu').textContent = d.stats.mcq_participants || 0;
+    document.getElementById('kAttempts').textContent = d.stats.total_attempts || 0;
+    document.getElementById('kAvg').textContent = (d.stats.avg_pct || 0) + '%';
+
+    renderStudents();
+    renderMcqs();
+  } catch {}
+}
+
+function renderStudents() {
+  const q = (document.getElementById('stSearch').value || '').trim().toLowerCase();
+  const rows = (SDATA.students || []).filter(s => {
+    if (!q) return true;
+    return `${s.name} ${s.emis_id} ${s.class_group}`.toLowerCase().includes(q);
+  });
+  const body = document.getElementById('stBody');
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">உங்கள் பள்ளியில் இன்னும் மாணவர்கள் பதிவு செய்யவில்லை (அல்லது தேடலுக்குப் பொருந்தவில்லை).</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(s => {
+    const avgCls = s.avg_mcq_pct >= 75 ? 'pill-g' : (s.avg_mcq_pct >= 50 ? 'pill-y' : 'pill-r');
+    return `<tr>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td><code>${esc(s.emis_id)}</code></td>
+      <td>${esc(s.class_group || '-')}</td>
+      <td>${s.mcq_attempts || 0}</td>
+      <td>${s.mcq_attempts ? `<span class="pill ${avgCls}">${s.avg_mcq_pct}%</span>` : '-'}</td>
+      <td style="font-size:0.78rem;color:#64748b;">${esc((s.last_login_at || '').slice(0, 16))}</td>
+      <td><button type="button" class="btn btn-amber btn-sm" onclick="resetStudentPin(${s.id}, '${esc(s.name).replace(/'/g, "\\'")}', '${esc(s.emis_id)}')">🔑 புதிய PIN</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMcqs() {
+  const cls = document.getElementById('mqClass').value;
+  const subj = document.getElementById('mqSubj').value.toLowerCase();
+  const q = (document.getElementById('mqSearch').value || '').trim().toLowerCase();
+  const rows = (SDATA.mcq_scores || []).filter(m => {
+    if (cls && String(m.class_name) !== cls) return false;
+    if (subj && String(m.subject || '').toLowerCase() !== subj) return false;
+    if (q && !`${m.student_name} ${m.emis_id} ${m.chapter_title}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const body = document.getElementById('mqBody');
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">MCQ தேர்வுப் பதிவுகள் இல்லை.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(m => {
+    const pCls = m.pct >= 75 ? 'pill-g' : (m.pct >= 50 ? 'pill-y' : 'pill-r');
+    return `<tr>
+      <td><strong>${esc(m.student_name)}</strong><div style="font-size:0.76rem;color:#64748b;">EMIS: ${esc(m.emis_id)}</div></td>
+      <td>Class ${esc(m.class_name)} • ${esc(m.subject)}</td>
+      <td>${esc(m.chapter_title)}</td>
+      <td><strong>${m.score} / ${m.total}</strong></td>
+      <td><span class="pill ${pCls}">${m.pct}%</span></td>
+      <td style="font-size:0.78rem;color:#64748b;">${esc((m.submitted_at || '').slice(0, 16))}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function resetStudentPin(studentId, name, emisId) {
+  if (!confirm(`${name} (EMIS: ${emisId}) மாணவருக்குப் புதிய 4-இலக்க PIN உருவாக்கட்டுமா?`)) return;
+  const sess = getSess();
+  if (!sess) return;
+  try {
+    const r = await fetch('/api/school/reset-student-pin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({ student_id: studentId })
+    });
+    const d = await r.json();
+    if (!d.ok) { alert(d.error || 'PIN Reset தோல்வியடைந்தது.'); return; }
+    lastResetInfo = d;
+    document.getElementById('pinModalMeta').innerHTML = `மாணவர்: <strong>${esc(d.student_name)}</strong> • EMIS ID: <strong>${esc(d.emis_id)}</strong>`;
+    document.getElementById('pinModalVal').textContent = d.new_pin;
+    document.getElementById('pinModal').style.display = 'flex';
+  } catch {
+    alert('இணைய இணைப்புப் பிழை.');
+  }
+}
+
+function copyResetPin() {
+  if (!lastResetInfo) return;
+  const txt = `cg.ceosvg.in மாணவர் உள்நுழைவு விவரம்:\nபெயர்: ${lastResetInfo.student_name}\n10-இலக்க EMIS ID: ${lastResetInfo.emis_id}\nபுதிய 4-இலக்க PIN: ${lastResetInfo.new_pin}\nஇணையதளம்: https://cg.ceosvg.in`;
+  navigator.clipboard.writeText(txt).then(() => alert('📋 புதிய PIN விவரம் நகலெடுக்கப்பட்டது!'));
+}
+
+function sharePinWhatsApp() {
+  if (!lastResetInfo) return;
+  const txt = `*cg.ceosvg.in மாணவர் உள்நுழைவு (புதிய PIN)*\nபெயர்: ${lastResetInfo.student_name}\n10-இலக்க EMIS ID: ${lastResetInfo.emis_id}\nபுதிய 4-இலக்க PIN: *${lastResetInfo.new_pin}*\nஇணையதளம்: https://cg.ceosvg.in`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
+}
+
+document.getElementById('changePwdForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const p1 = document.getElementById('newPwd1').value.trim();
+  const p2 = document.getElementById('newPwd2').value.trim();
+  const msg = document.getElementById('pwdMsg');
+  if (p1 !== p2) { msg.style.color = '#dc2626'; msg.textContent = 'இரு கடவுச்சொற்களும் பொருந்தவில்லை.'; return; }
+  const sess = getSess();
+  if (!sess) return;
+  const r = await fetch('/api/school-auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+    body: JSON.stringify({ action: 'change_password', new_password: p1 })
+  });
+  const d = await r.json();
+  if (!d.ok) { msg.style.color = '#dc2626'; msg.textContent = d.error; return; }
+  msg.style.color = '#059669';
+  msg.textContent = d.message;
+  document.getElementById('mustChangeBanner').style.display = 'none';
+  setTimeout(() => { document.getElementById('pwdModal').style.display = 'none'; }, 1000);
+};
+
+function exportCsv(type) {
+  const sess = getSess();
+  if (!sess) return;
+  window.location.href = `/api/school-export?type=${encodeURIComponent(type)}&token=${encodeURIComponent(sess.token)}`;
+}
+
+if (getSess()) loadDashboard();
+</script>
+</body>
+</html>

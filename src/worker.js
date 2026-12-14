@@ -1,14 +1,17 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.56)
-// Handles /api/auth, /api/bookmarks, /api/schools, /api/mcq-score,
-// /api/admin-data, /api/admin-export, /api/admin/schools-upload, /api/admin/school
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.57)
+// 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
+// Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
 // ============================================================================
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
+const EMIS_RE = /^\d{10}$/;
 const MOBILE_RE = /^[6-9]\d{9}$/;
+const UDISE_RE = /^\d{11}$/;
 const PIN_RE = /^\d{4}$/;
+const PASS_RE = /^.{4,64}$/;
 
 let _schemaReady = false;
 
@@ -37,6 +40,7 @@ async function ensureExtendedSchema(db) {
       level TEXT DEFAULT '',
       updated_at TEXT DEFAULT (datetime('now'))
     )`).run();
+
     await db.prepare(`CREATE TABLE IF NOT EXISTS mcq_scores (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       student_id INTEGER NOT NULL,
@@ -51,7 +55,41 @@ async function ensureExtendedSchema(db) {
       submitted_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
     )`).run();
-    for (const col of ["school_udise TEXT DEFAULT ''", "school_name TEXT DEFAULT ''", "block_name TEXT DEFAULT ''"]) {
+
+    await db.prepare(`CREATE TABLE IF NOT EXISTS portal_users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      role TEXT NOT NULL,
+      username TEXT NOT NULL,
+      display_name TEXT DEFAULT '',
+      school_udise TEXT DEFAULT '',
+      block_name TEXT DEFAULT '',
+      pin_hash TEXT NOT NULL,
+      pin_salt TEXT NOT NULL,
+      must_change_password INTEGER DEFAULT 0,
+      active INTEGER DEFAULT 1,
+      login_count INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now')),
+      last_login_at TEXT DEFAULT (datetime('now')),
+      UNIQUE(role, username)
+    )`).run();
+
+    await db.prepare(`CREATE TABLE IF NOT EXISTS public_bookmarks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      page_url TEXT NOT NULL,
+      course_title TEXT NOT NULL,
+      category TEXT DEFAULT '',
+      saved_at TEXT DEFAULT (datetime('now')),
+      UNIQUE(user_id, page_url),
+      FOREIGN KEY (user_id) REFERENCES portal_users(id) ON DELETE CASCADE
+    )`).run();
+
+    for (const col of [
+      "school_udise TEXT DEFAULT ''",
+      "school_name TEXT DEFAULT ''",
+      "block_name TEXT DEFAULT ''",
+      "emis_id TEXT DEFAULT ''"
+    ]) {
       try { await db.prepare(`ALTER TABLE students ADD COLUMN ${col}`).run(); } catch {}
     }
     _schemaReady = true;
@@ -64,6 +102,17 @@ function generateSaltHex(len = 16) {
   const bytes = new Uint8Array(len);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function generateRandomDigits(len = 4) {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    const d = i === 0 ? (1 + (bytes[i] % 9)) : (bytes[i] % 10);
+    out += String(d);
+  }
+  return out;
 }
 
 async function hashPin(pin, saltHex) {
@@ -106,8 +155,8 @@ async function hmacSign(dataStr, secret) {
   return toBase64Url(new Uint8Array(sig));
 }
 
-async function createSessionToken(payload, secret) {
-  const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30;
+async function createSessionToken(payload, secret, ttlSeconds = 60 * 60 * 24 * 30) {
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
   const body = toBase64Url(enc.encode(JSON.stringify({ ...payload, exp })));
   const sig = await hmacSign(body, secret);
   return `${body}.${sig}`;
@@ -130,7 +179,13 @@ async function verifySessionToken(token, secret) {
 
 function getBearerToken(request) {
   const auth = request.headers.get("Authorization") || "";
-  return auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
+  const url = new URL(request.url);
+  return url.searchParams.get("token") || "";
+}
+
+function getAuthSecret(env) {
+  return env.AUTH_SECRET || "ceosvg-fallback-change-in-cloudflare-env";
 }
 
 function detectDeviceType(request) {
@@ -141,6 +196,20 @@ function detectDeviceType(request) {
 function csvEscape(val) {
   const s = val == null ? "" : String(val);
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function toCsvResponse(rows, filename) {
+  const headers = rows.length ? Object.keys(rows[0]) : ["empty"];
+  const lines = [headers.join(",")];
+  for (const r of rows) lines.push(headers.map((h) => csvEscape(r[h])).join(","));
+  return new Response("\uFEFF" + lines.join("\r\n"), {
+    status: 200,
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store"
+    }
+  });
 }
 
 function checkAdminKey(request, env) {
@@ -154,44 +223,51 @@ function checkAdminKey(request, env) {
   return { ok: true };
 }
 
+// ============================================================================
+// PUBLIC SCHOOLS LIST
+// ============================================================================
 async function handleSchoolsPublic(request, env) {
   if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
   if (!env.DB) return jsonResponse({ ok: true, schools: [] });
   await ensureExtendedSchema(env.DB);
   const res = await env.DB.prepare(
-    "SELECT udise, block_name, school_name_en, school_name_ta, management, level FROM schools ORDER BY block_name ASC, school_name_en ASC"
+    "SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools ORDER BY block_name ASC, school_name_en ASC"
   ).all();
   return jsonResponse({ ok: true, schools: res.results || [] }, 200, "public, max-age=300");
 }
 
+// ============================================================================
+// 1. STUDENT AUTH (10-DIGIT EMIS ID + 4-DIGIT PIN)
+// ============================================================================
 async function handleAuth(request, env) {
   if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
   await ensureExtendedSchema(env.DB);
-  const secret = env.AUTH_SECRET || "ceosvg-fallback-change-in-cloudflare-env";
+  const secret = getAuthSecret(env);
 
   if (request.method === "GET") {
     const session = await verifySessionToken(getBearerToken(request), secret);
     if (!session || !session.student_id) return jsonResponse({ ok: false, error: "Invalid or expired session." }, 401);
     const student = await env.DB.prepare(
-      "SELECT id, mobile, name, class_group, school_udise, school_name, block_name, login_count, last_login_at FROM students WHERE id = ?"
+      "SELECT id, mobile, emis_id, name, class_group, school_udise, school_name, block_name, login_count, last_login_at FROM students WHERE id = ?"
     ).bind(session.student_id).first();
     if (!student) return jsonResponse({ ok: false, error: "Account not found." }, 404);
+    student.emis_id = student.emis_id || student.mobile;
     const bm = await env.DB.prepare(
       "SELECT page_url, course_title, category, saved_at FROM bookmarks WHERE student_id = ? ORDER BY saved_at DESC"
     ).bind(student.id).all();
-    return jsonResponse({ ok: true, student, bookmarks: bm.results || [] });
+    return jsonResponse({ ok: true, role: "student", student, bookmarks: bm.results || [] });
   }
 
   if (request.method === "POST") {
     let body;
     try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400); }
     const action = String(body.action || "").trim().toLowerCase();
-    const mobile = String(body.mobile || "").replace(/\D/g, "");
+    const emisId = String(body.emis_id || body.mobile || "").replace(/\D/g, "");
     const pin = String(body.pin || "").trim();
     const device = detectDeviceType(request);
 
-    if (!MOBILE_RE.test(mobile)) {
-      return jsonResponse({ ok: false, error: "சரியான 10-இலக்க அலைபேசி எண்ணை உள்ளிடவும் (Valid 10-digit mobile required)." }, 400);
+    if (!EMIS_RE.test(emisId)) {
+      return jsonResponse({ ok: false, error: "சரியான 10-இலக்க EMIS ID எண்ணை உள்ளிடவும் (Valid 10-digit EMIS ID required)." }, 400);
     }
     if (!PIN_RE.test(pin)) {
       return jsonResponse({ ok: false, error: "4-இலக்க எண் PIN உள்ளிடவும் (4-digit numeric PIN required)." }, 400);
@@ -205,45 +281,46 @@ async function handleAuth(request, env) {
       const blockName = String(body.block_name || "").trim().slice(0, 80);
       if (name.length < 2) return jsonResponse({ ok: false, error: "மாணவர் பெயரை உள்ளிடவும் (Enter student name)." }, 400);
 
-      const existing = await env.DB.prepare("SELECT id FROM students WHERE mobile = ?").bind(mobile).first();
+      const existing = await env.DB.prepare("SELECT id FROM students WHERE mobile = ? OR emis_id = ?").bind(emisId, emisId).first();
       if (existing) {
-        return jsonResponse({ ok: false, error: "இந்த அலைபேசி எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. 'உள்நுழைவு' (Login) பயன்படுத்தவும்." }, 409);
+        return jsonResponse({ ok: false, error: "இந்த 10-இலக்க EMIS ID ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. 'உள்நுழைவு' (Login) பயன்படுத்தவும்." }, 409);
       }
 
       const salt = generateSaltHex(16);
       const pinHash = await hashPin(pin, salt);
       const res = await env.DB.prepare(
-        "INSERT INTO students (mobile, name, class_group, school_udise, school_name, block_name, pin_hash, pin_salt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-      ).bind(mobile, name, classGroup, schoolUdise, schoolName, blockName, pinHash, salt).run();
+        "INSERT INTO students (mobile, emis_id, name, class_group, school_udise, school_name, block_name, pin_hash, pin_salt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(emisId, emisId, name, classGroup, schoolUdise, schoolName, blockName, pinHash, salt).run();
       const studentId = res.meta.last_row_id;
 
       await env.DB.prepare(
         "INSERT INTO login_logs (student_id, device_type, action) VALUES (?, ?, 'register')"
       ).bind(studentId, device).run();
 
-      const token = await createSessionToken({ student_id: studentId, mobile }, secret);
+      const token = await createSessionToken({ role: "student", student_id: studentId, emis_id: emisId, mobile: emisId }, secret);
       return jsonResponse({
         ok: true,
+        role: "student",
         token,
-        student: { id: studentId, mobile, name, class_group: classGroup, school_udise: schoolUdise, school_name: schoolName, block_name: blockName, login_count: 1 },
+        student: { id: studentId, emis_id: emisId, mobile: emisId, name, class_group: classGroup, school_udise: schoolUdise, school_name: schoolName, block_name: blockName, login_count: 1 },
         bookmarks: []
       }, 201);
     }
 
     if (action === "login") {
       const student = await env.DB.prepare(
-        "SELECT id, mobile, name, class_group, school_udise, school_name, block_name, pin_hash, pin_salt, login_count FROM students WHERE mobile = ?"
-      ).bind(mobile).first();
+        "SELECT id, mobile, emis_id, name, class_group, school_udise, school_name, block_name, pin_hash, pin_salt, login_count FROM students WHERE mobile = ? OR emis_id = ?"
+      ).bind(emisId, emisId).first();
       if (!student) {
-        return jsonResponse({ ok: false, error: "இந்த எண் பதிவு செய்யப்படவில்லை. முதலில் 'புதிய பதிவு' (Register) செய்யவும்." }, 404);
+        return jsonResponse({ ok: false, error: "இந்த 10-இலக்க EMIS ID பதிவு செய்யப்படவில்லை. முதலில் 'புதிய பதிவு' (Register) செய்யவும்." }, 404);
       }
       const checkHash = await hashPin(pin, student.pin_salt);
       if (!safeEqual(checkHash, student.pin_hash)) {
-        return jsonResponse({ ok: false, error: "தவறான 4-இலக்க PIN. மீண்டும் முயற்சிக்கவும்." }, 401);
+        return jsonResponse({ ok: false, error: "தவறான 4-இலக்க PIN. PIN மறந்துவிட்டால் உங்கள் பள்ளி School Login மூலம் புதிய PIN பெற்றுக்கொள்ளலாம்." }, 401);
       }
 
       await env.DB.prepare(
-        "UPDATE students SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?"
+        "UPDATE students SET last_login_at = datetime('now'), login_count = login_count + 1, emis_id = COALESCE(NULLIF(emis_id,''), mobile) WHERE id = ?"
       ).bind(student.id).run();
       await env.DB.prepare(
         "INSERT INTO login_logs (student_id, device_type, action) VALUES (?, ?, 'login')"
@@ -252,13 +329,16 @@ async function handleAuth(request, env) {
       const bm = await env.DB.prepare(
         "SELECT page_url, course_title, category, saved_at FROM bookmarks WHERE student_id = ? ORDER BY saved_at DESC"
       ).bind(student.id).all();
-      const token = await createSessionToken({ student_id: student.id, mobile: student.mobile }, secret);
+      const eid = student.emis_id || student.mobile;
+      const token = await createSessionToken({ role: "student", student_id: student.id, emis_id: eid, mobile: eid }, secret);
       return jsonResponse({
         ok: true,
+        role: "student",
         token,
         student: {
           id: student.id,
-          mobile: student.mobile,
+          emis_id: eid,
+          mobile: eid,
           name: student.name,
           class_group: student.class_group,
           school_udise: student.school_udise || "",
@@ -276,10 +356,588 @@ async function handleAuth(request, env) {
   return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
 }
 
+// ============================================================================
+// 2. PUBLIC LOGIN (10-DIGIT MOBILE + 4-DIGIT PIN)
+// ============================================================================
+async function handlePublicAuth(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+
+  if (request.method === "GET") {
+    const session = await verifySessionToken(getBearerToken(request), secret);
+    if (!session || session.role !== "public" || !session.user_id) {
+      return jsonResponse({ ok: false, error: "Invalid or expired public session." }, 401);
+    }
+    const user = await env.DB.prepare(
+      "SELECT id, username, display_name, block_name, login_count, last_login_at FROM portal_users WHERE id = ? AND role = 'public' AND active = 1"
+    ).bind(session.user_id).first();
+    if (!user) return jsonResponse({ ok: false, error: "Public account not found." }, 404);
+    const bm = await env.DB.prepare(
+      "SELECT page_url, course_title, category, saved_at FROM public_bookmarks WHERE user_id = ? ORDER BY saved_at DESC"
+    ).bind(user.id).all();
+    return jsonResponse({
+      ok: true,
+      role: "public",
+      user: { id: user.id, mobile: user.username, name: user.display_name, location: user.block_name, login_count: user.login_count },
+      bookmarks: bm.results || []
+    });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+    const action = String(body.action || "").trim().toLowerCase();
+    const mobile = String(body.mobile || "").replace(/\D/g, "");
+    const pin = String(body.pin || "").trim();
+
+    if (!MOBILE_RE.test(mobile)) {
+      return jsonResponse({ ok: false, error: "சரியான 10-இலக்க அலைபேசி எண்ணை உள்ளிடவும் (Valid 10-digit mobile required)." }, 400);
+    }
+    if (!PIN_RE.test(pin)) {
+      return jsonResponse({ ok: false, error: "4-இலக்க எண் PIN உள்ளிடவும் (4-digit PIN required)." }, 400);
+    }
+
+    if (action === "register") {
+      const name = String(body.name || "").trim().slice(0, 80);
+      const location = String(body.location || body.block_name || "").trim().slice(0, 80);
+      if (name.length < 2) return jsonResponse({ ok: false, error: "பெயரை உள்ளிடவும் (Enter your name)." }, 400);
+
+      const existing = await env.DB.prepare("SELECT id FROM portal_users WHERE role = 'public' AND username = ?").bind(mobile).first();
+      if (existing) {
+        return jsonResponse({ ok: false, error: "இந்த அலைபேசி எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. 'உள்நுழைவு' (Login) பயன்படுத்தவும்." }, 409);
+      }
+
+      const salt = generateSaltHex(16);
+      const pinHash = await hashPin(pin, salt);
+      const res = await env.DB.prepare(
+        "INSERT INTO portal_users (role, username, display_name, block_name, pin_hash, pin_salt, must_change_password, active, login_count) VALUES ('public', ?, ?, ?, ?, ?, 0, 1, 1)"
+      ).bind(mobile, name, location, pinHash, salt).run();
+      const userId = res.meta.last_row_id;
+
+      const token = await createSessionToken({ role: "public", user_id: userId, username: mobile, display_name: name }, secret);
+      return jsonResponse({
+        ok: true,
+        role: "public",
+        token,
+        user: { id: userId, mobile, name, location, login_count: 1 },
+        bookmarks: []
+      }, 201);
+    }
+
+    if (action === "login") {
+      const user = await env.DB.prepare(
+        "SELECT id, username, display_name, block_name, pin_hash, pin_salt, active, login_count FROM portal_users WHERE role = 'public' AND username = ?"
+      ).bind(mobile).first();
+      if (!user || !user.active) {
+        return jsonResponse({ ok: false, error: "இந்த எண் பொதுமக்கள் கணக்கில் பதிவு செய்யப்படவில்லை. முதலில் பதிவு (Register) செய்யவும்." }, 404);
+      }
+      const checkHash = await hashPin(pin, user.pin_salt);
+      if (!safeEqual(checkHash, user.pin_hash)) {
+        return jsonResponse({ ok: false, error: "தவறான 4-இலக்க PIN. மீண்டும் முயற்சிக்கவும்." }, 401);
+      }
+      await env.DB.prepare("UPDATE portal_users SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?").bind(user.id).run();
+      const bm = await env.DB.prepare(
+        "SELECT page_url, course_title, category, saved_at FROM public_bookmarks WHERE user_id = ? ORDER BY saved_at DESC"
+      ).bind(user.id).all();
+      const token = await createSessionToken({ role: "public", user_id: user.id, username: user.username, display_name: user.display_name }, secret);
+      return jsonResponse({
+        ok: true,
+        role: "public",
+        token,
+        user: { id: user.id, mobile: user.username, name: user.display_name, location: user.block_name, login_count: (user.login_count || 0) + 1 },
+        bookmarks: bm.results || []
+      });
+    }
+
+    return jsonResponse({ ok: false, error: "Unsupported action." }, 400);
+  }
+
+  return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+}
+
+// ============================================================================
+// 3. SCHOOL LOGIN (11-DIGIT UDISE + PASSWORD) & STRICT UDISE DASHBOARD + STUDENT PIN RESET
+// ============================================================================
+async function handleSchoolAuth(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+  const action = String(body.action || "login").trim().toLowerCase();
+
+  if (action === "login") {
+    const udise = String(body.udise || body.username || "").replace(/\D/g, "");
+    const password = String(body.password || body.pin || "").trim();
+    if (!UDISE_RE.test(udise)) {
+      return jsonResponse({ ok: false, error: "சரியான 11-இலக்க பள்ளி UDISE குறியீட்டை உள்ளிடவும் (11-digit UDISE required)." }, 400);
+    }
+    if (!PASS_RE.test(password)) {
+      return jsonResponse({ ok: false, error: "கடவுச்சொல்லை உள்ளிடவும் (Password required)." }, 400);
+    }
+
+    const user = await env.DB.prepare(
+      "SELECT id, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active, login_count FROM portal_users WHERE role = 'school' AND username = ?"
+    ).bind(udise).first();
+    if (!user || !user.active) {
+      return jsonResponse({ ok: false, error: "இந்த UDISE குறியீட்டிற்கு School Login இன்னும் உருவாக்கப்படவில்லை. மாவட்ட Admin-ஐ அணுகவும்." }, 404);
+    }
+    const checkHash = await hashPin(password, user.pin_salt);
+    if (!safeEqual(checkHash, user.pin_hash)) {
+      return jsonResponse({ ok: false, error: "தவறான பள்ளி கடவுச்சொல் (Invalid School Password)." }, 401);
+    }
+
+    await env.DB.prepare("UPDATE portal_users SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?").bind(user.id).run();
+    const sc = await env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools WHERE udise = ?").bind(udise).first();
+    const schoolName = (sc && (sc.school_name_en || sc.school_name_ta)) || user.display_name || udise;
+    const blockName = (sc && sc.block_name) || user.block_name || "";
+
+    const token = await createSessionToken({
+      role: "school",
+      user_id: user.id,
+      udise,
+      school_name: schoolName,
+      block_name: blockName
+    }, secret, 60 * 60 * 24 * 7);
+
+    return jsonResponse({
+      ok: true,
+      role: "school",
+      token,
+      must_change_password: !!user.must_change_password,
+      school: {
+        udise,
+        school_name_en: sc ? sc.school_name_en : schoolName,
+        school_name_ta: sc ? sc.school_name_ta : "",
+        block_name: blockName,
+        assembly: sc ? sc.assembly : "",
+        level: sc ? sc.level : "",
+        management: sc ? sc.management : ""
+      }
+    });
+  }
+
+  if (action === "change_password") {
+    const session = await verifySessionToken(getBearerToken(request), secret);
+    if (!session || session.role !== "school" || !session.user_id) {
+      return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
+    }
+    const newPassword = String(body.new_password || "").trim();
+    if (!PASS_RE.test(newPassword) || newPassword.length < 6) {
+      return jsonResponse({ ok: false, error: "புதிய கடவுச்சொல் குறைந்தது 6 எழுத்துகள்/எண்கள் இருக்க வேண்டும் (Minimum 6 characters)." }, 400);
+    }
+    const salt = generateSaltHex(16);
+    const hash = await hashPin(newPassword, salt);
+    await env.DB.prepare(
+      "UPDATE portal_users SET pin_hash = ?, pin_salt = ?, must_change_password = 0 WHERE id = ? AND role = 'school'"
+    ).bind(hash, salt, session.user_id).run();
+    return jsonResponse({ ok: true, message: "பள்ளி கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!" });
+  }
+
+  return jsonResponse({ ok: false, error: "Unsupported action." }, 400);
+}
+
+async function handleSchoolData(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "school" || !session.udise) {
+    return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
+  }
+  const udise = session.udise;
+
+  const [schoolRow, userRow, studentsRes, mcqRes] = await Promise.all([
+    env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools WHERE udise = ?").bind(udise).first(),
+    env.DB.prepare("SELECT must_change_password, login_count, last_login_at FROM portal_users WHERE id = ?").bind(session.user_id).first(),
+    env.DB.prepare(`SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
+                           s.login_count, s.created_at, s.last_login_at,
+                           COUNT(m.id) AS mcq_attempts, COALESCE(ROUND(AVG(m.pct), 1), 0) AS avg_mcq_pct,
+                           COALESCE(MAX(m.pct), 0) AS best_mcq_pct
+                    FROM students s LEFT JOIN mcq_scores m ON m.student_id = s.id
+                    WHERE s.school_udise = ?
+                    GROUP BY s.id ORDER BY s.last_login_at DESC`).bind(udise).all(),
+    env.DB.prepare(`SELECT m.id, m.student_id, s.name AS student_name, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id,
+                           s.class_group, m.chapter_id, m.class_name, m.subject, m.chapter_title,
+                           m.score, m.total, m.pct, m.mode, m.submitted_at
+                    FROM mcq_scores m JOIN students s ON m.student_id = s.id
+                    WHERE s.school_udise = ?
+                    ORDER BY m.submitted_at DESC LIMIT 1000`).bind(udise).all()
+  ]);
+
+  const students = studentsRes.results || [];
+  const mcqScores = mcqRes.results || [];
+  const mcqParticipants = new Set(mcqScores.map((m) => m.student_id)).size;
+  const avgPct = mcqScores.length
+    ? Math.round((mcqScores.reduce((a, m) => a + Number(m.pct || 0), 0) / mcqScores.length) * 10) / 10
+    : 0;
+  const bestPct = mcqScores.length ? Math.max(...mcqScores.map((m) => Number(m.pct || 0))) : 0;
+
+  return jsonResponse({
+    ok: true,
+    must_change_password: !!(userRow && userRow.must_change_password),
+    school: schoolRow || { udise, school_name_en: session.school_name || udise, block_name: session.block_name || "" },
+    stats: {
+      registered_students: students.length,
+      mcq_participants: mcqParticipants,
+      total_attempts: mcqScores.length,
+      avg_pct: avgPct,
+      best_pct: bestPct
+    },
+    students,
+    mcq_scores: mcqScores
+  });
+}
+
+async function handleSchoolExport(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "school" || !session.udise) {
+    return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
+  }
+  const udise = session.udise;
+  const type = (new URL(request.url).searchParams.get("type") || "students").toLowerCase();
+
+  if (type === "mcq_scores") {
+    const res = await env.DB.prepare(
+      `SELECT s.name AS student_name, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.class_group,
+              m.class_name, m.subject, m.chapter_title, m.score, m.total, m.pct, m.mode, m.submitted_at
+       FROM mcq_scores m JOIN students s ON m.student_id = s.id
+       WHERE s.school_udise = ? ORDER BY m.submitted_at DESC`
+    ).bind(udise).all();
+    return toCsvResponse(res.results || [], `school_${udise}_mcq_scores.csv`);
+  }
+
+  const res = await env.DB.prepare(
+    `SELECT COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group, s.login_count,
+            COUNT(m.id) AS mcq_attempts, COALESCE(ROUND(AVG(m.pct), 1), 0) AS avg_mcq_pct, s.last_login_at
+     FROM students s LEFT JOIN mcq_scores m ON m.student_id = s.id
+     WHERE s.school_udise = ? GROUP BY s.id ORDER BY s.name ASC`
+  ).bind(udise).all();
+  return toCsvResponse(res.results || [], `school_${udise}_students.csv`);
+}
+
+async function handleSchoolResetStudentPin(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "school" || !session.udise) {
+    return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
+  }
+
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+  const studentId = Number(body.student_id || 0);
+  let newPin = String(body.new_pin || "").trim();
+  if (!newPin) newPin = generateRandomDigits(4);
+  if (!PIN_RE.test(newPin)) {
+    return jsonResponse({ ok: false, error: "புதிய PIN 4-இலக்க எண்ணாக இருக்க வேண்டும் (4-digit numeric PIN required)." }, 400);
+  }
+  if (!studentId) return jsonResponse({ ok: false, error: "student_id required." }, 400);
+
+  // Strict UDISE ownership check
+  const st = await env.DB.prepare(
+    "SELECT id, name, COALESCE(NULLIF(emis_id,''), mobile) AS emis_id, school_udise, school_name FROM students WHERE id = ? AND school_udise = ?"
+  ).bind(studentId, session.udise).first();
+  if (!st) {
+    return jsonResponse({ ok: false, error: "இந்த மாணவர் உங்கள் பள்ளியில் பதிவு செய்யப்படவில்லை (Access denied)." }, 403);
+  }
+
+  const salt = generateSaltHex(16);
+  const hash = await hashPin(newPin, salt);
+  await env.DB.prepare("UPDATE students SET pin_hash = ?, pin_salt = ? WHERE id = ?").bind(hash, salt, st.id).run();
+  await env.DB.prepare("INSERT INTO login_logs (student_id, device_type, action) VALUES (?, ?, 'pin_reset_by_school')")
+    .bind(st.id, detectDeviceType(request)).run();
+
+  return jsonResponse({
+    ok: true,
+    student_id: st.id,
+    student_name: st.name,
+    emis_id: st.emis_id,
+    school_name: st.school_name || session.school_name || "",
+    new_pin: newPin
+  });
+}
+
+// ============================================================================
+// 4. CEO LOGIN (READ-ONLY EXECUTIVE DASHBOARD)
+// ============================================================================
+async function handleCeoAuth(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+  const action = String(body.action || "login").trim().toLowerCase();
+
+  if (action === "login") {
+    const username = String(body.username || "ceo_svg").trim().toLowerCase();
+    const password = String(body.password || "").trim();
+    if (!username || !password) {
+      return jsonResponse({ ok: false, error: "பயனர் பெயர் மற்றும் கடவுச்சொல்லை உள்ளிடவும்." }, 400);
+    }
+
+    const user = await env.DB.prepare(
+      "SELECT id, username, display_name, pin_hash, pin_salt, active FROM portal_users WHERE role = 'ceo' AND lower(username) = ?"
+    ).bind(username).first();
+
+    if (user && user.active) {
+      const checkHash = await hashPin(password, user.pin_salt);
+      if (!safeEqual(checkHash, user.pin_hash)) {
+        return jsonResponse({ ok: false, error: "தவறான CEO கடவுச்சொல் (Invalid CEO Password)." }, 401);
+      }
+      await env.DB.prepare("UPDATE portal_users SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?").bind(user.id).run();
+      const token = await createSessionToken({ role: "ceo", user_id: user.id, username: user.username, display_name: user.display_name || "CEO, Sivagangai" }, secret, 60 * 60 * 24 * 7);
+      return jsonResponse({ ok: true, role: "ceo", token, ceo: { username: user.username, display_name: user.display_name || "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" } });
+    }
+
+    // Optional Cloudflare env fallback if CEO_PASSWORD secret is configured
+    if (env.CEO_PASSWORD && safeEqual(password, env.CEO_PASSWORD)) {
+      const token = await createSessionToken({ role: "ceo", user_id: 0, username, display_name: "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" }, secret, 60 * 60 * 24 * 7);
+      return jsonResponse({ ok: true, role: "ceo", token, ceo: { username, display_name: "முதன்மைக் கல்வி அலுவலர், சிவகங்கை" } });
+    }
+
+    return jsonResponse({ ok: false, error: "தவறான CEO பயனர் பெயர் / கடவுச்சொல் (அல்லது Admin பலகையில் CEO கணக்கு உருவாக்கவும்)." }, 401);
+  }
+
+  if (action === "change_password") {
+    const session = await verifySessionToken(getBearerToken(request), secret);
+    if (!session || session.role !== "ceo" || !session.user_id) {
+      return jsonResponse({ ok: false, error: "Unauthorized CEO session." }, 401);
+    }
+    const newPassword = String(body.new_password || "").trim();
+    if (newPassword.length < 6) {
+      return jsonResponse({ ok: false, error: "புதிய கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்." }, 400);
+    }
+    const salt = generateSaltHex(16);
+    const hash = await hashPin(newPassword, salt);
+    await env.DB.prepare("UPDATE portal_users SET pin_hash = ?, pin_salt = ?, must_change_password = 0 WHERE id = ? AND role = 'ceo'")
+      .bind(hash, salt, session.user_id).run();
+    return jsonResponse({ ok: true, message: "CEO கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!" });
+  }
+
+  return jsonResponse({ ok: false, error: "Unsupported action." }, 400);
+}
+
+async function buildDistrictAnalytics(db) {
+  const [studentsRes, schoolsRes, mcqRes, publicCntRes, todayRes] = await Promise.all([
+    db.prepare("SELECT id, school_udise, school_name, block_name, class_group, login_count FROM students").all(),
+    db.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+    db.prepare(`SELECT m.student_id, s.school_udise, s.school_name, s.block_name, m.class_name, m.subject, m.pct
+                FROM mcq_scores m JOIN students s ON m.student_id = s.id`).all(),
+    db.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first(),
+    db.prepare("SELECT COUNT(*) AS cnt FROM students WHERE date(last_login_at) = date('now')").first()
+  ]);
+
+  const students = studentsRes.results || [];
+  const schools = schoolsRes.results || [];
+  const mcqScores = mcqRes.results || [];
+
+  const statMap = new Map();
+  const blockMap = new Map();
+  const asmMap = new Map();
+  const subjMap = new Map();
+
+  function ensureBlock(b) {
+    const key = b || "குறிப்பிடப்படவில்லை";
+    if (!blockMap.has(key)) {
+      blockMap.set(key, { block_name: key, total_schools: 0, active_schools: 0, registered_students: 0, mcq_participants: 0, total_attempts: 0, pct_sum: 0 });
+    }
+    return blockMap.get(key);
+  }
+  function ensureAsm(a) {
+    const key = a || "குறிப்பிடப்படவில்லை";
+    if (!asmMap.has(key)) {
+      asmMap.set(key, { assembly: key, total_schools: 0, active_schools: 0, registered_students: 0, total_attempts: 0, pct_sum: 0 });
+    }
+    return asmMap.get(key);
+  }
+
+  for (const sc of schools) {
+    statMap.set(sc.udise, {
+      udise: sc.udise,
+      block_name: sc.block_name || "",
+      assembly: sc.assembly || "",
+      school_name_en: sc.school_name_en || "",
+      school_name_ta: sc.school_name_ta || "",
+      level: sc.level || "",
+      management: sc.management || "",
+      registered_students: 0,
+      mcq_student_ids: new Set(),
+      total_attempts: 0,
+      pct_sum: 0,
+      best_pct: 0
+    });
+    ensureBlock(sc.block_name).total_schools++;
+    ensureAsm(sc.assembly).total_schools++;
+  }
+
+  for (const st of students) {
+    const key = st.school_udise || ("OTHER:" + (st.school_name || "குறிப்பிடப்படவில்லை"));
+    if (!statMap.has(key)) {
+      statMap.set(key, {
+        udise: st.school_udise || "",
+        block_name: st.block_name || "பிற / குறிப்பிடப்படவில்லை",
+        assembly: "",
+        school_name_en: st.school_name || "பள்ளி குறிப்பிடப்படவில்லை",
+        school_name_ta: "",
+        level: "",
+        management: "",
+        registered_students: 0,
+        mcq_student_ids: new Set(),
+        total_attempts: 0,
+        pct_sum: 0,
+        best_pct: 0
+      });
+    }
+    statMap.get(key).registered_students++;
+  }
+
+  for (const m of mcqScores) {
+    const key = m.school_udise || ("OTHER:" + (m.school_name || "குறிப்பிடப்படவில்லை"));
+    const rec = statMap.get(key);
+    if (rec) {
+      rec.mcq_student_ids.add(m.student_id);
+      rec.total_attempts++;
+      rec.pct_sum += Number(m.pct || 0);
+      if (Number(m.pct || 0) > rec.best_pct) rec.best_pct = Number(m.pct || 0);
+    }
+    const sk = `${m.class_name || "12"}|${m.subject || "General"}`;
+    if (!subjMap.has(sk)) subjMap.set(sk, { class_name: m.class_name || "-", subject: m.subject || "General", attempts: 0, pct_sum: 0, students: new Set() });
+    const sr = subjMap.get(sk);
+    sr.attempts++;
+    sr.pct_sum += Number(m.pct || 0);
+    sr.students.add(m.student_id);
+  }
+
+  const schoolStats = Array.from(statMap.values()).map((r) => {
+    const bRec = ensureBlock(r.block_name);
+    if (r.registered_students > 0) bRec.active_schools++;
+    bRec.registered_students += r.registered_students;
+    bRec.mcq_participants += r.mcq_student_ids.size;
+    bRec.total_attempts += r.total_attempts;
+    bRec.pct_sum += r.pct_sum;
+
+    if (r.assembly) {
+      const aRec = ensureAsm(r.assembly);
+      if (r.registered_students > 0) aRec.active_schools++;
+      aRec.registered_students += r.registered_students;
+      aRec.total_attempts += r.total_attempts;
+      aRec.pct_sum += r.pct_sum;
+    }
+
+    return {
+      udise: r.udise,
+      block_name: r.block_name,
+      assembly: r.assembly,
+      school_name_en: r.school_name_en,
+      school_name_ta: r.school_name_ta,
+      level: r.level,
+      management: r.management,
+      registered_students: r.registered_students,
+      mcq_students: r.mcq_student_ids.size,
+      total_attempts: r.total_attempts,
+      avg_pct: r.total_attempts ? Math.round((r.pct_sum / r.total_attempts) * 10) / 10 : 0,
+      best_pct: r.best_pct
+    };
+  }).sort((a, b) => (b.registered_students - a.registered_students) || (b.avg_pct - a.avg_pct) || a.block_name.localeCompare(b.block_name));
+
+  const blockStats = Array.from(blockMap.values()).map((b) => ({
+    block_name: b.block_name,
+    total_schools: b.total_schools,
+    active_schools: b.active_schools,
+    registered_students: b.registered_students,
+    mcq_participants: b.mcq_participants,
+    total_attempts: b.total_attempts,
+    avg_pct: b.total_attempts ? Math.round((b.pct_sum / b.total_attempts) * 10) / 10 : 0
+  })).sort((a, b) => b.registered_students - a.registered_students || a.block_name.localeCompare(b.block_name));
+
+  const assemblyStats = Array.from(asmMap.values()).map((a) => ({
+    assembly: a.assembly,
+    total_schools: a.total_schools,
+    active_schools: a.active_schools,
+    registered_students: a.registered_students,
+    total_attempts: a.total_attempts,
+    avg_pct: a.total_attempts ? Math.round((a.pct_sum / a.total_attempts) * 10) / 10 : 0
+  })).sort((a, b) => b.registered_students - a.registered_students);
+
+  const subjectStats = Array.from(subjMap.values()).map((s) => ({
+    class_name: s.class_name,
+    subject: s.subject,
+    unique_students: s.students.size,
+    attempts: s.attempts,
+    avg_pct: s.attempts ? Math.round((s.pct_sum / s.attempts) * 10) / 10 : 0
+  })).sort((a, b) => b.attempts - a.attempts);
+
+  const avgMcqPct = mcqScores.length
+    ? Math.round((mcqScores.reduce((a, m) => a + Number(m.pct || 0), 0) / mcqScores.length) * 10) / 10
+    : 0;
+  const activeSchools = schoolStats.filter((s) => s.registered_students > 0).length;
+
+  return {
+    stats: {
+      total_schools: schools.length,
+      active_schools: activeSchools,
+      zero_schools: Math.max(0, schools.length - activeSchools),
+      total_students: students.length,
+      active_today: Number(todayRes && todayRes.cnt ? todayRes.cnt : 0),
+      total_mcq_attempts: mcqScores.length,
+      avg_mcq_pct: avgMcqPct,
+      public_users: Number(publicCntRes && publicCntRes.cnt ? publicCntRes.cnt : 0)
+    },
+    block_stats: blockStats,
+    assembly_stats: assemblyStats,
+    subject_stats: subjectStats,
+    school_stats: schoolStats
+  };
+}
+
+async function handleCeoData(request, env) {
+  if (request.method !== "GET") return jsonResponse({ ok: false, error: "Read-only CEO endpoint (GET only)." }, 405);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "ceo") {
+    return jsonResponse({ ok: false, error: "Unauthorized CEO session." }, 401);
+  }
+  const data = await buildDistrictAnalytics(env.DB);
+  return jsonResponse({ ok: true, ceo: { username: session.username, display_name: session.display_name }, ...data });
+}
+
+async function handleCeoExport(request, env) {
+  if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "ceo") {
+    return jsonResponse({ ok: false, error: "Unauthorized CEO session." }, 401);
+  }
+  const data = await buildDistrictAnalytics(env.DB);
+  const type = (new URL(request.url).searchParams.get("type") || "school_stats").toLowerCase();
+  if (type === "block_summary") {
+    return toCsvResponse(data.block_stats, "ceo_sivagangai_block_summary.csv");
+  }
+  return toCsvResponse(data.school_stats, "ceo_sivagangai_school_report.csv");
+}
+
+// ============================================================================
+// MCQ SCORES (STUDENT) & BOOKMARKS (STUDENT + PUBLIC)
+// ============================================================================
 async function handleMcqScore(request, env) {
   if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
   await ensureExtendedSchema(env.DB);
-  const secret = env.AUTH_SECRET || "ceosvg-fallback-change-in-cloudflare-env";
+  const secret = getAuthSecret(env);
   const session = await verifySessionToken(getBearerToken(request), secret);
   if (!session || !session.student_id) return jsonResponse({ ok: false, error: "Unauthorized session." }, 401);
 
@@ -316,15 +974,23 @@ async function handleMcqScore(request, env) {
 
 async function handleBookmarks(request, env) {
   if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
-  const secret = env.AUTH_SECRET || "ceosvg-fallback-change-in-cloudflare-env";
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
   const session = await verifySessionToken(getBearerToken(request), secret);
-  if (!session || !session.student_id) return jsonResponse({ ok: false, error: "Unauthorized session." }, 401);
-  const studentId = session.student_id;
+  if (!session) return jsonResponse({ ok: false, error: "Unauthorized session." }, 401);
+
+  const isPublic = session.role === "public" && session.user_id;
+  const isStudent = !!session.student_id;
+  if (!isPublic && !isStudent) return jsonResponse({ ok: false, error: "Unauthorized session." }, 401);
+
+  const table = isPublic ? "public_bookmarks" : "bookmarks";
+  const ownerCol = isPublic ? "user_id" : "student_id";
+  const ownerId = isPublic ? session.user_id : session.student_id;
 
   if (request.method === "GET") {
     const bm = await env.DB.prepare(
-      "SELECT page_url, course_title, category, saved_at FROM bookmarks WHERE student_id = ? ORDER BY saved_at DESC"
-    ).bind(studentId).all();
+      `SELECT page_url, course_title, category, saved_at FROM ${table} WHERE ${ownerCol} = ? ORDER BY saved_at DESC`
+    ).bind(ownerId).all();
     return jsonResponse({ ok: true, bookmarks: bm.results || [] });
   }
 
@@ -345,25 +1011,25 @@ async function handleBookmarks(request, env) {
 
     const stmts = validItems.map((it) =>
       env.DB.prepare(
-        `INSERT INTO bookmarks (student_id, page_url, course_title, category, saved_at)
+        `INSERT INTO ${table} (${ownerCol}, page_url, course_title, category, saved_at)
          VALUES (?, ?, ?, ?, datetime('now'))
-         ON CONFLICT(student_id, page_url) DO UPDATE SET
+         ON CONFLICT(${ownerCol}, page_url) DO UPDATE SET
            course_title = excluded.course_title,
            category = excluded.category,
            saved_at = datetime('now')`
-      ).bind(studentId, it.page_url, it.course_title, it.category)
+      ).bind(ownerId, it.page_url, it.course_title, it.category)
     );
-    if (Array.isArray(body.items)) {
+    if (isStudent && Array.isArray(body.items)) {
       stmts.push(
         env.DB.prepare("INSERT INTO login_logs (student_id, device_type, action) VALUES (?, ?, 'sync')")
-          .bind(studentId, detectDeviceType(request))
+          .bind(ownerId, detectDeviceType(request))
       );
     }
     await env.DB.batch(stmts);
 
     const bm = await env.DB.prepare(
-      "SELECT page_url, course_title, category, saved_at FROM bookmarks WHERE student_id = ? ORDER BY saved_at DESC"
-    ).bind(studentId).all();
+      `SELECT page_url, course_title, category, saved_at FROM ${table} WHERE ${ownerCol} = ? ORDER BY saved_at DESC`
+    ).bind(ownerId).all();
     return jsonResponse({ ok: true, bookmarks: bm.results || [] });
   }
 
@@ -373,11 +1039,166 @@ async function handleBookmarks(request, env) {
       try { pageUrl = String((await request.json()).page_url || "").trim(); } catch {}
     }
     if (!pageUrl) return jsonResponse({ ok: false, error: "page_url is required." }, 400);
-    await env.DB.prepare("DELETE FROM bookmarks WHERE student_id = ? AND page_url = ?").bind(studentId, pageUrl).run();
+    await env.DB.prepare(`DELETE FROM ${table} WHERE ${ownerCol} = ? AND page_url = ?`).bind(ownerId, pageUrl).run();
     const bm = await env.DB.prepare(
-      "SELECT page_url, course_title, category, saved_at FROM bookmarks WHERE student_id = ? ORDER BY saved_at DESC"
-    ).bind(studentId).all();
+      `SELECT page_url, course_title, category, saved_at FROM ${table} WHERE ${ownerCol} = ? ORDER BY saved_at DESC`
+    ).bind(ownerId).all();
     return jsonResponse({ ok: true, bookmarks: bm.results || [] });
+  }
+
+  return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+}
+
+// ============================================================================
+// 5. ADMIN ENDPOINTS (SCHOOLS MASTER, BULK PASSWORD MANAGER, CEO, PUBLIC, EXPORTS)
+// ============================================================================
+async function handleAdminAccounts(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  const auth = checkAdminKey(request, env);
+  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status);
+  await ensureExtendedSchema(env.DB);
+
+  if (request.method === "GET") {
+    const [schoolsRes, usersRes] = await Promise.all([
+      env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta, level FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+      env.DB.prepare("SELECT id, role, username, display_name, school_udise, block_name, must_change_password, active, login_count, created_at, last_login_at FROM portal_users ORDER BY role ASC, last_login_at DESC").all()
+    ]);
+    const users = usersRes.results || [];
+    const schoolUserMap = new Map(users.filter((u) => u.role === "school").map((u) => [u.username, u]));
+    const schoolAccounts = (schoolsRes.results || []).map((sc) => {
+      const u = schoolUserMap.get(sc.udise);
+      return {
+        udise: sc.udise,
+        block_name: sc.block_name,
+        school_name_en: sc.school_name_en,
+        school_name_ta: sc.school_name_ta,
+        level: sc.level,
+        has_account: !!u,
+        must_change_password: u ? !!u.must_change_password : false,
+        login_count: u ? u.login_count : 0,
+        last_login_at: u ? u.last_login_at : ""
+      };
+    });
+    return jsonResponse({
+      ok: true,
+      school_accounts: schoolAccounts,
+      ceo_accounts: users.filter((u) => u.role === "ceo"),
+      public_users: users.filter((u) => u.role === "public")
+    });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+    const action = String(body.action || "").trim().toLowerCase();
+
+    if (action === "bulk_generate_schools") {
+      const mode = String(body.mode || "missing_only").toLowerCase();
+      const [schoolsRes, existingRes] = await Promise.all([
+        env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
+        env.DB.prepare("SELECT username FROM portal_users WHERE role = 'school'").all()
+      ]);
+      const existingSet = new Set((existingRes.results || []).map((r) => r.username));
+      const targets = (schoolsRes.results || []).filter((sc) => mode === "reset_all" || !existingSet.has(sc.udise));
+
+      if (!targets.length) {
+        return jsonResponse({ ok: true, generated: 0, credentials: [], message: "அனைத்து பள்ளிகளுக்கும் ஏற்கனவே கடவுச்சொல் உருவாக்கப்பட்டுள்ளது." });
+      }
+
+      const credentials = [];
+      const stmts = [];
+      for (const sc of targets) {
+        const pwd = generateRandomDigits(6);
+        const salt = generateSaltHex(16);
+        const hash = await hashPin(pwd, salt);
+        const name = sc.school_name_en || sc.school_name_ta || sc.udise;
+        credentials.push({
+          udise: sc.udise,
+          block_name: sc.block_name || "",
+          school_name: name,
+          temp_password: pwd
+        });
+        stmts.push(
+          env.DB.prepare(
+            `INSERT INTO portal_users (role, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active)
+             VALUES ('school', ?, ?, ?, ?, ?, ?, 1, 1)
+             ON CONFLICT(role, username) DO UPDATE SET
+               display_name = excluded.display_name,
+               block_name = excluded.block_name,
+               pin_hash = excluded.pin_hash,
+               pin_salt = excluded.pin_salt,
+               must_change_password = 1,
+               active = 1`
+          ).bind(sc.udise, name, sc.udise, sc.block_name || "", hash, salt)
+        );
+      }
+
+      const BATCH = 40;
+      for (let i = 0; i < stmts.length; i += BATCH) {
+        await env.DB.batch(stmts.slice(i, i + BATCH));
+      }
+
+      return jsonResponse({ ok: true, generated: credentials.length, credentials });
+    }
+
+    if (action === "reset_school_password") {
+      const udise = String(body.udise || "").replace(/\D/g, "");
+      if (!UDISE_RE.test(udise)) return jsonResponse({ ok: false, error: "11-digit UDISE required." }, 400);
+      const pwd = String(body.password || "").trim() || generateRandomDigits(6);
+      const sc = await env.DB.prepare("SELECT udise, block_name, school_name_en, school_name_ta FROM schools WHERE udise = ?").bind(udise).first();
+      const name = (sc && (sc.school_name_en || sc.school_name_ta)) || udise;
+      const block = (sc && sc.block_name) || "";
+      const salt = generateSaltHex(16);
+      const hash = await hashPin(pwd, salt);
+      await env.DB.prepare(
+        `INSERT INTO portal_users (role, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active)
+         VALUES ('school', ?, ?, ?, ?, ?, ?, 1, 1)
+         ON CONFLICT(role, username) DO UPDATE SET
+           display_name = excluded.display_name, block_name = excluded.block_name,
+           pin_hash = excluded.pin_hash, pin_salt = excluded.pin_salt,
+           must_change_password = 1, active = 1`
+      ).bind(udise, name, udise, block, hash, salt).run();
+      return jsonResponse({ ok: true, udise, school_name: name, block_name: block, temp_password: pwd });
+    }
+
+    if (action === "upsert_ceo") {
+      const username = String(body.username || "ceo_svg").trim().toLowerCase().slice(0, 40);
+      const displayName = String(body.display_name || "முதன்மைக் கல்வி அலுவலர், சிவகங்கை").trim().slice(0, 100);
+      const pwd = String(body.password || "").trim();
+      if (!username || pwd.length < 6) {
+        return jsonResponse({ ok: false, error: "CEO பயனர் பெயர் மற்றும் குறைந்தது 6-எழுத்து கடவுச்சொல் தேவை." }, 400);
+      }
+      const salt = generateSaltHex(16);
+      const hash = await hashPin(pwd, salt);
+      await env.DB.prepare(
+        `INSERT INTO portal_users (role, username, display_name, pin_hash, pin_salt, must_change_password, active)
+         VALUES ('ceo', ?, ?, ?, ?, 0, 1)
+         ON CONFLICT(role, username) DO UPDATE SET
+           display_name = excluded.display_name, pin_hash = excluded.pin_hash, pin_salt = excluded.pin_salt, active = 1`
+      ).bind(username, displayName, hash, salt).run();
+      return jsonResponse({ ok: true, username, display_name: displayName });
+    }
+
+    if (action === "reset_student_pin") {
+      const studentId = Number(body.student_id || 0);
+      const newPin = String(body.new_pin || "").trim() || generateRandomDigits(4);
+      if (!studentId || !PIN_RE.test(newPin)) return jsonResponse({ ok: false, error: "Valid student_id and 4-digit PIN required." }, 400);
+      const st = await env.DB.prepare("SELECT id, name, COALESCE(NULLIF(emis_id,''), mobile) AS emis_id FROM students WHERE id = ?").bind(studentId).first();
+      if (!st) return jsonResponse({ ok: false, error: "Student not found." }, 404);
+      const salt = generateSaltHex(16);
+      const hash = await hashPin(newPin, salt);
+      await env.DB.prepare("UPDATE students SET pin_hash = ?, pin_salt = ? WHERE id = ?").bind(hash, salt, st.id).run();
+      return jsonResponse({ ok: true, student_id: st.id, student_name: st.name, emis_id: st.emis_id, new_pin: newPin });
+    }
+
+    if (action === "delete_public_user") {
+      const uid = Number(body.user_id || 0);
+      if (!uid) return jsonResponse({ ok: false, error: "user_id required." }, 400);
+      await env.DB.prepare("DELETE FROM portal_users WHERE id = ? AND role = 'public'").bind(uid).run();
+      return jsonResponse({ ok: true, deleted_id: uid });
+    }
+
+    return jsonResponse({ ok: false, error: "Unsupported action." }, 400);
   }
 
   return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
@@ -450,11 +1271,11 @@ async function handleAdminExport(request, env) {
   const type = (url.searchParams.get("type") || "students").toLowerCase();
   let query, filename;
   if (type === "bookmarks") {
-    query = `SELECT b.id, s.mobile, s.name, s.block_name, s.school_name, s.class_group, b.course_title, b.page_url, b.category, b.saved_at
+    query = `SELECT b.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.block_name, s.school_name, s.class_group, b.course_title, b.page_url, b.category, b.saved_at
              FROM bookmarks b JOIN students s ON b.student_id = s.id ORDER BY b.saved_at DESC`;
     filename = "cg_ceosvg_bookmarks.csv";
   } else if (type === "logs") {
-    query = `SELECT l.id, s.mobile, s.name, s.school_name, l.device_type, l.action, l.logged_at
+    query = `SELECT l.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.school_name, l.device_type, l.action, l.logged_at
              FROM login_logs l JOIN students s ON l.student_id = s.id ORDER BY l.logged_at DESC LIMIT 5000`;
     filename = "cg_ceosvg_login_logs.csv";
   } else if (type === "schools") {
@@ -462,7 +1283,7 @@ async function handleAdminExport(request, env) {
              FROM schools ORDER BY block_name ASC, school_name_en ASC`;
     filename = "cg_ceosvg_schools_master.csv";
   } else if (type === "mcq_scores") {
-    query = `SELECT m.id, s.name AS student_name, s.mobile, s.block_name, s.school_udise, s.school_name, s.class_group,
+    query = `SELECT m.id, s.name AS student_name, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.block_name, s.school_udise, s.school_name, s.class_group,
                     m.class_name, m.subject, m.chapter_title, m.score, m.total, m.pct, m.mode, m.submitted_at
              FROM mcq_scores m JOIN students s ON m.student_id = s.id ORDER BY m.submitted_at DESC LIMIT 5000`;
     filename = "cg_ceosvg_mcq_scores.csv";
@@ -482,25 +1303,18 @@ async function handleAdminExport(request, env) {
              GROUP BY block_name, school_udise, school_name
              ORDER BY registered_students DESC, avg_mcq_pct DESC`;
     filename = "cg_ceosvg_school_wise_report.csv";
+  } else if (type === "public_users") {
+    query = `SELECT id, username AS mobile, display_name AS name, block_name AS location, login_count, created_at, last_login_at
+             FROM portal_users WHERE role = 'public' ORDER BY last_login_at DESC`;
+    filename = "cg_ceosvg_public_users.csv";
   } else {
-    query = `SELECT id, mobile, name, block_name, school_udise, school_name, class_group, login_count, created_at, last_login_at
+    query = `SELECT id, COALESCE(NULLIF(emis_id,''), mobile) AS emis_id, name, block_name, school_udise, school_name, class_group, login_count, created_at, last_login_at
              FROM students ORDER BY last_login_at DESC`;
     filename = "cg_ceosvg_students.csv";
   }
 
   const { results } = await env.DB.prepare(query).all();
-  const rows = results || [];
-  const headers = rows.length ? Object.keys(rows[0]) : ["empty"];
-  const lines = [headers.join(",")];
-  for (const r of rows) lines.push(headers.map((h) => csvEscape(r[h])).join(","));
-  return new Response("\uFEFF" + lines.join("\r\n"), {
-    status: 200,
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "no-store"
-    }
-  });
+  return toCsvResponse(results || [], filename);
 }
 
 async function handleAdminData(request, env) {
@@ -519,21 +1333,22 @@ async function handleAdminData(request, env) {
 
   if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
 
-  const [studentsRes, bookmarksRes, logsRes, todayRes, schoolsRes, mcqRes] = await Promise.all([
-    env.DB.prepare(`SELECT s.id, s.mobile, s.name, s.class_group, s.school_udise, s.school_name, s.block_name,
-                           s.login_count, s.created_at, s.last_login_at,
+  const [studentsRes, bookmarksRes, logsRes, todayRes, schoolsRes, mcqRes, publicCntRes] = await Promise.all([
+    env.DB.prepare(`SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
+                           s.school_udise, s.school_name, s.block_name, s.login_count, s.created_at, s.last_login_at,
                            COUNT(m.id) AS mcq_attempts, COALESCE(ROUND(AVG(m.pct), 1), 0) AS avg_mcq_pct
                     FROM students s LEFT JOIN mcq_scores m ON m.student_id = s.id
                     GROUP BY s.id ORDER BY s.last_login_at DESC LIMIT 1000`).all(),
-    env.DB.prepare("SELECT b.id, s.mobile, s.name, s.class_group, b.course_title, b.page_url, b.category, b.saved_at FROM bookmarks b JOIN students s ON b.student_id = s.id ORDER BY b.saved_at DESC LIMIT 500").all(),
-    env.DB.prepare("SELECT l.id, s.mobile, s.name, l.device_type, l.action, l.logged_at FROM login_logs l JOIN students s ON l.student_id = s.id ORDER BY l.logged_at DESC LIMIT 300").all(),
+    env.DB.prepare("SELECT b.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS mobile, s.name, s.class_group, b.course_title, b.page_url, b.category, b.saved_at FROM bookmarks b JOIN students s ON b.student_id = s.id ORDER BY b.saved_at DESC LIMIT 500").all(),
+    env.DB.prepare("SELECT l.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS mobile, s.name, l.device_type, l.action, l.logged_at FROM login_logs l JOIN students s ON l.student_id = s.id ORDER BY l.logged_at DESC LIMIT 300").all(),
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM students WHERE date(last_login_at) = date('now')").first(),
     env.DB.prepare("SELECT udise, uno, dge_no, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
-    env.DB.prepare(`SELECT m.id, m.student_id, s.name AS student_name, s.mobile, s.block_name, s.school_udise, s.school_name,
-                           s.class_group, m.chapter_id, m.class_name, m.subject, m.chapter_title,
-                           m.score, m.total, m.pct, m.mode, m.submitted_at
+    env.DB.prepare(`SELECT m.id, m.student_id, s.name AS student_name, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS mobile,
+                           s.block_name, s.school_udise, s.school_name, s.class_group, m.chapter_id, m.class_name,
+                           m.subject, m.chapter_title, m.score, m.total, m.pct, m.mode, m.submitted_at
                     FROM mcq_scores m JOIN students s ON m.student_id = s.id
-                    ORDER BY m.submitted_at DESC LIMIT 1000`).all()
+                    ORDER BY m.submitted_at DESC LIMIT 1000`).all(),
+    env.DB.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first()
   ]);
 
   const students = studentsRes.results || [];
@@ -542,7 +1357,6 @@ async function handleAdminData(request, env) {
   const schools = schoolsRes.results || [];
   const mcqScores = mcqRes.results || [];
 
-  // Aggregate school_stats in JS so all uploaded schools + any student-entered schools appear cleanly
   const statMap = new Map();
   for (const sc of schools) {
     statMap.set(sc.udise, {
@@ -616,7 +1430,8 @@ async function handleAdminData(request, env) {
       total_schools: schools.length,
       active_schools: activeSchools,
       total_mcq_attempts: mcqScores.length,
-      avg_mcq_pct: avgMcqPct
+      avg_mcq_pct: avgMcqPct,
+      public_users: Number(publicCntRes && publicCntRes.cnt ? publicCntRes.cnt : 0)
     },
     students,
     schools,
@@ -630,13 +1445,23 @@ async function handleAdminData(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/schools") return handleSchoolsPublic(request, env);
-    if (url.pathname === "/api/auth") return handleAuth(request, env);
-    if (url.pathname === "/api/mcq-score") return handleMcqScore(request, env);
-    if (url.pathname === "/api/bookmarks") return handleBookmarks(request, env);
-    if (url.pathname === "/api/admin-export") return handleAdminExport(request, env);
-    if (url.pathname === "/api/admin-data") return handleAdminData(request, env);
-    if (url.pathname === "/api/admin/schools-upload" || url.pathname === "/api/admin/school") return handleAdminSchoolsUpload(request, env);
+    const p = url.pathname;
+    if (p === "/api/schools") return handleSchoolsPublic(request, env);
+    if (p === "/api/auth") return handleAuth(request, env);
+    if (p === "/api/public-auth") return handlePublicAuth(request, env);
+    if (p === "/api/school-auth") return handleSchoolAuth(request, env);
+    if (p === "/api/school-data") return handleSchoolData(request, env);
+    if (p === "/api/school-export") return handleSchoolExport(request, env);
+    if (p === "/api/school/reset-student-pin") return handleSchoolResetStudentPin(request, env);
+    if (p === "/api/ceo-auth") return handleCeoAuth(request, env);
+    if (p === "/api/ceo-data") return handleCeoData(request, env);
+    if (p === "/api/ceo-export") return handleCeoExport(request, env);
+    if (p === "/api/mcq-score") return handleMcqScore(request, env);
+    if (p === "/api/bookmarks") return handleBookmarks(request, env);
+    if (p === "/api/admin-export") return handleAdminExport(request, env);
+    if (p === "/api/admin-data") return handleAdminData(request, env);
+    if (p === "/api/admin/accounts") return handleAdminAccounts(request, env);
+    if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return handleAdminSchoolsUpload(request, env);
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("Not Found", { status: 404 });
   }

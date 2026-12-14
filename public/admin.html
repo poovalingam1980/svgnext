@@ -98,7 +98,8 @@
       <button type="button" class="tab" onclick="openTab('mcqScores', this)">📝 மாணவர் MCQ மதிப்பெண்கள்</button>
       <button type="button" class="tab" onclick="openTab('schoolsMaster', this)">🏫 பள்ளிகள் பட்டியல் பதிவேற்றம்</button>
       <button type="button" class="tab" onclick="openTab('students', this)">👨‍🎓 மாணவர்கள்</button>
-      <button type="button" class="tab" onclick="openTab('logs', this)">🔐 Logs &amp; Bookmarks</button>
+      <button type="button" class="tab" onclick="openTab('logs', this)">📋 Logs &amp; Bookmarks</button>
+      <button type="button" class="tab" onclick="openTab('accounts', this); loadAccounts();">🔐 கணக்குகள் &amp; கடவுச்சொல் (309 பள்ளிகள் / CEO)</button>
     </div>
 
     <!-- TAB 1: SCHOOL-WISE ANALYTICS -->
@@ -147,6 +148,7 @@
             <option value="">அனைத்து பாடங்கள்</option>
             <option value="Maths">கணிதம் (Maths)</option>
             <option value="Physics">இயற்பியல் (Physics)</option>
+            <option value="Chemistry">வேதியியல் (Chemistry)</option>
           </select>
           <input type="search" id="mqSearch" class="inp" placeholder="🔍 மாணவர் / பள்ளி / பாடம் தேடு..." oninput="renderMcqScores()"/>
         </div>
@@ -156,7 +158,7 @@
         <table>
           <thead>
             <tr>
-              <th>மாணவர் &amp; அலைபேசி</th>
+              <th>மாணவர் &amp; 10-இலக்க EMIS</th>
               <th>ஒன்றியம் &amp; பள்ளி</th>
               <th>வகுப்பு &amp; பாடம்</th>
               <th>அத்தியாயம்</th>
@@ -219,14 +221,14 @@
       <div class="filter-bar">
         <div class="filter-group">
           <select id="stBlock" class="inp" onchange="renderStudents()"><option value="">அனைத்து ஒன்றியங்கள்</option></select>
-          <input type="search" id="stSearch" class="inp" placeholder="🔍 பெயர் / அலைபேசி / பள்ளி தேடு..." oninput="renderStudents()"/>
+          <input type="search" id="stSearch" class="inp" placeholder="🔍 பெயர் / EMIS ID / பள்ளி தேடு..." oninput="renderStudents()"/>
         </div>
         <button type="button" class="btn btn-green" onclick="downloadCsv('students')">📥 மாணவர்கள் CSV</button>
       </div>
       <div class="tbl-wrap">
         <table>
           <thead>
-            <tr><th>பெயர் &amp; அலைபேசி</th><th>ஒன்றியம் &amp; பள்ளி</th><th>வகுப்பு/பிரிவு</th><th>MCQ முயற்சி</th><th>சராசரி %</th><th>உள்நுழைவு</th><th>கடைசி வருகை</th><th>செயல்</th></tr>
+            <tr><th>பெயர் &amp; 10-இலக்க EMIS</th><th>ஒன்றியம் &amp; பள்ளி</th><th>வகுப்பு/பிரிவு</th><th>MCQ முயற்சி</th><th>சராசரி %</th><th>உள்நுழைவு</th><th>கடைசி வருகை</th><th>செயல்</th></tr>
           </thead>
           <tbody id="stBody"></tbody>
         </table>
@@ -252,6 +254,55 @@
         <table>
           <thead><tr><th>மாணவர்</th><th>சாதனம்</th><th>செயல்</th><th>நேரம்</th></tr></thead>
           <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 6: ACCOUNTS & BULK PASSWORD MANAGER -->
+    <section id="tab_accounts" class="panel">
+      <div class="upload-card" style="background:#f0fdfa;border-color:#5eead4;">
+        <h3 style="margin:0 0 6px;color:#0f766e;">🏫 309 பள்ளிகள் கடவுச்சொல் மேலாண்மை (Bulk School Password Manager)</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:#334155;">D1 தரவுத்தளத்தில் உள்ள அனைத்துப் பள்ளிகளுக்கும் 1-கிளிக்கில் 6-இலக்க ஆரம்பக் கடவுச்சொல் உருவாக்கி CSV கோப்பாகப் பதிவிறக்கலாம். தலைமையாசிரியர்கள் முதல் முறை உள்நுழையும்போது தங்களது கடவுச்சொல்லை மாற்றிக்கொள்ளலாம்.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" class="btn btn-primary" onclick="bulkGenerateSchools('missing_only')">⚡ புதிய பள்ளிகளுக்கு மட்டும் கடவுச்சொல் உருவாக்கு</button>
+          <button type="button" class="btn btn-soft" onclick="bulkGenerateSchools('reset_all')">🔄 அனைத்து 309 பள்ளிகளுக்கும் மீண்டும் உருவாக்கு (Reset All)</button>
+          <button type="button" class="btn btn-green" id="btnDlCredCsv" style="display:none;" onclick="downloadLastCredCsv()">📥 உருவாக்கப்பட்ட கடவுச்சொற்கள் CSV பதிவிறக்கு</button>
+        </div>
+        <div id="bulkPwdMsg" class="msg" style="color:#0f766e;"></div>
+      </div>
+
+      <div class="upload-card" style="background:#eef2ff;border-color:#c7d2fe;">
+        <h3 style="margin:0 0 8px;color:#1e3a8a;">🏛️ CEO Executive Login கணக்கு உருவாக்கம் / கடவுச்சொல் மாற்றம்</h3>
+        <form id="ceoAccountForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input class="inp" id="ceoAdmUser" value="ceo_svg" placeholder="Username (எ.கா: ceo_svg)" style="max-width:170px;background:#fff;" required/>
+          <input class="inp" id="ceoAdmName" value="முதன்மைக் கல்வி அலுவலர், சிவகங்கை" placeholder="பதவி / பெயர்" style="max-width:260px;background:#fff;" required/>
+          <input class="inp" id="ceoAdmPwd" type="password" placeholder="புதிய கடவுச்சொல் (6+ எழுத்துகள்)" style="max-width:220px;background:#fff;" minlength="6" required/>
+          <button type="submit" class="btn btn-primary">💾 CEO கணக்கு சேமி</button>
+        </form>
+        <div id="ceoAdmMsg" class="msg" style="color:#1e3a8a;"></div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <input type="search" id="accSchSearch" class="inp" placeholder="🔍 UDISE / பள்ளி / ஒன்றியம் தேடு..." oninput="renderAccountSchools()"/>
+        </div>
+        <span id="accSchCount" style="font-size:13px;font-weight:700;color:#475569;"></span>
+      </div>
+      <div class="tbl-wrap" style="max-height:340px;margin-bottom:20px;">
+        <table>
+          <thead><tr><th>UDISE</th><th>ஒன்றியம் &amp; பள்ளி</th><th>கணக்கு நிலை</th><th>உள்நுழைவு</th><th>கடவுச்சொல் Reset</th></tr></thead>
+          <tbody id="accSchBody"></tbody>
+        </table>
+      </div>
+
+      <div class="filter-bar">
+        <h3 style="margin:0;font-size:1rem;">👥 பதிவு செய்த பொதுமக்கள் (Public Login Users)</h3>
+        <button type="button" class="btn btn-green" onclick="downloadCsv('public_users')">📥 பொதுமக்கள் CSV</button>
+      </div>
+      <div class="tbl-wrap" style="max-height:260px;">
+        <table>
+          <thead><tr><th>பெயர்</th><th>அலைபேசி எண்</th><th>ஊர் / ஒன்றியம்</th><th>உள்நுழைவு</th><th>கடைசி வருகை</th><th>நீக்கு</th></tr></thead>
+          <tbody id="accPubBody"></tbody>
         </table>
       </div>
     </section>
@@ -589,6 +640,134 @@ function downloadSampleSchoolCsv() {
 }
 
 if (getKey()) loadDashboard();
+
+let ACCOUNTS_DATA = { school_accounts: [], ceo_accounts: [], public_users: [] };
+let LAST_GEN_CREDS = [];
+
+async function loadAccounts() {
+  try {
+    const res = await fetch('/api/admin/accounts', { headers: { 'x-admin-key': getKey() } });
+    const d = await res.json();
+    if (!d.ok) return;
+    ACCOUNTS_DATA = d;
+    renderAccountSchools();
+    renderPublicUsers();
+  } catch {}
+}
+
+function renderAccountSchools() {
+  const q = (document.getElementById('accSchSearch').value || '').trim().toLowerCase();
+  const rows = (ACCOUNTS_DATA.school_accounts || []).filter(s => {
+    if (!q) return true;
+    return `${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name}`.toLowerCase().includes(q);
+  });
+  const activeCnt = (ACCOUNTS_DATA.school_accounts || []).filter(s => s.has_account).length;
+  document.getElementById('accSchCount').textContent = `மொத்தம்: ${rows.length} | கணக்கு உள்ளவை: ${activeCnt}`;
+  document.getElementById('accSchBody').innerHTML = rows.map(s => `<tr>
+    <td><code>${esc(s.udise)}</code></td>
+    <td><strong>${esc(s.school_name_en)}</strong><div style="font-size:11.5px;color:#64748b;">${esc(s.block_name)}</div></td>
+    <td>${s.has_account ? (s.must_change_password ? '<span style="color:#d97706;font-weight:800;">🔑 தற்காலிக PIN</span>' : '<span style="color:#059669;font-weight:800;">✅ செயலில்</span>') : '<span style="color:#94a3b8;">இல்லை</span>'}</td>
+    <td>${s.login_count || 0}</td>
+    <td><button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px;" onclick="resetSingleSchoolPwd('${esc(s.udise)}')">🔑 Reset PIN</button></td>
+  </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">முதலில் "பள்ளிகள் பட்டியல் பதிவேற்றம்" தாவலில் 309 பள்ளிகளை D1-இல் ஏற்றவும்.</td></tr>';
+}
+
+function renderPublicUsers() {
+  const rows = ACCOUNTS_DATA.public_users || [];
+  document.getElementById('accPubBody').innerHTML = rows.map(u => `<tr>
+    <td><strong>${esc(u.display_name)}</strong></td>
+    <td><code>${esc(u.username)}</code></td>
+    <td>${esc(u.block_name || '-')}</td>
+    <td>${u.login_count || 0}</td>
+    <td style="font-size:12px;color:#64748b;">${esc((u.last_login_at || '').slice(0, 16))}</td>
+    <td><button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:12px;color:#dc2626;" onclick="deletePublicUser(${u.id})">🗑️</button></td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">பொதுமக்கள் பதிவுகள் இன்னும் இல்லை.</td></tr>';
+}
+
+async function bulkGenerateSchools(mode) {
+  const msg = document.getElementById('bulkPwdMsg');
+  if (mode === 'reset_all' && !confirm('அனைத்து 309 பள்ளிகளின் பழைய கடவுச்சொற்களும் மாற்றப்படும். தொடரட்டுமா?')) return;
+  msg.style.color = '#0f766e';
+  msg.textContent = '⏳ பள்ளிகளுக்கான பாதுகாப்பான கடவுச்சொற்கள் உருவாக்கப்படுகின்றன...';
+  try {
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'bulk_generate_schools', mode })
+    });
+    const d = await res.json();
+    if (!d.ok) { msg.style.color = '#dc2626'; msg.textContent = d.error; return; }
+    LAST_GEN_CREDS = d.credentials || [];
+    if (LAST_GEN_CREDS.length > 0) {
+      document.getElementById('btnDlCredCsv').style.display = 'inline-flex';
+      msg.textContent = `✅ ${d.generated} பள்ளிகளுக்குப் புதிய கடவுச்சொற்கள் உருவாக்கப்பட்டன! உடனே CSV பதிவிறக்கிப் பாதுகாப்பாக வைத்துக்கொள்ளவும்.`;
+      downloadLastCredCsv();
+    } else {
+      msg.textContent = d.message || 'புதிய பள்ளிகள் எதுவும் இல்லை.';
+    }
+    loadAccounts();
+  } catch { msg.style.color = '#dc2626'; msg.textContent = 'பிழை ஏற்பட்டது.'; }
+}
+
+function downloadLastCredCsv() {
+  if (!LAST_GEN_CREDS.length) return;
+  const lines = ['UDISE,Block,School_Name,Temporary_Password'];
+  for (const c of LAST_GEN_CREDS) {
+    const escCsv = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+    lines.push([escCsv(c.udise), escCsv(c.block_name), escCsv(c.school_name), escCsv(c.temp_password)].join(','));
+  }
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sivagangai_schools_login_passwords.csv';
+  a.click();
+}
+
+async function resetSingleSchoolPwd(udise) {
+  if (!confirm(`UDISE ${udise} பள்ளிக்குப் புதிய 6-இலக்க கடவுச்சொல் உருவாக்கட்டுமா?`)) return;
+  const res = await fetch('/api/admin/accounts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+    body: JSON.stringify({ action: 'reset_school_password', udise })
+  });
+  const d = await res.json();
+  if (!d.ok) { alert(d.error); return; }
+  const txt = `பள்ளி உள்நுழைவு (cg.ceosvg.in/school-dashboard.html)\nபள்ளி: ${d.school_name}\nUDISE: ${d.udise}\nதற்காலிக கடவுச்சொல்: ${d.temp_password}`;
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  alert('✅ புதிய கடவுச்சொல் உருவாக்கப்பட்டு நகலெடுக்கப்பட்டது:\n\n' + txt);
+  loadAccounts();
+}
+
+async function deletePublicUser(uid) {
+  if (!confirm('இந்த பொதுமக்கள் கணக்கை நீக்கட்டுமா?')) return;
+  await fetch('/api/admin/accounts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+    body: JSON.stringify({ action: 'delete_public_user', user_id: uid })
+  });
+  loadAccounts();
+}
+
+document.getElementById('ceoAccountForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('ceoAdmMsg');
+  const res = await fetch('/api/admin/accounts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+    body: JSON.stringify({
+      action: 'upsert_ceo',
+      username: document.getElementById('ceoAdmUser').value.trim(),
+      display_name: document.getElementById('ceoAdmName').value.trim(),
+      password: document.getElementById('ceoAdmPwd').value.trim()
+    })
+  });
+  const d = await res.json();
+  if (!d.ok) { msg.style.color = '#dc2626'; msg.textContent = d.error; return; }
+  msg.style.color = '#059669';
+  msg.textContent = `✅ CEO கணக்கு (${d.username}) வெற்றிகரமாகச் சேமிக்கப்பட்டது!`;
+  document.getElementById('ceoAdmPwd').value = '';
+};
+
 </script>
 </body>
 </html>

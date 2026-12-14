@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🏛️ CEO Executive Dashboard — சிவகங்கை மாவட்டம் | cg.ceosvg.in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --primary: #1e3a8a; --accent: #4f46e5; --green: #059669;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans Tamil', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 14px 48px; }
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #3730a3 100%);
+    color: #fff; border-radius: 16px; padding: 18px 22px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    box-shadow: 0 10px 28px rgba(15,23,42,0.22);
+  }
+  .topbar h1 { margin: 0; font-size: clamp(1.15rem, 2.5vw, 1.55rem); font-weight: 800; }
+  .topbar .sub { font-size: 0.84rem; color: #c7d2fe; margin-top: 3px; }
+  .ro-badge {
+    display: inline-block; background: rgba(251,191,36,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.45);
+    padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; margin-left: 8px;
+  }
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 15px; font-weight: 800; font-size: 0.84rem;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-amber { background: #f59e0b; color: #fff; }
+
+  .login-card {
+    max-width: 440px; margin: 40px auto; background: var(--card); border-radius: 18px; padding: 26px;
+    border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(15,23,42,0.1);
+  }
+  .inp {
+    width: 100%; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    font-size: 0.92rem; font-family: inherit; background: #fff; color: var(--text);
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+  .msg { font-size: 0.84rem; font-weight: 700; margin-top: 10px; min-height: 18px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px;
+    border-top: 4px solid var(--primary); box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .kpi-val { font-size: 1.5rem; font-weight: 800; color: #0f172a; }
+  .kpi-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1.5px solid var(--border); background: #fff; color: #334155; border-radius: 999px;
+    padding: 8px 16px; font-weight: 800; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .panel.active { display: block; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .filter-group .inp { width: auto; min-width: 160px; padding: 8px 11px; font-size: 0.84rem; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+  th { background: #f8fafc; font-weight: 800; color: #1e293b; white-space: nowrap; }
+  .bar-track { background: #e2e8f0; border-radius: 999px; height: 8px; width: 110px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #059669); border-radius: 999px; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+  .pill-g { background: #d1fae5; color: #065f46; }
+  .pill-y { background: #fef3c7; color: #92400e; }
+  .pill-r { background: #fee2e2; color: #991b1b; }
+
+  @media print {
+    .no-print { display: none !important; }
+    .panel { display: block !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <h1>🏛️ CEO Executive Dashboard — சிவகங்கை மாவட்டம் <span class="ro-badge">👁️ Read-Only</span></h1>
+      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.57)</div>
+    </div>
+    <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a href="index.html" class="btn btn-ghost">🏠 முகப்பு</a>
+      <button type="button" id="btnPrint" class="btn btn-ghost" style="display:none;" onclick="window.print()">🖨️ அறிக்கை அச்சிடு</button>
+      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutCeo()">வெளியேறு</button>
+    </div>
+  </header>
+
+  <section id="loginView" class="login-card">
+    <h2 style="margin:0 0 6px;color:#1e3a8a;">🏛️ CEO உள்நுழைவு (Executive Login)</h2>
+    <p style="margin:0 0 16px;font-size:0.84rem;color:#475569;">மாவட்ட அளவிலான 12 ஒன்றியங்கள் &amp; 309 பள்ளிகளின் முன்னேற்ற அறிக்கையைப் பார்வையிட உள்நுழையவும்.</p>
+    <form id="ceoLoginForm">
+      <div class="field">
+        <label>CEO பயனர் பெயர் (Username)</label>
+        <input class="inp" id="inUser" type="text" value="ceo_svg" required/>
+      </div>
+      <div class="field">
+        <label>கடவுச்சொல் (Password)</label>
+        <input class="inp" id="inPwd" type="password" placeholder="CEO கடவுச்சொல்" required/>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginBtn">🔓 CEO பலகை திறக்க</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </section>
+
+  <section id="dashView" style="display:none;">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" id="kTotalSchools">0</div><div class="kpi-lbl">மொத்தப் பள்ளிகள் (D1)</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kActiveSchools">0</div><div class="kpi-lbl">செயலில் உள்ள பள்ளிகள்</div></div>
+      <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val" id="kZeroSchools">0</div><div class="kpi-lbl">பதிவு தொடங்காத பள்ளிகள்</div></div>
+      <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">பதிவு செய்த மாணவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl">மொத்த MCQ முயற்சிகள்</div></div>
+      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl">மாவட்ட சராசரி மதிப்பெண்</div></div>
+    </div>
+
+    <div class="tabs no-print">
+      <button type="button" class="tab-btn active" onclick="switchTab('blocks', this)">📍 ஒன்றியம் &amp; தொகுதி வாரியாக</button>
+      <button type="button" class="tab-btn" onclick="switchTab('schools', this)">🏫 309 பள்ளிகள் ஒப்பீடு</button>
+      <button type="button" class="tab-btn" onclick="switchTab('subjects', this)">📊 பாடம் வாரியான MCQ திறன்</button>
+    </div>
+
+    <!-- TAB 1: BLOCKS & ASSEMBLIES -->
+    <div id="panel_blocks" class="panel active">
+      <div class="filter-bar">
+        <h3 style="margin:0;color:#1e3a8a;">📍 சிவகங்கை மாவட்ட 12 ஒன்றியங்கள் (Block-wise Summary)</h3>
+        <button type="button" class="btn btn-green no-print" onclick="exportCeo('block_summary')">📥 ஒன்றிய அறிக்கை CSV</button>
+      </div>
+      <div class="tbl-wrap" style="margin-bottom:20px;">
+        <table>
+          <thead>
+            <tr>
+              <th>ஒன்றியம் (Block)</th>
+              <th>மொத்தப் பள்ளிகள்</th>
+              <th>செயலில் உள்ளவை</th>
+              <th>பங்கேற்பு %</th>
+              <th>மாணவர்கள்</th>
+              <th>MCQ முயற்சிகள்</th>
+              <th>சராசரி மதிப்பெண்</th>
+            </tr>
+          </thead>
+          <tbody id="blockBody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:0 0 10px;color:#1e3a8a;">🗺️ சட்டமன்றத் தொகுதி வாரியாக (Assembly Summary)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>தொகுதி (Assembly)</th><th>மொத்தப் பள்ளிகள்</th><th>செயலில் உள்ளவை</th><th>மாணவர்கள்</th><th>MCQ முயற்சிகள்</th><th>சராசரி %</th></tr>
+          </thead>
+          <tbody id="asmBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: 309 SCHOOLS -->
+    <div id="panel_schools" class="panel">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <select class="inp" id="scBlock" onchange="renderSchools()"><option value="">அனைத்து ஒன்றியங்கள்</option></select>
+          <select class="inp" id="scStatus" onchange="renderSchools()">
+            <option value="all">அனைத்துப் பள்ளிகள்</option>
+            <option value="active">✅ பதிவு உள்ள பள்ளிகள் மட்டும்</option>
+            <option value="zero">⚠️ பதிவு தொடங்காத பள்ளிகள் (Zero)</option>
+          </select>
+          <input type="search" class="inp" id="scSearch" placeholder="🔍 UDISE / பள்ளி பெயர் தேடு..." oninput="renderSchools()"/>
+        </div>
+        <button type="button" class="btn btn-green no-print" onclick="exportCeo('school_stats')">📥 309 பள்ளிகள் CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>ஒன்றியம்</th><th>UDISE</th><th>பள்ளியின் பெயர்</th><th>நிலை</th><th>மாணவர்கள்</th><th>MCQ பங்கேற்பு</th><th>முயற்சிகள்</th><th>சராசரி %</th></tr>
+          </thead>
+          <tbody id="scBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: SUBJECTS -->
+    <div id="panel_subjects" class="panel">
+      <h3 style="margin:0 0 12px;color:#1e3a8a;">📊 பாடம் வாரியான NCERT MCQ செயல்பாடு</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>வகுப்பு</th><th>பாடம் (Subject)</th><th>பங்கேற்ற மாணவர்கள்</th><th>மொத்த முயற்சிகள்</th><th>சராசரி மதிப்பெண் %</th></tr>
+          </thead>
+          <tbody id="subjBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CEO_SESS_KEY = 'ceosvg_ceo_session_v1';
+let CDATA = { stats: {}, block_stats: [], assembly_stats: [], subject_stats: [], school_stats: [] };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function getSess() {
+  try { return JSON.parse(sessionStorage.getItem(CEO_SESS_KEY) || localStorage.getItem(CEO_SESS_KEY) || 'null'); }
+  catch { return null; }
+}
+function saveSess(obj) {
+  if (!obj) { sessionStorage.removeItem(CEO_SESS_KEY); localStorage.removeItem(CEO_SESS_KEY); return; }
+  const str = JSON.stringify(obj);
+  sessionStorage.setItem(CEO_SESS_KEY, str);
+  localStorage.setItem(CEO_SESS_KEY, str);
+}
+function logoutCeo() { saveSess(null); location.reload(); }
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel_' + name).classList.add('active');
+}
+
+document.getElementById('ceoLoginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('inUser').value.trim();
+  const password = document.getElementById('inPwd').value.trim();
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  msg.style.color = '#1e3a8a';
+  msg.textContent = 'சரிபார்க்கப்படுகிறது...';
+  try {
+    const r = await fetch('/api/ceo-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', username, password })
+    });
+    const d = await r.json();
+    btn.disabled = false;
+    if (!d.ok) { msg.style.color = '#dc2626'; msg.textContent = d.error || 'உள்நுழைவு தோல்வியடைந்தது.'; return; }
+    saveSess({ token: d.token, ceo: d.ceo });
+    loadDashboard();
+  } catch {
+    btn.disabled = false;
+    msg.style.color = '#dc2626';
+    msg.textContent = 'இணைய இணைப்புப் பிழை.';
+  }
+};
+
+async function loadDashboard() {
+  const sess = getSess();
+  if (!sess || !sess.token) return;
+  try {
+    const r = await fetch('/api/ceo-data', { headers: { 'Authorization': 'Bearer ' + sess.token } });
+    const d = await r.json();
+    if (!d.ok) { saveSess(null); return; }
+    CDATA = d;
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('dashView').style.display = 'block';
+    document.getElementById('btnPrint').style.display = 'inline-flex';
+    document.getElementById('btnLogout').style.display = 'inline-flex';
+
+    const st = d.stats || {};
+    document.getElementById('kTotalSchools').textContent = st.total_schools || 0;
+    document.getElementById('kActiveSchools').textContent = st.active_schools || 0;
+    document.getElementById('kZeroSchools').textContent = st.zero_schools || 0;
+    document.getElementById('kStudents').textContent = st.total_students || 0;
+    document.getElementById('kAttempts').textContent = st.total_mcq_attempts || 0;
+    document.getElementById('kAvg').textContent = (st.avg_mcq_pct || 0) + '%';
+
+    // Populate block filter
+    const blocks = (d.block_stats || []).map(b => b.block_name).filter(Boolean).sort();
+    document.getElementById('scBlock').innerHTML = '<option value="">அனைத்து ஒன்றியங்கள்</option>' +
+      blocks.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+
+    renderBlocks();
+    renderSchools();
+    renderSubjects();
+  } catch {}
+}
+
+function renderBlocks() {
+  document.getElementById('blockBody').innerHTML = (CDATA.block_stats || []).map(b => {
+    const pct = b.total_schools ? Math.round((b.active_schools * 100) / b.total_schools) : 0;
+    return `<tr>
+      <td><strong>${esc(b.block_name)}</strong></td>
+      <td>${b.total_schools}</td>
+      <td><strong>${b.active_schools}</strong></td>
+      <td><span class="bar-track"><span class="bar-fill" style="width:${pct}%"></span></span>${pct}%</td>
+      <td>${b.registered_students}</td>
+      <td>${b.total_attempts}</td>
+      <td>${b.total_attempts ? `<strong>${b.avg_pct}%</strong>` : '-'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">தரவுகள் இல்லை.</td></tr>';
+
+  document.getElementById('asmBody').innerHTML = (CDATA.assembly_stats || []).map(a => `<tr>
+    <td><strong>${esc(a.assembly)}</strong></td>
+    <td>${a.total_schools}</td>
+    <td>${a.active_schools}</td>
+    <td>${a.registered_students}</td>
+    <td>${a.total_attempts}</td>
+    <td>${a.total_attempts ? `<strong>${a.avg_pct}%</strong>` : '-'}</td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">தரவுகள் இல்லை.</td></tr>';
+}
+
+function renderSchools() {
+  const blk = document.getElementById('scBlock').value;
+  const st = document.getElementById('scStatus').value;
+  const q = (document.getElementById('scSearch').value || '').trim().toLowerCase();
+  const rows = (CDATA.school_stats || []).filter(s => {
+    if (blk && s.block_name !== blk) return false;
+    if (st === 'active' && s.registered_students === 0) return false;
+    if (st === 'zero' && s.registered_students > 0) return false;
+    if (q && !`${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('scBody').innerHTML = rows.map(s => {
+    const avgCls = s.avg_pct >= 75 ? 'pill-g' : (s.avg_pct >= 50 ? 'pill-y' : 'pill-r');
+    return `<tr>
+      <td>${esc(s.block_name)}</td>
+      <td><code>${esc(s.udise || '-')}</code></td>
+      <td><strong>${esc(s.school_name_en)}</strong>${s.school_name_ta ? `<div style="font-size:0.76rem;color:#64748b;">${esc(s.school_name_ta)}</div>` : ''}</td>
+      <td>${esc(s.level || '-')}</td>
+      <td><strong>${s.registered_students}</strong></td>
+      <td>${s.mcq_students}</td>
+      <td>${s.total_attempts}</td>
+      <td>${s.total_attempts ? `<span class="pill ${avgCls}">${s.avg_pct}%</span>` : '-'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">பொருந்தும் பள்ளிகள் இல்லை.</td></tr>';
+}
+
+function renderSubjects() {
+  document.getElementById('subjBody').innerHTML = (CDATA.subject_stats || []).map(s => `<tr>
+    <td>Class ${esc(s.class_name)}</td>
+    <td><strong>${esc(s.subject)}</strong></td>
+    <td>${s.unique_students}</td>
+    <td>${s.attempts}</td>
+    <td><span class="pill pill-g">${s.avg_pct}%</span></td>
+  </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">இன்னும் MCQ தேர்வுப் பதிவுகள் இல்லை.</td></tr>';
+}
+
+function exportCeo(type) {
+  const sess = getSess();
+  if (!sess) return;
+  window.location.href = `/api/ceo-export?type=${encodeURIComponent(type)}&token=${encodeURIComponent(sess.token)}`;
+}
+
+if (getSess()) loadDashboard();
+</script>
+</body>
+</html>
