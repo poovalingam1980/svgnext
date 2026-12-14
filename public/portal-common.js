@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.57) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.58) */
 
 /* 1. Service Worker Registration */
 
@@ -609,7 +609,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.57) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.58) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -731,13 +731,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     overlay.innerHTML =
       '<div class="cg-bm-modal" role="dialog" aria-label="எனது விருப்பப் படிப்புகள்">' +
         '<div class="cg-bm-hdr">' +
-          '<h3>⭐ எனது விருப்பப் படிப்புகள் (Saved Courses)</h3>' +
+          '<h3>⭐ Saved Courses &amp; Portal Login • விருப்பப் படிப்புகள்</h3>' +
           '<button type="button" class="cg-bm-close" id="cgBmCloseBtn" aria-label="மூடு">✕</button>' +
         '</div>' +
         '<div class="cg-bm-body">' +
           '<div id="cgBmListWrap"></div>' +
           '<div class="cg-bm-actions">' +
-            '<button type="button" class="cg-bm-wa" id="cgBmWaBtn">💬 வாட்ஸ்அப்பில் பெற்றோருடன் பகிர்</button>' +
+            '<button type="button" class="cg-bm-wa" id="cgBmWaBtn">💬 Share via WhatsApp / வாட்ஸ்அப்பில் பகிர்</button>' +
           '</div>' +
           '<div class="cg-bm-cloud" id="cgBmCloudBox"></div>' +
         '</div>' +
@@ -813,7 +813,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
         var isPub = sess.role === "public";
         var uObj = isPub ? (sess.user || {}) : (sess.student || {});
         var idLbl = isPub ? ("📱 " + escapeHtml(uObj.mobile || "")) : ("🆔 EMIS: " + escapeHtml(uObj.emis_id || uObj.mobile || ""));
-        var badgeTxt = isPub ? "👥 பொதுமக்கள் கணக்கு (Public Login)" : "🎓 மாணவர் கணக்கு (Student EMIS • Cloud D1)";
+        var badgeTxt = isPub ? "👥 Public Account • பொதுமக்கள் கணக்கு" : "🎓 Student EMIS • மாணவர் கணக்கு (Cloud D1)";
         box.innerHTML =
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
             '<div>' +
@@ -821,91 +821,100 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               '<div style="font-size:0.78rem;color:#334155;margin-top:2px;">👤 ' + escapeHtml(uObj.name || "") + ' • ' + idLbl + (uObj.class_group ? (' • ' + escapeHtml(uObj.class_group)) : '') + (isPub && uObj.location ? (' • ' + escapeHtml(uObj.location)) : '') + '</div>' +
               (!isPub && uObj.school_name ? ('<div style="font-size:0.74rem;color:#1e40af;margin-top:2px;font-weight:700;">🏫 ' + escapeHtml(uObj.school_name) + (uObj.block_name ? (' (' + escapeHtml(uObj.block_name) + ')') : '') + '</div>') : '') +
             '</div>' +
-            '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-size:0.76rem;font-weight:800;cursor:pointer;">வெளியேறு</button>' +
+            '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-size:0.76rem;font-weight:800;cursor:pointer;">Logout / வெளியேறு</button>' +
           '</div>';
         document.getElementById("cgBmLogoutBtn").onclick = function() {
           saveSession(null);
           renderCloudBox();
           updateFabState();
-          showToast("வெளியேறப்பட்டது (உள்ளூர் சேமிப்பு தொடரும்)");
+          showToast("Logged out / வெளியேறப்பட்டது");
         };
         return;
       }
 
+      function roleBtn(role, icon, en, ta, color) {
+        var active = activeLoginRole === role;
+        return '<button type="button" class="cg-role-pill" data-role="' + role + '" style="padding:7px 4px;border-radius:10px;cursor:pointer;text-align:center;line-height:1.25;border:1.5px solid ' +
+          (active ? (color + ';background:' + color + ';color:#fff;box-shadow:0 3px 10px rgba(15,23,42,0.16);') : '#cbd5e1;background:#fff;color:#1e293b;') + '">' +
+          '<div style="font-size:0.78rem;font-weight:800;">' + icon + ' ' + en + '</div>' +
+          '<div style="font-size:0.64rem;font-weight:600;opacity:' + (active ? '0.92' : '0.72') + ';">' + ta + '</div>' +
+        '</button>';
+      }
+
       var rolePills =
-        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px;">' +
-          '<button type="button" class="cg-role-pill" data-role="student" style="flex:1;min-width:90px;padding:6px 8px;border-radius:8px;font-size:0.74rem;font-weight:800;cursor:pointer;border:1.5px solid ' + (activeLoginRole === "student" ? '#4f46e5;background:#4f46e5;color:#fff;' : '#cbd5e1;background:#fff;color:#334155;') + '">🎓 மாணவர்</button>' +
-          '<button type="button" class="cg-role-pill" data-role="school" style="flex:1;min-width:80px;padding:6px 8px;border-radius:8px;font-size:0.74rem;font-weight:800;cursor:pointer;border:1.5px solid ' + (activeLoginRole === "school" ? '#0f766e;background:#0f766e;color:#fff;' : '#cbd5e1;background:#fff;color:#334155;') + '">🏫 பள்ளி</button>' +
-          '<button type="button" class="cg-role-pill" data-role="public" style="flex:1;min-width:90px;padding:6px 8px;border-radius:8px;font-size:0.74rem;font-weight:800;cursor:pointer;border:1.5px solid ' + (activeLoginRole === "public" ? '#0284c7;background:#0284c7;color:#fff;' : '#cbd5e1;background:#fff;color:#334155;') + '">👥 பொதுமக்கள்</button>' +
-          '<button type="button" class="cg-role-pill" data-role="ceo" style="flex:1;min-width:65px;padding:6px 8px;border-radius:8px;font-size:0.74rem;font-weight:800;cursor:pointer;border:1.5px solid ' + (activeLoginRole === "ceo" ? '#1e3a8a;background:#1e3a8a;color:#fff;' : '#cbd5e1;background:#fff;color:#334155;') + '">🏛️ CEO</button>' +
-          '<button type="button" class="cg-role-pill" data-role="admin" style="flex:1;min-width:70px;padding:6px 8px;border-radius:8px;font-size:0.74rem;font-weight:800;cursor:pointer;border:1.5px solid ' + (activeLoginRole === "admin" ? '#7c3aed;background:#7c3aed;color:#fff;' : '#cbd5e1;background:#fff;color:#334155;') + '">⚙️ Admin</button>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin:8px 0 11px;">' +
+          roleBtn("student", "🎓", "Student", "மாணவர்", "#4f46e5") +
+          roleBtn("school", "🏫", "School", "பள்ளி", "#0f766e") +
+          roleBtn("public", "👥", "Public", "பொதுமக்கள்", "#0284c7") +
+          roleBtn("ceo", "🏛️", "CEO", "மாவட்ட CEO", "#1e3a8a") +
+          roleBtn("admin", "⚙️", "Admin", "நிர்வாகி", "#7c3aed") +
         '</div>';
 
       var formHtml = "";
       if (activeLoginRole === "student") {
         formHtml =
           '<div class="cg-bm-tabs">' +
-            '<button type="button" class="cg-bm-tab ' + (authMode === "login" ? "active" : "") + '" id="cgBmTabLogin">மாணவர் உள்நுழைவு</button>' +
-            '<button type="button" class="cg-bm-tab ' + (authMode === "register" ? "active" : "") + '" id="cgBmTabReg">புதிய EMIS பதிவு</button>' +
+            '<button type="button" class="cg-bm-tab ' + (authMode === "login" ? "active" : "") + '" id="cgBmTabLogin">Login / உள்நுழைவு</button>' +
+            '<button type="button" class="cg-bm-tab ' + (authMode === "register" ? "active" : "") + '" id="cgBmTabReg">New Register / புதிய பதிவு</button>' +
           '</div>' +
           '<form id="cgBmAuthForm">' +
-            (authMode === "register" ? '<input class="cg-bm-input" id="cgBmName" type="text" placeholder="மாணவர் பெயர் (Student Name)" required maxlength="80"/>' : '') +
-            '<input class="cg-bm-input" id="cgBmMobile" type="tel" inputmode="numeric" placeholder="10-இலக்க EMIS ID எண் (10-Digit EMIS ID)" required maxlength="10"/>' +
+            (authMode === "register" ? '<input class="cg-bm-input" id="cgBmName" type="text" placeholder="Student Name / மாணவர் பெயர்" required maxlength="80"/>' : '') +
+            '<input class="cg-bm-input" id="cgBmMobile" type="tel" inputmode="numeric" placeholder="10-Digit EMIS ID / 10-இலக்க EMIS எண்" required maxlength="10"/>' +
             (authMode === "register" ? (
-              '<select class="cg-bm-input" id="cgBmBlock" style="background:#fff;"><option value="">📍 ஒன்றியம் தேர்வு செய்க (Select Block — Sivagangai)</option></select>' +
-              '<input class="cg-bm-input" id="cgBmSchoolSearch" type="search" placeholder="🔍 பள்ளி பெயர் தேடுங்கள் (தமிழ் / English)..." autocomplete="off"/>' +
-              '<select class="cg-bm-input" id="cgBmSchool" style="background:#fff;"><option value="">🏫 பள்ளியைத் தேர்வு செய்க (Select School)</option></select>' +
-              '<input class="cg-bm-input" id="cgBmSchoolOther" type="text" placeholder="பிற பள்ளி எனில் பெயரை உள்ளிடவும்" maxlength="140" style="display:none;"/>' +
-              '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="வகுப்பு & பாடப்பிரிவு (எ.கா: 12 Bio-Maths / 11 CS)" maxlength="60"/>'
+              '<select class="cg-bm-input" id="cgBmBlock" style="background:#fff;"><option value="">📍 Select Block / ஒன்றியம் தேர்வு செய்க</option></select>' +
+              '<input class="cg-bm-input" id="cgBmSchoolSearch" type="search" placeholder="🔍 Search School (English / தமிழ்)..." autocomplete="off"/>' +
+              '<select class="cg-bm-input" id="cgBmSchool" style="background:#fff;"><option value="">🏫 Select School / பள்ளியைத் தேர்வு செய்க</option></select>' +
+              '<input class="cg-bm-input" id="cgBmSchoolOther" type="text" placeholder="Other School Name / பிற பள்ளி பெயர்" maxlength="140" style="display:none;"/>' +
+              '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="Class &amp; Group (e.g. 12 Bio-Maths / 11 CS)" maxlength="60"/>'
             ) : '') +
-            '<input class="cg-bm-input" id="cgBmPin" type="password" inputmode="numeric" placeholder="4-இலக்க எண் PIN (4-digit PIN)" required maxlength="4"/>' +
-            '<button type="submit" class="cg-bm-submit" id="cgBmAuthSubmit">' + (authMode === "register" ? "EMIS பதிவு செய்து இணைக்கவும்" : "EMIS உள்நுழைவு") + '</button>' +
-            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">💡 PIN மறந்துவிட்டால் உங்கள் பள்ளி <strong>School Login</strong> மூலம் புதிய PIN பெற்றுக்கொள்ளலாம்.</div>' +
+            '<input class="cg-bm-input" id="cgBmPin" type="password" inputmode="numeric" placeholder="4-Digit PIN / 4-இலக்க PIN" required maxlength="4"/>' +
+            '<button type="submit" class="cg-bm-submit" id="cgBmAuthSubmit">' + (authMode === "register" ? "Register with EMIS / பதிவு செய்க" : "Student Login / மாணவர் உள்நுழைவு") + '</button>' +
+            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">💡 Forgot PIN? Reset via your <strong>School Login</strong> (PIN மறந்தால் பள்ளி உள்நுழைவில் புதிய PIN பெறலாம்).</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "public") {
         formHtml =
           '<div class="cg-bm-tabs">' +
-            '<button type="button" class="cg-bm-tab ' + (authMode === "login" ? "active" : "") + '" id="cgBmTabLogin">பொதுமக்கள் உள்நுழைவு</button>' +
-            '<button type="button" class="cg-bm-tab ' + (authMode === "register" ? "active" : "") + '" id="cgBmTabReg">புதிய பதிவு</button>' +
+            '<button type="button" class="cg-bm-tab ' + (authMode === "login" ? "active" : "") + '" id="cgBmTabLogin">Login / உள்நுழைவு</button>' +
+            '<button type="button" class="cg-bm-tab ' + (authMode === "register" ? "active" : "") + '" id="cgBmTabReg">New Register / புதிய பதிவு</button>' +
           '</div>' +
           '<form id="cgBmPublicForm">' +
-            (authMode === "register" ? '<input class="cg-bm-input" id="cgPubName" type="text" placeholder="பெயர் (பெற்றோர் / பொதுமக்கள்)" required maxlength="80"/>' : '') +
-            '<input class="cg-bm-input" id="cgPubMobile" type="tel" inputmode="numeric" placeholder="10-இலக்க அலைபேசி எண் (Mobile)" required maxlength="10"/>' +
-            (authMode === "register" ? '<input class="cg-bm-input" id="cgPubLoc" type="text" placeholder="ஊர் / ஒன்றியம் (விருப்பம்)" maxlength="80"/>' : '') +
-            '<input class="cg-bm-input" id="cgPubPin" type="password" inputmode="numeric" placeholder="4-இலக்க எண் PIN" required maxlength="4"/>' +
-            '<button type="submit" class="cg-bm-submit" style="background:#0284c7;" id="cgPubSubmit">' + (authMode === "register" ? "பொதுமக்கள் பதிவு" : "பொதுமக்கள் உள்நுழைவு") + '</button>' +
+            (authMode === "register" ? '<input class="cg-bm-input" id="cgPubName" type="text" placeholder="Full Name (Parent / Public) / பெயர்" required maxlength="80"/>' : '') +
+            '<input class="cg-bm-input" id="cgPubMobile" type="tel" inputmode="numeric" placeholder="10-Digit Mobile Number / 10-இலக்க அலைபேசி" required maxlength="10"/>' +
+            (authMode === "register" ? '<input class="cg-bm-input" id="cgPubLoc" type="text" placeholder="Town / Block (Optional) / ஊர்" maxlength="80"/>' : '') +
+            '<input class="cg-bm-input" id="cgPubPin" type="password" inputmode="numeric" placeholder="4-Digit PIN / 4-இலக்க PIN" required maxlength="4"/>' +
+            '<button type="submit" class="cg-bm-submit" style="background:#0284c7;" id="cgPubSubmit">' + (authMode === "register" ? "Public Register / பொதுமக்கள் பதிவு" : "Public Login / பொதுமக்கள் உள்நுழைவு") + '</button>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "school") {
         formHtml =
           '<form id="cgBmSchoolForm">' +
-            '<input class="cg-bm-input" id="cgSchUdise" type="tel" inputmode="numeric" placeholder="11-இலக்க பள்ளி UDISE Code" required maxlength="11"/>' +
-            '<input class="cg-bm-input" id="cgSchPwd" type="password" placeholder="பள்ளி கடவுச்சொல் (School Password)" required/>' +
-            '<button type="submit" class="cg-bm-submit" style="background:#0f766e;" id="cgSchSubmit">🏫 பள்ளிப் பலகை திறக்க</button>' +
-            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">பள்ளி மாணவர் பட்டியல், MCQ அறிக்கை &amp; மாணவர் PIN Reset வசதி.</div>' +
+            '<input class="cg-bm-input" id="cgSchUdise" type="tel" inputmode="numeric" placeholder="11-Digit School UDISE Code / பள்ளி UDISE குறியீடு" required maxlength="11"/>' +
+            '<input class="cg-bm-input" id="cgSchPwd" type="password" placeholder="School Password / பள்ளி கடவுச்சொல்" required/>' +
+            '<button type="submit" class="cg-bm-submit" style="background:#0f766e;" id="cgSchSubmit">🏫 Open School Dashboard / பள்ளிப் பலகை திறக்க</button>' +
+            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">View school students, MCQ reports &amp; reset forgotten student PINs.</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "ceo") {
         formHtml =
           '<form id="cgBmCeoForm">' +
-            '<input class="cg-bm-input" id="cgCeoUser" type="text" value="ceo_svg" placeholder="CEO பயனர் பெயர்" required/>' +
-            '<input class="cg-bm-input" id="cgCeoPwd" type="password" placeholder="CEO கடவுச்சொல்" required/>' +
-            '<button type="submit" class="cg-bm-submit" style="background:#1e3a8a;" id="cgCeoSubmit">🏛️ CEO Executive Dashboard திறக்க</button>' +
-            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">12 ஒன்றியங்கள் &amp; 309 பள்ளிகளின் மாவட்ட மேற்பார்வை (Read-Only).</div>' +
+            '<input class="cg-bm-input" id="cgCeoUser" type="text" value="ceo_svg" placeholder="CEO Username / பயனர் பெயர்" required/>' +
+            '<input class="cg-bm-input" id="cgCeoPwd" type="password" placeholder="CEO Password / கடவுச்சொல்" required/>' +
+            '<button type="submit" class="cg-bm-submit" style="background:#1e3a8a;" id="cgCeoSubmit">🏛️ Open CEO Dashboard (Read-Only) / CEO பலகை</button>' +
+            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">District Executive Overview: 12 Blocks &amp; 309 Schools (Read-Only).</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "admin") {
         formHtml =
           '<form id="cgBmAdminForm">' +
-            '<input class="cg-bm-input" id="cgAdmKey" type="password" placeholder="ADMIN_KEY கடவுச்சொல்" required/>' +
-            '<button type="submit" class="cg-bm-submit" style="background:#7c3aed;" id="cgAdmSubmit">⚙️ நிர்வாகி பலகை (Admin) திறக்க</button>' +
+            '<input class="cg-bm-input" id="cgAdmKey" type="password" placeholder="Admin Password (ADMIN_KEY) / நிர்வாகி கடவுச்சொல்" required/>' +
+            '<button type="submit" class="cg-bm-submit" style="background:#7c3aed;" id="cgAdmSubmit">⚙️ Open Admin Dashboard / நிர்வாகி பலகை திறக்க</button>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       }
 
       box.innerHTML =
-        '<div style="font-size:0.84rem;font-weight:800;color:#1e3a8a;">🔐 ஒருங்கிணைந்த உள்நுழைவு (5-Role Portal Login)</div>' +
+        '<div style="font-size:0.84rem;font-weight:800;color:#1e3a8a;">🔐 Portal Login (5-Role Access) • ஒருங்கிணைந்த உள்நுழைவு</div>' +
         rolePills + formHtml;
 
       box.querySelectorAll(".cg-role-pill").forEach(function(p) {
@@ -935,15 +944,15 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               if (s.block_name && blocks.indexOf(s.block_name) === -1) blocks.push(s.block_name);
             });
             blocks.sort();
-            blockSel.innerHTML = '<option value="">📍 அனைத்து ஒன்றியங்கள் (' + blocks.length + ' Blocks)</option>' +
+            blockSel.innerHTML = '<option value="">📍 All Blocks / அனைத்து ஒன்றியங்கள் (' + blocks.length + ')</option>' +
               blocks.map(function(b) { return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>'; }).join('') +
-              '<option value="__OTHER__">பிற மாவட்டம் / தனியார் (Other)</option>';
+              '<option value="__OTHER__">Other District / Private (பிற பள்ளி)</option>';
 
             function filterSchools() {
               var b = blockSel.value;
               var q = (searchInp.value || "").trim().toLowerCase();
               if (b === "__OTHER__") {
-                schoolSel.innerHTML = '<option value="__OTHER__">பிற பள்ளி (கீழே உள்ளிடவும்)</option>';
+                schoolSel.innerHTML = '<option value="__OTHER__">Other School (Enter below)</option>';
                 otherInp.style.display = "block";
                 return;
               }
@@ -956,12 +965,12 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
                 }
                 return true;
               });
-              schoolSel.innerHTML = '<option value="">🏫 பள்ளியைத் தேர்வு செய்க (' + filtered.length + ' பள்ளிகள்)</option>' +
+              schoolSel.innerHTML = '<option value="">🏫 Select School / பள்ளி தேர்வு (' + filtered.length + ')</option>' +
                 filtered.slice(0, 320).map(function(s) {
-                  var lbl = (s.school_name_ta ? (s.school_name_ta + ' — ') : '') + (s.school_name_en || '') + (s.level ? (' [' + s.level + ']') : '');
+                  var lbl = (s.school_name_en || '') + (s.school_name_ta ? (' — ' + s.school_name_ta) : '') + (s.level ? (' [' + s.level + ']') : '');
                   return '<option value="' + escapeHtml(s.udise) + '" data-name="' + escapeHtml(s.school_name_en || s.school_name_ta) + '" data-block="' + escapeHtml(s.block_name || '') + '">' + escapeHtml(lbl) + '</option>';
                 }).join('') +
-                '<option value="__OTHER__">பட்டியலில் இல்லை — பிற பள்ளி</option>';
+                '<option value="__OTHER__">Not Listed — Other School</option>';
             }
 
             blockSel.onchange = filterSchools;
@@ -1016,7 +1025,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           }
           btn.disabled = true;
           msgEl.style.color = "#1e3a8a";
-          msgEl.textContent = "இணைக்கப்படுகிறது...";
+          msgEl.textContent = "Connecting... / இணைக்கப்படுகிறது...";
 
           fetch("/api/auth", {
             method: "POST",
@@ -1028,7 +1037,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             btn.disabled = false;
             if (!res.data || !res.data.ok) {
               msgEl.style.color = "#b91c1c";
-              msgEl.textContent = (res.data && res.data.error) || "உள்நுழைவு தோல்வியடைந்தது.";
+              msgEl.textContent = (res.data && res.data.error) || "Login failed / உள்நுழைவு தோல்வி.";
               return;
             }
             saveSession({ role: "student", token: res.data.token, student: res.data.student });
@@ -1038,7 +1047,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             updateFabState();
             renderList();
             renderCloudBox();
-            showToast("🎓 மாணவர் EMIS கணக்கு இணைக்கப்பட்டது!");
+            showToast("🎓 Student EMIS Connected!");
             if (localList.length > 0) {
               fetch("/api/bookmarks", {
                 method: "POST",
@@ -1050,7 +1059,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           .catch(function() {
             btn.disabled = false;
             msgEl.style.color = "#b45309";
-            msgEl.textContent = "இணைய இணைப்புப் பிழை. மீண்டும் முயற்சிக்கவும்.";
+            msgEl.textContent = "Network error / இணைய இணைப்புப் பிழை.";
           });
         };
       }
@@ -1072,7 +1081,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           }
           btn.disabled = true;
           msgEl.style.color = "#0284c7";
-          msgEl.textContent = "இணைக்கப்படுகிறது...";
+          msgEl.textContent = "Connecting... / இணைக்கப்படுகிறது...";
           fetch("/api/public-auth", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1081,16 +1090,16 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           .then(function(r) { return r.json(); })
           .then(function(d) {
             btn.disabled = false;
-            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "தோல்வி."; return; }
+            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "Failed."; return; }
             saveSession({ role: "public", token: d.token, user: d.user, student: { name: d.user.name, mobile: d.user.mobile } });
             var localList = loadBookmarks();
             saveBookmarks(mergeBookmarks(localList, d.bookmarks || []));
             updateFabState();
             renderList();
             renderCloudBox();
-            showToast("👥 பொதுமக்கள் கணக்கு இணைக்கப்பட்டது!");
+            showToast("👥 Public Account Connected!");
           })
-          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "இணைய இணைப்புப் பிழை."; });
+          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "Network error."; });
         };
       }
 
@@ -1102,7 +1111,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           var btn = document.getElementById("cgSchSubmit");
           btn.disabled = true;
           msgEl.style.color = "#0f766e";
-          msgEl.textContent = "சரிபார்க்கப்படுகிறது...";
+          msgEl.textContent = "Verifying... / சரிபார்க்கப்படுகிறது...";
           fetch("/api/school-auth", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1115,13 +1124,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           .then(function(r) { return r.json(); })
           .then(function(d) {
             btn.disabled = false;
-            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "உள்நுழைவு தோல்வி."; return; }
+            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "Login failed."; return; }
             var str = JSON.stringify({ token: d.token, school: d.school });
             sessionStorage.setItem("ceosvg_school_session_v1", str);
             localStorage.setItem("ceosvg_school_session_v1", str);
             window.location.href = "/school-dashboard.html";
           })
-          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "இணைய இணைப்புப் பிழை."; });
+          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "Network error."; });
         };
       }
 
@@ -1133,7 +1142,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           var btn = document.getElementById("cgCeoSubmit");
           btn.disabled = true;
           msgEl.style.color = "#1e3a8a";
-          msgEl.textContent = "சரிபார்க்கப்படுகிறது...";
+          msgEl.textContent = "Verifying... / சரிபார்க்கப்படுகிறது...";
           fetch("/api/ceo-auth", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1146,13 +1155,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           .then(function(r) { return r.json(); })
           .then(function(d) {
             btn.disabled = false;
-            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "உள்நுழைவு தோல்வி."; return; }
+            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "Login failed."; return; }
             var str = JSON.stringify({ token: d.token, ceo: d.ceo });
             sessionStorage.setItem("ceosvg_ceo_session_v1", str);
             localStorage.setItem("ceosvg_ceo_session_v1", str);
             window.location.href = "/ceo-dashboard.html";
           })
-          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "இணைய இணைப்புப் பிழை."; });
+          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "Network error."; });
         };
       }
 
@@ -1165,16 +1174,16 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           var k = (document.getElementById("cgAdmKey").value || "").trim();
           btn.disabled = true;
           msgEl.style.color = "#7c3aed";
-          msgEl.textContent = "சரிபார்க்கப்படுகிறது...";
+          msgEl.textContent = "Verifying... / சரிபார்க்கப்படுகிறது...";
           fetch("/api/admin-data", { headers: { "x-admin-key": k } })
           .then(function(r) { return r.json(); })
           .then(function(d) {
             btn.disabled = false;
-            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "தவறான Admin கடவுச்சொல்."; return; }
+            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "Invalid Admin Key."; return; }
             sessionStorage.setItem("ceosvg_admin_key_v1", k);
             window.location.href = "/admin.html";
           })
-          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "இணைய இணைப்புப் பிழை."; });
+          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "Network error."; });
         };
       }
     }

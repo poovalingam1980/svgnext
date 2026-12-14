@@ -101,30 +101,30 @@
 <div class="wrap">
   <header class="topbar">
     <div>
-      <h1>🏫 பள்ளி உள்நுழைவு — School Dashboard</h1>
-      <div class="sub" id="hdrSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • cg.ceosvg.in (v4.57)</div>
+      <h1>🏫 School Dashboard • பள்ளி உள்நுழைவு</h1>
+      <div class="sub" id="hdrSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • cg.ceosvg.in (v4.58)</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <a href="index.html" class="btn btn-ghost">🏠 முகப்பு</a>
-      <button type="button" id="btnChangePwdTop" class="btn btn-ghost" style="display:none;" onclick="openPwdModal()">🔐 கடவுச்சொல் மாற்று</button>
-      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutSchool()">வெளியேறு</button>
+      <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
+      <button type="button" id="btnChangePwdTop" class="btn btn-ghost" style="display:none;" onclick="openPwdModal()">🔐 Change Password / கடவுச்சொல்</button>
+      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutSchool()">Logout / வெளியேறு</button>
     </div>
   </header>
 
   <!-- LOGIN VIEW -->
   <section id="loginView" class="login-card">
-    <h2>🏫 பள்ளி உள்நுழைவு (School Login)</h2>
+    <h2>🏫 School Login • பள்ளி உள்நுழைவு</h2>
     <p style="margin:0 0 16px;font-size:0.84rem;color:#475569;">உங்கள் பள்ளியின் <strong>11-இலக்க UDISE குறியீடு</strong> மற்றும் நிர்வாகி வழங்கிய கடவுச்சொல்லை உள்ளிடவும்.</p>
     <form id="schoolLoginForm">
       <div class="field">
-        <label>11-இலக்க பள்ளி UDISE Code</label>
+        <label>11-Digit School UDISE Code / பள்ளி UDISE எண்</label>
         <input class="inp" id="inUdise" type="tel" inputmode="numeric" maxlength="11" placeholder="எ.கா: 33230100101" required/>
       </div>
       <div class="field">
-        <label>கடவுச்சொல் (School Password)</label>
+        <label>School Password / பள்ளி கடவுச்சொல்</label>
         <input class="inp" id="inPwd" type="password" placeholder="கடவுச்சொல் உள்ளிடவும்" required/>
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginSubmitBtn">🔓 பள்ளிப் பலகை திறக்க</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginSubmitBtn">🔓 Open School Dashboard / உள்நுழைவு</button>
       <div class="msg" id="loginMsg"></div>
     </form>
   </section>
@@ -137,15 +137,15 @@
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">பதிவு செய்த மாணவர்கள் (EMIS)</div></div>
-      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kMcqStu">0</div><div class="kpi-lbl">MCQ தேர்வு எழுதிய மாணவர்கள்</div></div>
-      <div class="kpi" style="border-top-color:#7c3aed;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl">மொத்த MCQ முயற்சிகள்</div></div>
-      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl">பள்ளி சராசரி மதிப்பெண்</div></div>
+      <div class="kpi"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">Registered Students (EMIS) • மாணவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kMcqStu">0</div><div class="kpi-lbl">MCQ Participants • தேர்வு எழுதியோர்</div></div>
+      <div class="kpi" style="border-top-color:#7c3aed;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl">Total MCQ Attempts • மொத்த முயற்சிகள்</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl">School Avg Score • சராசரி மதிப்பெண்</div></div>
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" onclick="switchTab('students', this)">👨‍🎓 பள்ளி மாணவர்கள் &amp; PIN Reset</button>
-      <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 மாணவர் MCQ மதிப்பெண்கள்</button>
+      <button type="button" class="tab-btn active" onclick="switchTab('students', this)">👨‍🎓 Students &amp; PIN Reset • மாணவர்கள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 Student MCQ Scores • மதிப்பெண்கள்</button>
     </div>
 
     <!-- TAB 1: STUDENTS + FORGOT PIN RESET -->
@@ -154,7 +154,7 @@
         <div class="filter-group">
           <input type="search" class="inp" id="stSearch" placeholder="🔍 மாணவர் பெயர் / 10-இலக்க EMIS ID / வகுப்பு..." oninput="renderStudents()"/>
         </div>
-        <button type="button" class="btn btn-green" onclick="exportCsv('students')">📥 மாணவர் பட்டியல் CSV</button>
+        <button type="button" class="btn btn-green" onclick="exportCsv('students')">📥 Export Students CSV</button>
       </div>
       <div style="font-size:0.82rem;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:9px 12px;margin-bottom:12px;">
         💡 <strong>மாணவர் PIN மறந்துவிட்டால்:</strong> அந்த மாணவருக்கு எதிரே உள்ள <strong>🔑 புதிய PIN உருவாக்கு</strong> பொத்தானை அழுத்தி, புதிய 4-இலக்க PIN-ஐ நகலெடுத்து அல்லது WhatsApp மூலம் மாணவருக்குப் பகிரலாம்.
@@ -163,12 +163,12 @@
         <table>
           <thead>
             <tr>
-              <th>மாணவர் பெயர்</th>
-              <th>10-இலக்க EMIS ID</th>
-              <th>வகுப்பு / பிரிவு</th>
-              <th>MCQ முயற்சிகள்</th>
-              <th>சராசரி %</th>
-              <th>கடைசி வருகை</th>
+              <th>Student Name / பெயர்</th>
+              <th>10-Digit EMIS ID</th>
+              <th>Class / Group</th>
+              <th>MCQ Attempts</th>
+              <th>Avg %</th>
+              <th>Last Login</th>
               <th>PIN Reset</th>
             </tr>
           </thead>
@@ -194,18 +194,18 @@
           </select>
           <input type="search" class="inp" id="mqSearch" placeholder="🔍 மாணவர் / EMIS / அத்தியாயம்..." oninput="renderMcqs()"/>
         </div>
-        <button type="button" class="btn btn-green" onclick="exportCsv('mcq_scores')">📥 MCQ மதிப்பெண்கள் CSV</button>
+        <button type="button" class="btn btn-green" onclick="exportCsv('mcq_scores')">📥 Export MCQ CSV</button>
       </div>
       <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
-              <th>மாணவர் &amp; EMIS ID</th>
-              <th>வகுப்பு &amp; பாடம்</th>
-              <th>அத்தியாயம்</th>
-              <th>மதிப்பெண்</th>
-              <th>சதவீதம்</th>
-              <th>நேரம் (UTC)</th>
+              <th>Student &amp; EMIS ID</th>
+              <th>Class &amp; Subject</th>
+              <th>Chapter</th>
+              <th>Score</th>
+              <th>%</th>
+              <th>Submitted (UTC)</th>
             </tr>
           </thead>
           <tbody id="mqBody"></tbody>
@@ -372,7 +372,7 @@ function renderStudents() {
       <td>${s.mcq_attempts || 0}</td>
       <td>${s.mcq_attempts ? `<span class="pill ${avgCls}">${s.avg_mcq_pct}%</span>` : '-'}</td>
       <td style="font-size:0.78rem;color:#64748b;">${esc((s.last_login_at || '').slice(0, 16))}</td>
-      <td><button type="button" class="btn btn-amber btn-sm" onclick="resetStudentPin(${s.id}, '${esc(s.name).replace(/'/g, "\\'")}', '${esc(s.emis_id)}')">🔑 புதிய PIN</button></td>
+      <td><button type="button" class="btn btn-amber btn-sm" onclick="resetStudentPin(${s.id}, '${esc(s.name).replace(/'/g, "\\'")}', '${esc(s.emis_id)}')">🔑 Reset PIN</button></td>
     </tr>`;
   }).join('');
 }

@@ -54,5 +54,5 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 csv.onclick=()=>{let rows=JSON.parse(localStorage.getItem('chemical_kinetics_records')||'[]'),out=['Name,School,Class,Roll,Score,Total,Date',...rows.map(r=>[r.name,r.school,r.cls,r.roll,r.score,r.total,r.date].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download='chemical_kinetics_assessment_records.csv';a.click();URL.revokeObjectURL(a.href)};
 clear.onclick=()=>{if(confirm('Delete all assessment records stored in this browser?')){localStorage.removeItem('chemical_kinetics_records');renderRecords()}};renderRecords();
 </script>
-<script src="../ncert-tracker.js?v=4.57" defer></script>
+<script src="../ncert-tracker.js?v=4.58" defer></script>
 </body></html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>🏛️ CEO Executive Dashboard — சிவகங்கை மாவட்டம் | cg.ceosvg.in</title>
+<title>🏛️ CEO Executive Dashboard — Sivagangai District | cg.ceosvg.in</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet"/>
 <style>
   :root {
@@ -88,66 +88,66 @@
 <div class="wrap">
   <header class="topbar">
     <div>
-      <h1>🏛️ CEO Executive Dashboard — சிவகங்கை மாவட்டம் <span class="ro-badge">👁️ Read-Only</span></h1>
-      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.57)</div>
+      <h1>🏛️ CEO Executive Dashboard — Sivagangai District <span class="ro-badge">👁️ Read-Only</span></h1>
+      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.58)</div>
     </div>
     <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
-      <a href="index.html" class="btn btn-ghost">🏠 முகப்பு</a>
-      <button type="button" id="btnPrint" class="btn btn-ghost" style="display:none;" onclick="window.print()">🖨️ அறிக்கை அச்சிடு</button>
-      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutCeo()">வெளியேறு</button>
+      <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
+      <button type="button" id="btnPrint" class="btn btn-ghost" style="display:none;" onclick="window.print()">🖨️ Print Report / அச்சிடு</button>
+      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutCeo()">Logout / வெளியேறு</button>
     </div>
   </header>
 
   <section id="loginView" class="login-card">
-    <h2 style="margin:0 0 6px;color:#1e3a8a;">🏛️ CEO உள்நுழைவு (Executive Login)</h2>
+    <h2 style="margin:0 0 6px;color:#1e3a8a;">🏛️ CEO Executive Login • முதன்மைக் கல்வி அலுவலர்</h2>
     <p style="margin:0 0 16px;font-size:0.84rem;color:#475569;">மாவட்ட அளவிலான 12 ஒன்றியங்கள் &amp; 309 பள்ளிகளின் முன்னேற்ற அறிக்கையைப் பார்வையிட உள்நுழையவும்.</p>
     <form id="ceoLoginForm">
       <div class="field">
-        <label>CEO பயனர் பெயர் (Username)</label>
+        <label>CEO Username / பயனர் பெயர்</label>
         <input class="inp" id="inUser" type="text" value="ceo_svg" required/>
       </div>
       <div class="field">
-        <label>கடவுச்சொல் (Password)</label>
+        <label>Password / கடவுச்சொல்</label>
         <input class="inp" id="inPwd" type="password" placeholder="CEO கடவுச்சொல்" required/>
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginBtn">🔓 CEO பலகை திறக்க</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginBtn">🔓 Open CEO Dashboard / உள்நுழைவு</button>
       <div class="msg" id="loginMsg"></div>
     </form>
   </section>
 
   <section id="dashView" style="display:none;">
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-val" id="kTotalSchools">0</div><div class="kpi-lbl">மொத்தப் பள்ளிகள் (D1)</div></div>
-      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kActiveSchools">0</div><div class="kpi-lbl">செயலில் உள்ள பள்ளிகள்</div></div>
-      <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val" id="kZeroSchools">0</div><div class="kpi-lbl">பதிவு தொடங்காத பள்ளிகள்</div></div>
-      <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">பதிவு செய்த மாணவர்கள்</div></div>
-      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl">மொத்த MCQ முயற்சிகள்</div></div>
-      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl">மாவட்ட சராசரி மதிப்பெண்</div></div>
+      <div class="kpi"><div class="kpi-val" id="kTotalSchools">0</div><div class="kpi-lbl">Total Schools (D1) • மொத்தப் பள்ளிகள்</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kActiveSchools">0</div><div class="kpi-lbl">Active Schools • செயலில் உள்ளவை</div></div>
+      <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val" id="kZeroSchools">0</div><div class="kpi-lbl">Zero-Registration Schools • தொடங்காதவை</div></div>
+      <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">Registered Students • மாணவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl">Total MCQ Attempts • முயற்சிகள்</div></div>
+      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl">District Avg Score • மாவட்ட சராசரி</div></div>
     </div>
 
     <div class="tabs no-print">
-      <button type="button" class="tab-btn active" onclick="switchTab('blocks', this)">📍 ஒன்றியம் &amp; தொகுதி வாரியாக</button>
-      <button type="button" class="tab-btn" onclick="switchTab('schools', this)">🏫 309 பள்ளிகள் ஒப்பீடு</button>
-      <button type="button" class="tab-btn" onclick="switchTab('subjects', this)">📊 பாடம் வாரியான MCQ திறன்</button>
+      <button type="button" class="tab-btn active" onclick="switchTab('blocks', this)">📍 Block &amp; Assembly • ஒன்றியம் &amp; தொகுதி</button>
+      <button type="button" class="tab-btn" onclick="switchTab('schools', this)">🏫 309 Schools Comparison • பள்ளிகள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('subjects', this)">📊 Subject-wise MCQs • பாடம் வாரியாக</button>
     </div>
 
     <!-- TAB 1: BLOCKS & ASSEMBLIES -->
     <div id="panel_blocks" class="panel active">
       <div class="filter-bar">
         <h3 style="margin:0;color:#1e3a8a;">📍 சிவகங்கை மாவட்ட 12 ஒன்றியங்கள் (Block-wise Summary)</h3>
-        <button type="button" class="btn btn-green no-print" onclick="exportCeo('block_summary')">📥 ஒன்றிய அறிக்கை CSV</button>
+        <button type="button" class="btn btn-green no-print" onclick="exportCeo('block_summary')">📥 Export Block CSV</button>
       </div>
       <div class="tbl-wrap" style="margin-bottom:20px;">
         <table>
           <thead>
             <tr>
-              <th>ஒன்றியம் (Block)</th>
-              <th>மொத்தப் பள்ளிகள்</th>
-              <th>செயலில் உள்ளவை</th>
-              <th>பங்கேற்பு %</th>
-              <th>மாணவர்கள்</th>
-              <th>MCQ முயற்சிகள்</th>
-              <th>சராசரி மதிப்பெண்</th>
+              <th>Block / ஒன்றியம்</th>
+              <th>Total Schools</th>
+              <th>Active Schools</th>
+              <th>Coverage %</th>
+              <th>Students</th>
+              <th>MCQ Attempts</th>
+              <th>Avg Score %</th>
             </tr>
           </thead>
           <tbody id="blockBody"></tbody>
@@ -158,7 +158,7 @@
       <div class="tbl-wrap">
         <table>
           <thead>
-            <tr><th>தொகுதி (Assembly)</th><th>மொத்தப் பள்ளிகள்</th><th>செயலில் உள்ளவை</th><th>மாணவர்கள்</th><th>MCQ முயற்சிகள்</th><th>சராசரி %</th></tr>
+            <tr><th>தொகுதி (Assembly)</th><th>Total Schools</th><th>Active Schools</th><th>Students</th><th>MCQ Attempts</th><th>சராசரி %</th></tr>
           </thead>
           <tbody id="asmBody"></tbody>
         </table>
@@ -173,16 +173,16 @@
           <select class="inp" id="scStatus" onchange="renderSchools()">
             <option value="all">அனைத்துப் பள்ளிகள்</option>
             <option value="active">✅ பதிவு உள்ள பள்ளிகள் மட்டும்</option>
-            <option value="zero">⚠️ பதிவு தொடங்காத பள்ளிகள் (Zero)</option>
+            <option value="zero">⚠️ Zero-Registration Schools • தொடங்காதவை (Zero)</option>
           </select>
           <input type="search" class="inp" id="scSearch" placeholder="🔍 UDISE / பள்ளி பெயர் தேடு..." oninput="renderSchools()"/>
         </div>
-        <button type="button" class="btn btn-green no-print" onclick="exportCeo('school_stats')">📥 309 பள்ளிகள் CSV</button>
+        <button type="button" class="btn btn-green no-print" onclick="exportCeo('school_stats')">📥 Export 309 Schools CSV</button>
       </div>
       <div class="tbl-wrap">
         <table>
           <thead>
-            <tr><th>ஒன்றியம்</th><th>UDISE</th><th>பள்ளியின் பெயர்</th><th>நிலை</th><th>மாணவர்கள்</th><th>MCQ பங்கேற்பு</th><th>முயற்சிகள்</th><th>சராசரி %</th></tr>
+            <tr><th>ஒன்றியம்</th><th>UDISE</th><th>பள்ளியின் பெயர்</th><th>நிலை</th><th>Students</th><th>MCQ பங்கேற்பு</th><th>முயற்சிகள்</th><th>சராசரி %</th></tr>
           </thead>
           <tbody id="scBody"></tbody>
         </table>
