@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px;bord
 <header><h1>P-Block Elements</h1><p>Class XII Chemistry • Learning notes, worked examples and competency assessment</p></header>
 <main>
 <div class="tabs" id="tabs">
-<button class="tab active" data-tab="notes">Concept Notes</button><button class="tab" data-tab="examples">Worked Examples</button><button class="tab" data-tab="explore">Interactive Explorer</button><button class="tab" data-tab="practice">Practice MCQs</button><button class="tab" data-tab="exam">45-min Assessment</button><button class="tab" data-tab="teacher">Teacher Dashboard</button>
+<button class="tab active" data-tab="notes">Concept Notes</button><button class="tab" data-tab="examples">Worked Examples</button><button class="tab" data-tab="explore">Interactive Explorer</button><button class="tab" data-tab="practice">Practice MCQs</button><button class="tab" data-tab="exam">45-min Assessment</button>
 </div>
 <section class="panel active" id="notes">
 <h2>1. Position and electronic configuration</h2>
@@ -81,7 +81,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px;bord
 <div class="grid"><div><label>Student name</label><input id="student" placeholder="Enter full name"></div><div><label>School</label><input id="school" placeholder="Enter school name"></div><div><label>Class / Section</label><input id="classsec" value="XII"></div><div><label>Roll number</label><input id="roll" placeholder="Enter roll number"></div></div>
 <div class="actions"><button class="primary" id="startExam">Start 45-minute test</button><b id="timer">45:00</b></div><div class="bar"><span id="timebar" style="width:100%"></span></div><div id="examArea"></div><div class="actions"><button class="primary" id="submitExam">Submit assessment</button></div><div id="examResult"></div>
 </section>
-<section class="panel" id="teacher"><h2>Teacher dashboard</h2><p class="small">Records are stored only in this browser/device using local storage. They are not automatically shared with the teacher or other devices.</p><div class="grid"><div class="tile">Total attempts<h2 id="attempts">0</h2></div><div class="tile">Average score<h2 id="average">0%</h2></div><div class="tile">Highest score<h2 id="highest">0/50</h2></div></div><div class="actions"><button class="primary" id="csv">Export CSV</button><button id="clear">Clear records</button></div><div style="overflow:auto"><table><thead><tr><th>Student</th><th>School</th><th>Class</th><th>Roll</th><th>Score</th><th>Date</th></tr></thead><tbody id="records"></tbody></table></div></section>
+<div hidden aria-hidden="true" style="display:none"><span id="attempts"></span><span id="average"></span><span id="clear"></span><span id="csv"></span><span id="highest"></span><span id="records"></span><span id="teacher"></span></div>
 <footer class="small">Prepared as an independent revision and assessment resource. Verify prescribed portions and terminology with the current Tamil Nadu State Board textbook and teacher guidance.</footer>
 </main>
 <script>
@@ -107,5 +107,5 @@ document.getElementById('csv').onclick=()=>{let rows=JSON.parse(localStorage.get
 document.getElementById('clear').onclick=()=>{if(confirm('Delete all assessment records stored in this browser?')){localStorage.removeItem('pblock_records');renderRecords()}};
 renderRecords();
 </script>
-<script src="../ncert-tracker.js?v=4.60" defer></script>
+<script src="../ncert-tracker.js?v=4.61" defer></script>
 </body></html>

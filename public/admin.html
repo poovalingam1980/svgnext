@@ -1166,7 +1166,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.60: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.61: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1242,7 +1242,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.60: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.61: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1284,7 +1284,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.60: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.61: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();

@@ -303,7 +303,7 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ============================================================================
-  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.60
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.61
   // 1) Offline Bilingual UI labels across all 58 NCERT chapters
   // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
   // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)
@@ -599,4 +599,54 @@
     });
   })();
 
+})();
+
+
+/* =========================================================================
+   v4.61: AUTO-HIDE LEGACY OFFLINE NAME/SCHOOL/ROLL INPUTS & FILL FROM EMIS
+   ========================================================================= */
+(function cgHideOfflineRegFields() {
+  function run() {
+    var sess = null;
+    try { sess = JSON.parse(localStorage.getItem("ceosvg_student_session_v1") || "null"); } catch (e) {}
+    var st = (sess && sess.student) ? sess.student : {};
+    var defName = st.name || (sess && sess.display_name) || "Student";
+    var defSchool = st.school_name || "Sivagangai District";
+    var defClass = st.class_group || "Class 12";
+    var defRoll = st.emis_id || st.mobile || "EMIS";
+
+    var fieldMap = {
+      studentName: defName, student: defName, sname: defName, name: defName,
+      schoolName: defSchool, school: defSchool, studentSchool: defSchool,
+      className: defClass, classsec: defClass, classroom: defClass, studentClass: defClass,
+      rollNo: defRoll, roll: defRoll
+    };
+
+    var hiddenContainers = new Set();
+    Object.keys(fieldMap).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el || el.tagName !== "INPUT") return;
+      if (!el.value || !el.value.trim()) el.value = fieldMap[id];
+      // Hide its label or direct field wrapper
+      var lbl = el.closest("label");
+      var target = lbl || el;
+      target.style.display = "none";
+      var parent = target.parentElement;
+      if (parent && (parent.classList.contains("grid") || parent.classList.contains("row") || parent.classList.contains("inputs") || parent.classList.contains("form-grid") || parent.tagName === "DIV")) {
+        hiddenContainers.add(parent);
+      }
+    });
+
+    // If a wrapper div only contained these hidden inputs/labels, hide the wrapper cleanly
+    hiddenContainers.forEach(function(box) {
+      var visibleKids = Array.from(box.children).filter(function(ch) {
+        return ch.style.display !== "none" && ch.tagName !== "SCRIPT";
+      });
+      if (visibleKids.length === 0) {
+        box.style.display = "none";
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
 })();

@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="eyebrow">Tamil Nadu State Board • Higher Secondary Second Year</div>
 <h1>Hydroxyl Compounds and Ether</h1>
 <p>Interactive Class XII Chemistry learning lab: explore alcohols, phenols and ethers, their properties, acidity, reactions, conversions and important named reactions.</p>
-<nav><a href="#concepts">Key ideas</a><a href="#classify">Structure lab</a><a href="#acidity">Acidity lab</a><a href="#reaction">Reaction explorer</a><a href="#quiz">MCQ challenge</a><a href="#exam">50-question test</a><a href="#teacher">Teacher dashboard</a></nav>
+<nav><a href="#concepts">Key ideas</a><a href="#classify">Structure lab</a><a href="#acidity">Acidity lab</a><a href="#reaction">Reaction explorer</a><a href="#quiz">MCQ challenge</a><a href="#exam">50-question test</a></nav>
 </div></header>
 <main class="wrap">
 <section class="section" id="concepts"><h2>1. Quick concept map</h2>
@@ -96,11 +96,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="tile"><h3>Test settings</h3><label for="duration">Time limit</label><select id="duration"><option value="30">30 minutes</option><option value="45" selected>45 minutes</option><option value="60">60 minutes</option></select><p class="small">50 questions • 1 mark each • Automatic evaluation and bilingual explanations after submission.</p><button id="startExam">Start assessment</button> <button class="secondary" id="submitExam" disabled>Submit</button><div class="metric" id="timer">45:00</div><div id="examStatus" class="small">Assessment not started.</div></div></div>
 <div id="examQuestions"></div><div id="examResult" class="readout" style="display:none;margin-top:15px"></div></section>
 
-<section class="section" id="teacher"><h2>7. Teacher dashboard – local device</h2><p>Review attempts saved in this browser. Export results to CSV for record keeping.</p>
-<div class="grid"><div class="tile">Saved attempts<div class="metric" id="attempts">0</div></div><div class="tile">Average score<div class="metric" id="average">—</div></div><div class="tile">Highest score<div class="metric" id="highest">—</div></div></div>
-<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Student</th><th>Class</th><th>Score</th><th>Date</th></tr></thead><tbody id="resultRows"><tr><td colspan="4">No results yet.</td></tr></tbody></table></div>
-<button id="export">Export results as CSV</button> <button class="secondary" id="clear">Clear saved results</button>
-<p class="small">Records are local to this browser. Clearing browser data may erase them. Export CSV regularly. Different devices do not synchronize.</p></section>
+<div hidden aria-hidden="true" style="display:none"><span id="attempts"></span><span id="average"></span><span id="clear"></span><span id="export"></span><span id="highest"></span><span id="resultRows"></span></div>
 
 <section class="section"><h2>8. One-minute recap</h2><ul>
 <li>Alcohols contain R–OH; phenols contain Ar–OH; ethers contain R–O–R′.</li>
@@ -234,5 +230,5 @@ $('export').onclick=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('hydroxy
 $('clear').onclick=()=>{if(confirm('Clear all saved assessment results on this browser?')){localStorage.removeItem('hydroxylResults');dashboard();}};
 dashboard();
 </script>
-<script src="../ncert-tracker.js?v=4.60" defer></script>
+<script src="../ncert-tracker.js?v=4.61" defer></script>
 </body></html>

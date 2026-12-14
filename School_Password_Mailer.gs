@@ -1,7 +1,7 @@
 /**
  * =========================================================================
  * cg.ceosvg.in — Automated School Password & Bulk Mailer (Google Apps Script)
- * Chief Educational Office, Sivagangai District (v4.60)
+ * Chief Educational Office, Sivagangai District (v4.61)
  * =========================================================================
  *
  * SETUP STEPS (2 Minutes):
@@ -59,7 +59,7 @@ function logMailRow_(udise, schoolName, toEmail, subject, status, errMsg) {
 function doGet(e) {
   return jsonOut_({
     ok: true,
-    service: "cg.ceosvg.in Google Apps Script Mailer (v4.60)",
+    service: "cg.ceosvg.in Google Apps Script Mailer (v4.61)",
     remaining_quota: MailApp.getRemainingDailyQuota()
   });
 }
