@@ -89,7 +89,7 @@
   <header class="topbar">
     <div>
       <h1>🏛️ CEO Executive Dashboard — Sivagangai District</h1>
-      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.66)</div>
+      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை (v4.67)</div>
     </div>
     <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
       <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
@@ -114,7 +114,7 @@
 
   <section id="dashView" style="display:none;">
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-val" id="kTotalSchools">0</div><div class="kpi-lbl">Total Schools (D1) • மொத்தப் பள்ளிகள்</div></div>
+      <div class="kpi"><div class="kpi-val" id="kTotalSchools">0</div><div class="kpi-lbl">State Board HSS • மேல்நிலைப்பள்ளிகள்</div></div>
       <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kActiveSchools">0</div><div class="kpi-lbl">Active Schools • செயலில் உள்ளவை</div></div>
       <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val" id="kZeroSchools">0</div><div class="kpi-lbl">Zero-Registration Schools • தொடங்காதவை</div></div>
       <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">Registered Students • மாணவர்கள்</div></div>
@@ -123,13 +123,13 @@
     </div>
 
     <div class="tabs no-print">
-      <button type="button" class="tab-btn active" onclick="switchTab('blocks', this)">📍 Block &amp; Assembly • ஒன்றியம் &amp; தொகுதி</button>
-      <button type="button" class="tab-btn" onclick="switchTab('schools', this)">🏫 309 Schools Comparison • பள்ளிகள்</button>
+      <button type="button" class="tab-btn active" onclick="switchTab('schools', this)">🏫 State Board HSS Schools • மேல்நிலைப்பள்ளிகள்</button>
       <button type="button" class="tab-btn" onclick="switchTab('subjects', this)">📊 Subject-wise MCQs • பாடம் வாரியாக</button>
+      <button type="button" class="tab-btn" onclick="switchTab('blocks', this)">📍 Block &amp; Assembly • ஒன்றியம் &amp; தொகுதி</button>
     </div>
 
-    <!-- TAB 1: BLOCKS & ASSEMBLIES -->
-    <div id="panel_blocks" class="panel active">
+    <!-- TAB 3: BLOCKS & ASSEMBLIES -->
+    <div id="panel_blocks" class="panel">
       <div class="filter-bar">
         <h3 style="margin:0;color:#1e3a8a;">📍 சிவகங்கை மாவட்ட 12 ஒன்றியங்கள் (Block-wise Summary)</h3>
         <button type="button" class="btn btn-green no-print" onclick="exportCeo('block_summary')">📥 Export Block CSV</button>
@@ -162,24 +162,34 @@
       </div>
     </div>
 
-    <!-- TAB 2: 309 SCHOOLS -->
-    <div id="panel_schools" class="panel">
+    <!-- TAB 1 (DEFAULT): STATE BOARD HSS SCHOOLS -->
+    <div id="panel_schools" class="panel active">
+      <div class="filter-bar">
+        <h3 style="margin:0;color:#1e3a8a;">🏫 மாநிலப் பாடத்திட்ட மேல்நிலைப்பள்ளிகள் (State Board HSS Schools)</h3>
+        <button type="button" class="btn btn-green no-print" onclick="exportCeo('school_stats')">📥 Export HSS Schools CSV</button>
+      </div>
       <div class="filter-bar">
         <div class="filter-group">
-          <select class="inp" id="scBlock" onchange="renderSchools()"><option value="">அனைத்து ஒன்றியங்கள்</option></select>
-          <select class="inp" id="scStatus" onchange="renderSchools()">
-            <option value="all">அனைத்துப் பள்ளிகள்</option>
-            <option value="active">✅ பதிவு உள்ள பள்ளிகள் மட்டும்</option>
-            <option value="zero">⚠️ Zero-Registration Schools • தொடங்காதவை (Zero)</option>
+          <select class="inp" id="scBlock" onchange="renderSchools()"><option value="">அனைத்து ஒன்றியங்கள் (All Blocks)</option></select>
+          <select class="inp" id="scMgmt" onchange="renderSchools()">
+            <option value="">அனைத்து வகை (All Management)</option>
+            <option value="1G">அரசு (Govt — 1G)</option>
+            <option value="2A">அரசு உதவிபெறும் (Aided — 2A)</option>
+            <option value="3P">தனியார் (Private — 3P)</option>
           </select>
-          <input type="search" class="inp" id="scSearch" placeholder="🔍 UDISE / பள்ளி பெயர் தேடு..." oninput="renderSchools()"/>
+          <select class="inp" id="scStatus" onchange="renderSchools()">
+            <option value="all">அனைத்துப் பள்ளிகள் (All)</option>
+            <option value="active">✅ பதிவு உள்ள பள்ளிகள் (Active)</option>
+            <option value="zero">⚠️ தொடங்காதவை (Zero)</option>
+          </select>
+          <input type="search" class="inp" id="scSearch" placeholder="🔍 School Name / UDISE / Unique No..." oninput="renderSchools()"/>
         </div>
-        <button type="button" class="btn btn-green no-print" onclick="exportCeo('school_stats')">📥 Export 309 Schools CSV</button>
+        <span id="scCountLbl" style="font-size:12.5px;font-weight:700;color:#475569;"></span>
       </div>
       <div class="tbl-wrap">
         <table>
           <thead>
-            <tr><th>ஒன்றியம்</th><th>UDISE</th><th>பள்ளியின் பெயர்</th><th>நிலை</th><th>Students</th><th>MCQ பங்கேற்பு</th><th>முயற்சிகள்</th><th>சராசரி %</th></tr>
+            <tr><th>பள்ளியின் பெயர் (School Name)</th><th>Unique No &amp; UDISE</th><th>ஒன்றியம் (Block)</th><th>வகை</th><th>Students</th><th>MCQ பங்கேற்பு</th><th>முயற்சிகள்</th><th>சராசரி %</th></tr>
           </thead>
           <tbody id="scBody"></tbody>
         </table>
@@ -311,22 +321,27 @@ function renderBlocks() {
 
 function renderSchools() {
   const blk = document.getElementById('scBlock').value;
+  const mgmt = (document.getElementById('scMgmt') ? document.getElementById('scMgmt').value : '') || '';
   const st = document.getElementById('scStatus').value;
   const q = (document.getElementById('scSearch').value || '').trim().toLowerCase();
   const rows = (CDATA.school_stats || []).filter(s => {
     if (blk && s.block_name !== blk) return false;
+    if (mgmt && String(s.management || '').toUpperCase() !== mgmt) return false;
     if (st === 'active' && s.registered_students === 0) return false;
     if (st === 'zero' && s.registered_students > 0) return false;
-    if (q && !`${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name}`.toLowerCase().includes(q)) return false;
+    if (q && !`${s.uno || ''} ${s.udise} ${s.school_name_en} ${s.school_name_ta} ${s.block_name}`.toLowerCase().includes(q)) return false;
     return true;
   });
+  const cntEl = document.getElementById('scCountLbl');
+  if (cntEl) cntEl.textContent = `Showing ${rows.length} schools • ${rows.length} பள்ளிகள்`;
+  const mgmtText = m => m === '1G' ? 'Govt' : (m === '2A' ? 'Aided' : (m === '3P' ? 'Private' : (m || '-')));
   document.getElementById('scBody').innerHTML = rows.map(s => {
     const avgCls = s.avg_pct >= 75 ? 'pill-g' : (s.avg_pct >= 50 ? 'pill-y' : 'pill-r');
     return `<tr>
-      <td>${esc(s.block_name)}</td>
-      <td><code>${esc(s.udise || '-')}</code></td>
       <td><strong>${esc(s.school_name_en)}</strong>${s.school_name_ta ? `<div style="font-size:0.76rem;color:#64748b;">${esc(s.school_name_ta)}</div>` : ''}</td>
-      <td>${esc(s.level || '-')}</td>
+      <td>${s.uno ? `<span style="font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:6px;margin-right:4px;">#${esc(s.uno)}</span>` : ''}<code>${esc(s.udise || '-')}</code></td>
+      <td>${esc(s.block_name)}</td>
+      <td>${esc(mgmtText(String(s.management || '').toUpperCase()))}</td>
       <td><strong>${s.registered_students}</strong></td>
       <td>${s.mcq_students}</td>
       <td>${s.total_attempts}</td>

@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.66)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.67)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -876,6 +876,7 @@ async function handleCeoAuth(request, env) {
 }
 
 async function buildDistrictAnalytics(db, opts = {}) {
+  const stateBoardHssOnly = !!(opts && opts.stateBoardHssOnly);
   const stateBoardOnly = !!(opts && opts.stateBoardOnly);
   const [studentsRes, schoolsRes, mcqRes, publicCntRes, todayRes] = await Promise.all([
     db.prepare("SELECT id, school_udise, school_name, block_name, class_group, login_count FROM students").all(),
@@ -887,12 +888,15 @@ async function buildDistrictAnalytics(db, opts = {}) {
   ]);
 
   const allSchools = schoolsRes.results || [];
-  const schools = stateBoardOnly ? allSchools.filter(isStateBoardSchool) : allSchools;
-  const sbSet = stateBoardOnly ? new Set(schools.map((s) => s.udise)) : null;
-  const students = stateBoardOnly
+  const schools = stateBoardHssOnly
+    ? allSchools.filter(isStateBoardHss)
+    : (stateBoardOnly ? allSchools.filter(isStateBoardSchool) : allSchools);
+  const filteredMode = stateBoardHssOnly || stateBoardOnly;
+  const sbSet = filteredMode ? new Set(schools.map((s) => s.udise)) : null;
+  const students = filteredMode
     ? (studentsRes.results || []).filter((st) => sbSet.has(st.school_udise))
     : (studentsRes.results || []);
-  const mcqScores = stateBoardOnly
+  const mcqScores = filteredMode
     ? (mcqRes.results || []).filter((m) => sbSet.has(m.school_udise))
     : (mcqRes.results || []);
 
@@ -919,6 +923,7 @@ async function buildDistrictAnalytics(db, opts = {}) {
   for (const sc of schools) {
     statMap.set(sc.udise, {
       udise: sc.udise,
+      uno: sc.uno || "",
       block_name: sc.block_name || "",
       assembly: sc.assembly || "",
       school_name_en: sc.school_name_en || "",
@@ -1064,8 +1069,8 @@ async function handleCeoData(request, env) {
   if (!session || session.role !== "ceo") {
     return jsonResponse({ ok: false, error: "Unauthorized CEO session." }, 401);
   }
-  const data = await buildDistrictAnalytics(env.DB, { stateBoardOnly: true });
-  return jsonResponse({ ok: true, state_board_only: true, ceo: { username: session.username, display_name: session.display_name }, ...data });
+  const data = await buildDistrictAnalytics(env.DB, { stateBoardHssOnly: true });
+  return jsonResponse({ ok: true, state_board_hss_only: true, ceo: { username: session.username, display_name: session.display_name }, ...data });
 }
 
 async function handleCeoExport(request, env) {
@@ -1077,7 +1082,7 @@ async function handleCeoExport(request, env) {
   if (!session || session.role !== "ceo") {
     return jsonResponse({ ok: false, error: "Unauthorized CEO session." }, 401);
   }
-  const data = await buildDistrictAnalytics(env.DB, { stateBoardOnly: true });
+  const data = await buildDistrictAnalytics(env.DB, { stateBoardHssOnly: true });
   const type = (new URL(request.url).searchParams.get("type") || "school_stats").toLowerCase();
   if (type === "block_summary") {
     return toCsvResponse(data.block_stats, "ceo_sivagangai_block_summary.csv");
