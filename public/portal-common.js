@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.72) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.73) */
 
 /* 1. Service Worker Registration */
 
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.72) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.73) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -898,7 +898,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           '<form id="cgBmSchoolForm">' +
             '<div style="font-size:0.74rem;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;padding:6px 9px;border-radius:8px;margin-bottom:8px;font-weight:700;">🔗 portal.ceosvg.in உள்நுழைவு (U.No / UDISE + கடவுச்சொல் / 6-இலக்க PIN)</div>' +
             '<input class="cg-bm-input" id="cgSchUdise" type="text" placeholder="School U.No or 11-Digit UDISE / பள்ளி U.No அல்லது UDISE" required maxlength="20"/>' +
-            '<input class="cg-bm-input" id="cgSchPwd" type="password" placeholder="portal.ceosvg.in Password / 6-Digit PIN • கடவுச்சொல்" required/>' +
+            '<div style="position:relative;margin-bottom:8px;">' +
+              '<input class="cg-bm-input" id="cgSchPwd" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="portal.ceosvg.in Password / 6-Digit PIN • கடவுச்சொல்" required style="margin-bottom:0 !important;padding-right:42px !important;"/>' +
+              '<button type="button" data-eye-for="cgSchPwd" title="Show/Hide Password" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;padding:2px 6px;color:#475569;">👁️</button>' +
+            '</div>' +
             '<button type="submit" class="cg-bm-submit" style="background:#0f766e;" id="cgSchSubmit">🏫 Open School Dashboard / பள்ளிப் பலகை திறக்க</button>' +
             '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">Use your <a href="https://portal.ceosvg.in/" target="_blank" rel="noopener" style="color:#0f766e;font-weight:700;">portal.ceosvg.in</a> credentials to view students &amp; MCQ reports.</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
@@ -906,7 +909,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       } else if (activeLoginRole === "ceo") {
         formHtml =
           '<form id="cgBmCeoForm">' +
-            '<input class="cg-bm-input" id="cgCeoPwd" type="password" placeholder="CEO Password / கடவுச்சொல்" required/>' +
+            '<div style="position:relative;margin-bottom:8px;">' +
+              '<input class="cg-bm-input" id="cgCeoPwd" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="CEO Password / கடவுச்சொல்" required style="margin-bottom:0 !important;padding-right:42px !important;"/>' +
+              '<button type="button" data-eye-for="cgCeoPwd" title="Show/Hide Password" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;padding:2px 6px;color:#475569;">👁️</button>' +
+            '</div>' +
             '<button type="submit" class="cg-bm-submit" style="background:#1e3a8a;" id="cgCeoSubmit">🏛️ Open CEO Dashboard / CEO பலகை</button>' +
             '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">District Executive Overview: State Board HSS Schools.</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
@@ -914,7 +920,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       } else if (activeLoginRole === "admin") {
         formHtml =
           '<form id="cgBmAdminForm">' +
-            '<input class="cg-bm-input" id="cgAdmKey" type="password" placeholder="Admin Password (ADMIN_KEY) / நிர்வாகி கடவுச்சொல்" required/>' +
+            '<div style="position:relative;margin-bottom:8px;">' +
+              '<input class="cg-bm-input" id="cgAdmKey" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Admin Password (ADMIN_KEY) / நிர்வாகி கடவுச்சொல்" required style="margin-bottom:0 !important;padding-right:42px !important;"/>' +
+              '<button type="button" data-eye-for="cgAdmKey" title="Show/Hide Password" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;padding:2px 6px;color:#475569;">👁️</button>' +
+            '</div>' +
             '<button type="submit" class="cg-bm-submit" style="background:#7c3aed;" id="cgAdmSubmit">⚙️ Open Admin Dashboard / நிர்வாகி பலகை திறக்க</button>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
@@ -928,6 +937,16 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
         p.onclick = function() {
           activeLoginRole = p.getAttribute("data-role") || "student";
           renderCloudBox();
+        };
+      });
+      box.querySelectorAll("[data-eye-for]").forEach(function(eyeBtn) {
+        eyeBtn.onclick = function() {
+          var target = document.getElementById(eyeBtn.getAttribute("data-eye-for"));
+          if (!target) return;
+          var isPwd = target.type === "password";
+          target.type = isPwd ? "text" : "password";
+          eyeBtn.textContent = isPwd ? "🙈" : "👁️";
+          target.focus();
         };
       });
 
@@ -1305,7 +1324,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.72: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.73: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1381,7 +1400,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 })();
 
 /* ==========================================================================
-   v4.72: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   v4.73: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
    ========================================================================== */
 (function () {
   try {

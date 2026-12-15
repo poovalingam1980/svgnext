@@ -91,7 +91,10 @@
     <h2 style="margin:0 0 6px;color:#1e3a8a;font-size:1.25rem;">🔐 நிர்வாகி உள்நுழைவு (CEO Office)</h2>
     <p style="margin:0 0 16px;font-size:0.86rem;color:#475569;">சிவகங்கை மாவட்டப் பள்ளிகள் பட்டியல், பள்ளி வாரியான மாணவர் பதிவு மற்றும் NCERT MCQ மதிப்பெண் அறிக்கைகளைப் பார்வையிட ADMIN_KEY உள்ளிடவும்.</p>
     <form id="adminLoginForm">
-      <input type="password" id="adminKeyInput" class="inp" placeholder="ADMIN_KEY கடவுச்சொல் உள்ளிடவும்" required style="margin-bottom:12px;"/>
+      <div style="position:relative;margin-bottom:12px;">
+        <input type="password" id="adminKeyInput" class="inp" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="ADMIN_KEY கடவுச்சொல் உள்ளிடவும்" required style="padding-right:44px;"/>
+        <button type="button" onclick="var i=document.getElementById('adminKeyInput');var p=i.type==='password';i.type=p?'text':'password';this.textContent=p?'🙈':'👁️';i.focus();" title="கடவுச்சொல் காட்டு / மறை" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.05rem;padding:2px 6px;color:#475569;">👁️</button>
+      </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;">🔓 Admin Sign In / உள்நுழைக</button>
       <div id="loginMsg" class="msg" style="color:#dc2626;"></div>
     </form>
@@ -1272,7 +1275,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.72: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.73: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1350,7 +1353,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.72: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.73: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1392,7 +1395,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.72: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.73: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1671,7 +1674,7 @@ async function syncFromPortalDb() {
   }
 }
 
-// ===== v4.72: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+// ===== v4.73: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
 function downloadContactsTemplateCsv() {
   const csv = [
     'UNIQUE_NO,UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',
