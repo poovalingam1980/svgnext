@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.71) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.72) */
 
 /* 1. Service Worker Registration */
 
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.71) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.72) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -1181,15 +1181,35 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           btn.disabled = true;
           msgEl.style.color = "#7c3aed";
           msgEl.textContent = "Verifying... / சரிபார்க்கப்படுகிறது...";
-          fetch("/api/admin-data", { headers: { "x-admin-key": k } })
-          .then(function(r) { return r.json(); })
-          .then(function(d) {
+          fetch("/api/admin-data", { headers: { "x-admin-key": k }, cache: "no-store" })
+          .then(function(r) {
+            return r.text().then(function(txt) {
+              var d = null;
+              try { d = JSON.parse(txt); } catch (e) {}
+              if (!d) {
+                throw new Error("HTTP " + r.status + (r.status === 404 ? " (API route not deployed)" : " (Non-JSON server response)"));
+              }
+              return { ok: r.ok, status: r.status, data: d };
+            });
+          })
+          .then(function(res) {
             btn.disabled = false;
-            if (!d || !d.ok) { msgEl.style.color = "#b91c1c"; msgEl.textContent = (d && d.error) || "Invalid Admin Key."; return; }
+            var d = res.data;
+            if (!res.ok || !d || !d.ok) {
+              msgEl.style.color = "#b91c1c";
+              msgEl.textContent = (d && d.error) || ("Login failed (HTTP " + res.status + ").");
+              return;
+            }
             sessionStorage.setItem("ceosvg_admin_key_v1", k);
             window.location.href = "/admin.html";
           })
-          .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "Network error."; });
+          .catch(function(err) {
+            btn.disabled = false;
+            msgEl.style.color = "#b91c1c";
+            msgEl.textContent = (err && err.message && err.message.indexOf("HTTP ") === 0)
+              ? ("Server Error: " + err.message)
+              : ("Network error (இணைய இணைப்பு / சர்வர் பிழை): " + ((err && err.message) || "Failed to fetch"));
+          });
         };
       }
     }
@@ -1285,7 +1305,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.71: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.72: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1361,7 +1381,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 })();
 
 /* ==========================================================================
-   v4.71: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   v4.72: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
    ========================================================================== */
 (function () {
   try {

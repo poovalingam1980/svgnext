@@ -44,5 +44,5 @@ function refreshDashboard(){let a=JSON.parse(localStorage.getItem('emi12records'
 function exportCSV(){let a=JSON.parse(localStorage.getItem('emi12records')||'[]');if(!a.length){alert('No records to export.');return;}let c=['date','name','school','klass','roll','score','total','percentage','time'];let csv=[c.join(','),...a.map(r=>c.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download='electromagnetic_induction_records.csv';link.click();URL.revokeObjectURL(link.href);}
 renderPractice();refreshDashboard();
 </script>
-<script src="../ncert-tracker.js?v=4.71" defer></script>
+<script src="../ncert-tracker.js?v=4.72" defer></script>
 </body></html>

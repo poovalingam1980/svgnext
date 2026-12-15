@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.71)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.72)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -130,6 +130,8 @@ async function ensureExtendedSchema(db) {
       try { await db.prepare(`ALTER TABLE students ADD COLUMN ${col}`).run(); } catch {}
     }
     for (const col of [
+      "uno TEXT DEFAULT ''",
+      "dge_no TEXT DEFAULT ''",
       "school_email TEXT DEFAULT ''",
       "hm_name TEXT DEFAULT ''",
       "hm_whatsapp TEXT DEFAULT ''",
@@ -2552,25 +2554,35 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const p = url.pathname;
-    if (p === "/api/schools") return handleSchoolsPublic(request, env);
-    if (p === "/api/auth") return handleAuth(request, env);
-    if (p === "/api/public-auth") return handlePublicAuth(request, env);
-    if (p === "/api/school-auth") return handleSchoolAuth(request, env);
-    if (p === "/api/school-data") return handleSchoolData(request, env);
-    if (p === "/api/school-export") return handleSchoolExport(request, env);
-    if (p === "/api/school-profile") return handleSchoolProfile(request, env);
-    if (p === "/api/school/reset-student-pin") return handleSchoolResetStudentPin(request, env);
-    if (p === "/api/ceo-auth") return handleCeoAuth(request, env);
-    if (p === "/api/ceo-data") return handleCeoData(request, env);
-    if (p === "/api/ceo-export") return handleCeoExport(request, env);
-    if (p === "/api/mcq-score") return handleMcqScore(request, env);
-    if (p === "/api/bookmarks") return handleBookmarks(request, env);
-    if (p === "/api/admin-export") return handleAdminExport(request, env);
-    if (p === "/api/admin-data") return handleAdminData(request, env);
-    if (p === "/api/admin/accounts") return handleAdminAccounts(request, env);
-    if (p === "/api/notifications") return handlePublicNotifications(request, env);
-    if (p === "/api/admin/notifications") return handleAdminNotifications(request, env);
-    if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return handleAdminSchoolsUpload(request, env);
+    if (p.startsWith("/api/")) {
+      try {
+        if (p === "/api/schools") return await handleSchoolsPublic(request, env);    
+    if (p === "/api/auth") return await handleAuth(request, env);    
+    if (p === "/api/public-auth") return await handlePublicAuth(request, env);    
+    if (p === "/api/school-auth") return await handleSchoolAuth(request, env);    
+    if (p === "/api/school-data") return await handleSchoolData(request, env);    
+    if (p === "/api/school-export") return await handleSchoolExport(request, env);    
+    if (p === "/api/school-profile") return await handleSchoolProfile(request, env);    
+    if (p === "/api/school/reset-student-pin") return await handleSchoolResetStudentPin(request, env);    
+    if (p === "/api/ceo-auth") return await handleCeoAuth(request, env);    
+    if (p === "/api/ceo-data") return await handleCeoData(request, env);    
+    if (p === "/api/ceo-export") return await handleCeoExport(request, env);    
+    if (p === "/api/mcq-score") return await handleMcqScore(request, env);    
+    if (p === "/api/bookmarks") return await handleBookmarks(request, env);    
+    if (p === "/api/admin-export") return await handleAdminExport(request, env);    
+    if (p === "/api/admin-data") return await handleAdminData(request, env);    
+    if (p === "/api/admin/accounts") return await handleAdminAccounts(request, env);    
+    if (p === "/api/notifications") return await handlePublicNotifications(request, env);    
+    if (p === "/api/admin/notifications") return await handleAdminNotifications(request, env);
+        if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return await handleAdminSchoolsUpload(request, env);
+        return jsonResponse({ ok: false, error: "API endpoint not found: " + p }, 404);
+      } catch (err) {
+        return jsonResponse({
+          ok: false,
+          error: "Server error (" + p + "): " + (err && err.message ? err.message : String(err))
+        }, 500);
+      }
+    }
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("Not Found", { status: 404 });
   }
