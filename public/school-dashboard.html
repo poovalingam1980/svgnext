@@ -105,6 +105,7 @@
     border-radius: 12px; padding: 14px; margin: 14px 0;
   }
 </style>
+<script src="/cg_ceosvg_auth.js?v=4.70" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -124,17 +125,22 @@
   <!-- LOGIN VIEW -->
   <section id="loginView" class="login-card">
     <h2>🏫 School Login • பள்ளி உள்நுழைவு</h2>
-    <p style="margin:0 0 16px;font-size:0.84rem;color:#475569;">உங்கள் பள்ளியின் <strong>11-இலக்க UDISE குறியீடு</strong> மற்றும் நிர்வாகி வழங்கிய கடவுச்சொல்லை உள்ளிடவும்.</p>
+    <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 11px;margin:0 0 14px;font-size:0.8rem;color:#0f766e;font-weight:700;">
+      🔗 <strong>portal.ceosvg.in</strong> இணையதளத்தில் பயன்படுத்தும் அதே <strong>U.No / 11-இலக்க UDISE</strong> மற்றும் <strong>கடவுச்சொல் / 6-இலக்க PIN</strong> மூலம் இங்கே உள்நுழையலாம்.
+    </div>
     <form id="schoolLoginForm">
       <div class="field">
-        <label>11-Digit School UDISE Code / பள்ளி UDISE எண்</label>
-        <input class="inp" id="inUdise" type="tel" inputmode="numeric" maxlength="11" placeholder="எ.கா: 33230100101" required/>
+        <label>School U.No or 11-Digit UDISE • பள்ளி U.No அல்லது UDISE எண்</label>
+        <input class="inp" id="inUdise" type="text" maxlength="20" placeholder="எ.கா: 206 அல்லது 33230100101" autocomplete="username" required/>
       </div>
       <div class="field">
-        <label>School Password / பள்ளி கடவுச்சொல்</label>
-        <input class="inp" id="inPwd" type="password" placeholder="கடவுச்சொல் உள்ளிடவும்" required/>
+        <label>portal.ceosvg.in Password / 6-Digit PIN • கடவுச்சொல்</label>
+        <input class="inp" id="inPwd" type="password" placeholder="கடவுச்சொல் / 6-இலக்க PIN உள்ளிடவும்" autocomplete="current-password" required/>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="loginSubmitBtn">🔓 Open School Dashboard / உள்நுழைவு</button>
+      <div style="margin-top:10px;text-align:center;font-size:0.78rem;color:#475569;">
+        கடவுச்சொல் மறந்தால் <a href="https://portal.ceosvg.in/" target="_blank" rel="noopener" style="color:#0f766e;font-weight:700;">portal.ceosvg.in</a> தளத்தில் மாற்றிக் கொள்ளலாம்.
+      </div>
       <div class="msg" id="loginMsg"></div>
     </form>
   </section>
@@ -323,6 +329,7 @@ function saveSess(obj) {
 
 function logoutSchool() {
   saveSess(null);
+  try { if (window.CeosvgCgAuth) window.CeosvgCgAuth.logout(); } catch {}
   location.reload();
 }
 
@@ -342,7 +349,7 @@ function openPwdModal() {
 
 document.getElementById('schoolLoginForm').onsubmit = async (e) => {
   e.preventDefault();
-  const udise = document.getElementById('inUdise').value.replace(/\D/g, '');
+  const loginId = document.getElementById('inUdise').value.trim();
   const password = document.getElementById('inPwd').value.trim();
   const msg = document.getElementById('loginMsg');
   const btn = document.getElementById('loginSubmitBtn');
@@ -353,7 +360,7 @@ document.getElementById('schoolLoginForm').onsubmit = async (e) => {
     const r = await fetch('/api/school-auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', udise, password })
+      body: JSON.stringify({ action: 'login', login_id: loginId, password })
     });
     const d = await r.json();
     btn.disabled = false;
@@ -362,7 +369,7 @@ document.getElementById('schoolLoginForm').onsubmit = async (e) => {
       msg.textContent = d.error || 'உள்நுழைவு தோல்வியடைந்தது.';
       return;
     }
-    saveSess({ token: d.token, school: d.school });
+    saveSess({ token: d.token, school: d.school, auth_source: d.auth_source || '' });
     loadDashboard();
   } catch {
     btn.disabled = false;
@@ -573,7 +580,32 @@ document.getElementById('schoolProfileForm').onsubmit = async (e) => {
   }
 };
 
-if (getSess()) loadDashboard();
+(async function initSchoolSsoOrSession() {
+  try {
+    const url = new URL(window.location.href);
+    const ssoCode = (url.searchParams.get('sso_code') || '').trim();
+    if (ssoCode) {
+      url.searchParams.delete('sso_code');
+      window.history.replaceState({}, document.title, url.pathname + (url.search || '') + (url.hash || ''));
+      const msg = document.getElementById('loginMsg');
+      if (msg) { msg.style.color = '#0f766e'; msg.textContent = '⏳ portal.ceosvg.in வழியாக தானாக உள்நுழைகிறது (One-Click SSO)...'; }
+      const r = await fetch('/api/school-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'portal_sso', sso_code: ssoCode })
+      });
+      const d = await r.json();
+      if (d && d.ok && d.token) {
+        saveSess({ token: d.token, school: d.school, auth_source: 'portal.ceosvg.in', sso: true });
+        loadDashboard();
+        return;
+      }
+      if (msg) { msg.style.color = '#dc2626'; msg.textContent = (d && d.error) || 'SSO இணைப்பு காலாவதியாகிவிட்டது. மீண்டும் உள்நுழையவும்.'; }
+      return;
+    }
+  } catch {}
+  if (getSess()) loadDashboard();
+})();
 
 let SCHOOL_NOTIFS = [];
 async function loadSchoolNotifications(sc) {

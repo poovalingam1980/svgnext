@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.69)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.70)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -543,30 +543,194 @@ async function handleSchoolAuth(request, env) {
   try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
   const action = String(body.action || "login").trim().toLowerCase();
 
-  if (action === "login") {
-    const udise = String(body.udise || body.username || "").replace(/\D/g, "");
-    const password = String(body.password || body.pin || "").trim();
-    if (!UDISE_RE.test(udise)) {
-      return jsonResponse({ ok: false, error: "சரியான 11-இலக்க பள்ளி UDISE குறியீட்டை உள்ளிடவும் (11-digit UDISE required)." }, 400);
+  const PORTAL_AUTH_BASE = "https://ceosvg-fb-cache.poovalingam1980.workers.dev";
+
+  async function issueSchoolSessionFromPortal(pData, isSso) {
+    const pSchool = (pData && pData.school) || {};
+    const pUdise = String(pSchool.udiseNo || pSchool.udise || "").replace(/\D/g, "");
+    const pUno = String(pData.uNo || pSchool.uNo || "").trim();
+
+    let sc = null;
+    if (UDISE_RE.test(pUdise)) {
+      sc = await env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, login_enabled FROM schools WHERE udise = ?").bind(pUdise).first();
     }
-    if (!PASS_RE.test(password)) {
-      return jsonResponse({ ok: false, error: "கடவுச்சொல்லை உள்ளிடவும் (Password required)." }, 400);
+    if (!sc && pUno) {
+      sc = await env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, login_enabled FROM schools WHERE uno = ?").bind(pUno).first();
     }
 
-    const [user, sc] = await Promise.all([
-      env.DB.prepare(
-        "SELECT id, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active, login_count FROM portal_users WHERE role = 'school' AND username = ?"
-      ).bind(udise).first(),
-      env.DB.prepare("SELECT udise, block_name, assembly, school_name_en, school_name_ta, management, level, login_enabled FROM schools WHERE udise = ?").bind(udise).first()
-    ]);
+    const udise = (sc && sc.udise) || pUdise || pUno;
+    if (!udise) {
+      return jsonResponse({ ok: false, error: "பள்ளி UDISE / U.No அடையாளம் கண்டறியப்படவில்லை." }, 400);
+    }
     if (sc && Number(sc.login_enabled) === 0) {
       return jsonResponse({
         ok: false,
         error: "உங்கள் பள்ளி உள்நுழைவு தற்காலிகமாக நிறுத்தி வைக்கப்பட்டுள்ளது (தற்போது மாநிலப் பாடத்திட்ட மேல்நிலைப்பள்ளிகளுக்கு மட்டுமே MCQ பயிற்சி செயல்பாட்டில் உள்ளது). • School login is temporarily suspended by CEO Office."
       }, 403);
     }
+
+    const schoolNameEn = (sc && sc.school_name_en) || pSchool.nameEn || pSchool.nameTa || udise;
+    const schoolNameTa = (sc && sc.school_name_ta) || pSchool.nameTa || "";
+    const blockName = (sc && sc.block_name) || pSchool.block || "";
+
+    // Ensure a synced portal_users record exists for login tracking (must_change_password = 0 for portal.ceosvg.in auth)
+    let user = await env.DB.prepare(
+      "SELECT id, active FROM portal_users WHERE role = 'school' AND username = ?"
+    ).bind(udise).first();
+    if (user && Number(user.active) === 0) {
+      return jsonResponse({
+        ok: false,
+        error: "உங்கள் பள்ளி உள்நுழைவு தற்காலிகமாக நிறுத்தி வைக்கப்பட்டுள்ளது. • School login is temporarily suspended by CEO Office."
+      }, 403);
+    }
+
+    let userId = user ? user.id : 0;
+    if (user) {
+      await env.DB.prepare(
+        "UPDATE portal_users SET display_name = ?, block_name = ?, must_change_password = 0, last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?"
+      ).bind(schoolNameEn, blockName, user.id).run();
+    } else {
+      const salt = generateSaltHex(16);
+      const randHash = await hashPin(generateSaltHex(16), salt);
+      const ins = await env.DB.prepare(
+        `INSERT INTO portal_users (role, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active, login_count, last_login_at)
+         VALUES ('school', ?, ?, ?, ?, ?, ?, 0, 1, 1, datetime('now'))`
+      ).bind(udise, schoolNameEn, udise, blockName, randHash, salt).run();
+      userId = (ins.meta && ins.meta.last_row_id) || 0;
+    }
+
+    // Backfill uno / hm_name in schools if missing
+    if (sc && (pUno || pSchool.hmName)) {
+      await env.DB.prepare(
+        `UPDATE schools
+         SET uno = COALESCE(NULLIF(uno, ''), ?),
+             hm_name = COALESCE(NULLIF(hm_name, ''), ?)
+         WHERE udise = ?`
+      ).bind(pUno, String(pSchool.hmName || "").trim().slice(0, 100), udise).run();
+    }
+
+    const token = await createSessionToken({
+      role: "school",
+      user_id: userId,
+      udise,
+      uno: (sc && sc.uno) || pUno,
+      school_name: schoolNameEn,
+      block_name: blockName,
+      auth_source: "portal.ceosvg.in"
+    }, secret, 60 * 60 * 24 * 7);
+
+    return jsonResponse({
+      ok: true,
+      role: "school",
+      sso: !!isSso,
+      auth_source: "portal.ceosvg.in",
+      portal_token: pData.token || "",
+      portal_exp: pData.exp || (Date.now() + 12 * 60 * 60 * 1000),
+      token,
+      must_change_password: false,
+      school: {
+        udise,
+        uno: (sc && sc.uno) || pUno,
+        school_name_en: schoolNameEn,
+        school_name_ta: schoolNameTa,
+        block_name: blockName,
+        assembly: sc ? sc.assembly : "",
+        level: sc ? sc.level : "",
+        management: sc ? sc.management : ""
+      }
+    });
+  }
+
+  if (action === "portal_sso") {
+    const ssoCode = String(body.sso_code || body.code || "").trim();
+    const portalToken = String(body.portal_token || body.token || "").trim();
+    if (!ssoCode && !portalToken) {
+      return jsonResponse({ ok: false, error: "SSO code or portal token required." }, 400);
+    }
+    try {
+      let pRes, pData;
+      if (ssoCode) {
+        pRes = await fetch(`${PORTAL_AUTH_BASE}/__auth/sso-exchange`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: ssoCode })
+        });
+        pData = await pRes.json().catch(() => ({}));
+        if (!pRes.ok || !pData.ok || !pData.verified || !pData.token) {
+          return jsonResponse({ ok: false, error: pData.error || "SSO இணைப்பு காலாவதியாகிவிட்டது. மீண்டும் உள்நுழையவும்." }, 401);
+        }
+      } else {
+        pRes = await fetch(`${PORTAL_AUTH_BASE}/__auth/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${portalToken}` },
+          body: JSON.stringify({ token: portalToken })
+        });
+        pData = await pRes.json().catch(() => ({}));
+        if (!pRes.ok || !pData.ok || !pData.valid) {
+          return jsonResponse({ ok: false, error: "portal.ceosvg.in அமர்வு காலாவதியாகிவிட்டது. மீண்டும் உள்நுழையவும்." }, 401);
+        }
+        pData.token = portalToken;
+      }
+      return await issueSchoolSessionFromPortal(pData, true);
+    } catch (err) {
+      return jsonResponse({ ok: false, error: "portal.ceosvg.in SSO சரிபார்ப்புப் பிழை. மீண்டும் முயற்சிக்கவும்." }, 502);
+    }
+  }
+
+  if (action === "login") {
+    const rawLoginId = String(body.login_id || body.loginId || body.udise || body.username || "").trim();
+    const password = String(body.password || body.pin || "").trim();
+    if (!rawLoginId) {
+      return jsonResponse({ ok: false, error: "பள்ளி U.No அல்லது 11-இலக்க UDISE எண்ணை உள்ளிடவும் (School U.No or UDISE required)." }, 400);
+    }
+    if (!password) {
+      return jsonResponse({ ok: false, error: "கடவுச்சொல் அல்லது 6-இலக்க PIN-ஐ உள்ளிடவும் (Password / PIN required)." }, 400);
+    }
+
+    // 1) Primary: Verify against portal.ceosvg.in Unified Auth (U.No OR 11-digit UDISE + Password / 6-digit PIN)
+    try {
+      const pRes = await fetch(`${PORTAL_AUTH_BASE}/__auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role: "school",
+          loginId: rawLoginId,
+          password,
+          aud: "cg.ceosvg.in"
+        })
+      });
+      const pData = await pRes.json().catch(() => ({}));
+      if (pRes.ok && pData.ok && pData.verified && pData.token) {
+        return await issueSchoolSessionFromPortal(pData, false);
+      }
+    } catch (portalErr) {
+      // Fall through to local D1 check if portal worker is temporarily unreachable
+    }
+
+    // 2) Fallback: Local D1 school password check (for schools using locally generated cg.ceosvg.in temp passwords)
+    const digitsOnly = rawLoginId.replace(/\D/g, "");
+    let sc = null;
+    if (UDISE_RE.test(digitsOnly)) {
+      sc = await env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, login_enabled FROM schools WHERE udise = ?").bind(digitsOnly).first();
+    } else {
+      sc = await env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, login_enabled FROM schools WHERE uno = ?").bind(rawLoginId).first();
+    }
+    const udise = (sc && sc.udise) || (UDISE_RE.test(digitsOnly) ? digitsOnly : "");
+    if (sc && Number(sc.login_enabled) === 0) {
+      return jsonResponse({
+        ok: false,
+        error: "உங்கள் பள்ளி உள்நுழைவு தற்காலிகமாக நிறுத்தி வைக்கப்பட்டுள்ளது (தற்போது மாநிலப் பாடத்திட்ட மேல்நிலைப்பள்ளிகளுக்கு மட்டுமே MCQ பயிற்சி செயல்பாட்டில் உள்ளது). • School login is temporarily suspended by CEO Office."
+      }, 403);
+    }
+    const user = udise ? await env.DB.prepare(
+      "SELECT id, username, display_name, school_udise, block_name, pin_hash, pin_salt, must_change_password, active, login_count FROM portal_users WHERE role = 'school' AND username = ?"
+    ).bind(udise).first() : null;
+
     if (!user) {
-      return jsonResponse({ ok: false, error: "இந்த UDISE குறியீட்டிற்கு School Login இன்னும் உருவாக்கப்படவில்லை. மாவட்ட Admin-ஐ அணுகவும்." }, 404);
+      return jsonResponse({
+        ok: false,
+        error: "தவறான பள்ளி U.No / UDISE எண் அல்லது கடவுச்சொல். portal.ceosvg.in உள்நுழைவு விவரங்களைச் சரிபார்க்கவும். (Invalid portal.ceosvg.in School Login)"
+      }, 401);
     }
     if (!user.active) {
       return jsonResponse({
@@ -576,7 +740,10 @@ async function handleSchoolAuth(request, env) {
     }
     const checkHash = await hashPin(password, user.pin_salt);
     if (!safeEqual(checkHash, user.pin_hash)) {
-      return jsonResponse({ ok: false, error: "தவறான பள்ளி கடவுச்சொல் (Invalid School Password)." }, 401);
+      return jsonResponse({
+        ok: false,
+        error: "தவறான பள்ளி U.No / UDISE எண் அல்லது கடவுச்சொல். portal.ceosvg.in உள்நுழைவு விவரங்களைச் சரிபார்க்கவும்."
+      }, 401);
     }
 
     await env.DB.prepare("UPDATE portal_users SET last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?").bind(user.id).run();
@@ -587,6 +754,7 @@ async function handleSchoolAuth(request, env) {
       role: "school",
       user_id: user.id,
       udise,
+      uno: sc ? sc.uno : "",
       school_name: schoolName,
       block_name: blockName
     }, secret, 60 * 60 * 24 * 7);
@@ -598,6 +766,7 @@ async function handleSchoolAuth(request, env) {
       must_change_password: !!user.must_change_password,
       school: {
         udise,
+        uno: sc ? sc.uno : "",
         school_name_en: sc ? sc.school_name_en : schoolName,
         school_name_ta: sc ? sc.school_name_ta : "",
         block_name: blockName,

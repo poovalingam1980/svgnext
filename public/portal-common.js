@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.69) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.70) */
 
 /* 1. Service Worker Registration */
 
@@ -29,7 +29,7 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     "July", "August", "September", "October", "November", "December"
   ];
 
-  window.PORTAL_LAST_UPDATED = { day: 14, month: 11, year: 2026 };
+  window.PORTAL_LAST_UPDATED = { day: 15, month: 11, year: 2026 };
 
   function getCurrentPortalDateParts() {
     return window.PORTAL_LAST_UPDATED;
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.69) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.70) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -896,10 +896,11 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       } else if (activeLoginRole === "school") {
         formHtml =
           '<form id="cgBmSchoolForm">' +
-            '<input class="cg-bm-input" id="cgSchUdise" type="tel" inputmode="numeric" placeholder="11-Digit School UDISE Code / பள்ளி UDISE குறியீடு" required maxlength="11"/>' +
-            '<input class="cg-bm-input" id="cgSchPwd" type="password" placeholder="School Password / பள்ளி கடவுச்சொல்" required/>' +
+            '<div style="font-size:0.74rem;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;padding:6px 9px;border-radius:8px;margin-bottom:8px;font-weight:700;">🔗 portal.ceosvg.in உள்நுழைவு (U.No / UDISE + கடவுச்சொல் / 6-இலக்க PIN)</div>' +
+            '<input class="cg-bm-input" id="cgSchUdise" type="text" placeholder="School U.No or 11-Digit UDISE / பள்ளி U.No அல்லது UDISE" required maxlength="20"/>' +
+            '<input class="cg-bm-input" id="cgSchPwd" type="password" placeholder="portal.ceosvg.in Password / 6-Digit PIN • கடவுச்சொல்" required/>' +
             '<button type="submit" class="cg-bm-submit" style="background:#0f766e;" id="cgSchSubmit">🏫 Open School Dashboard / பள்ளிப் பலகை திறக்க</button>' +
-            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">View school students, MCQ reports &amp; reset forgotten student PINs.</div>' +
+            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">Use your <a href="https://portal.ceosvg.in/" target="_blank" rel="noopener" style="color:#0f766e;font-weight:700;">portal.ceosvg.in</a> credentials to view students &amp; MCQ reports.</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "ceo") {
@@ -907,7 +908,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           '<form id="cgBmCeoForm">' +
             '<input class="cg-bm-input" id="cgCeoPwd" type="password" placeholder="CEO Password / கடவுச்சொல்" required/>' +
             '<button type="submit" class="cg-bm-submit" style="background:#1e3a8a;" id="cgCeoSubmit">🏛️ Open CEO Dashboard / CEO பலகை</button>' +
-            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">District Executive Overview: 12 Blocks &amp; 309 Schools (Read-Only).</div>' +
+            '<div style="font-size:0.72rem;color:#475569;margin-top:6px;">District Executive Overview: State Board HSS Schools.</div>' +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "admin") {
@@ -1123,7 +1124,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "login",
-              udise: (document.getElementById("cgSchUdise").value || "").replace(/\D/g, ""),
+              login_id: (document.getElementById("cgSchUdise").value || "").trim(),
               password: (document.getElementById("cgSchPwd").value || "").trim()
             })
           })
@@ -1284,7 +1285,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.69: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.70: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1357,4 +1358,36 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
+})();
+
+/* ==========================================================================
+   v4.70: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   ========================================================================== */
+(function () {
+  try {
+    var path = (window.location.pathname || "").toLowerCase();
+    if (path.indexOf("school-dashboard") !== -1) return; // handled natively by school-dashboard.html
+    var url = new URL(window.location.href);
+    var ssoCode = (url.searchParams.get("sso_code") || "").trim();
+    if (!ssoCode) return;
+    url.searchParams.delete("sso_code");
+    window.history.replaceState({}, document.title, url.pathname + (url.search || "") + (url.hash || ""));
+    fetch("/api/school-auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "portal_sso", sso_code: ssoCode })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && d.token) {
+          var str = JSON.stringify({ token: d.token, school: d.school, auth_source: "portal.ceosvg.in", sso: true });
+          sessionStorage.setItem("ceosvg_school_session_v1", str);
+          localStorage.setItem("ceosvg_school_session_v1", str);
+          window.location.href = "/school-dashboard.html";
+        } else {
+          alert((d && d.error) || "portal.ceosvg.in SSO இணைப்பு காலாவதியாகிவிட்டது. மீண்டும் உள்நுழையவும்.");
+        }
+      })
+      .catch(function () {});
+  } catch (e) {}
 })();
