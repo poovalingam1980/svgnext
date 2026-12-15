@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.70)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.71)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -150,6 +150,179 @@ function isStateBoardSchool(sc) {
   const nm = String((sc && sc.school_name_en) || "").toUpperCase();
   if (nm.includes("CBSE") || nm.includes("ICSE") || nm.includes("KENDRIYA VIDYALAYA") || nm.includes("JAWAHAR NAVODAYA")) return false;
   return true;
+}
+
+
+const PORTAL_AUTH_SALT = "CEOSVG_SEC_SALT_2026_V4::";
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", enc.encode(String(text)));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function normalizePortalSchoolRow(raw, fallbackUno = "") {
+  if (!raw || typeof raw !== "object") return null;
+  const udiseRaw = raw.udiseNo ?? raw.udise ?? raw.UDISE_NO ?? raw.udiseCode ?? raw.udise_code ?? raw.udise_no ?? "";
+  const udise = String(udiseRaw).replace(/\D/g, "").slice(0, 11);
+  if (!UDISE_RE.test(udise)) return null;
+
+  const uno = String(raw.uNo ?? raw.uno ?? raw.UNIQUE_NO ?? raw.uniqueNo ?? raw.unique_no ?? fallbackUno ?? "").trim().slice(0, 20);
+  const dgeNo = String(raw.dgeNo ?? raw.dge_no ?? raw.DGE_NO ?? "").trim().slice(0, 30);
+  const blockName = String(raw.block ?? raw.blockName ?? raw.block_name ?? raw.BLOCK ?? "").trim().slice(0, 80);
+  const assembly = String(raw.assembly ?? raw.ASSEMBLY ?? "").trim().slice(0, 80);
+  const nameEn = String(raw.nameEn ?? raw.schoolNameEn ?? raw.school_name_en ?? raw.schoolName ?? raw.School_Name ?? raw.name ?? "").trim().slice(0, 180);
+  const nameTa = String(raw.nameTa ?? raw.schoolNameTa ?? raw.school_name_ta ?? "").trim().slice(0, 180);
+  const management = String(raw.management ?? raw.mgmt ?? raw.MANAGEMENT ?? raw.mgmtCode ?? "").trim().slice(0, 30);
+  const level = String(raw.level ?? raw.schoolLevel ?? raw.LEVEL ?? raw.category ?? "").trim().toUpperCase().slice(0, 20);
+  const hmName = String(raw.hmName ?? raw.hm_name ?? raw.HM_Name ?? raw.headmaster ?? raw.principal ?? "").trim().slice(0, 100);
+
+  const rawMob = String(raw.hmWhatsapp ?? raw.hm_whatsapp ?? raw.hmMobile ?? raw.HM_Mobile ?? raw.whatsapp ?? raw.mobile ?? raw.phone ?? "").replace(/\D/g, "");
+  const mob10 = rawMob.length >= 10 ? rawMob.slice(-10) : rawMob;
+  const hmWhatsapp = MOBILE_RE.test(mob10) ? mob10 : "";
+
+  const rawEmail = String(raw.schoolEmail ?? raw.school_email ?? raw.School_Gmail_Old ?? raw.email ?? raw.gmail ?? "").trim().toLowerCase().slice(0, 120);
+  const schoolEmail = EMAIL_RE.test(rawEmail) ? rawEmail : "";
+
+  return {
+    udise,
+    uno,
+    dge_no: dgeNo,
+    block_name: blockName,
+    assembly,
+    school_name_en: nameEn,
+    school_name_ta: nameTa,
+    management,
+    level,
+    hm_name: hmName,
+    hm_whatsapp: hmWhatsapp,
+    school_email: schoolEmail
+  };
+}
+
+async function readAllSchoolsFromPortalDb(portalDb) {
+  const byUdise = new Map();
+  let latestUpdatedAt = 0;
+
+  function ingestCollection(parsed) {
+    if (!parsed) return;
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        const rec = normalizePortalSchoolRow(item);
+        if (rec) byUdise.set(rec.udise, rec);
+      }
+      return;
+    }
+    if (typeof parsed === "object") {
+      if (Array.isArray(parsed.schools)) { ingestCollection(parsed.schools); return; }
+      if (Array.isArray(parsed.data)) { ingestCollection(parsed.data); return; }
+      if (Array.isArray(parsed.rows)) { ingestCollection(parsed.rows); return; }
+      for (const [k, val] of Object.entries(parsed)) {
+        if (val && typeof val === "object") {
+          const rec = normalizePortalSchoolRow(val, k);
+          if (rec) byUdise.set(rec.udise, rec);
+        }
+      }
+    }
+  }
+
+  // 1) Read master store key: ceosvg_live/stores/CEOSVG_MASTER_SCHOOLS
+  try {
+    const storeRow = await portalDb.prepare(
+      "SELECT v, updated_at FROM portal_kv_store WHERE k = 'ceosvg_live/stores/CEOSVG_MASTER_SCHOOLS'"
+    ).first();
+    if (storeRow && storeRow.v) {
+      latestUpdatedAt = Math.max(latestUpdatedAt, Number(storeRow.updated_at || 0));
+      ingestCollection(JSON.parse(storeRow.v));
+    }
+  } catch {}
+
+  // 2) Also read individual school keys: ceosvg_live/master_schools_by_uno/{uNo} (merges latest per-school edits)
+  try {
+    const indRes = await portalDb.prepare(
+      "SELECT k, v, updated_at FROM portal_kv_store WHERE k LIKE 'ceosvg_live/master_schools_by_uno/%'"
+    ).all();
+    for (const row of (indRes.results || [])) {
+      latestUpdatedAt = Math.max(latestUpdatedAt, Number(row.updated_at || 0));
+      const keyUno = String(row.k || "").split("/").pop() || "";
+      try {
+        const rec = normalizePortalSchoolRow(JSON.parse(row.v), keyUno);
+        if (rec) {
+          const prev = byUdise.get(rec.udise) || {};
+          byUdise.set(rec.udise, {
+            udise: rec.udise,
+            uno: rec.uno || prev.uno || "",
+            dge_no: rec.dge_no || prev.dge_no || "",
+            block_name: rec.block_name || prev.block_name || "",
+            assembly: rec.assembly || prev.assembly || "",
+            school_name_en: rec.school_name_en || prev.school_name_en || "",
+            school_name_ta: rec.school_name_ta || prev.school_name_ta || "",
+            management: rec.management || prev.management || "",
+            level: rec.level || prev.level || "",
+            hm_name: rec.hm_name || prev.hm_name || "",
+            hm_whatsapp: rec.hm_whatsapp || prev.hm_whatsapp || "",
+            school_email: rec.school_email || prev.school_email || ""
+          });
+        }
+      } catch {}
+    }
+  } catch {}
+
+  return { schools: Array.from(byUdise.values()), latestUpdatedAt };
+}
+
+async function verifySchoolViaDirectPortalDb(portalDb, localDb, rawLoginId, password) {
+  if (!portalDb) return null;
+  try {
+    const cleanId = String(rawLoginId || "").trim();
+    const digitsOnly = cleanId.replace(/\D/g, "");
+    let uNo = "";
+
+    if (UDISE_RE.test(digitsOnly)) {
+      const localSc = await localDb.prepare("SELECT uno FROM schools WHERE udise = ?").bind(digitsOnly).first();
+      if (localSc && localSc.uno) {
+        uNo = String(localSc.uno).trim();
+      } else {
+        const allP = await readAllSchoolsFromPortalDb(portalDb);
+        const found = allP.schools.find((s) => s.udise === digitsOnly);
+        if (found && found.uno) uNo = found.uno;
+      }
+    } else {
+      uNo = cleanId;
+    }
+    if (!uNo) return null;
+
+    const [authRow, schoolRow] = await Promise.all([
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind(`ceosvg_live/school_auth/${uNo}`).first(),
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind(`ceosvg_live/master_schools_by_uno/${uNo}`).first()
+    ]);
+    if (!authRow || !authRow.v) return null;
+
+    const expectedHash = (await sha256Hex(PORTAL_AUTH_SALT + password)).toLowerCase();
+    let parsedAuth = null;
+    try { parsedAuth = JSON.parse(authRow.v); } catch { parsedAuth = String(authRow.v).trim(); }
+
+    let matched = false;
+    if (typeof parsedAuth === "string") {
+      matched = safeEqual(parsedAuth.toLowerCase(), expectedHash);
+    } else if (parsedAuth && typeof parsedAuth === "object") {
+      const candidateHashes = [
+        parsedAuth.hash, parsedAuth.passHash, parsedAuth.passwordHash,
+        parsedAuth.pinHash, parsedAuth.sha256, parsedAuth.pwdHash
+      ].filter((h) => typeof h === "string" && h.length >= 32);
+      for (const h of candidateHashes) {
+        if (safeEqual(h.trim().toLowerCase(), expectedHash)) { matched = true; break; }
+      }
+    }
+    if (!matched) return null;
+
+    let schoolObj = { uNo };
+    if (schoolRow && schoolRow.v) {
+      try { schoolObj = Object.assign({ uNo }, JSON.parse(schoolRow.v)); } catch {}
+    }
+    return { ok: true, verified: true, uNo, school: schoolObj, token: "" };
+  } catch {
+    return null;
+  }
 }
 
 function compareByUno(a, b) {
@@ -687,7 +860,15 @@ async function handleSchoolAuth(request, env) {
       return jsonResponse({ ok: false, error: "கடவுச்சொல் அல்லது 6-இலக்க PIN-ஐ உள்ளிடவும் (Password / PIN required)." }, 400);
     }
 
-    // 1) Primary: Verify against portal.ceosvg.in Unified Auth (U.No OR 11-digit UDISE + Password / 6-digit PIN)
+    // 0) Ultra-Fast 0ms Direct PORTAL_DB (ceosvg-portal-db) School Auth verification
+    if (env.PORTAL_DB) {
+      const directData = await verifySchoolViaDirectPortalDb(env.PORTAL_DB, env.DB, rawLoginId, password);
+      if (directData && directData.verified) {
+        return await issueSchoolSessionFromPortal(directData, false);
+      }
+    }
+
+    // 1) Secondary: Verify against portal.ceosvg.in Unified Auth Worker (U.No OR 11-digit UDISE + Password / 6-digit PIN)
     try {
       const pRes = await fetch(`${PORTAL_AUTH_BASE}/__auth/login`, {
         method: "POST",
@@ -1438,6 +1619,7 @@ async function handleAdminAccounts(request, env) {
     const mailTransport = env.GAS_MAIL_WEBHOOK_URL ? "apps_script" : (env.RESEND_API_KEY ? "resend" : "none");
     return jsonResponse({
       ok: true,
+      portal_db_bound: !!env.PORTAL_DB,
       mail_transport: mailTransport,
       school_accounts: schoolAccounts,
       ceo_accounts: users.filter((u) => u.role === "ceo"),
@@ -1622,6 +1804,63 @@ async function handleAdminAccounts(request, env) {
         return jsonResponse({ ok: true, mode, updated: udises.length, login_enabled: !!en });
       }
       return jsonResponse({ ok: false, error: "Invalid mode." }, 400);
+    }
+
+    if (action === "sync_from_portal_db") {
+      if (!env.PORTAL_DB) {
+        return jsonResponse({ ok: false, error: "PORTAL_DB (ceosvg-portal-db) is not bound in Cloudflare Worker settings yet." }, 503);
+      }
+      const { schools: portalSchools, latestUpdatedAt } = await readAllSchoolsFromPortalDb(env.PORTAL_DB);
+      if (!portalSchools.length) {
+        return jsonResponse({
+          ok: false,
+          error: "ceosvg-portal-db (portal_kv_store) இல் பள்ளிகள் தரவு எதுவும் கிடைக்கவில்லை (CEOSVG_MASTER_SCHOOLS / master_schools_by_uno)."
+        }, 404);
+      }
+
+      const existingRes = await env.DB.prepare("SELECT udise FROM schools").all();
+      const existingSet = new Set((existingRes.results || []).map((r) => String(r.udise || "").trim()));
+      let updatedExisting = 0;
+      let insertedNew = 0;
+
+      const stmts = portalSchools.map((s) => {
+        if (existingSet.has(s.udise)) updatedExisting++;
+        else insertedNew++;
+        return env.DB.prepare(
+          `INSERT INTO schools (udise, uno, dge_no, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+           ON CONFLICT(udise) DO UPDATE SET
+             uno = COALESCE(NULLIF(excluded.uno, ''), schools.uno),
+             dge_no = COALESCE(NULLIF(excluded.dge_no, ''), schools.dge_no),
+             block_name = COALESCE(NULLIF(excluded.block_name, ''), schools.block_name),
+             assembly = COALESCE(NULLIF(excluded.assembly, ''), schools.assembly),
+             school_name_en = COALESCE(NULLIF(excluded.school_name_en, ''), schools.school_name_en),
+             school_name_ta = COALESCE(NULLIF(excluded.school_name_ta, ''), schools.school_name_ta),
+             management = COALESCE(NULLIF(excluded.management, ''), schools.management),
+             level = COALESCE(NULLIF(excluded.level, ''), schools.level),
+             school_email = COALESCE(NULLIF(excluded.school_email, ''), schools.school_email),
+             hm_name = COALESCE(NULLIF(excluded.hm_name, ''), schools.hm_name),
+             hm_whatsapp = COALESCE(NULLIF(excluded.hm_whatsapp, ''), schools.hm_whatsapp),
+             updated_at = datetime('now')`
+        ).bind(
+          s.udise, s.uno, s.dge_no, s.block_name, s.assembly,
+          s.school_name_en, s.school_name_ta, s.management, s.level,
+          s.school_email, s.hm_name, s.hm_whatsapp
+        );
+      });
+
+      for (let i = 0; i < stmts.length; i += 50) {
+        await env.DB.batch(stmts.slice(i, i + 50));
+      }
+
+      return jsonResponse({
+        ok: true,
+        portal_db_bound: true,
+        source_count: portalSchools.length,
+        updated_existing: updatedExisting,
+        inserted_new: insertedNew,
+        portal_updated_at: latestUpdatedAt
+      });
     }
 
     if (action === "bulk_upload_school_contacts") {

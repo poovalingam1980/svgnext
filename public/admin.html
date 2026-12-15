@@ -285,6 +285,20 @@
         </div>
       </div>
 
+      <div class="upload-card" style="background:#eff6ff;border-color:#93c5fd;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <h3 style="margin:0;color:#1e3a8a;">⚡ Direct D1 Sync — portal.ceosvg.in (ceosvg-portal-db)</h3>
+          <span id="portalDbBadge" class="badge b-blue">⏳ Checking D1 Binding...</span>
+        </div>
+        <p style="margin:0 0 10px;font-size:12.5px;color:#1e40af;line-height:1.5;">
+          <strong>portal.ceosvg.in</strong> தளத்தின் Cloudflare D1 தரவுத்தளத்தில் (<code>ceosvg-portal-db / portal_kv_store</code>) பராமரிக்கப்படும் பள்ளிகளின் <b>U.No, UDISE, பெயர், ஒன்றியம், தலைமையாசிரியர் பெயர், WhatsApp &amp; Email</b> விவரங்களை ஒரே கிளிக்கில் நேரடியாக ஒத்திசைக்கலாம். (மாணவர் பதிவுகள், MCQ மதிப்பெண்கள் &amp; உள்நுழைவு முடக்க நிலை எதுவும் மாறாது.)
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" class="btn btn-primary" id="btnSyncPortalDb" onclick="syncFromPortalDb()">🔄 Sync Schools from portal.ceosvg.in (Direct D1)</button>
+        </div>
+        <div id="portalSyncMsg" class="msg" style="color:#1e3a8a;"></div>
+      </div>
+
       <div class="upload-card" style="background:#ecfdf5;border-color:#6ee7b7;">
         <h3 style="margin:0 0 6px;color:#065f46;">📥 Bulk Upload Unique No, HM Name, WhatsApp &amp; School Email (.xlsx / .csv)</h3>
         <p style="margin:0 0 10px;font-size:12.5px;color:#047857;line-height:1.5;">
@@ -998,6 +1012,16 @@ async function loadAccounts() {
     const blocks = [...new Set((d.school_accounts || []).map(s => s.block_name).filter(Boolean))].sort();
     blkSel.innerHTML = '<option value="">📍 All Blocks (12 Blocks)</option>' + blocks.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
     blkSel.value = curBlk;
+    const pBadge = document.getElementById('portalDbBadge');
+    if (pBadge) {
+      if (d.portal_db_bound) {
+        pBadge.className = 'badge b-green';
+        pBadge.textContent = '🟢 ceosvg-portal-db Connected (Direct D1)';
+      } else {
+        pBadge.className = 'badge b-amber';
+        pBadge.textContent = '⚠️ PORTAL_DB Binding Pending';
+      }
+    }
     renderAccountSchools();
     renderPublicUsers();
   } catch {}
@@ -1248,7 +1272,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.70: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.71: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1326,7 +1350,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.70: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.71: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1368,7 +1392,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.70: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.71: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1616,7 +1640,38 @@ async function deleteNotif(id) {
   loadNotificationsAndLogs();
 }
 
-// ===== v4.70: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+
+async function syncFromPortalDb() {
+  const btn = document.getElementById('btnSyncPortalDb');
+  const msg = document.getElementById('portalSyncMsg');
+  if (!confirm('portal.ceosvg.in (ceosvg-portal-db) தரவுத்தளத்திலிருந்து அனைத்துப் பள்ளிகளின் விவரங்களையும் நேரடியாக ஒத்திசைக்க (Sync) விரும்புகிறீர்களா?')) return;
+  btn.disabled = true;
+  msg.style.color = '#1e3a8a';
+  msg.textContent = '⏳ ceosvg-portal-db (Direct D1) தரவுகள் படிக்கப்பட்டு ஒத்திசைக்கப்படுகின்றன...';
+  try {
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'sync_from_portal_db' })
+    });
+    const d = await res.json();
+    if (!d.ok) {
+      msg.style.color = '#dc2626';
+      msg.textContent = '❌ பிழை: ' + (d.error || 'Sync failed.');
+      return;
+    }
+    msg.style.color = '#059669';
+    msg.textContent = `✅ portal.ceosvg.in-இலிருந்து ${d.source_count} பள்ளிகள் நேரடியாக ஒத்திசைக்கப்பட்டது! (புதுப்பிக்கப்பட்டவை: ${d.updated_existing}, புதிதாகச் சேர்க்கப்பட்டவை: ${d.inserted_new})`;
+    await Promise.all([loadDashboard(), loadAccounts()]);
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '❌ பிழை: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ===== v4.71: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
 function downloadContactsTemplateCsv() {
   const csv = [
     'UNIQUE_NO,UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',
