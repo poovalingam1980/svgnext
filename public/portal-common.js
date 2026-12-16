@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.76) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.77) */
 
 /* 1. Service Worker Registration */
 
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.76) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.77) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -938,22 +938,33 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
         return;
       }
 
-      function roleBtn(role, icon, en, color) {
+      var ROLE_META = {
+        student: { icon: "🎓", label: "Student", title: "🎓 Student Access", color: "#4f46e5" },
+        teacher: { icon: "👩‍🏫", label: "Teacher", title: "👩‍🏫 Teacher Access", color: "#059669" },
+        school:  { icon: "🏫", label: "School",  title: "🏫 School Login",  color: "#0f766e" },
+        public:  { icon: "👥", label: "Public",  title: "👥 Public Access", color: "#0284c7" },
+        ceo:     { icon: "🏛️", label: "CEO",     title: "🏛️ CEO Login",     color: "#1e3a8a" },
+        admin:   { icon: "⚙️", label: "Admin",   title: "⚙️ Admin Login",   color: "#7c3aed" }
+      };
+
+      function roleBtn(role) {
+        var m = ROLE_META[role];
         var active = activeLoginRole === role;
-        return '<button type="button" class="cg-role-pill" data-role="' + role + '" style="padding:8px 6px;border-radius:10px;cursor:pointer;text-align:center;line-height:1.25;border:1.5px solid ' +
-          (active ? (color + ';background:' + color + ';color:#fff;box-shadow:0 3px 10px rgba(15,23,42,0.16);') : '#cbd5e1;background:#fff;color:#1e293b;') + '">' +
-          '<div style="font-size:0.78rem;font-weight:800;">' + icon + ' ' + en + '</div>' +
+        return '<button type="button" class="cg-role-pill" data-role="' + role + '" style="border:1.5px solid ' +
+          (active ? (m.color + ';background:' + m.color + ';color:#fff;box-shadow:0 3px 10px rgba(15,23,42,0.16);') : '#cbd5e1;background:#fff;color:#1e293b;') + '">' +
+          '<span>' + m.icon + '</span><span>' + m.label + '</span>' +
         '</button>';
       }
 
       var rolePills =
-        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 12px;">' +
-          roleBtn("student", "🎓", "Student", "#4f46e5") +
-          roleBtn("teacher", "👩‍🏫", "Teacher", "#059669") +
-          roleBtn("school", "🏫", "School", "#0f766e") +
-          roleBtn("public", "👥", "Public", "#0284c7") +
-          roleBtn("ceo", "🏛️", "CEO", "#1e3a8a") +
-          roleBtn("admin", "⚙️", "Admin", "#7c3aed") +
+        '<div class="cg-login-sidebar">' +
+          '<div class="cg-login-sidebar-lbl">Login Role</div>' +
+          roleBtn("student") +
+          roleBtn("teacher") +
+          roleBtn("school") +
+          roleBtn("public") +
+          roleBtn("ceo") +
+          roleBtn("admin") +
         '</div>';
 
       var formHtml = "";
@@ -1053,9 +1064,15 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           '</form>';
       }
 
+      var curMeta = ROLE_META[activeLoginRole] || ROLE_META.student;
       box.innerHTML =
-        '<div style="font-size:0.84rem;font-weight:800;color:#1e3a8a;">Select Role (6-Role Access)</div>' +
-        rolePills + formHtml;
+        '<div class="cg-login-split">' +
+          rolePills +
+          '<div class="cg-login-main">' +
+            '<div class="cg-login-main-hdr" style="color:' + curMeta.color + ' !important;">' + curMeta.title + '</div>' +
+            formHtml +
+          '</div>' +
+        '</div>';
 
       box.querySelectorAll(".cg-role-pill").forEach(function(p) {
         p.onclick = function() {
@@ -1468,7 +1485,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.76: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.77: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1544,7 +1561,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 })();
 
 /* ==========================================================================
-   v4.76: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   v4.77: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
    ========================================================================== */
 (function () {
   try {
