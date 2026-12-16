@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.77) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.78) */
 
 /* 1. Service Worker Registration */
 
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.77) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.78) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -829,11 +829,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     function wireDistrictSchoolPicker(prefix) {
       var distSel = document.getElementById(prefix + "District");
       var svgWrap = document.getElementById(prefix + "SvgWrap");
-      var blockSel = document.getElementById(prefix + "Block");
       var searchInp = document.getElementById(prefix + "SchoolSearch");
       var schoolSel = document.getElementById(prefix + "School");
       var otherInp = document.getElementById(prefix + "SchoolOther");
-      if (!distSel || !svgWrap || !blockSel || !schoolSel || !otherInp) return;
+      if (!distSel || !svgWrap || !schoolSel || !otherInp) return;
 
       function syncDistrictMode() {
         var dist = distSel.value || "Sivagangai";
@@ -852,32 +851,16 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
       function populate(list) {
         window.__cgSchoolsCache = list || [];
-        var blocks = [];
-        list.forEach(function(s) {
-          if (s.block_name && blocks.indexOf(s.block_name) === -1) blocks.push(s.block_name);
-        });
-        blocks.sort();
-        blockSel.innerHTML = '<option value="">All Blocks (' + blocks.length + ')</option>' +
-          blocks.map(function(b) { return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>'; }).join('') +
-          '<option value="__OTHER__">Other / Unlisted School</option>';
-
         function filterSchools() {
-          var b = blockSel.value;
-          var q = (searchInp.value || "").trim().toLowerCase();
-          if (b === "__OTHER__") {
-            schoolSel.innerHTML = '<option value="__OTHER__">Other School (Enter below)</option>';
-            syncDistrictMode();
-            return;
-          }
+          var q = ((searchInp && searchInp.value) || "").trim().toLowerCase();
           var filtered = list.filter(function(s) {
-            if (b && s.block_name !== b) return false;
             if (!q) return true;
             return (s.school_name_en || "").toLowerCase().indexOf(q) !== -1 ||
                    (s.school_name_ta || "").toLowerCase().indexOf(q) !== -1 ||
                    (s.udise || "").indexOf(q) !== -1;
           });
           schoolSel.innerHTML = '<option value="">Select School (' + filtered.length + ')</option>' +
-            filtered.slice(0, 120).map(function(s) {
+            filtered.slice(0, 150).map(function(s) {
               var lbl = (s.school_name_en || "") + (s.block_name ? " (" + s.block_name + ")" : "");
               return '<option value="' + escapeHtml(s.udise) + '" data-name="' + escapeHtml(s.school_name_en || "") + '" data-block="' + escapeHtml(s.block_name || "") + '">' + escapeHtml(lbl) + '</option>';
             }).join('') +
@@ -885,8 +868,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           syncDistrictMode();
         }
 
-        blockSel.onchange = filterSchools;
-        searchInp.oninput = filterSchools;
+        if (searchInp) searchInp.oninput = filterSchools;
         schoolSel.onchange = syncDistrictMode;
         distSel.onchange = syncDistrictMode;
         filterSchools();
@@ -967,8 +949,32 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           roleBtn("admin") +
         '</div>';
 
+      function buildForgotFormHtml(role) {
+        var idPlaceholder = role === "student" ? "10-Digit EMIS ID" : "10-Digit Mobile Number";
+        var btnColor = (ROLE_META[role] && ROLE_META[role].color) || "#2563eb";
+        return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+            '<strong style="font-size:0.82rem;color:#1e3a8a;">📧 Reset PIN via Email OTP</strong>' +
+            '<button type="button" id="cgOtpBackBtn" style="background:none;border:none;color:#2563eb;font-size:0.75rem;font-weight:800;cursor:pointer;padding:0;">← Back to Login</button>' +
+          '</div>' +
+          '<form id="cgOtpSendForm">' +
+            '<input class="cg-bm-input" id="cgOtpId" type="tel" inputmode="numeric" placeholder="' + idPlaceholder + '" required maxlength="10"/>' +
+            '<input class="cg-bm-input" id="cgOtpEmail" type="email" placeholder="Registered Email Address" required maxlength="120"/>' +
+            '<button type="submit" class="cg-bm-submit" id="cgOtpSendBtn" style="background:' + btnColor + ';">Send 6-Digit OTP</button>' +
+          '</form>' +
+          '<form id="cgOtpVerifyForm" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">' +
+            '<input class="cg-bm-input" id="cgOtpCode" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter 6-Digit Email OTP" required maxlength="6"/>' +
+            '<input class="cg-bm-input" id="cgOtpNewPin" type="password" inputmode="numeric" autocomplete="off" placeholder="New 4-Digit PIN" required maxlength="4"/>' +
+            '<button type="submit" class="cg-bm-submit" id="cgOtpVerifyBtn" style="background:#059669;">Verify OTP &amp; Reset PIN</button>' +
+          '</form>' +
+          '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
+        '</div>';
+      }
+
       var formHtml = "";
-      if (activeLoginRole === "student") {
+      if ((activeLoginRole === "student" || activeLoginRole === "teacher" || activeLoginRole === "public") && authMode === "forgot") {
+        formHtml = buildForgotFormHtml(activeLoginRole);
+      } else if (activeLoginRole === "student") {
         formHtml =
           '<div class="cg-bm-tabs">' +
             '<button type="button" class="cg-bm-tab ' + (authMode === "login" ? "active" : "") + '" id="cgBmTabLogin">Login</button>' +
@@ -978,18 +984,18 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             (authMode === "register" ? '<input class="cg-bm-input" id="cgBmName" type="text" placeholder="Student Full Name" required maxlength="80"/>' : '') +
             '<input class="cg-bm-input" id="cgBmMobile" type="tel" inputmode="numeric" placeholder="10-Digit EMIS ID" required maxlength="10"/>' +
             (authMode === "register" ? (
+              '<input class="cg-bm-input" id="cgBmEmail" type="email" placeholder="Email Address (for PIN Reset OTP)" required maxlength="120"/>' +
               '<select class="cg-bm-input" id="cgBmDistrict" style="background:#fff;font-weight:700;">' + buildDistrictOptionsHtml() + '</select>' +
               '<div id="cgBmSvgWrap">' +
-                '<select class="cg-bm-input" id="cgBmBlock" style="background:#fff;"><option value="">Select Block</option></select>' +
                 '<input class="cg-bm-input" id="cgBmSchoolSearch" type="search" placeholder="Search School Name or UDISE..." autocomplete="off"/>' +
                 '<select class="cg-bm-input" id="cgBmSchool" style="background:#fff;"><option value="">Select School</option></select>' +
               '</div>' +
               '<input class="cg-bm-input" id="cgBmSchoolOther" type="text" placeholder="Enter School Name" maxlength="140" style="display:none;"/>' +
-              '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="Class &amp; Group (e.g. 12 Bio-Maths / 12 CS)" maxlength="60"/>'
+              '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="Class &amp; Group (e.g. 12 Bio-Maths / 10th)" maxlength="60"/>'
             ) : '') +
             '<input class="cg-bm-input" id="cgBmPin" type="password" inputmode="numeric" autocomplete="off" placeholder="4-Digit PIN" required maxlength="4"/>' +
             '<button type="submit" class="cg-bm-submit" id="cgBmAuthSubmit">' + (authMode === "register" ? "Register Student" : "Student Login") + '</button>' +
-            '<div style="font-size:0.73rem;color:#475569;margin-top:6px;">Forgot PIN? Reset via your <strong>School Login</strong>.</div>' +
+            (authMode === "login" ? '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><button type="button" id="cgForgotPinLink" style="background:none;border:none;color:#2563eb;font-size:0.76rem;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;">Forgot PIN? Reset via Email OTP</button></div>' : '') +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "teacher") {
@@ -1002,10 +1008,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             (authMode === "register" ? '<input class="cg-bm-input" id="cgTeaName" type="text" placeholder="Teacher Full Name" required maxlength="80"/>' : '') +
             '<input class="cg-bm-input" id="cgTeaMobile" type="tel" inputmode="numeric" placeholder="10-Digit Mobile Number" required maxlength="10"/>' +
             (authMode === "register" ? (
+              '<input class="cg-bm-input" id="cgTeaEmail" type="email" placeholder="Email Address (for PIN Reset OTP)" required maxlength="120"/>' +
               '<input class="cg-bm-input" id="cgTeaSubject" type="text" placeholder="Designation / Subject (e.g. PG Asst - Physics)" maxlength="80"/>' +
               '<select class="cg-bm-input" id="cgTeaDistrict" style="background:#fff;font-weight:700;">' + buildDistrictOptionsHtml() + '</select>' +
               '<div id="cgTeaSvgWrap">' +
-                '<select class="cg-bm-input" id="cgTeaBlock" style="background:#fff;"><option value="">Select Block</option></select>' +
                 '<input class="cg-bm-input" id="cgTeaSchoolSearch" type="search" placeholder="Search School Name or UDISE..." autocomplete="off"/>' +
                 '<select class="cg-bm-input" id="cgTeaSchool" style="background:#fff;"><option value="">Select School</option></select>' +
               '</div>' +
@@ -1013,6 +1019,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             ) : '') +
             '<input class="cg-bm-input" id="cgTeaPin" type="password" inputmode="numeric" autocomplete="off" placeholder="4-Digit PIN" required maxlength="4"/>' +
             '<button type="submit" class="cg-bm-submit" style="background:#059669;" id="cgTeaSubmit">' + (authMode === "register" ? "Register Teacher" : "Teacher Login") + '</button>' +
+            (authMode === "login" ? '<div style="margin-top:8px;"><button type="button" id="cgForgotPinLink" style="background:none;border:none;color:#059669;font-size:0.76rem;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;">Forgot PIN? Reset via Email OTP</button></div>' : '') +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "public") {
@@ -1024,9 +1031,13 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           '<form id="cgBmPublicForm">' +
             (authMode === "register" ? '<input class="cg-bm-input" id="cgPubName" type="text" placeholder="Full Name (Parent / Public)" required maxlength="80"/>' : '') +
             '<input class="cg-bm-input" id="cgPubMobile" type="tel" inputmode="numeric" placeholder="10-Digit Mobile Number" required maxlength="10"/>' +
-            (authMode === "register" ? '<input class="cg-bm-input" id="cgPubLoc" type="text" placeholder="Town / District (Optional)" maxlength="80"/>' : '') +
+            (authMode === "register" ? (
+              '<input class="cg-bm-input" id="cgPubEmail" type="email" placeholder="Email Address (for PIN Reset OTP)" required maxlength="120"/>' +
+              '<input class="cg-bm-input" id="cgPubLoc" type="text" placeholder="Town / District (Optional)" maxlength="80"/>'
+            ) : '') +
             '<input class="cg-bm-input" id="cgPubPin" type="password" inputmode="numeric" autocomplete="off" placeholder="4-Digit PIN" required maxlength="4"/>' +
             '<button type="submit" class="cg-bm-submit" style="background:#0284c7;" id="cgPubSubmit">' + (authMode === "register" ? "Register Public Account" : "Public Login") + '</button>' +
+            (authMode === "login" ? '<div style="margin-top:8px;"><button type="button" id="cgForgotPinLink" style="background:none;border:none;color:#0284c7;font-size:0.76rem;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;">Forgot PIN? Reset via Email OTP</button></div>' : '') +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
           '</form>';
       } else if (activeLoginRole === "school") {
@@ -1077,6 +1088,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       box.querySelectorAll(".cg-role-pill").forEach(function(p) {
         p.onclick = function() {
           activeLoginRole = p.getAttribute("data-role") || "student";
+          if (authMode === "forgot") authMode = "login";
           renderCloudBox();
         };
       });
@@ -1093,14 +1105,92 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
       var tabLogin = document.getElementById("cgBmTabLogin");
       var tabReg = document.getElementById("cgBmTabReg");
+      var forgotLink = document.getElementById("cgForgotPinLink");
+      var otpBackBtn = document.getElementById("cgOtpBackBtn");
       if (tabLogin) tabLogin.onclick = function() { authMode = "login"; renderCloudBox(); };
       if (tabReg) tabReg.onclick = function() { authMode = "register"; renderCloudBox(); };
+      if (forgotLink) forgotLink.onclick = function() { authMode = "forgot"; renderCloudBox(); };
+      if (otpBackBtn) otpBackBtn.onclick = function() { authMode = "login"; renderCloudBox(); };
 
       if (activeLoginRole === "student" && authMode === "register") {
         wireDistrictSchoolPicker("cgBm");
       }
       if (activeLoginRole === "teacher" && authMode === "register") {
         wireDistrictSchoolPicker("cgTea");
+      }
+
+      // Forgot PIN Email OTP handlers (Student / Teacher / Public)
+      var otpSendForm = document.getElementById("cgOtpSendForm");
+      var otpVerifyForm = document.getElementById("cgOtpVerifyForm");
+      if (otpSendForm && otpVerifyForm) {
+        otpSendForm.onsubmit = function(e) {
+          e.preventDefault();
+          var msgEl = document.getElementById("cgBmAuthMsg");
+          var btn = document.getElementById("cgOtpSendBtn");
+          var identifier = (document.getElementById("cgOtpId").value || "").replace(/\D/g, "");
+          var email = (document.getElementById("cgOtpEmail").value || "").trim().toLowerCase();
+          btn.disabled = true;
+          msgEl.style.color = "#1d4ed8";
+          msgEl.textContent = "Sending OTP to your email...";
+          fetch("/api/auth/forgot-pin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ step: "send_otp", role: activeLoginRole, identifier: identifier, email: email })
+          })
+          .then(function(r) { return r.json(); })
+          .then(function(d) {
+            btn.disabled = false;
+            if (!d || !d.ok) {
+              msgEl.style.color = "#b91c1c";
+              msgEl.textContent = (d && d.error) || "Could not send OTP.";
+              return;
+            }
+            msgEl.style.color = "#065f46";
+            msgEl.textContent = "✅ " + (d.message || "OTP sent! Check your email inbox.");
+            otpVerifyForm.style.display = "block";
+            btn.textContent = "Resend OTP";
+          })
+          .catch(function() {
+            btn.disabled = false;
+            msgEl.style.color = "#b91c1c";
+            msgEl.textContent = "Network error. Please try again.";
+          });
+        };
+
+        otpVerifyForm.onsubmit = function(e) {
+          e.preventDefault();
+          var msgEl = document.getElementById("cgBmAuthMsg");
+          var btn = document.getElementById("cgOtpVerifyBtn");
+          var identifier = (document.getElementById("cgOtpId").value || "").replace(/\D/g, "");
+          var email = (document.getElementById("cgOtpEmail").value || "").trim().toLowerCase();
+          var otp = (document.getElementById("cgOtpCode").value || "").replace(/\D/g, "");
+          var newPin = (document.getElementById("cgOtpNewPin").value || "").trim();
+          btn.disabled = true;
+          msgEl.style.color = "#059669";
+          msgEl.textContent = "Verifying OTP...";
+          fetch("/api/auth/forgot-pin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ step: "verify_reset", role: activeLoginRole, identifier: identifier, email: email, otp: otp, new_pin: newPin })
+          })
+          .then(function(r) { return r.json(); })
+          .then(function(d) {
+            btn.disabled = false;
+            if (!d || !d.ok) {
+              msgEl.style.color = "#b91c1c";
+              msgEl.textContent = (d && d.error) || "OTP verification failed.";
+              return;
+            }
+            showToast("PIN reset successful! Please sign in.");
+            authMode = "login";
+            renderCloudBox();
+          })
+          .catch(function() {
+            btn.disabled = false;
+            msgEl.style.color = "#b91c1c";
+            msgEl.textContent = "Network error. Please try again.";
+          });
+        };
       }
 
       var stuForm = document.getElementById("cgBmAuthForm");
@@ -1116,6 +1206,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           };
           if (authMode === "register") {
             payload.name = (document.getElementById("cgBmName").value || "").trim();
+            payload.email = (document.getElementById("cgBmEmail").value || "").trim().toLowerCase();
             payload.class_group = (document.getElementById("cgBmGroup").value || "").trim();
             var dist = (document.getElementById("cgBmDistrict").value || "Sivagangai").trim();
             payload.district = dist;
@@ -1191,6 +1282,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           };
           if (authMode === "register") {
             payload.name = (document.getElementById("cgTeaName").value || "").trim();
+            payload.email = (document.getElementById("cgTeaEmail").value || "").trim().toLowerCase();
             payload.subject = (document.getElementById("cgTeaSubject").value || "").trim();
             var dist = (document.getElementById("cgTeaDistrict").value || "Sivagangai").trim();
             payload.district = dist;
@@ -1264,6 +1356,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           };
           if (authMode === "register") {
             payload.name = (document.getElementById("cgPubName").value || "").trim();
+            payload.email = (document.getElementById("cgPubEmail").value || "").trim().toLowerCase();
             payload.location = (document.getElementById("cgPubLoc").value || "").trim();
           }
           btn.disabled = true;
@@ -1485,7 +1578,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.77: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.78: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1561,7 +1654,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 })();
 
 /* ==========================================================================
-   v4.77: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   v4.78: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
    ========================================================================== */
 (function () {
   try {

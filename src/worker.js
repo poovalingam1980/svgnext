@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.77)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.78)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -121,19 +121,34 @@ async function ensureExtendedSchema(db) {
       sent_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`).run();
 
+    await db.prepare(`CREATE TABLE IF NOT EXISTS email_otps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      role TEXT NOT NULL,
+      identifier TEXT NOT NULL,
+      email TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      otp_salt TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      attempts INTEGER DEFAULT 0,
+      used INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    )`).run();
+
     for (const col of [
       "school_udise TEXT DEFAULT ''",
       "school_name TEXT DEFAULT ''",
       "block_name TEXT DEFAULT ''",
       "emis_id TEXT DEFAULT ''",
-      "district TEXT DEFAULT 'Sivagangai'"
+      "district TEXT DEFAULT 'Sivagangai'",
+      "email TEXT DEFAULT ''"
     ]) {
       try { await db.prepare(`ALTER TABLE students ADD COLUMN ${col}`).run(); } catch {}
     }
     for (const col of [
       "district TEXT DEFAULT 'Sivagangai'",
       "school_name TEXT DEFAULT ''",
-      "subject TEXT DEFAULT ''"
+      "subject TEXT DEFAULT ''",
+      "email TEXT DEFAULT ''"
     ]) {
       try { await db.prepare(`ALTER TABLE portal_users ADD COLUMN ${col}`).run(); } catch {}
     }
@@ -532,12 +547,14 @@ async function handleAuth(request, env) {
 
     if (action === "register") {
       const name = String(body.name || "").trim().slice(0, 80);
+      const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
       const classGroup = String(body.class_group || "").trim().slice(0, 60);
       const district = String(body.district || "Sivagangai").trim().slice(0, 80) || "Sivagangai";
       const schoolUdise = String(body.school_udise || "").trim().slice(0, 30);
       const schoolName = String(body.school_name || "").trim().slice(0, 180);
       const blockName = String(body.block_name || (district !== "Sivagangai" ? district : "")).trim().slice(0, 80);
       if (name.length < 2) return jsonResponse({ ok: false, error: "Please enter student name." }, 400);
+      if (!EMAIL_RE.test(email)) return jsonResponse({ ok: false, error: "Please enter a valid email address (for PIN recovery)." }, 400);
 
       const existing = await env.DB.prepare("SELECT id FROM students WHERE mobile = ? OR emis_id = ?").bind(emisId, emisId).first();
       if (existing) {
@@ -547,8 +564,8 @@ async function handleAuth(request, env) {
       const salt = generateSaltHex(16);
       const pinHash = await hashPin(pin, salt);
       const res = await env.DB.prepare(
-        "INSERT INTO students (mobile, emis_id, name, class_group, school_udise, school_name, block_name, district, pin_hash, pin_salt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-      ).bind(emisId, emisId, name, classGroup, schoolUdise, schoolName, blockName, district, pinHash, salt).run();
+        "INSERT INTO students (mobile, emis_id, name, email, class_group, school_udise, school_name, block_name, district, pin_hash, pin_salt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(emisId, emisId, name, email, classGroup, schoolUdise, schoolName, blockName, district, pinHash, salt).run();
       const studentId = res.meta.last_row_id;
 
       await env.DB.prepare(
@@ -658,19 +675,21 @@ async function handlePublicAuth(request, env) {
 
     if (action === "register") {
       const name = String(body.name || "").trim().slice(0, 80);
+      const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
       const location = String(body.location || body.block_name || "").trim().slice(0, 80);
-      if (name.length < 2) return jsonResponse({ ok: false, error: "பெயரை உள்ளிடவும் (Enter your name)." }, 400);
+      if (name.length < 2) return jsonResponse({ ok: false, error: "Please enter your name." }, 400);
+      if (!EMAIL_RE.test(email)) return jsonResponse({ ok: false, error: "Please enter a valid email address (for PIN recovery)." }, 400);
 
       const existing = await env.DB.prepare("SELECT id FROM portal_users WHERE role = 'public' AND username = ?").bind(mobile).first();
       if (existing) {
-        return jsonResponse({ ok: false, error: "இந்த அலைபேசி எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. 'உள்நுழைவு' (Login) பயன்படுத்தவும்." }, 409);
+        return jsonResponse({ ok: false, error: "This mobile number is already registered. Please use Login." }, 409);
       }
 
       const salt = generateSaltHex(16);
       const pinHash = await hashPin(pin, salt);
       const res = await env.DB.prepare(
-        "INSERT INTO portal_users (role, username, display_name, block_name, pin_hash, pin_salt, must_change_password, active, login_count) VALUES ('public', ?, ?, ?, ?, ?, 0, 1, 1)"
-      ).bind(mobile, name, location, pinHash, salt).run();
+        "INSERT INTO portal_users (role, username, display_name, email, block_name, pin_hash, pin_salt, must_change_password, active, login_count) VALUES ('public', ?, ?, ?, ?, ?, ?, 0, 1, 1)"
+      ).bind(mobile, name, email, location, pinHash, salt).run();
       const userId = res.meta.last_row_id;
 
       const token = await createSessionToken({ role: "public", user_id: userId, username: mobile, display_name: name }, secret);
@@ -753,12 +772,14 @@ async function handleTeacherAuth(request, env) {
 
     if (action === "register") {
       const name = String(body.name || "").trim().slice(0, 80);
+      const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
       const district = String(body.district || "Sivagangai").trim().slice(0, 80) || "Sivagangai";
       const schoolUdise = String(body.school_udise || "").trim().slice(0, 30);
       const schoolName = String(body.school_name || "").trim().slice(0, 180);
       const blockName = String(body.block_name || (district !== "Sivagangai" ? district : "")).trim().slice(0, 80);
       const subject = String(body.subject || "").trim().slice(0, 80);
       if (name.length < 2) return jsonResponse({ ok: false, error: "Please enter teacher full name." }, 400);
+      if (!EMAIL_RE.test(email)) return jsonResponse({ ok: false, error: "Please enter a valid email address (for PIN recovery)." }, 400);
       if (schoolName.length < 2) return jsonResponse({ ok: false, error: "Please select or enter school name." }, 400);
 
       const exists = await env.DB.prepare("SELECT id FROM portal_users WHERE role = 'teacher' AND username = ?").bind(mobile).first();
@@ -769,9 +790,9 @@ async function handleTeacherAuth(request, env) {
       const salt = generateSaltHex(16);
       const pinHash = await hashPin(pin, salt);
       const res = await env.DB.prepare(
-        `INSERT INTO portal_users (role, username, display_name, school_udise, block_name, district, school_name, subject, pin_hash, pin_salt, login_count)
-         VALUES ('teacher', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
-      ).bind(mobile, name, schoolUdise, blockName, district, schoolName, subject, pinHash, salt).run();
+        `INSERT INTO portal_users (role, username, display_name, email, school_udise, block_name, district, school_name, subject, pin_hash, pin_salt, must_change_password, active, login_count)
+         VALUES ('teacher', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, 1)`
+      ).bind(mobile, name, email, schoolUdise, blockName, district, schoolName, subject, pinHash, salt).run();
       const userId = res.meta.last_row_id;
       const token = await createSessionToken({ role: "teacher", user_id: userId, username: mobile, display_name: name }, secret);
       return jsonResponse({
@@ -822,6 +843,175 @@ async function handleTeacherAuth(request, env) {
   }
 
   return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+}
+
+// ============================================================================
+// 2C. FORGOT PIN — EMAIL OTP RESET (STUDENT / TEACHER / PUBLIC)
+// ============================================================================
+async function handleForgotPinOtp(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400); }
+
+  const step = String(body.step || "").trim().toLowerCase();
+  const role = String(body.role || "").trim().toLowerCase();
+  const identifier = String(body.identifier || body.emis_id || body.mobile || "").replace(/\D/g, "");
+  const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
+
+  if (!["student", "teacher", "public"].includes(role)) {
+    return jsonResponse({ ok: false, error: "Invalid role for Email OTP reset." }, 400);
+  }
+  if ((role === "student" && !EMIS_RE.test(identifier)) || (role !== "student" && !MOBILE_RE.test(identifier))) {
+    return jsonResponse({ ok: false, error: role === "student" ? "Valid 10-digit EMIS ID required." : "Valid 10-digit mobile number required." }, 400);
+  }
+  if (!EMAIL_RE.test(email)) {
+    return jsonResponse({ ok: false, error: "Please enter a valid registered email address." }, 400);
+  }
+
+  // Locate account & verify registered email
+  let acct = null;
+  if (role === "student") {
+    acct = await env.DB.prepare(
+      "SELECT id, name, email FROM students WHERE emis_id = ? OR mobile = ? LIMIT 1"
+    ).bind(identifier, identifier).first();
+  } else {
+    acct = await env.DB.prepare(
+      "SELECT id, display_name AS name, email FROM portal_users WHERE role = ? AND username = ? AND active = 1 LIMIT 1"
+    ).bind(role, identifier).first();
+  }
+
+  if (!acct) {
+    return jsonResponse({ ok: false, error: "No registered account found for this ID." }, 404);
+  }
+  const savedEmail = String(acct.email || "").trim().toLowerCase();
+  if (!savedEmail) {
+    return jsonResponse({
+      ok: false,
+      error: role === "student"
+        ? "No email address is registered for this student account. Please reset your PIN via your School Login."
+        : "No email address is registered for this account. Please contact the Admin."
+    }, 400);
+  }
+  if (savedEmail !== email) {
+    return jsonResponse({ ok: false, error: "Email address does not match our records for this account." }, 403);
+  }
+
+  if (step === "send_otp") {
+    const otp = generateRandomDigits(6);
+    const salt = generateSaltHex(16);
+    const otpHash = await hashPin(otp, salt);
+    const expiresAt = Date.now() + (10 * 60 * 1000); // 10 minutes
+
+    // Mark any prior unused OTPs for this account as used
+    await env.DB.prepare(
+      "UPDATE email_otps SET used = 1 WHERE role = ? AND identifier = ? AND used = 0"
+    ).bind(role, identifier).run();
+
+    await env.DB.prepare(
+      "INSERT INTO email_otps (role, identifier, email, otp_hash, otp_salt, expires_at, attempts, used) VALUES (?, ?, ?, ?, ?, ?, 0, 0)"
+    ).bind(role, identifier, email, otpHash, salt, expiresAt).run();
+
+    const roleLabel = role === "student" ? "Student" : (role === "teacher" ? "Teacher" : "Public");
+    const subject = "cg.ceosvg.in — Password / PIN Reset OTP (" + roleLabel + ")";
+    const textBody =
+      `Dear ${acct.name || roleLabel},\n\n` +
+      `Your 6-digit OTP to reset your 4-digit PIN on cg.ceosvg.in (${roleLabel} Login) is:\n\n` +
+      `OTP: ${otp}\n\n` +
+      `This OTP is valid for 10 minutes. Do not share it with anyone.\n\n` +
+      `— Higher Education & Career Guidance Portal (cg.ceosvg.in)`;
+    const htmlBody =
+      `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">` +
+        `<h2 style="color:#1e3a8a;margin:0 0 10px;">🔐 PIN Reset OTP — cg.ceosvg.in</h2>` +
+        `<p style="color:#334155;font-size:14px;">Dear <strong>${escapeHtmlSimple(acct.name || roleLabel)}</strong>,</p>` +
+        `<p style="color:#334155;font-size:14px;">Use the following 6-digit OTP to reset your <strong>${roleLabel}</strong> 4-digit PIN:</p>` +
+        `<div style="background:#eff6ff;border:2px dashed #2563eb;border-radius:10px;padding:14px;text-align:center;font-size:28px;font-weight:900;letter-spacing:6px;color:#1e3a8a;margin:16px 0;">${otp}</div>` +
+        `<p style="color:#64748b;font-size:12px;">Valid for 10 minutes. If you did not request this, please ignore this email.</p>` +
+      `</div>`;
+
+    let mailOk = false;
+    let mailErr = "";
+    let transport = "none";
+
+    if (env.GAS_MAIL_WEBHOOK_URL) {
+      transport = "apps_script";
+      const gasRes = await callGasMailer(env, {
+        action: "send_batch",
+        messages: [{ to: email, subject, body: textBody, htmlBody }]
+      });
+      if (gasRes && gasRes.ok) {
+        const firstRes = Array.isArray(gasRes.results) && gasRes.results[0];
+        mailOk = firstRes ? !!firstRes.ok : true;
+        if (!mailOk) mailErr = (firstRes && firstRes.error) || "Apps Script mail delivery failed.";
+      } else {
+        mailErr = (gasRes && gasRes.error) || "Apps Script mailer failed.";
+      }
+    } else if (env.RESEND_API_KEY) {
+      transport = "resend";
+      const rRes = await sendViaResend(env, email, subject, textBody, htmlBody);
+      mailOk = !!(rRes && rRes.ok);
+      if (!mailOk) mailErr = (rRes && rRes.error) || "Resend delivery failed.";
+    } else {
+      mailErr = "Email service is not configured on the server (GAS_MAIL_WEBHOOK_URL / RESEND_API_KEY).";
+    }
+
+    await env.DB.prepare(
+      "INSERT INTO mail_logs (recipient_email, school_udise, school_name, subject, transport, status, error_msg) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(email, identifier, roleLabel + " OTP", subject, transport, mailOk ? "sent" : "failed", mailErr).run().catch(() => {});
+
+    if (!mailOk) {
+      return jsonResponse({ ok: false, error: "Could not send OTP email: " + mailErr }, 502);
+    }
+    return jsonResponse({ ok: true, message: "A 6-digit OTP has been sent to your registered email address (valid for 10 minutes)." });
+  }
+
+  if (step === "verify_reset") {
+    const otp = String(body.otp || "").replace(/\D/g, "").trim();
+    const newPin = String(body.new_pin || "").trim();
+    if (!/^\d{6}$/.test(otp)) {
+      return jsonResponse({ ok: false, error: "Please enter the 6-digit OTP sent to your email." }, 400);
+    }
+    if (!PIN_RE.test(newPin)) {
+      return jsonResponse({ ok: false, error: "New PIN must be exactly 4 digits." }, 400);
+    }
+
+    const rec = await env.DB.prepare(
+      "SELECT id, otp_hash, otp_salt, expires_at, attempts FROM email_otps WHERE role = ? AND identifier = ? AND email = ? AND used = 0 ORDER BY id DESC LIMIT 1"
+    ).bind(role, identifier, email).first();
+
+    if (!rec) {
+      return jsonResponse({ ok: false, error: "No active OTP found. Please request a new OTP." }, 400);
+    }
+    if (Date.now() > Number(rec.expires_at || 0)) {
+      await env.DB.prepare("UPDATE email_otps SET used = 1 WHERE id = ?").bind(rec.id).run();
+      return jsonResponse({ ok: false, error: "OTP has expired. Please request a new OTP." }, 400);
+    }
+    if (Number(rec.attempts || 0) >= 5) {
+      await env.DB.prepare("UPDATE email_otps SET used = 1 WHERE id = ?").bind(rec.id).run();
+      return jsonResponse({ ok: false, error: "Too many failed attempts. Please request a new OTP." }, 429);
+    }
+
+    const checkHash = await hashPin(otp, rec.otp_salt);
+    if (!safeEqual(checkHash, rec.otp_hash)) {
+      await env.DB.prepare("UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?").bind(rec.id).run();
+      return jsonResponse({ ok: false, error: "Invalid OTP. Please check your email and try again." }, 401);
+    }
+
+    const newSalt = generateSaltHex(16);
+    const newHash = await hashPin(newPin, newSalt);
+    if (role === "student") {
+      await env.DB.prepare("UPDATE students SET pin_hash = ?, pin_salt = ? WHERE id = ?").bind(newHash, newSalt, acct.id).run();
+    } else {
+      await env.DB.prepare("UPDATE portal_users SET pin_hash = ?, pin_salt = ? WHERE id = ?").bind(newHash, newSalt, acct.id).run();
+    }
+    await env.DB.prepare("UPDATE email_otps SET used = 1 WHERE id = ?").bind(rec.id).run();
+
+    return jsonResponse({ ok: true, message: "PIN reset successful! Please sign in with your new 4-digit PIN." });
+  }
+
+  return jsonResponse({ ok: false, error: "Unsupported OTP step." }, 400);
 }
 
 // ============================================================================
@@ -3239,7 +3429,8 @@ export default {
         if (p === "/api/schools") return await handleSchoolsPublic(request, env);    
     if (p === "/api/auth") return await handleAuth(request, env);    
     if (p === "/api/public-auth") return await handlePublicAuth(request, env);
-        if (p === "/api/teacher-auth") return await handleTeacherAuth(request, env);    
+        if (p === "/api/teacher-auth") return await handleTeacherAuth(request, env);
+        if (p === "/api/auth/forgot-pin") return await handleForgotPinOtp(request, env);    
     if (p === "/api/school-auth") return await handleSchoolAuth(request, env);    
     if (p === "/api/school-data") return await handleSchoolData(request, env);    
     if (p === "/api/school-export") return await handleSchoolExport(request, env);    
