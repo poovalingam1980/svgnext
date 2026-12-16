@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.79)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.80)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -1325,7 +1325,6 @@ async function handleSchoolData(request, env) {
   }
   const students = studentsRes.results || [];
   const mcqScores = mcqRes.results || [];
-  const teachers = (teachersRes && teachersRes.results) || [];
   const mcqParticipants = new Set(mcqScores.map((m) => m.student_id)).size;
   const avgPct = mcqScores.length
     ? Math.round((mcqScores.reduce((a, m) => a + Number(m.pct || 0), 0) / mcqScores.length) * 10) / 10
@@ -2117,27 +2116,27 @@ async function handleCeoAuth(request, env) {
 async function buildDistrictAnalytics(db, opts = {}) {
   const stateBoardHssOnly = !!(opts && opts.stateBoardHssOnly);
   const stateBoardOnly = !!(opts && opts.stateBoardOnly);
-  const [studentsRes, schoolsRes, mcqRes, publicCntRes, todayRes] = await Promise.all([
-    db.prepare("SELECT id, school_udise, school_name, block_name, class_group, login_count FROM students").all(),
+  const [studentsRes, schoolsRes, mcqRes, publicCntRes] = await Promise.all([
+    db.prepare("SELECT id, school_udise, school_name, block_name, class_group, login_count, last_login_at FROM students").all(),
     db.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level FROM schools ORDER BY block_name ASC, school_name_en ASC").all(),
     db.prepare(`SELECT m.student_id, s.school_udise, s.school_name, s.block_name, m.class_name, m.subject, m.pct
                 FROM mcq_scores m JOIN students s ON m.student_id = s.id`).all(),
-    db.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first(),
-    db.prepare("SELECT COUNT(*) AS cnt FROM students WHERE date(last_login_at) = date('now')").first()
+    db.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first()
   ]);
 
   const allSchools = schoolsRes.results || [];
   const schools = stateBoardHssOnly
     ? allSchools.filter(isStateBoardHss)
     : (stateBoardOnly ? allSchools.filter(isStateBoardSchool) : allSchools);
-  const filteredMode = stateBoardHssOnly || stateBoardOnly;
-  const sbSet = filteredMode ? new Set(schools.map((s) => s.udise)) : null;
-  const students = filteredMode
-    ? (studentsRes.results || []).filter((st) => sbSet.has(st.school_udise))
-    : (studentsRes.results || []);
-  const mcqScores = filteredMode
-    ? (mcqRes.results || []).filter((m) => sbSet.has(m.school_udise))
-    : (mcqRes.results || []);
+  const listedSet = new Set(schools.map((s) => String(s.udise || "").trim()).filter(Boolean));
+  const students = (studentsRes.results || []).filter((st) => {
+    const u = String(st.school_udise || "").trim();
+    return u && listedSet.has(u);
+  });
+  const mcqScores = (mcqRes.results || []).filter((m) => {
+    const u = String(m.school_udise || "").trim();
+    return u && listedSet.has(u);
+  });
 
   const statMap = new Map();
   const blockMap = new Map();
@@ -2180,29 +2179,14 @@ async function buildDistrictAnalytics(db, opts = {}) {
   }
 
   for (const st of students) {
-    const key = st.school_udise || ("OTHER:" + (st.school_name || "குறிப்பிடப்படவில்லை"));
-    if (!statMap.has(key)) {
-      statMap.set(key, {
-        udise: st.school_udise || "",
-        block_name: st.block_name || "பிற / குறிப்பிடப்படவில்லை",
-        assembly: "",
-        school_name_en: st.school_name || "பள்ளி குறிப்பிடப்படவில்லை",
-        school_name_ta: "",
-        level: "",
-        management: "",
-        registered_students: 0,
-        mcq_student_ids: new Set(),
-        total_attempts: 0,
-        pct_sum: 0,
-        best_pct: 0
-      });
-    }
+    const key = String(st.school_udise || "").trim();
+    if (!key || !statMap.has(key)) continue;
     statMap.get(key).registered_students++;
   }
 
   for (const m of mcqScores) {
-    const key = m.school_udise || ("OTHER:" + (m.school_name || "குறிப்பிடப்படவில்லை"));
-    const rec = statMap.get(key);
+    const key = String(m.school_udise || "").trim();
+    const rec = key ? statMap.get(key) : null;
     if (rec) {
       rec.mcq_student_ids.add(m.student_id);
       rec.total_attempts++;
@@ -2281,6 +2265,8 @@ async function buildDistrictAnalytics(db, opts = {}) {
     ? Math.round((mcqScores.reduce((a, m) => a + Number(m.pct || 0), 0) / mcqScores.length) * 10) / 10
     : 0;
   const activeSchools = schoolStats.filter((s) => s.registered_students > 0).length;
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const activeToday = students.filter((st) => String(st.last_login_at || "").slice(0, 10) === todayUtc).length;
 
   return {
     stats: {
@@ -2288,7 +2274,7 @@ async function buildDistrictAnalytics(db, opts = {}) {
       active_schools: activeSchools,
       zero_schools: Math.max(0, schools.length - activeSchools),
       total_students: students.length,
-      active_today: Number(todayRes && todayRes.cnt ? todayRes.cnt : 0),
+      active_today: activeToday,
       total_mcq_attempts: mcqScores.length,
       avg_mcq_pct: avgMcqPct,
       public_users: Number(publicCntRes && publicCntRes.cnt ? publicCntRes.cnt : 0)
@@ -3118,11 +3104,19 @@ async function handleAdminData(request, env) {
                     FROM portal_users WHERE role = 'teacher' ORDER BY id DESC LIMIT 1000`).all()
   ]);
 
-  const students = studentsRes.results || [];
+  const schools = schoolsRes.results || [];
+  const listedUdiseSet = new Set(schools.map((s) => String(s.udise || "").trim()).filter(Boolean));
+  const students = (studentsRes.results || []).filter((st) => {
+    const u = String(st.school_udise || "").trim();
+    return u && listedUdiseSet.has(u);
+  });
   const bookmarks = bookmarksRes.results || [];
   const logs = logsRes.results || [];
-  const schools = schoolsRes.results || [];
-  const mcqScores = mcqRes.results || [];
+  const mcqScores = (mcqRes.results || []).filter((m) => {
+    const u = String(m.school_udise || "").trim();
+    return u && listedUdiseSet.has(u);
+  });
+  const teachers = (teachersRes && teachersRes.results) || [];
 
   const statMap = new Map();
   for (const sc of schools) {
@@ -3141,27 +3135,13 @@ async function handleAdminData(request, env) {
     });
   }
   for (const st of students) {
-    const key = st.school_udise || ("OTHER:" + (st.school_name || "குறிப்பிடப்படவில்லை"));
-    if (!statMap.has(key)) {
-      statMap.set(key, {
-        udise: st.school_udise || "",
-        block_name: st.block_name || "பிற / குறிப்பிடப்படவில்லை",
-        school_name_en: st.school_name || "பள்ளி குறிப்பிடப்படவில்லை",
-        school_name_ta: "",
-        level: "",
-        management: "",
-        registered_students: 0,
-        mcq_student_ids: new Set(),
-        total_attempts: 0,
-        pct_sum: 0,
-        best_pct: 0
-      });
-    }
+    const key = String(st.school_udise || "").trim();
+    if (!key || !statMap.has(key)) continue;
     statMap.get(key).registered_students++;
   }
   for (const m of mcqScores) {
-    const key = m.school_udise || ("OTHER:" + (m.school_name || "குறிப்பிடப்படவில்லை"));
-    const rec = statMap.get(key);
+    const key = String(m.school_udise || "").trim();
+    const rec = key ? statMap.get(key) : null;
     if (rec) {
       rec.mcq_student_ids.add(m.student_id);
       rec.total_attempts++;
@@ -3186,6 +3166,8 @@ async function handleAdminData(request, env) {
   const totalLogins = students.reduce((acc, s) => acc + (Number(s.login_count) || 0), 0);
   const avgMcqPct = mcqScores.length ? Math.round((mcqScores.reduce((a, m) => a + Number(m.pct || 0), 0) / mcqScores.length) * 10) / 10 : 0;
   const activeSchools = schoolStats.filter((s) => s.registered_students > 0).length;
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const activeToday = students.filter((st) => String(st.last_login_at || "").slice(0, 10) === todayUtc).length;
 
   return jsonResponse({
     ok: true,
@@ -3193,7 +3175,7 @@ async function handleAdminData(request, env) {
       total_students: students.length,
       total_bookmarks: bookmarks.length,
       total_logins: totalLogins,
-      active_today: Number(todayRes && todayRes.cnt ? todayRes.cnt : 0),
+      active_today: activeToday,
       total_schools: schools.length,
       active_schools: activeSchools,
       total_mcq_attempts: mcqScores.length,
