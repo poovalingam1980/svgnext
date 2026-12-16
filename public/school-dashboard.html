@@ -105,7 +105,7 @@
     border-radius: 12px; padding: 14px; margin: 14px 0;
   }
 </style>
-<script src="/cg_ceosvg_auth.js?v=4.74" defer></script>
+<script src="/cg_ceosvg_auth.js?v=4.75" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -174,17 +174,21 @@
 
     <!-- TAB 1: STUDENTS + FORGOT PIN RESET -->
     <div id="panel_students" class="panel active">
-      <!-- SINGLE-STUDENT EMIS LOOKUP & ACCOUNT CREATION (portal.ceosvg.in -> cg.ceosvg.in) -->
+      <!-- SINGLE-STUDENT 12TH DROPDOWN & ACCOUNT CREATION (portal.ceosvg.in -> cg.ceosvg.in) -->
       <div style="background:linear-gradient(135deg,#f0f9ff 0%,#f0fdfa 100%);border:1.5px solid #99f6e4;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <strong style="color:#0f766e;font-size:0.95rem;">➕ மாணவர் உள்நுழைவு உருவாக்கம் (12th EMIS ID தேடல் — portal.ceosvg.in)</strong>
-          <span style="font-size:0.76rem;color:#475569;font-weight:700;">NEET / JEE / CUET பயிற்சிக்கான தனி மாணவர் கணக்கு</span>
+          <strong style="color:#0f766e;font-size:0.95rem;">➕ Create Student Login (12th Std Dropdown — portal.ceosvg.in)</strong>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span id="portalStuCountBadge" style="font-size:0.76rem;color:#0f766e;background:#ccfbf1;padding:3px 9px;border-radius:999px;font-weight:800;">Loading 12th list...</span>
+            <button type="button" class="btn btn-soft btn-sm" onclick="toggleManualStudentEntry()">✏️ Manual EMIS Entry</button>
+          </div>
         </div>
-        <form id="emisLookupForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input type="tel" inputmode="numeric" maxlength="10" id="lookupEmisInput" class="inp" placeholder="10-இலக்க மாணவர் EMIS ID உள்ளிடவும்..." style="max-width:290px;background:#fff;" required/>
-          <button type="submit" class="btn btn-primary" id="lookupEmisBtn">🔍 தேடு / Search</button>
-          <button type="button" class="btn btn-soft" id="lookupResetBtn" style="display:none;" onclick="clearEmisLookup()">✖ தெளிவாக்கு</button>
-        </form>
+        <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:8px;align-items:center;">
+          <input type="search" id="portalStuFilter" class="inp" placeholder="🔍 Filter by Name or EMIS ID..." oninput="filterPortalStudentDropdown()" style="background:#fff;"/>
+          <select id="portalStuSelect" class="inp" onchange="onPortalStudentPicked()" style="background:#fff;font-weight:700;">
+            <option value="">-- Select 12th Student (EMIS ID — Name) --</option>
+          </select>
+        </div>
         <div id="emisLookupResult" style="margin-top:10px;display:none;"></div>
       </div>
       <div class="filter-bar">
@@ -423,6 +427,7 @@ async function loadDashboard() {
 
     renderStudents();
     renderMcqs();
+    loadPortalStudentsDropdown();
     loadSchoolNotifications(sc);
   } catch {}
 }
@@ -513,151 +518,181 @@ function sharePinWhatsApp() {
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
 }
 
-/* ===== SINGLE-STUDENT 12TH EMIS LOOKUP (PORTAL_DB) & ACCOUNT CREATE ===== */
-function clearEmisLookup() {
-  const inp = document.getElementById('lookupEmisInput');
-  const box = document.getElementById('emisLookupResult');
-  const rst = document.getElementById('lookupResetBtn');
-  if (inp) { inp.value = ''; inp.focus(); }
-  if (box) { box.style.display = 'none'; box.innerHTML = ''; }
-  if (rst) rst.style.display = 'none';
-}
+/* ===== SINGLE-STUDENT 12TH DROPDOWN (PORTAL_DB) & ACCOUNT CREATE ===== */
+let PORTAL_12_LIST = [];
 
-document.getElementById('emisLookupForm').onsubmit = async (e) => {
-  e.preventDefault();
+async function loadPortalStudentsDropdown() {
   const sess = getSess();
-  if (!sess) return;
-  const emis = (document.getElementById('lookupEmisInput').value || '').replace(/\D/g, '').trim();
-  const box = document.getElementById('emisLookupResult');
-  const btn = document.getElementById('lookupEmisBtn');
-  const rst = document.getElementById('lookupResetBtn');
-  if (!/^\d{10}$/.test(emis)) {
-    box.style.display = 'block';
-    box.innerHTML = '<div style="color:#dc2626;font-weight:700;font-size:0.84rem;">⚠️ சரியான 10-இலக்க EMIS ID-ஐ உள்ளிடவும்.</div>';
-    return;
-  }
-  btn.disabled = true;
-  btn.textContent = '⏳ தேடுகிறது...';
-  box.style.display = 'block';
-  box.innerHTML = '<div style="color:#0f766e;font-size:0.84rem;font-weight:700;">⏳ ceosvg-portal-db தரவுத்தளத்தில் மாணவர் விவரம் தேடப்படுகிறது...</div>';
+  const badge = document.getElementById('portalStuCountBadge');
+  const sel = document.getElementById('portalStuSelect');
+  if (!sess || !sel) return;
   try {
-    const r = await fetch('/api/school/portal-student-lookup?emis=' + encodeURIComponent(emis), {
+    const r = await fetch('/api/school/portal-students', {
       headers: { 'Authorization': 'Bearer ' + sess.token },
       cache: 'no-store'
     });
     const d = await r.json();
-    btn.disabled = false;
-    btn.textContent = '🔍 தேடு / Search';
-    if (rst) rst.style.display = 'inline-flex';
     if (!r.ok || !d.ok) {
-      box.innerHTML = `<div style="color:#dc2626;font-weight:700;font-size:0.84rem;">❌ ${esc(d.error || 'தேடல் தோல்வியடைந்தது.')}</div>`;
+      if (badge) badge.textContent = '12th list unavailable';
       return;
     }
-
-    // Case 1: Already registered in cg_ceosvg_db -> prevent duplicate, offer Reset PIN!
-    if (d.already_registered) {
-      const ex = d.existing_student || {};
-      if (d.owned_by_school) {
-        box.innerHTML = `
-          <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div>
-              <div style="font-weight:800;color:#92400e;font-size:0.88rem;">⚠️ இந்த மாணவர் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளார் (Already Registered)</div>
-              <div style="font-size:0.83rem;color:#334155;margin-top:3px;">
-                பெயர்: <strong>${esc(ex.name)}</strong> • EMIS ID: <code>${esc(ex.emis_id)}</code> • பிரிவு: <strong>${esc(ex.class_group || '-')}</strong>
-              </div>
-            </div>
-            <button type="button" class="btn btn-amber" onclick="resetStudentPin(${Number(ex.id)}, '${esc(ex.name).replace(/'/g, "\\'")}', '${esc(ex.emis_id)}')">🔑 Reset PIN / புதிய PIN</button>
-          </div>`;
-      } else {
-        box.innerHTML = `
-          <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:10px 14px;color:#991b1b;font-size:0.84rem;font-weight:700;">
-            ⛔ இந்த EMIS ID (${esc(ex.emis_id)}) வேறொரு பள்ளியில் (${esc(ex.school_name || 'Other School')}) ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.
-          </div>`;
-      }
-      return;
+    PORTAL_12_LIST = Array.isArray(d.students) ? d.students : [];
+    if (badge) {
+      badge.textContent = PORTAL_12_LIST.length
+        ? `${PORTAL_12_LIST.length} Students (12th Std)`
+        : 'No 12th records in portal.ceosvg.in';
     }
+    filterPortalStudentDropdown();
+  } catch {
+    if (badge) badge.textContent = 'Could not load 12th list';
+  }
+}
 
-    // Case 2: Found in portal.ceosvg.in OR manual fallback -> show single-student create form
-    const stu = d.student || null;
-    const badgeHtml = stu
-      ? `<div style="font-size:0.82rem;font-weight:800;color:#065f46;margin-bottom:8px;">✅ portal.ceosvg.in-இல் மாணவர் விவரம் கண்டறியப்பட்டது (EMIS: <code>${esc(emis)}</code>)</div>`
-      : `<div style="font-size:0.82rem;font-weight:700;color:#b45309;margin-bottom:8px;">ℹ️ portal.ceosvg.in 12-ஆம் வகுப்பு பட்டியலில் இந்த EMIS ID (${esc(emis)}) காணப்படவில்லை. ${esc(d.message || 'விவரங்களை நேரடியாக உள்ளிட்டுக் கணக்கு உருவாக்கலாம்.')}</div>`;
+function filterPortalStudentDropdown() {
+  const sel = document.getElementById('portalStuSelect');
+  const q = (document.getElementById('portalStuFilter')?.value || '').trim().toLowerCase();
+  if (!sel) return;
+  const prevVal = sel.value;
+  const filtered = PORTAL_12_LIST.filter((st) => {
+    if (!q) return true;
+    return (st.emis_id || '').includes(q) ||
+           (st.name || '').toLowerCase().includes(q) ||
+           (st.class_group || '').toLowerCase().includes(q);
+  });
+  sel.innerHTML = `<option value="">-- Select 12th Student (${filtered.length} shown) --</option>` +
+    filtered.map((st) => {
+      const tag = st.already_registered ? ' ✅ [Registered]' : '';
+      return `<option value="${esc(st.emis_id)}">${esc(st.emis_id)} — ${esc(st.name)} (${esc(st.class_group || '12th')})${tag}</option>`;
+    }).join('');
+  if (prevVal && filtered.some((s) => s.emis_id === prevVal)) sel.value = prevVal;
+}
 
+function onPortalStudentPicked() {
+  const sel = document.getElementById('portalStuSelect');
+  const box = document.getElementById('emisLookupResult');
+  const emis = (sel?.value || '').trim();
+  if (!emis || !box) {
+    if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    return;
+  }
+  const st = PORTAL_12_LIST.find((x) => x.emis_id === emis);
+  if (!st) return;
+
+  box.style.display = 'block';
+  if (st.already_registered && st.existing_student_id) {
     box.innerHTML = `
-      <div style="background:#fff;border:1.5px solid ${stu ? '#6ee7b7' : '#fde68a'};border-radius:12px;padding:12px 14px;">
-        ${badgeHtml}
-        <form id="createSingleStuForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end;">
-          <input type="hidden" id="csEmis" value="${esc(emis)}"/>
-          <div>
-            <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">மாணவர் பெயர் / Student Name *</label>
-            <input type="text" id="csName" class="inp" maxlength="100" value="${esc(stu ? stu.name : '')}" placeholder="Student Full Name" required/>
+      <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-weight:800;color:#92400e;font-size:0.88rem;">⚠️ Student Already Registered</div>
+          <div style="font-size:0.83rem;color:#334155;margin-top:3px;">
+            Name: <strong>${esc(st.name)}</strong> • EMIS ID: <code>${esc(st.emis_id)}</code> • Group: <strong>${esc(st.class_group || '12th')}</strong>
           </div>
-          <div>
-            <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">வகுப்பு &amp; பாடப்பிரிவு / Class &amp; Group</label>
-            <input type="text" id="csGroup" class="inp" maxlength="60" value="${esc(stu ? stu.class_group : '12th Std')}" placeholder="எ.கா: 12 - Bio-Maths"/>
-          </div>
-          <div>
-            <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">4-இலக்க PIN (விருப்பம் / காலியாக விட்டால் தானியங்கி)</label>
-            <input type="tel" inputmode="numeric" id="csPin" class="inp" maxlength="4" pattern="\d{4}" placeholder="🎲 Auto 4-digit PIN"/>
-          </div>
-          <div>
-            <button type="submit" class="btn btn-green" id="csSubmitBtn" style="width:100%;justify-content:center;padding:10px;">✅ கணக்கு உருவாக்கு / Create</button>
-          </div>
-        </form>
-        <div id="csMsg" style="margin-top:8px;font-size:0.82rem;font-weight:700;"></div>
+        </div>
+        <button type="button" class="btn btn-amber" onclick="resetStudentPin(${Number(st.existing_student_id)}, '${esc(st.name).replace(/'/g, "\\'")}', '${esc(st.emis_id)}')">🔑 Reset PIN</button>
       </div>`;
+    return;
+  }
 
-    document.getElementById('createSingleStuForm').onsubmit = async (ev) => {
-      ev.preventDefault();
-      const sBtn = document.getElementById('csSubmitBtn');
-      const sMsg = document.getElementById('csMsg');
-      const payload = {
-        emis_id: document.getElementById('csEmis').value.trim(),
-        name: document.getElementById('csName').value.trim(),
-        class_group: document.getElementById('csGroup').value.trim() || '12th Std',
-        pin: (document.getElementById('csPin').value || '').replace(/\D/g, '').trim()
-      };
-      if (payload.pin && !/^\d{4}$/.test(payload.pin)) {
+  renderSingleStudentCreateForm(st.emis_id, st.name, st.class_group || '12th Std', false);
+}
+
+function toggleManualStudentEntry() {
+  const box = document.getElementById('emisLookupResult');
+  const sel = document.getElementById('portalStuSelect');
+  if (sel) sel.value = '';
+  if (!box) return;
+  box.style.display = 'block';
+  renderSingleStudentCreateForm('', '', '12th Std', true);
+}
+
+function renderSingleStudentCreateForm(emis, name, group, isManual) {
+  const box = document.getElementById('emisLookupResult');
+  const sess = getSess();
+  if (!box || !sess) return;
+  box.innerHTML = `
+    <div style="background:#fff;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 14px;">
+      <div style="font-size:0.82rem;font-weight:800;color:#065f46;margin-bottom:8px;">
+        ${isManual ? '✏️ Manual Student Account Creation' : `✅ Selected from portal.ceosvg.in — EMIS ID: <code>${esc(emis)}</code>`}
+      </div>
+      <form id="createSingleStuForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end;">
+        ${isManual ? `
+        <div>
+          <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">10-Digit EMIS ID *</label>
+          <input type="tel" inputmode="numeric" id="csEmis" class="inp" maxlength="10" placeholder="10-Digit EMIS ID" required/>
+        </div>` : `<input type="hidden" id="csEmis" value="${esc(emis)}"/>`}
+        <div>
+          <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">Student Name *</label>
+          <input type="text" id="csName" class="inp" maxlength="100" value="${esc(name)}" placeholder="Student Full Name" required/>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">Class &amp; Group</label>
+          <input type="text" id="csGroup" class="inp" maxlength="60" value="${esc(group)}" placeholder="e.g. 12 - Bio-Maths"/>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">4-Digit PIN (Blank = Auto)</label>
+          <input type="tel" inputmode="numeric" id="csPin" class="inp" maxlength="4" pattern="\d{4}" placeholder="🎲 Auto 4-digit PIN"/>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-green" id="csSubmitBtn" style="width:100%;justify-content:center;padding:10px;">✅ Create Login</button>
+        </div>
+      </form>
+      <div id="csMsg" style="margin-top:8px;font-size:0.82rem;font-weight:700;"></div>
+    </div>`;
+
+  document.getElementById('createSingleStuForm').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const sBtn = document.getElementById('csSubmitBtn');
+    const sMsg = document.getElementById('csMsg');
+    const payload = {
+      emis_id: (document.getElementById('csEmis').value || '').replace(/\D/g, '').trim(),
+      name: (document.getElementById('csName').value || '').trim(),
+      class_group: (document.getElementById('csGroup').value || '').trim() || '12th Std',
+      pin: (document.getElementById('csPin').value || '').replace(/\D/g, '').trim()
+    };
+    if (!/^\d{10}$/.test(payload.emis_id)) {
+      sMsg.style.color = '#dc2626';
+      sMsg.textContent = '⚠️ Valid 10-digit EMIS ID is required.';
+      return;
+    }
+    if (payload.pin && !/^\d{4}$/.test(payload.pin)) {
+      sMsg.style.color = '#dc2626';
+      sMsg.textContent = '⚠️ PIN must be exactly 4 digits (or leave blank for auto PIN).';
+      return;
+    }
+    sBtn.disabled = true;
+    sBtn.textContent = '⏳ Creating...';
+    sMsg.textContent = '';
+    try {
+      const cr = await fetch('/api/school/create-student', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+        body: JSON.stringify(payload)
+      });
+      const cd = await cr.json();
+      sBtn.disabled = false;
+      sBtn.textContent = '✅ Create Login';
+      if (!cr.ok || !cd.ok) {
         sMsg.style.color = '#dc2626';
-        sMsg.textContent = '⚠️ PIN சரியாக 4 இலக்க எண்ணாக இருக்க வேண்டும் (அல்லது காலியாக விடவும்).';
+        sMsg.textContent = '❌ ' + (cd.error || 'Could not create student login.');
         return;
       }
-      sBtn.disabled = true;
-      sBtn.textContent = '⏳ உருவாக்குகிறது...';
-      sMsg.textContent = '';
-      try {
-        const cr = await fetch('/api/school/create-student', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
-          body: JSON.stringify(payload)
-        });
-        const cd = await cr.json();
-        sBtn.disabled = false;
-        sBtn.textContent = '✅ கணக்கு உருவாக்கு / Create';
-        if (!cr.ok || !cd.ok) {
-          sMsg.style.color = '#dc2626';
-          sMsg.textContent = '❌ ' + (cd.error || 'கணக்கு உருவாக்க முடியவில்லை.');
-          return;
-        }
-        lastResetInfo = cd;
-        document.getElementById('pinModalMeta').innerHTML = `✅ புதிய கணக்கு உருவாக்கப்பட்டது!<br/>மாணவர்: <strong>${esc(cd.student_name)}</strong> • Username (EMIS ID): <strong>${esc(cd.emis_id)}</strong>`;
-        document.getElementById('pinModalVal').textContent = cd.new_pin;
-        document.getElementById('pinModal').style.display = 'flex';
-        clearEmisLookup();
-        await loadDashboard();
-      } catch {
-        sBtn.disabled = false;
-        sBtn.textContent = '✅ கணக்கு உருவாக்கு / Create';
-        sMsg.style.color = '#dc2626';
-        sMsg.textContent = 'இணைய இணைப்புப் பிழை.';
-      }
-    };
-  } catch {
-    btn.disabled = false;
-    btn.textContent = '🔍 தேடு / Search';
-    box.innerHTML = '<div style="color:#dc2626;font-weight:700;font-size:0.84rem;">❌ இணைய இணைப்புப் பிழை. மீண்டும் முயற்சிக்கவும்.</div>';
-  }
-};
+      lastResetInfo = cd;
+      document.getElementById('pinModalMeta').innerHTML = `✅ Student Login Created!<br/>Name: <strong>${esc(cd.student_name)}</strong> • Username (EMIS ID): <strong>${esc(cd.emis_id)}</strong>`;
+      document.getElementById('pinModalVal').textContent = cd.new_pin;
+      document.getElementById('pinModal').style.display = 'flex';
+      box.style.display = 'none';
+      box.innerHTML = '';
+      const sel = document.getElementById('portalStuSelect');
+      if (sel) sel.value = '';
+      await loadDashboard();
+    } catch {
+      sBtn.disabled = false;
+      sBtn.textContent = '✅ Create Login';
+      sMsg.style.color = '#dc2626';
+      sMsg.textContent = 'Network error. Please try again.';
+    }
+  };
+}
 
 document.getElementById('changePwdForm').onsubmit = async (e) => {
   e.preventDefault();
