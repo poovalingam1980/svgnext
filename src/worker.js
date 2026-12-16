@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.78)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.79)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -1325,6 +1325,7 @@ async function handleSchoolData(request, env) {
   }
   const students = studentsRes.results || [];
   const mcqScores = mcqRes.results || [];
+  const teachers = (teachersRes && teachersRes.results) || [];
   const mcqParticipants = new Set(mcqScores.map((m) => m.student_id)).size;
   const avgPct = mcqScores.length
     ? Math.round((mcqScores.reduce((a, m) => a + Number(m.pct || 0), 0) / mcqScores.length) * 10) / 10
@@ -3019,7 +3020,14 @@ async function handleAdminExport(request, env) {
   const url = new URL(request.url);
   const type = (url.searchParams.get("type") || "students").toLowerCase();
   let query, filename;
-  if (type === "bookmarks") {
+  if (type === "teachers") {
+    query = `SELECT id, display_name AS name, username AS mobile, COALESCE(email,'') AS email,
+                    COALESCE(NULLIF(district,''),'Sivagangai') AS district, COALESCE(school_name,'') AS school_name,
+                    COALESCE(block_name,'') AS block_name, COALESCE(subject,'') AS subject,
+                    login_count, created_at, last_login_at
+             FROM portal_users WHERE role = 'teacher' ORDER BY id DESC`;
+    filename = "cg_ceosvg_teachers.csv";
+  } else if (type === "bookmarks") {
     query = `SELECT b.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.block_name, s.school_name, s.class_group, b.course_title, b.page_url, b.category, b.saved_at
              FROM bookmarks b JOIN students s ON b.student_id = s.id ORDER BY b.saved_at DESC`;
     filename = "cg_ceosvg_bookmarks.csv";
@@ -3074,15 +3082,20 @@ async function handleAdminData(request, env) {
 
   if (request.method === "DELETE") {
     const url = new URL(request.url);
+    const tid = Number(url.searchParams.get("teacher_id") || 0);
+    if (tid) {
+      await env.DB.prepare("DELETE FROM portal_users WHERE id = ? AND role = 'teacher'").bind(tid).run();
+      return jsonResponse({ ok: true, deleted_teacher_id: tid });
+    }
     const sid = Number(url.searchParams.get("student_id") || 0);
-    if (!sid) return jsonResponse({ ok: false, error: "student_id required." }, 400);
+    if (!sid) return jsonResponse({ ok: false, error: "student_id or teacher_id required." }, 400);
     await env.DB.prepare("DELETE FROM students WHERE id = ?").bind(sid).run();
     return jsonResponse({ ok: true, deleted_id: sid });
   }
 
   if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
 
-  const [studentsRes, bookmarksRes, logsRes, todayRes, schoolsRes, mcqRes, publicCntRes] = await Promise.all([
+  const [studentsRes, bookmarksRes, logsRes, todayRes, schoolsRes, mcqRes, publicCntRes, teachersRes] = await Promise.all([
     env.DB.prepare(`SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
                            s.school_udise, s.school_name, s.block_name, s.login_count, s.created_at, s.last_login_at,
                            COUNT(m.id) AS mcq_attempts, COALESCE(ROUND(AVG(m.pct), 1), 0) AS avg_mcq_pct
@@ -3097,7 +3110,12 @@ async function handleAdminData(request, env) {
                            m.subject, m.chapter_title, m.score, m.total, m.pct, m.mode, m.submitted_at
                     FROM mcq_scores m JOIN students s ON m.student_id = s.id
                     ORDER BY m.submitted_at DESC LIMIT 1000`).all(),
-    env.DB.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first()
+    env.DB.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first(),
+    env.DB.prepare(`SELECT id, username AS mobile, display_name AS name, COALESCE(email,'') AS email,
+                           COALESCE(NULLIF(district,''),'Sivagangai') AS district, COALESCE(school_name,'') AS school_name,
+                           COALESCE(block_name,'') AS block_name, COALESCE(subject,'') AS subject,
+                           active, login_count, created_at, last_login_at
+                    FROM portal_users WHERE role = 'teacher' ORDER BY id DESC LIMIT 1000`).all()
   ]);
 
   const students = studentsRes.results || [];
@@ -3180,9 +3198,11 @@ async function handleAdminData(request, env) {
       active_schools: activeSchools,
       total_mcq_attempts: mcqScores.length,
       avg_mcq_pct: avgMcqPct,
-      public_users: Number(publicCntRes && publicCntRes.cnt ? publicCntRes.cnt : 0)
+      public_users: Number(publicCntRes && publicCntRes.cnt ? publicCntRes.cnt : 0),
+      total_teachers: teachers.length
     },
     students,
+    teachers,
     schools,
     school_stats: schoolStats,
     mcq_scores: mcqScores,

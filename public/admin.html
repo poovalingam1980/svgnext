@@ -103,6 +103,7 @@
   <div id="dashboard" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">👨‍🎓 பதிவு செய்த மாணவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kTeachers">0</div><div class="kpi-lbl">👩‍🏫 பதிவு செய்த ஆசிரியர்கள்</div></div>
       <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kSchools">0</div><div class="kpi-lbl">🏫 பதிவான பள்ளிகள் (செயலில்)</div></div>
       <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kMcqAtt">0</div><div class="kpi-lbl">📝 MCQ தேர்வு முயற்சிகள்</div></div>
       <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val" id="kAvgPct">0%</div><div class="kpi-lbl">🏆 மாவட்ட சராசரி மதிப்பெண்</div></div>
@@ -114,6 +115,7 @@
       <button type="button" class="tab active" onclick="openTab('schoolStats', this)">📊 School-wise Report • பள்ளி அறிக்கை</button>
       <button type="button" class="tab" onclick="openTab('mcqScores', this)">📝 MCQ Scores • மதிப்பெண்கள்</button>
       <button type="button" class="tab" onclick="openTab('students', this)">👨‍🎓 Students (EMIS) • மாணவர்கள்</button>
+      <button type="button" class="tab" onclick="openTab('teachers', this)">👩‍🏫 Teachers • ஆசிரியர்கள்</button>
       <button type="button" class="tab" onclick="openTab('logs', this)">📋 Logs &amp; Bookmarks</button>
       <button type="button" class="tab" onclick="openTab('accounts', this); loadAccounts();">🏫 Schools Master &amp; Accounts (309 / CEO) • பள்ளிகள் &amp; கடவுச்சொல்</button>
       <button type="button" class="tab" onclick="openTab('comms', this); loadCommsTab();">📢 Bulk Mail &amp; Notifications • மின்னஞ்சல் &amp; அறிவிப்புகள்</button>
@@ -209,6 +211,39 @@
     </section>
 
     <!-- TAB 5: LOGS & BOOKMARKS -->
+    <section id="tab_teachers" class="panel">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <select id="tcDistFilter" class="inp" onchange="renderTeachers()">
+            <option value="">அனைத்து மாவட்டங்கள் (All Districts)</option>
+            <option value="Sivagangai">Sivagangai District Only</option>
+            <option value="__OTHER__">Other Districts Only</option>
+          </select>
+          <input type="search" id="tcSearch" class="inp" placeholder="🔍 ஆசிரியர் பெயர் / அலைபேசி / Email / பள்ளி / பாடம்..." oninput="renderTeachers()"/>
+        </div>
+        <button type="button" class="btn btn-green" onclick="downloadCsv('teachers')">📥 ஆசிரியர்கள் CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>S.No</th>
+              <th>Teacher Name • ஆசிரியர் பெயர்</th>
+              <th>Mobile</th>
+              <th>Email</th>
+              <th>District</th>
+              <th>School Name</th>
+              <th>Subject / Designation</th>
+              <th>Logins</th>
+              <th>Last Login</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tcBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="tab_logs" class="panel">
       <div class="filter-bar">
         <h3 style="margin:0;font-size:1rem;">⭐ சமீபத்திய Bookmarks &amp; உள்நுழைவுப் பதிவுகள்</h3>
@@ -657,6 +692,7 @@ async function loadDashboard() {
     document.getElementById('logoutBtn').style.display = 'inline-flex';
 
     document.getElementById('kStudents').textContent = d.stats.total_students || 0;
+    document.getElementById('kTeachers').textContent = d.stats.total_teachers || (d.teachers ? d.teachers.length : 0);
     document.getElementById('kSchools').textContent = (d.stats.total_schools || 0) + ' (' + (d.stats.active_schools || 0) + ')';
     document.getElementById('kMcqAtt').textContent = d.stats.total_mcq_attempts || 0;
     document.getElementById('kAvgPct').textContent = (d.stats.avg_mcq_pct || 0) + '%';
@@ -668,6 +704,7 @@ async function loadDashboard() {
     renderMcqScores();
     renderSchoolsMaster();
     renderStudents();
+    renderTeachers();
     renderLogsAndBm();
   } catch (err) {
     msg.textContent = 'இணைப்புப் பிழை: ' + err.message;
@@ -961,6 +998,45 @@ async function bulkSetSchoolLogin(mode) {
     msg.style.color = '#dc2626';
     msg.textContent = 'Error: ' + err.message;
   }
+}
+
+function renderTeachers() {
+  const distF = document.getElementById('tcDistFilter')?.value || '';
+  const q = (document.getElementById('tcSearch')?.value || '').trim().toLowerCase();
+  const rows = (DATA?.teachers || []).filter((t) => {
+    const dist = (t.district || 'Sivagangai').trim();
+    if (distF === 'Sivagangai' && dist !== 'Sivagangai') return false;
+    if (distF === '__OTHER__' && dist === 'Sivagangai') return false;
+    if (q) {
+      const hay = [t.name, t.mobile, t.email, dist, t.school_name, t.subject].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const tb = document.getElementById('tcBody');
+  if (!tb) return;
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">பதிவு செய்த ஆசிரியர்கள் இல்லை (No teachers registered yet).</td></tr>';
+    return;
+  }
+  tb.innerHTML = rows.map((t, idx) => `<tr>
+    <td><strong>${idx + 1}</strong></td>
+    <td><strong>${esc(t.name)}</strong></td>
+    <td><code>${esc(t.mobile)}</code></td>
+    <td style="font-size:12px;">${esc(t.email || '-')}</td>
+    <td><span class="pill ${((t.district || 'Sivagangai') === 'Sivagangai') ? 'pill-blue' : 'pill-amber'}">${esc(t.district || 'Sivagangai')}</span></td>
+    <td>${esc(t.school_name || '-')}</td>
+    <td>${esc(t.subject || '-')}</td>
+    <td>${t.login_count || 0}</td>
+    <td style="font-size:12px;color:#64748b;">${esc((t.last_login_at || '').slice(0, 16))}</td>
+    <td><button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px;" onclick="deleteTeacher(${t.id}, '${esc(t.name).replace(/'/g, "\\'")}')">🗑️</button></td>
+  </tr>`).join('');
+}
+
+async function deleteTeacher(id, name) {
+  if (!confirm(name + ' என்ற ஆசிரியர் பதிவை நீக்க விரும்புகிறீர்களா?')) return;
+  await fetch('/api/admin-data?teacher_id=' + id, { method: 'DELETE', headers: { 'x-admin-key': getKey() } });
+  await loadDashboard();
 }
 
 async function deleteStudent(id, name) {
@@ -1275,7 +1351,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.78: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.79: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1353,7 +1429,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.78: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.79: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1395,7 +1471,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.78: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.79: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1674,7 +1750,7 @@ async function syncFromPortalDb() {
   }
 }
 
-// ===== v4.78: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+// ===== v4.79: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
 function downloadContactsTemplateCsv() {
   const csv = [
     'UNIQUE_NO,UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',
