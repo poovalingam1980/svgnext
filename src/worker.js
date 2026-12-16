@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.75)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.76)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -1271,7 +1271,7 @@ async function resolvePortalChunkedVal(portalDb, key, rawVal) {
   }
 }
 
-function buildGroupLabelFromMaster(groupRaw, sectionRaw, cm12Obj, groupMasterObj) {
+function buildGroupLabelFromMaster(groupRaw, sectionRaw, cm12Obj, groupMasterObj, defaultStd = "12") {
   let gCode = String(groupRaw || "").trim();
   const sec = String(sectionRaw || "").trim();
 
@@ -1312,14 +1312,19 @@ function buildGroupLabelFromMaster(groupRaw, sectionRaw, cm12Obj, groupMasterObj
     }
   }
 
+  const stdPrefix = /^(9|10|11|12)$/.test(String(defaultStd || "").trim()) ? String(defaultStd).trim() : "12";
+  const stdTitle = stdPrefix + "th Std";
+
   if (gName && sec && !gName.toLowerCase().includes(sec.toLowerCase())) {
-    return (`12 - ${gName} (${sec})`).slice(0, 60);
+    const hasStd = /^(9|10|11|12)\b/.test(gName);
+    return (hasStd ? `${gName} (${sec})` : `${stdPrefix} - ${gName} (${sec})`).slice(0, 60);
   }
   if (gName) {
-    return (gName.startsWith("12") || gName.startsWith("11") ? gName : `12 - ${gName}`).slice(0, 60);
+    const hasStd = /^(9|10|11|12)\b/.test(gName);
+    return (hasStd ? gName : `${stdPrefix} - ${gName}`).slice(0, 60);
   }
-  if (sec) return (`12 - Sec ${sec}`).slice(0, 60);
-  return "12th Std";
+  if (sec) return (`${stdPrefix} - Sec ${sec}`).slice(0, 60);
+  return stdTitle;
 }
 
 function findEmisInStudentCollection(col, targetEmis) {
@@ -1436,9 +1441,20 @@ async function lookup12thStudentInPortalDb(portalDb, uNo, targetEmis) {
   };
 }
 
-async function listAll12thStudentsInPortalDb(portalDb, uNo) {
+function detectTermStd(termKey, termObj, fallbackStd) {
+  const tk = String(termKey || "").toLowerCase();
+  const s = String((termObj && (termObj.std || termObj.className || termObj.class)) || "").trim();
+  const m = s.match(/\b(12|11|10|9)\b/) || tk.match(/(?:^|[^0-9])(12|11|10|9)(?:[^0-9]|$)/);
+  return m ? m[1] : fallbackStd;
+}
+
+async function listAll12thStudentsInPortalDb(portalDb, uNo, schoolLevel = "") {
   const cleanUno = String(uNo || "").trim();
-  if (!portalDb || !cleanUno) return [];
+  if (!portalDb || !cleanUno) return { students: [], primaryStd: "12" };
+
+  const lvl = String(schoolLevel || "").trim().toUpperCase();
+  const isHighOrMid = (lvl === "HS" || lvl === "MS");
+  const defaultStd = isHighOrMid ? "10" : "12";
 
   const nodeKey = "ceosvg_live/exam_result_analysis_by_uno/" + cleanUno;
   const [nodeRow, gmRow] = await Promise.all([
@@ -1452,8 +1468,21 @@ async function listAll12thStudentsInPortalDb(portalDb, uNo) {
   }
 
   let cm12Obj = null;
+  let cm10Obj = null;
   const term12List = [];
+  const term11List = [];
+  const term10List = [];
+  const term9List = [];
   const otherTermList = [];
+
+  function pushTerm(tk, parsed) {
+    const std = detectTermStd(tk, parsed, defaultStd);
+    if (std === "12") term12List.push({ key: tk, obj: parsed, std: "12" });
+    else if (std === "11") term11List.push({ key: tk, obj: parsed, std: "11" });
+    else if (std === "10") term10List.push({ key: tk, obj: parsed, std: "10" });
+    else if (std === "9") term9List.push({ key: tk, obj: parsed, std: "9" });
+    else otherTermList.push({ key: tk, obj: parsed, std: defaultStd });
+  }
 
   if (nodeRow && typeof nodeRow.v === "string" && nodeRow.v.length > 0) {
     if (nodeRow.v.charCodeAt(0) === 123 && nodeRow.v.indexOf("__ceosvgSplit") !== -1) {
@@ -1463,18 +1492,13 @@ async function listAll12thStudentsInPortalDb(portalDb, uNo) {
       ).bind(splitPref, portalD1PrefixEnd(splitPref)).all().catch(() => ({ results: [] }));
       for (const r of ((sres && sres.results) || [])) {
         const sub = String(r.k || "").slice(splitPref.length);
-        if (sub === "cm10") continue;
         const fullVal = await resolvePortalChunkedVal(portalDb, r.k, r.v);
         let parsed = null;
         try { parsed = JSON.parse(fullVal); } catch {}
         if (!parsed || typeof parsed !== "object") continue;
         if (sub === "cm12") cm12Obj = parsed;
-        else if (sub.startsWith("term/")) {
-          const tk = sub.slice(5);
-          const is12 = tk.includes("12") || String(parsed.std || parsed.className || "").includes("12");
-          if (is12) term12List.push({ key: tk, obj: parsed });
-          else if (!tk.includes("10") && !String(parsed.std || "").includes("10")) otherTermList.push({ key: tk, obj: parsed });
-        }
+        else if (sub === "cm10") cm10Obj = parsed;
+        else if (sub.startsWith("term/")) pushTerm(sub.slice(5), parsed);
       }
     } else {
       const fullVal = await resolvePortalChunkedVal(portalDb, nodeKey, nodeRow.v);
@@ -1482,22 +1506,26 @@ async function listAll12thStudentsInPortalDb(portalDb, uNo) {
       try { pkt = JSON.parse(fullVal); } catch {}
       if (pkt && typeof pkt === "object") {
         cm12Obj = pkt.cm12 || pkt.classMaster12 || null;
+        cm10Obj = pkt.cm10 || pkt.classMaster || null;
         const terms = (pkt.terms && typeof pkt.terms === "object") ? pkt.terms : {};
         for (const tk of Object.keys(terms)) {
           const tObj = terms[tk];
-          if (!tObj || typeof tObj !== "object") continue;
-          const is12 = tk.includes("12") || String(tObj.std || tObj.className || "").includes("12");
-          if (is12) term12List.push({ key: tk, obj: tObj });
-          else if (!tk.includes("10") && !String(tObj.std || "").includes("10")) otherTermList.push({ key: tk, obj: tObj });
+          if (tObj && typeof tObj === "object") pushTerm(tk, tObj);
         }
       }
     }
   }
 
-  term12List.sort((a, b) => String(b.obj.updatedAt || "").localeCompare(String(a.obj.updatedAt || "")));
-  const byEmis = new Map();
+  const sortByUpdated = (a, b) => String(b.obj.updatedAt || "").localeCompare(String(a.obj.updatedAt || ""));
+  term12List.sort(sortByUpdated);
+  term11List.sort(sortByUpdated);
+  term10List.sort(sortByUpdated);
+  term9List.sort(sortByUpdated);
 
-  function ingestStudents(col) {
+  const byEmis = new Map();
+  let detectedPrimaryStd = defaultStd;
+
+  function ingestStudents(col, stdVal, cmObj) {
     if (!col) return;
     const arr = Array.isArray(col) ? col : (typeof col === "object" ? Object.values(col) : []);
     for (const s of arr) {
@@ -1510,18 +1538,42 @@ async function listAll12thStudentsInPortalDb(portalDb, uNo) {
       if (!displayName) continue;
       const section = String(s.section ?? s.sec ?? s.secId ?? "").trim();
       const groupRaw = s.groupName ?? s.group ?? s.groupCode ?? s.stream ?? s.classGroup ?? "";
-      const classGroup = buildGroupLabelFromMaster(groupRaw, section, cm12Obj, groupMaster);
-      byEmis.set(emis, { emis_id: emis, name: displayName, name_ta: nameTa, section, class_group: classGroup });
+      const classGroup = buildGroupLabelFromMaster(groupRaw, section, cmObj, groupMaster, stdVal);
+      byEmis.set(emis, { emis_id: emis, name: displayName, name_ta: nameTa, section, std: stdVal, class_group: classGroup });
     }
   }
 
-  for (const t of term12List) ingestStudents(t.obj.students);
-  if (cm12Obj) ingestStudents(cm12Obj.students || cm12Obj.roster || cm12Obj.list);
-  if (byEmis.size === 0) {
-    for (const t of otherTermList) ingestStudents(t.obj.students);
+  if (isHighOrMid) {
+    // High School / Middle School: prioritize 10th & 9th
+    for (const t of term10List) ingestStudents(t.obj.students, "10", cm10Obj);
+    if (cm10Obj) ingestStudents(cm10Obj.students || cm10Obj.roster || cm10Obj.list, "10", cm10Obj);
+    for (const t of term9List) ingestStudents(t.obj.students, "9", cm10Obj);
+    if (byEmis.size === 0) {
+      for (const t of otherTermList) ingestStudents(t.obj.students, "10", cm10Obj);
+    }
+    detectedPrimaryStd = "10";
+  } else {
+    // Higher Secondary School: prioritize 12th, then 11th, fallback to 10th if no 12th data
+    for (const t of term12List) ingestStudents(t.obj.students, "12", cm12Obj);
+    if (cm12Obj) ingestStudents(cm12Obj.students || cm12Obj.roster || cm12Obj.list, "12", cm12Obj);
+    if (byEmis.size === 0 && term11List.length) {
+      for (const t of term11List) ingestStudents(t.obj.students, "11", cm12Obj);
+      detectedPrimaryStd = "11";
+    }
+    if (byEmis.size === 0 && (term10List.length || cm10Obj)) {
+      for (const t of term10List) ingestStudents(t.obj.students, "10", cm10Obj);
+      if (cm10Obj) ingestStudents(cm10Obj.students || cm10Obj.roster || cm10Obj.list, "10", cm10Obj);
+      detectedPrimaryStd = "10";
+    }
+    if (byEmis.size === 0) {
+      for (const t of otherTermList) ingestStudents(t.obj.students, defaultStd, cm12Obj || cm10Obj);
+    }
   }
 
-  return Array.from(byEmis.values()).sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    students: Array.from(byEmis.values()).sort((a, b) => a.name.localeCompare(b.name)),
+    primaryStd: detectedPrimaryStd
+  };
 }
 
 async function handleSchoolPortalStudentsList(request, env) {
@@ -1534,21 +1586,25 @@ async function handleSchoolPortalStudentsList(request, env) {
     return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
   }
 
-  const scRow = await env.DB.prepare("SELECT uno, school_name_en FROM schools WHERE udise = ?").bind(session.udise).first();
+  const scRow = await env.DB.prepare("SELECT uno, school_name_en, level FROM schools WHERE udise = ?").bind(session.udise).first();
   const schoolUno = String((scRow && scRow.uno) || session.uno || "").trim();
+  const schoolLevel = String((scRow && scRow.level) || (session.level) || "").trim().toUpperCase();
+  const fallbackStd = (schoolLevel === "HS" || schoolLevel === "MS") ? "10" : "12";
 
   if (!env.PORTAL_DB || !schoolUno) {
     return jsonResponse({
       ok: true,
       portal_db_bound: !!env.PORTAL_DB,
       school_uno: schoolUno,
+      school_level: schoolLevel,
+      primary_std: fallbackStd,
       count: 0,
       students: []
     });
   }
 
-  const [portalList, existingRes] = await Promise.all([
-    listAll12thStudentsInPortalDb(env.PORTAL_DB, schoolUno),
+  const [portalRes, existingRes] = await Promise.all([
+    listAll12thStudentsInPortalDb(env.PORTAL_DB, schoolUno, schoolLevel),
     env.DB.prepare("SELECT id, COALESCE(NULLIF(emis_id,''), mobile) AS emis_id, name, class_group FROM students WHERE school_udise = ?").bind(session.udise).all()
   ]);
 
@@ -1557,6 +1613,7 @@ async function handleSchoolPortalStudentsList(request, env) {
     regMap.set(String(ex.emis_id || ""), ex);
   }
 
+  const portalList = (portalRes && portalRes.students) || [];
   const enriched = portalList.map((st) => {
     const ex = regMap.get(st.emis_id);
     return {
@@ -1564,6 +1621,7 @@ async function handleSchoolPortalStudentsList(request, env) {
       name: st.name,
       class_group: st.class_group,
       section: st.section,
+      std: st.std || fallbackStd,
       already_registered: !!ex,
       existing_student_id: ex ? ex.id : 0
     };
@@ -1573,6 +1631,8 @@ async function handleSchoolPortalStudentsList(request, env) {
     ok: true,
     portal_db_bound: true,
     school_uno: schoolUno,
+    school_level: schoolLevel,
+    primary_std: (portalRes && portalRes.primaryStd) || fallbackStd,
     count: enriched.length,
     students: enriched
   });

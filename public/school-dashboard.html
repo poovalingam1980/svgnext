@@ -105,7 +105,7 @@
     border-radius: 12px; padding: 14px; margin: 14px 0;
   }
 </style>
-<script src="/cg_ceosvg_auth.js?v=4.75" defer></script>
+<script src="/cg_ceosvg_auth.js?v=4.76" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -177,16 +177,16 @@
       <!-- SINGLE-STUDENT 12TH DROPDOWN & ACCOUNT CREATION (portal.ceosvg.in -> cg.ceosvg.in) -->
       <div style="background:linear-gradient(135deg,#f0f9ff 0%,#f0fdfa 100%);border:1.5px solid #99f6e4;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <strong style="color:#0f766e;font-size:0.95rem;">➕ Create Student Login (12th Std Dropdown — portal.ceosvg.in)</strong>
+          <strong id="portalStuCardTitle" style="color:#0f766e;font-size:0.95rem;">➕ Create Student Login (Student Dropdown — portal.ceosvg.in)</strong>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span id="portalStuCountBadge" style="font-size:0.76rem;color:#0f766e;background:#ccfbf1;padding:3px 9px;border-radius:999px;font-weight:800;">Loading 12th list...</span>
+            <span id="portalStuCountBadge" style="font-size:0.76rem;color:#0f766e;background:#ccfbf1;padding:3px 9px;border-radius:999px;font-weight:800;">Loading list...</span>
             <button type="button" class="btn btn-soft btn-sm" onclick="toggleManualStudentEntry()">✏️ Manual EMIS Entry</button>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:8px;align-items:center;">
           <input type="search" id="portalStuFilter" class="inp" placeholder="🔍 Filter by Name or EMIS ID..." oninput="filterPortalStudentDropdown()" style="background:#fff;"/>
           <select id="portalStuSelect" class="inp" onchange="onPortalStudentPicked()" style="background:#fff;font-weight:700;">
-            <option value="">-- Select 12th Student (EMIS ID — Name) --</option>
+            <option value="">-- Select Student (EMIS ID — Name) --</option>
           </select>
         </div>
         <div id="emisLookupResult" style="margin-top:10px;display:none;"></div>
@@ -518,12 +518,14 @@ function sharePinWhatsApp() {
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
 }
 
-/* ===== SINGLE-STUDENT 12TH DROPDOWN (PORTAL_DB) & ACCOUNT CREATE ===== */
+/* ===== SINGLE-STUDENT DROPDOWN (PORTAL_DB) & ACCOUNT CREATE (CLASSES 9-12) ===== */
 let PORTAL_12_LIST = [];
+let PRIMARY_STD = '12';
 
 async function loadPortalStudentsDropdown() {
   const sess = getSess();
   const badge = document.getElementById('portalStuCountBadge');
+  const titleEl = document.getElementById('portalStuCardTitle');
   const sel = document.getElementById('portalStuSelect');
   if (!sess || !sel) return;
   try {
@@ -533,18 +535,23 @@ async function loadPortalStudentsDropdown() {
     });
     const d = await r.json();
     if (!r.ok || !d.ok) {
-      if (badge) badge.textContent = '12th list unavailable';
+      if (badge) badge.textContent = 'Student list unavailable';
       return;
     }
     PORTAL_12_LIST = Array.isArray(d.students) ? d.students : [];
+    PRIMARY_STD = String(d.primary_std || ((d.school_level === 'HS' || d.school_level === 'MS') ? '10' : '12'));
+    const stdLbl = PRIMARY_STD + 'th Std';
+    if (titleEl) {
+      titleEl.textContent = `➕ Create Student Login (${stdLbl} Dropdown — portal.ceosvg.in)`;
+    }
     if (badge) {
       badge.textContent = PORTAL_12_LIST.length
-        ? `${PORTAL_12_LIST.length} Students (12th Std)`
-        : 'No 12th records in portal.ceosvg.in';
+        ? `${PORTAL_12_LIST.length} Students (${stdLbl})`
+        : `No ${stdLbl} records in portal.ceosvg.in`;
     }
     filterPortalStudentDropdown();
   } catch {
-    if (badge) badge.textContent = 'Could not load 12th list';
+    if (badge) badge.textContent = 'Could not load list';
   }
 }
 
@@ -559,10 +566,10 @@ function filterPortalStudentDropdown() {
            (st.name || '').toLowerCase().includes(q) ||
            (st.class_group || '').toLowerCase().includes(q);
   });
-  sel.innerHTML = `<option value="">-- Select 12th Student (${filtered.length} shown) --</option>` +
+  sel.innerHTML = `<option value="">-- Select ${PRIMARY_STD}th Student (${filtered.length} shown) --</option>` +
     filtered.map((st) => {
       const tag = st.already_registered ? ' ✅ [Registered]' : '';
-      return `<option value="${esc(st.emis_id)}">${esc(st.emis_id)} — ${esc(st.name)} (${esc(st.class_group || '12th')})${tag}</option>`;
+      return `<option value="${esc(st.emis_id)}">${esc(st.emis_id)} — ${esc(st.name)} (${esc(st.class_group || (PRIMARY_STD + 'th Std'))})${tag}</option>`;
     }).join('');
   if (prevVal && filtered.some((s) => s.emis_id === prevVal)) sel.value = prevVal;
 }
@@ -585,7 +592,7 @@ function onPortalStudentPicked() {
         <div>
           <div style="font-weight:800;color:#92400e;font-size:0.88rem;">⚠️ Student Already Registered</div>
           <div style="font-size:0.83rem;color:#334155;margin-top:3px;">
-            Name: <strong>${esc(st.name)}</strong> • EMIS ID: <code>${esc(st.emis_id)}</code> • Group: <strong>${esc(st.class_group || '12th')}</strong>
+            Name: <strong>${esc(st.name)}</strong> • EMIS ID: <code>${esc(st.emis_id)}</code> • Class/Group: <strong>${esc(st.class_group || (PRIMARY_STD + 'th Std'))}</strong>
           </div>
         </div>
         <button type="button" class="btn btn-amber" onclick="resetStudentPin(${Number(st.existing_student_id)}, '${esc(st.name).replace(/'/g, "\\'")}', '${esc(st.emis_id)}')">🔑 Reset PIN</button>
@@ -593,7 +600,8 @@ function onPortalStudentPicked() {
     return;
   }
 
-  renderSingleStudentCreateForm(st.emis_id, st.name, st.class_group || '12th Std', false);
+  const detectedStd = String(st.std || PRIMARY_STD || '10');
+  renderSingleStudentCreateForm(st.emis_id, st.name, st.class_group || (detectedStd + 'th Std'), false, detectedStd);
 }
 
 function toggleManualStudentEntry() {
@@ -602,19 +610,31 @@ function toggleManualStudentEntry() {
   if (sel) sel.value = '';
   if (!box) return;
   box.style.display = 'block';
-  renderSingleStudentCreateForm('', '', '12th Std', true);
+  renderSingleStudentCreateForm('', '', '', true, PRIMARY_STD || '10');
 }
 
-function renderSingleStudentCreateForm(emis, name, group, isManual) {
+function renderSingleStudentCreateForm(emis, name, group, isManual, defaultStd) {
   const box = document.getElementById('emisLookupResult');
   const sess = getSess();
   if (!box || !sess) return;
+  const stdSelVal = /^(9|10|11|12)$/.test(String(defaultStd || '')) ? String(defaultStd) : (PRIMARY_STD || '10');
+  const classOptions = [
+    { val: '9', lbl: '9th Std (9-ஆம் வகுப்பு)' },
+    { val: '10', lbl: '10th Std (10-ஆம் வகுப்பு)' },
+    { val: '11', lbl: '11th Std (11-ஆம் வகுப்பு)' },
+    { val: '12', lbl: '12th Std (12-ஆம் வகுப்பு)' }
+  ].map((o) => `<option value="${o.val}"${o.val === stdSelVal ? ' selected' : ''}>${o.lbl}</option>`).join('');
+
+  // Strip redundant std prefix from optional Group/Section box when pre-filled
+  let cleanGroup = String(group || '').trim();
+  if (/^(9|10|11|12)th\s*Std$/i.test(cleanGroup)) cleanGroup = '';
+
   box.innerHTML = `
     <div style="background:#fff;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 14px;">
       <div style="font-size:0.82rem;font-weight:800;color:#065f46;margin-bottom:8px;">
-        ${isManual ? '✏️ Manual Student Account Creation' : `✅ Selected from portal.ceosvg.in — EMIS ID: <code>${esc(emis)}</code>`}
+        ${isManual ? '✏️ Manual Student Account Creation (Classes 9 to 12)' : `✅ Selected from portal.ceosvg.in — EMIS ID: <code>${esc(emis)}</code>`}
       </div>
-      <form id="createSingleStuForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end;">
+      <form id="createSingleStuForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
         ${isManual ? `
         <div>
           <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">10-Digit EMIS ID *</label>
@@ -625,8 +645,12 @@ function renderSingleStudentCreateForm(emis, name, group, isManual) {
           <input type="text" id="csName" class="inp" maxlength="100" value="${esc(name)}" placeholder="Student Full Name" required/>
         </div>
         <div>
-          <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">Class &amp; Group</label>
-          <input type="text" id="csGroup" class="inp" maxlength="60" value="${esc(group)}" placeholder="e.g. 12 - Bio-Maths"/>
+          <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">Class (9th - 12th) *</label>
+          <select id="csClassStd" class="inp" style="background:#fff;" required>${classOptions}</select>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">Group / Section (Optional)</label>
+          <input type="text" id="csGroup" class="inp" maxlength="50" value="${esc(cleanGroup)}" placeholder="e.g. Bio-Maths / Sec A"/>
         </div>
         <div>
           <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">4-Digit PIN (Blank = Auto)</label>
@@ -643,10 +667,16 @@ function renderSingleStudentCreateForm(emis, name, group, isManual) {
     ev.preventDefault();
     const sBtn = document.getElementById('csSubmitBtn');
     const sMsg = document.getElementById('csMsg');
+    const stdVal = (document.getElementById('csClassStd').value || '10').trim();
+    const grpVal = (document.getElementById('csGroup').value || '').trim();
+    let finalClassGroup = stdVal + 'th Std';
+    if (grpVal) {
+      finalClassGroup = /^(9|10|11|12)\b/.test(grpVal) ? grpVal : `${stdVal} - ${grpVal}`;
+    }
     const payload = {
       emis_id: (document.getElementById('csEmis').value || '').replace(/\D/g, '').trim(),
       name: (document.getElementById('csName').value || '').trim(),
-      class_group: (document.getElementById('csGroup').value || '').trim() || '12th Std',
+      class_group: finalClassGroup.slice(0, 60),
       pin: (document.getElementById('csPin').value || '').replace(/\D/g, '').trim()
     };
     if (!/^\d{10}$/.test(payload.emis_id)) {

@@ -91,5 +91,5 @@ function render(){ $('questions').innerHTML=Q.map((q,i)=>`<div class="question" 
 function choose(i,a){if(answers[i]!==undefined)return;answers[i]=a;let q=Q[i];document.querySelectorAll(`#q${i} .options button`).forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('correct');else if(j===a)b.classList.add('wrong')});$('fb'+i).textContent=(a===q[2]?'Correct! ':'Review: ')+q[3];let score=Object.keys(answers).filter(k=>answers[k]===Q[k][2]).length;$('score').textContent=`Score: ${score} / ${Object.keys(answers).length}`;if(Object.keys(answers).length===Q.length)$('finalScore').textContent=`Completed! Your score is ${score} out of 100.`;}
 $('resetQuiz').onclick=()=>{answers={};$('score').textContent='Score: 0 / 0';$('finalScore').textContent='';render()};render();
 </script>
-<script src="../ncert-tracker.js?v=4.75" defer></script>
+<script src="../ncert-tracker.js?v=4.76" defer></script>
 </body></html>
