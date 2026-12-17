@@ -736,7 +736,6 @@
       <div class="sync-status" id="syncStatus"></div>
       <div class="no-print" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" onclick="window.location.reload()">🔄 Retake Exam</button>
-        <a id="resSolutionsBtn" class="btn btn-submit" href="./cbt-solutions.html" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none;">📘 Open Full Solutions (New Tab ↗)</a>
         <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Print / Save Response Sheet</button>
         <a class="btn btn-outline" href="../07_resources_external_portals.html#sec-pyq-cbt-hub" style="text-decoration:none;">⬅️ Back to CBT Practice Hub</a>
       </div>
@@ -1078,7 +1077,7 @@
       if (!navigator.onLine) showNetBanner("offline");
       flushPendingScores();
       try {
-        const res = await fetch(`./${paperSlug}/paper.json?v=4.89`);
+        const res = await fetch(`./${paperSlug}/paper.json?v=4.90`);
         if (!res.ok) throw new Error("Paper not found");
         paper = await res.json();
         hasAnswerKey = paper.has_answer_key !== false;
@@ -1273,7 +1272,9 @@
       if (!hasAnswerKey || !qObj.answer) return false;
       if (userVal === undefined || userVal === "") return false;
       if (qObj.type === "mcq" || qObj.type === "mcq_abcd" || qObj.type === "multi_abcd") {
-        return String(userVal).trim().toUpperCase() === String(qObj.answer).trim().toUpperCase();
+        const u = String(userVal).trim().toUpperCase();
+        const validSet = String(qObj.answer).toUpperCase().split(/\s+OR\s+|\|/).map(s => s.trim()).filter(Boolean);
+        return validSet.includes(u);
       }
       return normalizeNum(userVal) === normalizeNum(qObj.answer);
     }
@@ -1585,11 +1586,6 @@
           <button type="button" class="btn btn-outline" onclick="renderReview('correct')">${bi ? "சரியானவை மட்டும்" : "Correct Only"}</button>
           <button type="button" class="btn btn-outline" onclick="renderReview('unattempted')">${bi ? "பதிலளிக்காதவை" : "Unattempted"}</button>
         `;
-        const solBtn = document.getElementById("resSolutionsBtn");
-        if (solBtn && paper.has_solutions) {
-          solBtn.href = `./cbt-solutions.html?paper=${encodeURIComponent(paperSlug)}`;
-          solBtn.style.display = "inline-flex";
-        }
         renderReview("all");
         await syncScoreToPortal(totalScore);
       } else {
