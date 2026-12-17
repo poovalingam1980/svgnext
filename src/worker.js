@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.85)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.86)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -3422,6 +3422,42 @@ async function handleAdminNotifications(request, env) {
   return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
 }
 
+
+async function handleTranslateTa(request) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204 });
+  }
+  if (request.method !== "POST") {
+    return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+  }
+  const text = String(body.text || "").trim().slice(0, 3500);
+  if (!text) return jsonResponse({ ok: false, error: "Text is required." }, 400);
+
+  try {
+    const gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ta&dt=t&q=" + encodeURIComponent(text);
+    const resp = await fetch(gUrl, {
+      headers: { "User-Agent": "Mozilla/5.0" }
+    });
+    if (!resp.ok) {
+      return jsonResponse({ ok: false, error: "Translation upstream error (" + resp.status + ")" }, 502);
+    }
+    const data = await resp.json();
+    const ta = Array.isArray(data) && Array.isArray(data[0])
+      ? data[0].map(seg => (Array.isArray(seg) && seg[0] ? String(seg[0]) : "")).join("").trim()
+      : "";
+    if (!ta) return jsonResponse({ ok: false, error: "Empty translation result." }, 502);
+    return jsonResponse({ ok: true, ta }, 200, "public, max-age=86400");
+  } catch (err) {
+    return jsonResponse({ ok: false, error: "Translation failed: " + (err && err.message ? err.message : String(err)) }, 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -3452,6 +3488,7 @@ export default {
     if (p === "/api/notifications") return await handlePublicNotifications(request, env);    
     if (p === "/api/admin/notifications") return await handleAdminNotifications(request, env);
         if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return await handleAdminSchoolsUpload(request, env);
+        if (p === "/api/translate-ta") return await handleTranslateTa(request);
         return jsonResponse({ ok: false, error: "API endpoint not found: " + p }, 404);
       } catch (err) {
         return jsonResponse({

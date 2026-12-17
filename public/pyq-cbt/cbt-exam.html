@@ -12,6 +12,8 @@
       --navy: #0f172a;
       --blue: #1d4ed8;
       --blue-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-bg: #f0fdfa;
       --green: #15803d;
       --green-bg: #dcfce7;
       --red: #b91c1c;
@@ -63,6 +65,20 @@
       border-radius: 999px;
       display: none;
     }
+    .btn-lang {
+      background: rgba(20, 184, 166, 0.22);
+      color: #ccfbf1;
+      border: 1.5px solid #2dd4bf;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-lang:hover { background: rgba(20, 184, 166, 0.36); }
     .cbt-timer {
       background: rgba(15, 23, 42, 0.75);
       border: 1.5px solid #38bdf8;
@@ -173,7 +189,19 @@
     }
     .meta-box .val { font-size: 1.15rem; font-weight: 800; color: #1e3a8a; }
     .meta-box .lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .rules-list { margin: 0 0 20px; padding-left: 20px; font-size: 0.88rem; color: #334155; line-height: 1.65; }
+    .rules-list { margin: 0 0 18px; padding-left: 20px; font-size: 0.88rem; color: #334155; line-height: 1.65; }
+
+    /* Language Selector on Start Screen (JEE Main only) */
+    .lang-section {
+      display: none;
+      background: #f0fdfa;
+      border: 1.5px solid #5eead4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .lang-section.visible { display: block; }
+    .lang-sec-title { font-weight: 800; font-size: 0.9rem; color: #115e59; margin-bottom: 10px; }
     .mode-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
     .mode-picker.single-col { grid-template-columns: 1fr; }
     .mode-opt {
@@ -185,6 +213,7 @@
       text-align: left;
     }
     .mode-opt.active { border-color: #1d4ed8; background: #eff6ff; }
+    .mode-opt.active-teal { border-color: #0f766e; background: #ccfbf1; }
     .mode-opt .m-title { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
     .mode-opt .m-desc { font-size: 0.78rem; color: #475569; margin-top: 4px; }
 
@@ -219,7 +248,7 @@
       background: transparent;
       padding: 11px 14px;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #475569;
       cursor: pointer;
       border-bottom: 3px solid transparent;
@@ -242,7 +271,7 @@
       gap: 8px;
       background: #ffffff;
     }
-    .q-badge { font-weight: 800; font-size: 0.96rem; color: #0f172a; }
+    .q-badge { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
     .q-meta-pill {
       font-size: 0.76rem;
       font-weight: 700;
@@ -258,7 +287,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       text-align: center;
       position: relative;
     }
@@ -273,6 +302,40 @@
       font-size: 0.86rem;
       font-weight: 700;
     }
+
+    /* Tamil Bilingual Companion Card */
+    .q-tamil-box {
+      display: none;
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+      border: 1.5px solid #99f6e4;
+      border-left: 5px solid #0f766e;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .q-tamil-box.visible { display: block; }
+    .q-tamil-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #115e59;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #99f6e4;
+    }
+    .q-tamil-note { font-weight: 600; color: #475569; font-size: 0.72rem; }
+    .q-tamil-text {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #0f172a;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .q-tamil-loading { color: #0f766e; font-style: italic; font-size: 0.86rem; }
 
     .multi-hint {
       font-size: 0.82rem;
@@ -294,7 +357,7 @@
       background: #fff;
       border-radius: 10px;
       padding: 13px 10px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: #0f172a;
       cursor: pointer;
@@ -359,7 +422,7 @@
       position: sticky;
       top: 72px;
     }
-    .pal-title { font-weight: 800; font-size: 0.92rem; margin: 0 0 10px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+    .pal-title { font-weight: 800; font-size: 0.9rem; margin: 0 0 10px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .pal-legend {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -467,6 +530,17 @@
     .rev-item.att { border-left-color: #1d4ed8; }
     .rev-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 800; font-size: 0.88rem; margin-bottom: 10px; }
     .rev-item img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid #f1f5f9; }
+    .rev-ta {
+      margin-top: 10px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      color: #115e59;
+      white-space: pre-line;
+      line-height: 1.55;
+    }
 
     @media (max-width: 900px) {
       .cbt-shell.active { grid-template-columns: 1fr; }
@@ -492,6 +566,7 @@
     </div>
     <div class="cbt-top-actions">
       <span class="save-pill" id="savePill">💾 Auto-Saved</span>
+      <button type="button" class="btn-lang" id="btnLangToggle" onclick="toggleExamLang()">🌐 EN + தமிழ்</button>
       <div class="cbt-timer" id="timerBadge" style="display:none;">⏱️ 03:00:00</div>
       <button type="button" class="btn btn-submit" id="btnTopSubmit" style="display:none;" onclick="confirmSubmit()">✅ Submit Exam</button>
       <a class="btn btn-back" id="btnBackHub" href="../07_resources_external_portals.html#sec-pyq-cbt-hub" onclick="return handleBackToHub(event)">⬅️ Back to Hub</a>
@@ -532,6 +607,22 @@
         <li><strong>Auto-Save &amp; Resume:</strong> உங்கள் பதில்களும் மீதமுள்ள நேரமும் ஒவ்வொரு 5 வினாடிகளுக்கும் தானாகவே சேமிக்கப்படும். இடையே வெளியேறினாலும் மீண்டும் விட்ட நேரத்திலிருந்து தொடரலாம்.</li>
         <li><strong>Offline Safety:</strong> இணைய இணைப்பு துண்டிக்கப்பட்டாலும் தேர்வு நிற்காது; இணைப்பு திரும்பியவுடன் தானாகவே தொடரும்.</li>
       </ul>
+
+      <!-- JEE Main Bilingual Language Selector (Hidden for JEE Advanced) -->
+      <div class="lang-section" id="langSection">
+        <div class="lang-sec-title">🌐 தேர்வு மொழியைத் தேர்ந்தெடுக்கவும் (Select JEE Main Exam Language):</div>
+        <div class="mode-picker" style="margin-bottom:0;">
+          <div class="mode-opt active-teal" id="langBiBtn" onclick="selectLang('bilingual')">
+            <div class="m-title">🇮🇳 இருமொழி (English + தமிழ்)</div>
+            <div class="m-desc">அசல் வினாப் படத்துடன் தமிழ் மொழிபெயர்ப்பு மற்றும் தமிழ் தேர்வு இடைமுகம் (NTA Bilingual Mode).</div>
+          </div>
+          <div class="mode-opt" id="langEnBtn" onclick="selectLang('en')">
+            <div class="m-title">🇬🇧 English Only</div>
+            <div class="m-desc">Standard English-only NTA CBT exam interface.</div>
+          </div>
+        </div>
+      </div>
+
       <div class="mode-picker" id="modePicker">
         <div class="mode-opt active" id="modeExamBtn" onclick="selectMode('exam')">
           <div class="m-title" id="modeExamTitle">⏱️ Real CBT Exam Mode</div>
@@ -566,17 +657,27 @@
             </div>
           </div>
         </div>
+
+        <!-- Tamil Bilingual Translation Companion (JEE Main Bilingual Mode) -->
+        <div class="q-tamil-box" id="qTamilBox">
+          <div class="q-tamil-head">
+            <span>🇮🇳 தமிழ் மொழிபெயர்ப்பு (Tamil Translation)</span>
+            <span class="q-tamil-note">சமன்பாடுகள் / படங்களுக்கு மேலே உள்ள அசல் வினாவைப் பார்க்கவும்</span>
+          </div>
+          <div class="q-tamil-text" id="qTamilText"></div>
+        </div>
+
         <div id="answerArea"></div>
         <div class="instant-feedback" id="instantFeedback"></div>
       </div>
       <div class="q-footer">
         <div class="q-footer-left">
-          <button type="button" class="btn btn-outline" onclick="prevQuestion()">⬅️ Previous</button>
-          <button type="button" class="btn btn-outline" onclick="clearResponse()">🧹 Clear</button>
-          <button type="button" class="btn btn-review" onclick="markForReview()">🔖 Mark &amp; Next</button>
+          <button type="button" class="btn btn-outline" id="btnPrevQ" onclick="prevQuestion()">⬅️ Previous</button>
+          <button type="button" class="btn btn-outline" id="btnClearQ" onclick="clearResponse()">🧹 Clear</button>
+          <button type="button" class="btn btn-review" id="btnMarkQ" onclick="markForReview()">🔖 Mark &amp; Next</button>
         </div>
         <div class="q-footer-right">
-          <button type="button" class="btn btn-primary" onclick="saveAndNext()">Save &amp; Next ➡️</button>
+          <button type="button" class="btn btn-primary" id="btnNextQ" onclick="saveAndNext()">Save &amp; Next ➡️</button>
         </div>
       </div>
     </div>
@@ -586,14 +687,14 @@
         <span id="palHeading">Question Palette</span>
         <span id="palAnsweredCount" style="font-size:0.78rem; color:#15803d;">0 / 75</span>
       </div>
-      <div class="pal-legend">
-        <div class="leg-item"><span class="leg-dot" style="background:#16a34a;"></span>Answered</div>
-        <div class="leg-item"><span class="leg-dot" style="background:#fee2e2; border:1px solid #f87171;"></span>Not Answered</div>
-        <div class="leg-item"><span class="leg-dot" style="background:#7c3aed;"></span>Marked</div>
-        <div class="leg-item"><span class="leg-dot" style="background:#f1f5f9; border:1px solid #cbd5e1;"></span>Not Visited</div>
+      <div class="pal-legend" id="palLegend">
+        <div class="leg-item"><span class="leg-dot" style="background:#16a34a;"></span><span id="legAns">Answered</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#fee2e2; border:1px solid #f87171;"></span><span id="legNotAns">Not Answered</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#7c3aed;"></span><span id="legMarked">Marked</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#f1f5f9; border:1px solid #cbd5e1;"></span><span id="legNotVis">Not Visited</span></div>
       </div>
       <div class="pal-grid" id="palGrid"></div>
-      <button type="button" class="btn btn-submit" style="width:100%; justify-content:center; margin-top:14px;" onclick="confirmSubmit()">
+      <button type="button" class="btn btn-submit" id="btnPalSubmit" style="width:100%; justify-content:center; margin-top:14px;" onclick="confirmSubmit()">
         ✅ Finish &amp; View Summary
       </button>
     </aside>
@@ -630,13 +731,23 @@
     const paperSlug = (params.get("paper") || "jee-main-2026-02apr-s1").replace(/[^a-zA-Z0-9_-]/g, "");
     const PROGRESS_KEY = "cg_cbt_progress_" + paperSlug;
     const PENDING_SCORES_KEY = "cg_cbt_pending_scores_v1";
+    const LANG_PREF_KEY = "cg_cbt_lang_pref_v1";
+    const TA_CACHE_KEY = "cg_cbt_ta_cache_" + paperSlug;
+
+    const SUBJ_TA = {
+      Mathematics: "கணிதம்",
+      Physics: "இயற்பியல்",
+      Chemistry: "வேதியியல்"
+    };
 
     let paper = null;
     let hasAnswerKey = true;
+    let isBilingualSupported = false;
+    let examLang = "en"; // 'bilingual' | 'en'
     let examMode = "exam"; // 'exam' | 'practice'
     let currentIdx = 0;
     let activeSubject = "";
-    let responses = {};   // q -> string (e.g. "3", "A", "A,C", "42")
+    let responses = {};   // q -> string
     let visited = {};     // q -> true
     let marked = {};      // q -> true
     let secondsLeft = 180 * 60;
@@ -648,6 +759,29 @@
     let imageFailedOffline = false;
     let savedProgressCache = null;
     let onlineBannerTimer = null;
+    let taCache = {};
+    const inflightTa = {};
+
+    function isTaUI() {
+      return isBilingualSupported && examLang === "bilingual";
+    }
+
+    function subjLabel(subj) {
+      if (isTaUI() && SUBJ_TA[subj]) return `${subj} • ${SUBJ_TA[subj]}`;
+      return subj;
+    }
+
+    function loadTaCache() {
+      try {
+        taCache = JSON.parse(localStorage.getItem(TA_CACHE_KEY) || "{}") || {};
+      } catch (e) { taCache = {}; }
+    }
+
+    function saveTaCache() {
+      try {
+        localStorage.setItem(TA_CACHE_KEY, JSON.stringify(taCache));
+      } catch (e) {}
+    }
 
     function formatHMS(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -655,6 +789,85 @@
       const m = Math.floor((s % 3600) / 60);
       const r = s % 60;
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    // ---------- Bilingual Tamil Translation Engine ----------
+    async function fetchTamilTranslation(qObj) {
+      if (!qObj) return "";
+      if (qObj.text_ta) return qObj.text_ta;
+      const key = String(qObj.q);
+      if (taCache[key]) return taCache[key];
+      const src = String(qObj.text_en || "").trim();
+      if (!src) return "";
+      if (inflightTa[key]) return inflightTa[key];
+
+      inflightTa[key] = (async () => {
+        try {
+          const resp = await fetch("/api/translate-ta", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: src })
+          });
+          const data = await resp.json();
+          if (resp.ok && data && data.ok && data.ta) {
+            taCache[key] = data.ta;
+            saveTaCache();
+            return data.ta;
+          }
+        } catch (e) {}
+        return "";
+      })();
+
+      const out = await inflightTa[key];
+      delete inflightTa[key];
+      return out;
+    }
+
+    function prefetchUpcomingTamil(idx) {
+      if (!isTaUI() || !paper || !navigator.onLine) return;
+      for (let i = 1; i <= 2; i++) {
+        const nq = paper.questions[idx + i];
+        if (nq && !nq.text_ta && !taCache[String(nq.q)] && nq.text_en) {
+          fetchTamilTranslation(nq);
+        }
+      }
+    }
+
+    function applyStaticUIText() {
+      const bi = isTaUI();
+      const langBtn = document.getElementById("btnLangToggle");
+      if (langBtn) {
+        langBtn.style.display = (isBilingualSupported && examStarted && !submitted) ? "inline-flex" : "none";
+        langBtn.textContent = bi ? "🌐 EN + தமிழ் ✓" : "🌐 English Only (தமிழ்)";
+      }
+      document.getElementById("btnTopSubmit").textContent = bi ? "✅ சமர்ப்பி (Submit)" : "✅ Submit Exam";
+      document.getElementById("btnPrevQ").textContent = bi ? "⬅️ முந்தைய வினா" : "⬅️ Previous";
+      document.getElementById("btnClearQ").textContent = bi ? "🧹 அழி" : "🧹 Clear";
+      document.getElementById("btnMarkQ").textContent = bi ? "🔖 குறித்து அடுத்து" : "🔖 Mark & Next";
+      document.getElementById("btnNextQ").textContent = bi ? "சேமி & அடுத்து ➡️" : "Save & Next ➡️";
+      document.getElementById("legAns").textContent = bi ? "பதிலளித்தவை" : "Answered";
+      document.getElementById("legNotAns").textContent = bi ? "பதிலளிக்காதவை" : "Not Answered";
+      document.getElementById("legMarked").textContent = bi ? "குறித்தவை" : "Marked";
+      document.getElementById("legNotVis").textContent = bi ? "பார்க்காதவை" : "Not Visited";
+      document.getElementById("btnPalSubmit").textContent = bi ? "✅ தேர்வை முடித்து மதிப்பெண் காண்க" : "✅ Finish & View Summary";
+    }
+
+    function selectLang(lang) {
+      if (!isBilingualSupported) return;
+      examLang = lang === "bilingual" ? "bilingual" : "en";
+      try { localStorage.setItem(LANG_PREF_KEY, examLang); } catch (e) {}
+      document.getElementById("langBiBtn").classList.toggle("active-teal", examLang === "bilingual");
+      document.getElementById("langEnBtn").classList.toggle("active-teal", examLang === "en");
+    }
+
+    function toggleExamLang() {
+      if (!isBilingualSupported) return;
+      examLang = examLang === "bilingual" ? "en" : "bilingual";
+      try { localStorage.setItem(LANG_PREF_KEY, examLang); } catch (e) {}
+      applyStaticUIText();
+      if (examStarted && !submitted) {
+        renderQuestion(currentIdx);
+      }
     }
 
     // ---------- Network Status & Offline Auto-Resume ----------
@@ -687,6 +900,7 @@
       }
       if (examStarted && !submitted) {
         preloadUpcomingImages(currentIdx);
+        if (isTaUI()) renderTamilCompanion(paper.questions[currentIdx]);
       }
       flushPendingScores();
     });
@@ -736,6 +950,7 @@
         const payload = {
           paperId: paper.id,
           examMode,
+          examLang,
           currentIdx,
           activeSubject,
           responses,
@@ -788,6 +1003,9 @@
       if (!paper || !savedProgressCache) return;
       const s = savedProgressCache;
       examMode = (s.examMode === "practice" && hasAnswerKey) ? "practice" : "exam";
+      if (isBilingualSupported && s.examLang) {
+        examLang = s.examLang === "en" ? "en" : "bilingual";
+      }
       responses = s.responses || {};
       visited = s.visited || {};
       marked = s.marked || {};
@@ -799,13 +1017,29 @@
 
     // ---------- Load Paper ----------
     async function loadPaper() {
+      loadTaCache();
       if (!navigator.onLine) showNetBanner("offline");
       flushPendingScores();
       try {
-        const res = await fetch(`./${paperSlug}/paper.json?v=4.85`);
+        const res = await fetch(`./${paperSlug}/paper.json?v=4.86`);
         if (!res.ok) throw new Error("Paper not found");
         paper = await res.json();
         hasAnswerKey = paper.has_answer_key !== false;
+        isBilingualSupported = paper.bilingual === true;
+
+        if (isBilingualSupported) {
+          let pref = "bilingual";
+          try {
+            const savedPref = localStorage.getItem(LANG_PREF_KEY);
+            if (savedPref === "en" || savedPref === "bilingual") pref = savedPref;
+          } catch (e) {}
+          examLang = pref;
+          document.getElementById("langSection").classList.add("visible");
+          selectLang(examLang);
+        } else {
+          examLang = "en";
+          document.getElementById("langSection").classList.remove("visible");
+        }
 
         document.title = `${paper.title} | CG SVG CBT`;
         document.getElementById("topExamTitle").textContent = paper.title;
@@ -822,10 +1056,10 @@
           document.getElementById("metaMarkingVal").textContent = "+4 / -1";
           document.getElementById("metaMarkingLbl").textContent = "NTA Marking Scheme";
           rulesEl.innerHTML = `
-            <li><strong>Subjects:</strong> ${paper.subjects.join(", ")} — full official previous year shift paper.</li>
-            <li><strong>Scoring:</strong> +4 marks for every correct answer, −1 mark for every wrong answer, and 0 marks for unattempted questions.</li>
-            <li><strong>Auto-Save &amp; Resume:</strong> உங்கள் பதில்களும் மீதமுள்ள நேரமும் தானாகவே சேமிக்கப்படும். இடையே வெளியேறினாலும் மீண்டும் விட்ட நேரத்திலிருந்து தொடரலாம்.</li>
-            <li><strong>Offline Safety &amp; Cloud Sync:</strong> இணையம் துண்டிக்கப்பட்டாலும் தேர்வு தொடரும்; Student Login செய்திருந்தால் மதிப்பெண் தானாகவே Dashboard-இல் சேமிக்கப்படும்.</li>
+            <li><strong>Subjects / பாடங்கள்:</strong> Mathematics (கணிதம்), Physics (இயற்பியல்), Chemistry (வேதியியல்) — 60 MCQs + 15 Numerical.</li>
+            <li><strong>Bilingual Support (இருமொழி வசதி):</strong> JEE Main தேர்வுக்கு மட்டும் <strong>English + தமிழ்</strong> இருமொழி வசதி உள்ளது; தேர்வு நடக்கும்போதும் மேலே உள்ள 🌐 பொத்தான் மூலம் மொழியை மாற்றலாம்.</li>
+            <li><strong>Scoring:</strong> சரியான விடைக்கு +4 மதிப்பெண்கள், தவறான விடைக்கு −1 மதிப்பெண், பதிலளிக்காத வினாவுக்கு 0 மதிப்பெண்.</li>
+            <li><strong>Auto-Save &amp; Offline Safety:</strong> பதில்களும் மீதமுள்ள நேரமும் தானாகச் சேமிக்கப்படும்; இணையம் துண்டிக்கப்பட்டாலும் தேர்வு தொடரும்.</li>
           `;
         } else {
           document.getElementById("metaMarkingVal").textContent = "IIT Pattern";
@@ -893,6 +1127,7 @@
       document.getElementById("startScreen").style.display = "none";
       document.getElementById("cbtShell").classList.add("active");
       document.getElementById("btnTopSubmit").style.display = "inline-flex";
+      applyStaticUIText();
 
       if (timerHandle) clearInterval(timerHandle);
       if (examMode === "exam") {
@@ -929,7 +1164,7 @@
         const ansCnt = subQs.filter(x => responses[x.q] !== undefined && responses[x.q] !== "").length;
         const isAct = subj === activeSubject;
         return `<button type="button" class="subj-tab ${isAct ? "active" : ""}" onclick="switchSubject('${subj}')">
-          <span>${subj}</span>
+          <span>${subjLabel(subj)}</span>
           <span class="subj-cnt">${ansCnt}/${subQs.length}</span>
         </button>`;
       }).join("");
@@ -943,9 +1178,13 @@
 
     function renderPalette() {
       const subQs = paper.questions.filter(x => x.subject === activeSubject);
-      document.getElementById("palHeading").textContent = `${activeSubject} Palette`;
+      document.getElementById("palHeading").textContent = isTaUI()
+        ? `${SUBJ_TA[activeSubject] || activeSubject} — வினாப் பட்டியல்`
+        : `${activeSubject} Palette`;
       const totalAns = Object.keys(responses).filter(k => responses[k] !== "").length;
-      document.getElementById("palAnsweredCount").textContent = `${totalAns} / ${paper.questions.length} Answered`;
+      document.getElementById("palAnsweredCount").textContent = isTaUI()
+        ? `${totalAns} / ${paper.questions.length} பதிலளித்தவை`
+        : `${totalAns} / ${paper.questions.length} Answered`;
       const grid = document.getElementById("palGrid");
       grid.innerHTML = subQs.map(qObj => {
         const idx = paper.questions.findIndex(x => x.q === qObj.q);
@@ -1000,26 +1239,64 @@
       imgEl.src = qObj.img + (qObj.img.includes("?") ? "&" : "?") + "r=" + Date.now();
     }
 
+    async function renderTamilCompanion(qObj) {
+      const box = document.getElementById("qTamilBox");
+      const txtEl = document.getElementById("qTamilText");
+      if (!isTaUI() || !qObj || (!qObj.text_ta && !qObj.text_en)) {
+        box.classList.remove("visible");
+        return;
+      }
+      box.classList.add("visible");
+      const cached = qObj.text_ta || taCache[String(qObj.q)];
+      if (cached) {
+        txtEl.className = "q-tamil-text";
+        txtEl.textContent = cached;
+        return;
+      }
+      if (!navigator.onLine) {
+        txtEl.className = "q-tamil-loading";
+        txtEl.textContent = "📡 ஆஃப்லைன் நிலை — இணைய இணைப்பு கிடைத்தவுடன் இந்த வினாவின் தமிழ் மொழிபெயர்ப்பு தானாகவே தோன்றும்.";
+        return;
+      }
+      txtEl.className = "q-tamil-loading";
+      txtEl.textContent = "⏳ தமிழ் மொழிபெயர்ப்பு ஏற்றப்படுகிறது...";
+      const targetQ = qObj.q;
+      const ta = await fetchTamilTranslation(qObj);
+      if (!paper || paper.questions[currentIdx].q !== targetQ || !isTaUI()) return;
+      if (ta) {
+        txtEl.className = "q-tamil-text";
+        txtEl.textContent = ta;
+      } else {
+        txtEl.className = "q-tamil-loading";
+        txtEl.textContent = "ℹ️ தமிழ் மொழிபெயர்ப்பு தற்போது கிடைக்கவில்லை — மேலே உள்ள அசல் வினாவைப் பார்த்துப் பதிலளிக்கவும்.";
+      }
+    }
+
     function renderQuestion(idx) {
       currentIdx = idx;
       const qObj = paper.questions[idx];
       activeSubject = qObj.subject;
       visited[qObj.q] = true;
+      const bi = isTaUI();
 
       const paperQLabel = qObj.paper_q ? ` (Sec Q${qObj.paper_q})` : "";
-      document.getElementById("qBadge").textContent = `Question ${qObj.q} of ${paper.questions.length}${paperQLabel} • ${qObj.subject}`;
+      document.getElementById("qBadge").textContent = bi
+        ? `வினா ${qObj.q} / ${paper.questions.length} • ${subjLabel(qObj.subject)}`
+        : `Question ${qObj.q} of ${paper.questions.length}${paperQLabel} • ${qObj.subject}`;
 
       const pill = document.getElementById("qMetaPill");
       pill.className = "q-meta-pill";
       if (qObj.type === "mcq") {
-        pill.textContent = "Single Correct MCQ • +4 / -1";
+        pill.textContent = bi ? "ஒரு சரியான விடை (MCQ) • +4 / -1" : "Single Correct MCQ • +4 / -1";
       } else if (qObj.type === "mcq_abcd") {
         pill.textContent = "Single Correct (A–D) • IIT Pattern";
       } else if (qObj.type === "multi_abcd") {
         pill.className = "q-meta-pill multi";
         pill.textContent = "One or More Correct (A–D) • Multi-Select";
       } else {
-        pill.textContent = hasAnswerKey ? "Numerical Value • +4 / -1" : "Numerical / Integer Value • IIT Pattern";
+        pill.textContent = hasAnswerKey
+          ? (bi ? "எண் மதிப்பு வினா (Numerical) • +4 / -1" : "Numerical Value • +4 / -1")
+          : "Numerical / Integer Value • IIT Pattern";
       }
 
       const imgEl = document.getElementById("qImage");
@@ -1040,6 +1317,9 @@
       imgEl.src = qObj.img;
       preloadUpcomingImages(idx);
 
+      renderTamilCompanion(qObj);
+      prefetchUpcomingTamil(idx);
+
       const ansArea = document.getElementById("answerArea");
       const curVal = responses[qObj.q] || "";
       const fb = document.getElementById("instantFeedback");
@@ -1050,7 +1330,8 @@
         ansArea.innerHTML = `<div class="mcq-options">
           ${["1","2","3","4"].map(opt => {
             let cls = "opt-btn" + (curVal === opt ? " selected" : "");
-            return `<button type="button" class="${cls}" onclick="pickMcq(${qObj.q}, '${opt}')">Option (${opt})</button>`;
+            const lbl = bi ? `விருப்பம் (${opt})` : `Option (${opt})`;
+            return `<button type="button" class="${cls}" onclick="pickMcq(${qObj.q}, '${opt}')">${lbl}</button>`;
           }).join("")}
         </div>`;
         if (hasAnswerKey && examMode === "practice" && curVal) showPracticeFeedback(qObj, curVal);
@@ -1073,10 +1354,12 @@
             }).join("")}
           </div>`;
       } else {
+        const numLbl = bi ? "உங்கள் எண் மதிப்பு விடை (Numerical Answer):" : "Your Numerical Answer:";
+        const chkLbl = bi ? "விடையைச் சரிபார்க்க" : "Check Answer";
         ansArea.innerHTML = `<div class="num-box">
-          <label for="numInput" style="font-weight:800; color:#0f172a;">Your Numerical Answer:</label>
+          <label for="numInput" style="font-weight:800; color:#0f172a;">${numLbl}</label>
           <input id="numInput" class="num-input" type="text" inputmode="decimal" placeholder="e.g. 42 or 3.14" value="${curVal.replace(/"/g, '&quot;')}" oninput="setNumerical(${qObj.q}, this.value)" />
-          ${(hasAnswerKey && examMode === "practice") ? `<button type="button" class="btn btn-primary" onclick="checkNumericalPractice(${qObj.q})">Check Answer</button>` : ""}
+          ${(hasAnswerKey && examMode === "practice") ? `<button type="button" class="btn btn-primary" onclick="checkNumericalPractice(${qObj.q})">${chkLbl}</button>` : ""}
         </div>`;
       }
 
@@ -1088,12 +1371,20 @@
     function showPracticeFeedback(qObj, val) {
       if (!hasAnswerKey) return;
       const fb = document.getElementById("instantFeedback");
+      const bi = isTaUI();
+      const ansText = qObj.type === "mcq"
+        ? (bi ? `விருப்பம் (${qObj.answer})` : `Option (${qObj.answer})`)
+        : qObj.answer;
       if (isCorrectAnswer(qObj, val)) {
         fb.className = "instant-feedback ok";
-        fb.textContent = `✅ Correct! (+4 marks) — Official Answer: ${qObj.type === "mcq" ? "Option (" + qObj.answer + ")" : qObj.answer}`;
+        fb.textContent = bi
+          ? `✅ சரியான விடை! (+4 மதிப்பெண்கள்) — அதிகாரப்பூர்வ விடை: ${ansText}`
+          : `✅ Correct! (+4 marks) — Official Answer: ${ansText}`;
       } else {
         fb.className = "instant-feedback bad";
-        fb.textContent = `❌ Incorrect (-1 mark) — Correct Answer: ${qObj.type === "mcq" ? "Option (" + qObj.answer + ")" : qObj.answer}`;
+        fb.textContent = bi
+          ? `❌ தவறான விடை (−1 மதிப்பெண்) — சரியான விடை: ${ansText}`
+          : `❌ Incorrect (-1 mark) — Correct Answer: ${ansText}`;
       }
     }
 
@@ -1169,6 +1460,7 @@
 
       document.getElementById("cbtShell").classList.remove("active");
       document.getElementById("btnTopSubmit").style.display = "none";
+      document.getElementById("btnLangToggle").style.display = "none";
       document.getElementById("timerBadge").style.display = "none";
       document.getElementById("resultScreen").classList.add("active");
 
@@ -1177,10 +1469,15 @@
       const tbodyEl = document.querySelector("#resSubjTable tbody");
       const filtersEl = document.getElementById("revFilters");
       const keyNotice = document.getElementById("keyNoticeBox");
+      const bi = isTaUI();
 
       if (hasAnswerKey) {
-        document.getElementById("resHeading").textContent = "🏆 Exam Result & Performance Summary";
-        document.getElementById("revHeading").textContent = "📋 Question-by-Question Answer Review";
+        document.getElementById("resHeading").textContent = bi
+          ? "🏆 தேர்வு முடிவு & மதிப்பெண் பகுப்பாய்வு (Exam Result)"
+          : "🏆 Exam Result & Performance Summary";
+        document.getElementById("revHeading").textContent = bi
+          ? "📋 வினா வாரியான விடை மீளாய்வு (Question-by-Question Review)"
+          : "📋 Question-by-Question Answer Review";
         let totalCorrect = 0, totalWrong = 0, totalUnatt = 0, totalScore = 0;
         const subjRows = paper.subjects.map(subj => {
           const subQs = paper.questions.filter(x => x.subject === subj);
@@ -1198,18 +1495,21 @@
         const attempted = totalCorrect + totalWrong;
         const acc = attempted ? Math.round((totalCorrect * 100) / attempted) : 0;
 
-        document.getElementById("resPaperTitle").textContent = `${paper.title} • ${examMode === "exam" ? "NTA Timed CBT Mode" : "Practice Mode"}`;
+        document.getElementById("resPaperTitle").textContent =
+          `${paper.title} • ${examMode === "exam" ? "NTA Timed CBT Mode" : "Practice Mode"}${bi ? " • இருமொழி (EN + தமிழ்)" : ""}`;
         heroEl.innerHTML = `
-          <div class="score-kpi"><div class="k-val" style="color:#1d4ed8;">${totalScore} / ${paper.total_marks}</div><div class="k-lbl">Total Score</div></div>
-          <div class="score-kpi"><div class="k-val" style="color:#15803d;">${totalCorrect}</div><div class="k-lbl">Correct (+4)</div></div>
-          <div class="score-kpi"><div class="k-val" style="color:#b91c1c;">${totalWrong}</div><div class="k-lbl">Wrong (-1)</div></div>
-          <div class="score-kpi"><div class="k-val" style="color:#64748b;">${totalUnatt}</div><div class="k-lbl">Unattempted (0)</div></div>
-          <div class="score-kpi"><div class="k-val" style="color:#7c3aed;">${acc}%</div><div class="k-lbl">Accuracy</div></div>
+          <div class="score-kpi"><div class="k-val" style="color:#1d4ed8;">${totalScore} / ${paper.total_marks}</div><div class="k-lbl">${bi ? "மொத்த மதிப்பெண்" : "Total Score"}</div></div>
+          <div class="score-kpi"><div class="k-val" style="color:#15803d;">${totalCorrect}</div><div class="k-lbl">${bi ? "சரியானவை (+4)" : "Correct (+4)"}</div></div>
+          <div class="score-kpi"><div class="k-val" style="color:#b91c1c;">${totalWrong}</div><div class="k-lbl">${bi ? "தவறானவை (-1)" : "Wrong (-1)"}</div></div>
+          <div class="score-kpi"><div class="k-val" style="color:#64748b;">${totalUnatt}</div><div class="k-lbl">${bi ? "பதிலளிக்காதவை" : "Unattempted (0)"}</div></div>
+          <div class="score-kpi"><div class="k-val" style="color:#7c3aed;">${acc}%</div><div class="k-lbl">${bi ? "துல்லியம் (Accuracy)" : "Accuracy"}</div></div>
         `;
-        headEl.innerHTML = `<tr><th>Subject</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Unattempted</th><th>Score</th></tr>`;
+        headEl.innerHTML = bi
+          ? `<tr><th>பாடம் (Subject)</th><th>வினாக்கள்</th><th>சரி (+4)</th><th>தவறு (-1)</th><th>பதிலளிக்காதவை</th><th>மதிப்பெண்</th></tr>`
+          : `<tr><th>Subject</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Unattempted</th><th>Score</th></tr>`;
         tbodyEl.innerHTML = subjRows.map(r => `
           <tr>
-            <td style="font-weight:800;">${r.subj}</td>
+            <td style="font-weight:800;">${subjLabel(r.subj)}</td>
             <td>${r.total}</td>
             <td style="color:#15803d; font-weight:700;">${r.c}</td>
             <td style="color:#b91c1c; font-weight:700;">${r.w}</td>
@@ -1219,15 +1519,14 @@
         `).join("");
         keyNotice.style.display = "none";
         filtersEl.innerHTML = `
-          <button type="button" class="btn btn-primary" onclick="renderReview('all')">All (${paper.questions.length})</button>
-          <button type="button" class="btn btn-outline" onclick="renderReview('wrong')">Wrong Only</button>
-          <button type="button" class="btn btn-outline" onclick="renderReview('correct')">Correct Only</button>
-          <button type="button" class="btn btn-outline" onclick="renderReview('unattempted')">Unattempted</button>
+          <button type="button" class="btn btn-primary" onclick="renderReview('all')">${bi ? `அனைத்தும் (${paper.questions.length})` : `All (${paper.questions.length})`}</button>
+          <button type="button" class="btn btn-outline" onclick="renderReview('wrong')">${bi ? "தவறானவை மட்டும்" : "Wrong Only"}</button>
+          <button type="button" class="btn btn-outline" onclick="renderReview('correct')">${bi ? "சரியானவை மட்டும்" : "Correct Only"}</button>
+          <button type="button" class="btn btn-outline" onclick="renderReview('unattempted')">${bi ? "பதிலளிக்காதவை" : "Unattempted"}</button>
         `;
         renderReview("all");
         await syncScoreToPortal(totalScore);
       } else {
-        // JEE Advanced Response Sheet & Self-Verification Mode
         document.getElementById("resHeading").textContent = "📋 Official Timed CBT Response Sheet";
         document.getElementById("revHeading").textContent = "📝 Question-by-Question Recorded Responses";
         let totalAtt = 0, totalMarked = 0, totalUnatt = 0;
@@ -1406,11 +1705,14 @@
         wrap.innerHTML = `<p style="color:#64748b; font-weight:700;">No questions in this filter.</p>`;
         return;
       }
+      const bi = isTaUI();
       wrap.innerHTML = items.map(qObj => {
         const val = responses[qObj.q];
         const hasVal = val !== undefined && val !== "";
         const yourFmt = fmtAnswer(qObj, val);
         const typeLabel = qObj.type === "multi_abcd" ? "MULTI-SELECT" : (qObj.type === "mcq_abcd" ? "SINGLE MCQ" : qObj.type.toUpperCase());
+        const taCached = bi ? (qObj.text_ta || taCache[String(qObj.q)] || "") : "";
+        const taHtml = taCached ? `<div class="rev-ta"><strong>🇮🇳 தமிழ்:</strong> ${taCached.replace(/</g, "&lt;")}</div>` : "";
         if (hasAnswerKey) {
           const ok = hasVal && isCorrectAnswer(qObj, val);
           const cls = !hasVal ? "" : (ok ? "ok" : "bad");
@@ -1418,10 +1720,11 @@
           const ansFmt = fmtAnswer(qObj, qObj.answer);
           return `<div class="rev-item ${cls}">
             <div class="rev-head">
-              <span>Q${qObj.q} • ${qObj.subject} (${typeLabel})</span>
+              <span>Q${qObj.q} • ${subjLabel(qObj.subject)} (${typeLabel})</span>
               <span>${badge} | Your Answer: <strong>${yourFmt}</strong> | Official Key: <strong style="color:#15803d;">${ansFmt}</strong></span>
             </div>
             <img src="${qObj.img}" alt="Q${qObj.q}" loading="lazy" />
+            ${taHtml}
           </div>`;
         } else {
           const cls = hasVal ? "att" : "";
