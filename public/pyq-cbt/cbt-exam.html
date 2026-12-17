@@ -541,6 +541,28 @@
       white-space: pre-line;
       line-height: 1.55;
     }
+    .rev-sol {
+      margin-top: 10px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .rev-sol-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #065f46;
+      margin-bottom: 6px;
+    }
+    .rev-sol img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      padding: 6px;
+      display: block;
+    }
 
     @media (max-width: 900px) {
       .cbt-shell.active { grid-template-columns: 1fr; }
@@ -714,6 +736,7 @@
       <div class="sync-status" id="syncStatus"></div>
       <div class="no-print" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" onclick="window.location.reload()">🔄 Retake Exam</button>
+        <a id="resSolutionsBtn" class="btn btn-submit" href="./cbt-solutions.html" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none;">📘 Open Full Solutions (New Tab ↗)</a>
         <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Print / Save Response Sheet</button>
         <a class="btn btn-outline" href="../07_resources_external_portals.html#sec-pyq-cbt-hub" style="text-decoration:none;">⬅️ Back to CBT Practice Hub</a>
       </div>
@@ -1055,7 +1078,7 @@
       if (!navigator.onLine) showNetBanner("offline");
       flushPendingScores();
       try {
-        const res = await fetch(`./${paperSlug}/paper.json?v=4.88`);
+        const res = await fetch(`./${paperSlug}/paper.json?v=4.89`);
         if (!res.ok) throw new Error("Paper not found");
         paper = await res.json();
         hasAnswerKey = paper.has_answer_key !== false;
@@ -1562,6 +1585,11 @@
           <button type="button" class="btn btn-outline" onclick="renderReview('correct')">${bi ? "சரியானவை மட்டும்" : "Correct Only"}</button>
           <button type="button" class="btn btn-outline" onclick="renderReview('unattempted')">${bi ? "பதிலளிக்காதவை" : "Unattempted"}</button>
         `;
+        const solBtn = document.getElementById("resSolutionsBtn");
+        if (solBtn && paper.has_solutions) {
+          solBtn.href = `./cbt-solutions.html?paper=${encodeURIComponent(paperSlug)}`;
+          solBtn.style.display = "inline-flex";
+        }
         renderReview("all");
         await syncScoreToPortal(totalScore);
       } else {
@@ -1756,6 +1784,9 @@
           const cls = !hasVal ? "" : (ok ? "ok" : "bad");
           const badge = !hasVal ? "⚪ Unattempted (0)" : (ok ? "✅ Correct (+4)" : "❌ Wrong (-1)");
           const ansFmt = fmtAnswer(qObj, qObj.answer);
+          const solHtml = qObj.sol_img
+            ? `<div class="rev-sol"><div class="rev-sol-title">💡 Step-by-Step Solution • விளக்க விடை</div><img src="${qObj.sol_img}" alt="Solution Q${qObj.q}" loading="lazy" /></div>`
+            : "";
           return `<div class="rev-item ${cls}">
             <div class="rev-head">
               <span>Q${qObj.q} • ${subjLabel(qObj.subject)} (${typeLabel})</span>
@@ -1763,6 +1794,7 @@
             </div>
             <img src="${qObj.img}" alt="Q${qObj.q}" loading="lazy" />
             ${taHtml}
+            ${solHtml}
           </div>`;
         } else {
           const cls = hasVal ? "att" : "";

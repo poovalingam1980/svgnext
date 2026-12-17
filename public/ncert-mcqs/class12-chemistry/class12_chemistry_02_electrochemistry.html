@@ -48,5 +48,5 @@ function loadDashboard(){let a=JSON.parse(localStorage.getItem('electrochemistry
 function exportCSV(){let a=JSON.parse(localStorage.getItem('electrochemistryRecords')||'[]'),rows=[['Name','School','Class','Roll','Score','Total','Percent','Date'],...a.map(x=>[x.name,x.school,x.cls,x.roll,x.score,x.total,x.percent,x.date])],csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n'),blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='electrochemistry_results.csv';link.click();URL.revokeObjectURL(url)}
 function clearRecords(){if(confirm('Delete all locally saved Electrochemistry records?')){localStorage.removeItem('electrochemistryRecords');loadDashboard()}}loadDashboard();
 </script>
-<script src="../ncert-tracker.js?v=4.88" defer></script>
+<script src="../ncert-tracker.js?v=4.89" defer></script>
 </body></html>

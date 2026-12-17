@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PYQ Detailed Solutions • CG SVG Career Guidance</title>
+  <link rel="icon" href="../assets/cg-logo.png" type="image/png" />
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #1e3a8a;
+      --emerald: #047857;
+      --emerald-light: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --slate: #475569;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fde047;
+      line-height: 1.25;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #047857 0%, #059669 100%);
+      color: #ffffff;
+    }
+    .btn-top-ghost {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+    .btn-top-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-outline {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--navy);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* Container */
+    .container {
+      max-width: 1020px;
+      margin: 18px auto 40px;
+      padding: 0 14px;
+    }
+
+    /* Hero Summary Card */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--emerald);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #065f46;
+      background: #d1fae5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .hero-ta {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meta-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* Sticky Filter & Jump Bar */
+    .controls-bar {
+      position: sticky;
+      top: 64px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tab-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .tab-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+    .jump-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .jump-box label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--slate);
+    }
+    .jump-input {
+      width: 74px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      outline: none;
+    }
+    .jump-input:focus { border-color: var(--emerald); }
+
+    /* Question + Solution Card */
+    .sol-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      scroll-margin-top: 136px;
+    }
+    .sol-card.highlight {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22);
+    }
+    .sol-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .q-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .q-subj {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .ans-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+    .q-img-wrap {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .q-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .sol-box {
+      background: var(--emerald-light);
+      border: 1.5px solid var(--emerald-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .sol-box-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #065f46;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sol-img-frame {
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .sol-img-frame img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .direct-key-note {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .status-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--slate);
+      font-weight: 700;
+    }
+
+    .back-top-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 35;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 12px; }
+      .controls-bar { top: 0; position: static; }
+      .sol-card { padding: 13px 12px; }
+    }
+    @media print {
+      .no-print, .topbar, .controls-bar, .back-top-btn { display: none !important; }
+      body { background: #ffffff; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .sol-card { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="../assets/cg-logo.png" alt="CG SVG Logo" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-title" id="topTitle">📘 Detailed Solutions • விளக்க விடைகள்</div>
+        <div class="brand-sub">CG SVG • Chief Educational Office, Sivagangai</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-top-ghost" onclick="window.print()">🖨️ Print / PDF</button>
+      <a id="takeExamBtn" class="btn btn-emerald" href="./cbt-exam.html?paper=neet-2026-re-pc70">🚀 Take CBT Exam</a>
+      <a class="btn btn-top-ghost" href="../07_resources_external_portals.html#sec-pyq-cbt-hub">⬅️ Back to Hub</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card" id="heroCard" style="display:none;">
+      <div class="hero-head">
+        <div>
+          <span class="hero-badge">📘 OFFICIAL ANSWER KEY &amp; STEP-BY-STEP SOLUTIONS • விளக்க விடைகள்</span>
+          <h1 class="hero-title" id="paperTitle">Loading...</h1>
+          <p class="hero-ta" id="paperTitleTa"></p>
+        </div>
+      </div>
+      <div class="hero-meta" id="paperMeta"></div>
+    </section>
+
+    <section class="controls-bar no-print" id="controlsBar" style="display:none;">
+      <div class="tabs" id="subjectTabs"></div>
+      <div class="jump-box">
+        <label for="jumpInput">🔍 Q#:</label>
+        <input id="jumpInput" class="jump-input" type="number" min="1" placeholder="1–180" />
+        <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.8rem;" onclick="jumpToQuestion()">Go</button>
+      </div>
+    </section>
+
+    <section id="solutionsWrap">
+      <div class="status-box">⏳ வினாக்கள் மற்றும் விளக்க விடைகள் ஏற்றப்படுகின்றன... (Loading solutions...)</div>
+    </section>
+  </main>
+
+  <button type="button" class="back-top-btn no-print" id="backTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})">⬆️ Top</button>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const paperSlug = (params.get("paper") || "neet-2026-re-pc70").replace(/[^a-zA-Z0-9_-]/g, "");
+
+    const SUBJ_META = {
+      Physics:     { icon: "⚛️", ta: "இயற்பியல்" },
+      Chemistry:   { icon: "🧪", ta: "வேதியியல்" },
+      Biology:     { icon: "🧬", ta: "உயிரியல்" },
+      Mathematics: { icon: "📐", ta: "கணிதம்" }
+    };
+
+    let paperData = null;
+    let activeSubject = "ALL";
+
+    function subjDisplay(subj) {
+      const m = SUBJ_META[subj];
+      return m ? `${m.icon} ${subj} • ${m.ta}` : subj;
+    }
+
+    function fmtAnswer(qObj) {
+      if (qObj.answer === undefined || qObj.answer === null || qObj.answer === "") return "—";
+      if (qObj.type === "mcq") return `Option (${qObj.answer})`;
+      return String(qObj.answer);
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("subjectTabs");
+      const total = paperData.questions.length;
+      const counts = {};
+      paperData.questions.forEach(q => {
+        counts[q.subject] = (counts[q.subject] || 0) + 1;
+      });
+
+      const buttons = [
+        `<button type="button" class="tab-btn ${activeSubject === "ALL" ? "active" : ""}" onclick="setSubject('ALL')">📚 All (${total})</button>`
+      ];
+      (paperData.subjects || []).forEach(subj => {
+        const m = SUBJ_META[subj] || { icon: "📄", ta: "" };
+        const label = m.ta ? `${m.icon} ${subj} • ${m.ta} (${counts[subj] || 0})` : `${subj} (${counts[subj] || 0})`;
+        buttons.push(
+          `<button type="button" class="tab-btn ${activeSubject === subj ? "active" : ""}" onclick="setSubject('${subj}')">${label}</button>`
+        );
+      });
+      wrap.innerHTML = buttons.join("");
+    }
+
+    function setSubject(subj) {
+      activeSubject = subj;
+      renderTabs();
+      renderCards();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCards() {
+      const wrap = document.getElementById("solutionsWrap");
+      const list = activeSubject === "ALL"
+        ? paperData.questions
+        : paperData.questions.filter(q => q.subject === activeSubject);
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="status-box">இந்தப் பிரிவில் வினாக்கள் இல்லை.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(qObj => {
+        const solBlock = qObj.sol_img
+          ? `<div class="sol-box">
+               <div class="sol-box-title">💡 Step-by-Step Solution • விளக்க விடை</div>
+               <div class="sol-img-frame">
+                 <img src="${qObj.sol_img}" alt="Solution for Question ${qObj.q}" loading="lazy" />
+               </div>
+             </div>`
+          : `<div class="direct-key-note">✅ Direct NCERT / Official Answer Key: <strong>${fmtAnswer(qObj)}</strong></div>`;
+
+        return `<article class="sol-card" id="qcard-${qObj.q}">
+          <div class="sol-card-head">
+            <div class="q-title-wrap">
+              <span class="q-num">Q${qObj.q}</span>
+              <span class="q-subj">${subjDisplay(qObj.subject)}</span>
+            </div>
+            <span class="ans-badge">✅ Answer: ${fmtAnswer(qObj)}</span>
+          </div>
+          <div class="q-img-wrap">
+            <img src="${qObj.img}" alt="Question ${qObj.q}" loading="lazy" />
+          </div>
+          ${solBlock}
+        </article>`;
+      }).join("");
+    }
+
+    function jumpToQuestion() {
+      const inp = document.getElementById("jumpInput");
+      const num = parseInt(inp.value, 10);
+      if (!paperData || isNaN(num) || num < 1 || num > paperData.questions.length) {
+        alert(`1 முதல் ${paperData ? paperData.questions.length : 180} வரை வினா எண்ணை உள்ளிடவும்.`);
+        return;
+      }
+      const targetQ = paperData.questions.find(q => q.q === num);
+      if (!targetQ) return;
+      if (activeSubject !== "ALL" && activeSubject !== targetQ.subject) {
+        activeSubject = "ALL";
+        renderTabs();
+        renderCards();
+      }
+      const el = document.getElementById("qcard-" + num);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.classList.add("highlight");
+        setTimeout(() => el.classList.remove("highlight"), 1800);
+      }
+    }
+
+    document.getElementById("jumpInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") jumpToQuestion();
+    });
+
+    window.addEventListener("scroll", function () {
+      const btn = document.getElementById("backTopBtn");
+      btn.style.display = window.scrollY > 420 ? "block" : "none";
+    });
+
+    async function init() {
+      document.getElementById("takeExamBtn").href = `./cbt-exam.html?paper=${encodeURIComponent(paperSlug)}`;
+      try {
+        const res = await fetch(`./${paperSlug}/paper.json?v=4.89`);
+        if (!res.ok) throw new Error("Paper JSON not found");
+        paperData = await res.json();
+
+        document.title = `${paperData.title} — Solutions • CG SVG`;
+        document.getElementById("topTitle").textContent = `📘 ${paperData.title} — Solutions`;
+        document.getElementById("paperTitle").textContent = paperData.title;
+        document.getElementById("paperTitleTa").textContent = paperData.title_ta || "முழுமையான விடைத்தாள் மற்றும் விளக்க விடைகள்";
+
+        const solCount = paperData.questions.filter(q => q.sol_img).length;
+        const metaPills = [
+          `📝 ${paperData.questions.length} Questions`,
+          `🏆 ${paperData.total_marks} Marks`,
+          `✅ 100% Official Answer Key`,
+          solCount > 0 ? `💡 ${solCount} Step-by-Step Worked Solutions (Physics & Chemistry)` : ""
+        ].filter(Boolean);
+        document.getElementById("paperMeta").innerHTML = metaPills.map(t => `<span class="meta-pill">${t}</span>`).join("");
+        document.getElementById("jumpInput").max = String(paperData.questions.length);
+        document.getElementById("jumpInput").placeholder = `1–${paperData.questions.length}`;
+
+        document.getElementById("heroCard").style.display = "block";
+        document.getElementById("controlsBar").style.display = "flex";
+        renderTabs();
+        renderCards();
+      } catch (err) {
+        document.getElementById("solutionsWrap").innerHTML =
+          `<div class="status-box" style="color:#b91c1c;">❌ விடைத்தாளை ஏற்ற முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.</div>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
