@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Previous Year CBT Practice Exam | CG SVG — Sivagangai</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .cbt-topbar {
+      background: linear-gradient(135deg, #0b1120 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.28);
+    }
+    .cbt-brand { display: flex; align-items: center; gap: 10px; }
+    .cbt-brand img { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #facc15; }
+    .cbt-title { font-size: 1rem; font-weight: 800; line-height: 1.2; color: #fef08a; }
+    .cbt-sub { font-size: 0.74rem; color: #cbd5e1; }
+    .cbt-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cbt-timer {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .cbt-timer.warn { border-color: #facc15; color: #fef08a; }
+    .cbt-timer.danger { border-color: #f87171; background: #7f1d1d; color: #fff; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-back { background: rgba(255,255,255,0.14); color: #fff; text-decoration: none; }
+    .btn-back:hover { background: rgba(255,255,255,0.24); }
+    .btn-submit { background: #16a34a; color: #fff; }
+    .btn-submit:hover { background: #15803d; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-review { background: var(--purple); color: #fff; }
+    .btn-review:hover { background: #5b21b6; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* Mode / Start Screen */
+    .start-wrap {
+      max-width: 780px;
+      margin: 28px auto;
+      padding: 0 14px;
+      width: 100%;
+    }
+    .start-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border-top: 5px solid #1d4ed8;
+    }
+    .start-card h1 { margin: 0 0 6px; font-size: 1.38rem; color: #0f172a; }
+    .start-card .ta-sub { color: #1e40af; font-weight: 700; font-size: 0.96rem; margin-bottom: 16px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .meta-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .meta-box .val { font-size: 1.15rem; font-weight: 800; color: #1e3a8a; }
+    .meta-box .lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .rules-list { margin: 0 0 20px; padding-left: 20px; font-size: 0.88rem; color: #334155; line-height: 1.65; }
+    .mode-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .mode-opt {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      background: #fff;
+      text-align: left;
+    }
+    .mode-opt.active { border-color: #1d4ed8; background: #eff6ff; }
+    .mode-opt .m-title { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
+    .mode-opt .m-desc { font-size: 0.78rem; color: #475569; margin-top: 4px; }
+
+    /* Main CBT Layout */
+    .cbt-shell {
+      display: none;
+      flex: 1;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 14px;
+    }
+    .cbt-shell.active { display: grid; grid-template-columns: minmax(0, 1fr) 310px; align-items: start; }
+    .cbt-main {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .subj-tabs {
+      display: flex;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-x: auto;
+    }
+    .subj-tab {
+      flex: 1;
+      min-width: 120px;
+      border: none;
+      background: transparent;
+      padding: 11px 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #475569;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .subj-tab.active { color: #1d4ed8; background: #fff; border-bottom-color: #1d4ed8; }
+    .subj-cnt { font-size: 0.72rem; background: #e2e8f0; color: #334155; padding: 2px 7px; border-radius: 999px; }
+    .subj-tab.active .subj-cnt { background: #dbeafe; color: #1d4ed8; }
+
+    .q-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+    }
+    .q-badge { font-weight: 800; font-size: 0.96rem; color: #0f172a; }
+    .q-meta-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .q-body { padding: 18px; min-height: 240px; }
+    .q-img-wrap {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .q-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    .mcq-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .opt-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 13px 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .opt-btn:hover { border-color: #3b82f6; background: #eff6ff; }
+    .opt-btn.selected { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+    .opt-btn.correct { border-color: #15803d; background: #dcfce7; color: #14532d; }
+    .opt-btn.wrong { border-color: #b91c1c; background: #fee2e2; color: #7f1d1d; }
+
+    .num-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .num-input {
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      width: 210px;
+      outline: none;
+    }
+    .num-input:focus { border-color: #1d4ed8; }
+    .instant-feedback {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .instant-feedback.ok { display: block; background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .instant-feedback.bad { display: block; background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+
+    .q-footer {
+      padding: 12px 18px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .q-footer-left, .q-footer-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Palette Sidebar */
+    .cbt-palette {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      position: sticky;
+      top: 72px;
+    }
+    .pal-title { font-weight: 800; font-size: 0.92rem; margin: 0 0 10px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+    .pal-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: #475569;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .leg-item { display: flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; flex-shrink: 0; }
+    .pal-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .pal-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .pal-btn.current { outline: 2.5px solid #0f172a; outline-offset: 1px; }
+    .pal-btn.visited { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+    .pal-btn.answered { background: #16a34a; border-color: #15803d; color: #fff; }
+    .pal-btn.review { background: #7c3aed; border-color: #6d28d9; color: #fff; }
+    .pal-btn.ans-review { background: #7c3aed; border-color: #6d28d9; color: #fff; }
+    .pal-btn.ans-review::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      border: 1px solid #fff;
+    }
+
+    /* Result Screen */
+    .result-wrap {
+      display: none;
+      max-width: 1000px;
+      margin: 22px auto;
+      padding: 0 14px 40px;
+      width: 100%;
+    }
+    .result-wrap.active { display: block; }
+    .res-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border-top: 5px solid #16a34a;
+      margin-bottom: 18px;
+    }
+    .score-hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .score-kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .score-kpi .k-val { font-size: 1.45rem; font-weight: 900; color: #0f172a; }
+    .score-kpi .k-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .res-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    .res-table th, .res-table td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: center; }
+    .res-table th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+    .sync-status { margin-top: 12px; font-size: 0.84rem; font-weight: 700; color: #15803d; }
+
+    .rev-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .rev-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .rev-item.ok { border-left-color: #16a34a; }
+    .rev-item.bad { border-left-color: #dc2626; }
+    .rev-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 800; font-size: 0.88rem; margin-bottom: 10px; }
+    .rev-item img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid #f1f5f9; }
+
+    @media (max-width: 900px) {
+      .cbt-shell.active { grid-template-columns: 1fr; }
+      .cbt-palette { position: static; }
+      .mcq-options { grid-template-columns: repeat(2, 1fr); }
+      .mode-picker { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cbt-topbar">
+    <div class="cbt-brand">
+      <img src="../icon-192.png" alt="CG SVG" />
+      <div>
+        <div class="cbt-title" id="topExamTitle">Previous Year CBT Exam</div>
+        <div class="cbt-sub">CG SVG • Chief Educational Office, Sivagangai</div>
+      </div>
+    </div>
+    <div class="cbt-top-actions">
+      <div class="cbt-timer" id="timerBadge" style="display:none;">⏱️ 03:00:00</div>
+      <button type="button" class="btn btn-submit" id="btnTopSubmit" style="display:none;" onclick="confirmSubmit()">✅ Submit Exam</button>
+      <a class="btn btn-back" href="../07_resources_external_portals.html#sec-pyq-cbt-hub">⬅️ Back to Hub</a>
+    </div>
+  </header>
+
+  <!-- Start / Instructions Screen -->
+  <main class="start-wrap" id="startScreen">
+    <div class="start-card">
+      <h1 id="startTitle">Loading Question Paper...</h1>
+      <div class="ta-sub" id="startTitleTa">வினாத்தாள் ஏற்றப்படுகிறது...</div>
+      <div class="meta-grid">
+        <div class="meta-box"><div class="val" id="metaQCount">75</div><div class="lbl">Total Questions</div></div>
+        <div class="meta-box"><div class="val" id="metaMarks">300</div><div class="lbl">Max Marks</div></div>
+        <div class="meta-box"><div class="val" id="metaTime">180 Min</div><div class="lbl">Exam Duration</div></div>
+        <div class="meta-box"><div class="val">+4 / -1</div><div class="lbl">NTA Marking Scheme</div></div>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Subjects:</strong> Mathematics (Q1–25), Physics (Q26–50), and Chemistry (Q51–75) — each with 20 MCQs + 5 Numerical Value questions.</li>
+        <li><strong>Scoring:</strong> +4 marks for every correct answer, −1 mark for every wrong answer, and 0 marks for unattempted questions.</li>
+        <li><strong>Cloud Score Sync:</strong> If you are logged in with your Student Account, your final score will automatically be saved to your School &amp; District portal progress.</li>
+      </ul>
+      <div class="mode-picker">
+        <div class="mode-opt active" id="modeExamBtn" onclick="selectMode('exam')">
+          <div class="m-title">⏱️ Real NTA CBT Exam Mode</div>
+          <div class="m-desc">3-hour countdown timer. Answers are hidden until you submit the exam.</div>
+        </div>
+        <div class="mode-opt" id="modePracticeBtn" onclick="selectMode('practice')">
+          <div class="m-title">📖 Instant Practice Mode</div>
+          <div class="m-desc">Check the correct answer immediately after each question while practicing.</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnStartExam" style="width:100%; justify-content:center; padding:13px; font-size:1rem;" disabled onclick="startExam()">
+        🚀 Start CBT Exam • தேர்வைத் தொடங்குக
+      </button>
+    </div>
+  </main>
+
+  <!-- Active CBT Shell -->
+  <section class="cbt-shell" id="cbtShell">
+    <div class="cbt-main">
+      <div class="subj-tabs" id="subjTabs"></div>
+      <div class="q-header">
+        <div class="q-badge" id="qBadge">Question 1</div>
+        <div class="q-meta-pill" id="qMetaPill">MCQ • +4 / -1</div>
+      </div>
+      <div class="q-body">
+        <div class="q-img-wrap">
+          <img id="qImage" src="" alt="Question" />
+        </div>
+        <div id="answerArea"></div>
+        <div class="instant-feedback" id="instantFeedback"></div>
+      </div>
+      <div class="q-footer">
+        <div class="q-footer-left">
+          <button type="button" class="btn btn-outline" onclick="prevQuestion()">⬅️ Previous</button>
+          <button type="button" class="btn btn-outline" onclick="clearResponse()">🧹 Clear</button>
+          <button type="button" class="btn btn-review" onclick="markForReview()">🔖 Mark &amp; Next</button>
+        </div>
+        <div class="q-footer-right">
+          <button type="button" class="btn btn-primary" onclick="saveAndNext()">Save &amp; Next ➡️</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="cbt-palette">
+      <div class="pal-title">
+        <span id="palHeading">Question Palette</span>
+        <span id="palAnsweredCount" style="font-size:0.78rem; color:#15803d;">0 / 75</span>
+      </div>
+      <div class="pal-legend">
+        <div class="leg-item"><span class="leg-dot" style="background:#16a34a;"></span>Answered</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#fee2e2; border:1px solid #f87171;"></span>Not Answered</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#7c3aed;"></span>Marked</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#f1f5f9; border:1px solid #cbd5e1;"></span>Not Visited</div>
+      </div>
+      <div class="pal-grid" id="palGrid"></div>
+      <button type="button" class="btn btn-submit" style="width:100%; justify-content:center; margin-top:14px;" onclick="confirmSubmit()">
+        ✅ Finish &amp; View Score
+      </button>
+    </aside>
+  </section>
+
+  <!-- Result & Review Screen -->
+  <section class="result-wrap" id="resultScreen">
+    <div class="res-card">
+      <h2 style="margin:0 0 6px; color:#0f172a;">🏆 Exam Result &amp; Performance Summary</h2>
+      <div id="resPaperTitle" style="color:#475569; font-size:0.9rem; font-weight:700;"></div>
+      <div class="score-hero">
+        <div class="score-kpi"><div class="k-val" id="resScore" style="color:#1d4ed8;">0 / 300</div><div class="k-lbl">Total Score</div></div>
+        <div class="score-kpi"><div class="k-val" id="resCorrect" style="color:#15803d;">0</div><div class="k-lbl">Correct (+4)</div></div>
+        <div class="score-kpi"><div class="k-val" id="resWrong" style="color:#b91c1c;">0</div><div class="k-lbl">Wrong (-1)</div></div>
+        <div class="score-kpi"><div class="k-val" id="resUnatt" style="color:#64748b;">0</div><div class="k-lbl">Unattempted (0)</div></div>
+        <div class="score-kpi"><div class="k-val" id="resAcc" style="color:#7c3aed;">0%</div><div class="k-lbl">Accuracy</div></div>
+      </div>
+      <table class="res-table" id="resSubjTable">
+        <thead>
+          <tr><th>Subject</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Unattempted</th><th>Score</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="sync-status" id="syncStatus"></div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">🔄 Retake Exam</button>
+        <a class="btn btn-outline" href="../07_resources_external_portals.html#sec-pyq-cbt-hub" style="text-decoration:none;">⬅️ Back to CBT Practice Hub</a>
+      </div>
+    </div>
+
+    <div class="res-card" style="border-top-color:#1d4ed8;">
+      <h3 style="margin:0 0 12px;">📋 Question-by-Question Answer Review</h3>
+      <div class="rev-filters">
+        <button type="button" class="btn btn-primary" onclick="renderReview('all')">All (75)</button>
+        <button type="button" class="btn btn-outline" onclick="renderReview('wrong')">Wrong Only</button>
+        <button type="button" class="btn btn-outline" onclick="renderReview('correct')">Correct Only</button>
+        <button type="button" class="btn btn-outline" onclick="renderReview('unattempted')">Unattempted</button>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const paperSlug = (params.get("paper") || "jee-main-2026-02apr-s1").replace(/[^a-zA-Z0-9_-]/g, "");
+
+    let paper = null;
+    let examMode = "exam"; // 'exam' | 'practice'
+    let currentIdx = 0;
+    let activeSubject = "";
+    let responses = {};   // q -> string
+    let visited = {};     // q -> true
+    let marked = {};      // q -> true
+    let secondsLeft = 180 * 60;
+    let timerHandle = null;
+    let submitted = false;
+
+    async function loadPaper() {
+      try {
+        const res = await fetch(`./${paperSlug}/paper.json?v=4.83`);
+        if (!res.ok) throw new Error("Paper not found");
+        paper = await res.json();
+        document.title = `${paper.title} | CG SVG CBT`;
+        document.getElementById("topExamTitle").textContent = paper.title;
+        document.getElementById("startTitle").textContent = paper.title;
+        document.getElementById("startTitleTa").textContent = paper.title_ta || paper.exam;
+        document.getElementById("metaQCount").textContent = paper.questions.length;
+        document.getElementById("metaMarks").textContent = paper.total_marks;
+        document.getElementById("metaTime").textContent = `${paper.duration_min} Min`;
+        secondsLeft = (paper.duration_min || 180) * 60;
+        activeSubject = paper.subjects[0] || "Mathematics";
+        document.getElementById("btnStartExam").disabled = false;
+      } catch (err) {
+        document.getElementById("startTitle").textContent = "Unable to load question paper";
+        document.getElementById("startTitleTa").textContent = String(err.message || err);
+      }
+    }
+
+    function selectMode(mode) {
+      examMode = mode;
+      document.getElementById("modeExamBtn").classList.toggle("active", mode === "exam");
+      document.getElementById("modePracticeBtn").classList.toggle("active", mode === "practice");
+    }
+
+    function startExam() {
+      if (!paper) return;
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("cbtShell").classList.add("active");
+      document.getElementById("btnTopSubmit").style.display = "inline-flex";
+      if (examMode === "exam") {
+        document.getElementById("timerBadge").style.display = "inline-flex";
+        updateTimerText();
+        timerHandle = setInterval(() => {
+          secondsLeft--;
+          updateTimerText();
+          if (secondsLeft <= 0) {
+            clearInterval(timerHandle);
+            submitExam();
+          }
+        }, 1000);
+      }
+      renderQuestion(0);
+    }
+
+    function updateTimerText() {
+      const h = Math.floor(secondsLeft / 3600);
+      const m = Math.floor((secondsLeft % 3600) / 60);
+      const s = secondsLeft % 60;
+      const el = document.getElementById("timerBadge");
+      el.textContent = `⏱️ ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+      el.classList.remove("warn", "danger");
+      if (secondsLeft <= 300) el.classList.add("danger");
+      else if (secondsLeft <= 900) el.classList.add("warn");
+    }
+
+    function renderSubjectTabs() {
+      const wrap = document.getElementById("subjTabs");
+      wrap.innerHTML = paper.subjects.map(subj => {
+        const subQs = paper.questions.filter(x => x.subject === subj);
+        const ansCnt = subQs.filter(x => responses[x.q] !== undefined && responses[x.q] !== "").length;
+        const isAct = subj === activeSubject;
+        return `<button type="button" class="subj-tab ${isAct ? "active" : ""}" onclick="switchSubject('${subj}')">
+          <span>${subj}</span>
+          <span class="subj-cnt">${ansCnt}/${subQs.length}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function switchSubject(subj) {
+      activeSubject = subj;
+      const firstIdx = paper.questions.findIndex(x => x.subject === subj);
+      if (firstIdx >= 0) renderQuestion(firstIdx);
+    }
+
+    function renderPalette() {
+      const subQs = paper.questions.filter(x => x.subject === activeSubject);
+      document.getElementById("palHeading").textContent = `${activeSubject} Palette`;
+      const totalAns = Object.keys(responses).filter(k => responses[k] !== "").length;
+      document.getElementById("palAnsweredCount").textContent = `${totalAns} / ${paper.questions.length} Answered`;
+      const grid = document.getElementById("palGrid");
+      grid.innerHTML = subQs.map(qObj => {
+        const idx = paper.questions.findIndex(x => x.q === qObj.q);
+        const hasAns = responses[qObj.q] !== undefined && responses[qObj.q] !== "";
+        const isRev = !!marked[qObj.q];
+        const isVis = !!visited[qObj.q];
+        let cls = "pal-btn";
+        if (hasAns && isRev) cls += " ans-review";
+        else if (isRev) cls += " review";
+        else if (hasAns) cls += " answered";
+        else if (isVis) cls += " visited";
+        if (idx === currentIdx) cls += " current";
+        return `<button type="button" class="${cls}" onclick="renderQuestion(${idx})">${qObj.q}</button>`;
+      }).join("");
+    }
+
+    function normalizeNum(v) {
+      const s = String(v == null ? "" : v).trim();
+      if (!s) return "";
+      const n = Number(s);
+      return Number.isFinite(n) ? String(n) : s.toLowerCase();
+    }
+
+    function isCorrectAnswer(qObj, userVal) {
+      if (userVal === undefined || userVal === "") return false;
+      if (qObj.type === "mcq") return String(userVal).trim() === String(qObj.answer).trim();
+      return normalizeNum(userVal) === normalizeNum(qObj.answer);
+    }
+
+    function renderQuestion(idx) {
+      currentIdx = idx;
+      const qObj = paper.questions[idx];
+      activeSubject = qObj.subject;
+      visited[qObj.q] = true;
+
+      document.getElementById("qBadge").textContent = `Question ${qObj.q} of ${paper.questions.length} • ${qObj.subject}`;
+      document.getElementById("qMetaPill").textContent = qObj.type === "mcq"
+        ? "Single Correct MCQ • +4 / -1"
+        : "Numerical Value • +4 / -1";
+      document.getElementById("qImage").src = qObj.img;
+
+      const ansArea = document.getElementById("answerArea");
+      const curVal = responses[qObj.q] || "";
+      const fb = document.getElementById("instantFeedback");
+      fb.className = "instant-feedback";
+      fb.textContent = "";
+
+      if (qObj.type === "mcq") {
+        ansArea.innerHTML = `<div class="mcq-options">
+          ${["1","2","3","4"].map(opt => {
+            let cls = "opt-btn";
+            if (curVal === opt) cls += " selected";
+            return `<button type="button" class="${cls}" onclick="pickMcq(${qObj.q}, '${opt}')">Option (${opt})</button>`;
+          }).join("")}
+        </div>`;
+        if (examMode === "practice" && curVal) showPracticeFeedback(qObj, curVal);
+      } else {
+        ansArea.innerHTML = `<div class="num-box">
+          <label for="numInput" style="font-weight:800; color:#0f172a;">Your Numerical Answer:</label>
+          <input id="numInput" class="num-input" type="text" inputmode="decimal" placeholder="e.g. 42" value="${curVal.replace(/"/g, '&quot;')}" oninput="setNumerical(${qObj.q}, this.value)" />
+          ${examMode === "practice" ? `<button type="button" class="btn btn-primary" onclick="checkNumericalPractice(${qObj.q})">Check Answer</button>` : ""}
+        </div>`;
+      }
+
+      renderSubjectTabs();
+      renderPalette();
+    }
+
+    function showPracticeFeedback(qObj, val) {
+      const fb = document.getElementById("instantFeedback");
+      if (isCorrectAnswer(qObj, val)) {
+        fb.className = "instant-feedback ok";
+        fb.textContent = `✅ Correct! (+4 marks) — Official Answer: ${qObj.type === "mcq" ? "Option (" + qObj.answer + ")" : qObj.answer}`;
+      } else {
+        fb.className = "instant-feedback bad";
+        fb.textContent = `❌ Incorrect (-1 mark) — Correct Answer: ${qObj.type === "mcq" ? "Option (" + qObj.answer + ")" : qObj.answer}`;
+      }
+    }
+
+    function pickMcq(qNum, opt) {
+      responses[qNum] = opt;
+      renderQuestion(currentIdx);
+    }
+
+    function setNumerical(qNum, val) {
+      const clean = String(val || "").trim();
+      if (clean === "") delete responses[qNum];
+      else responses[qNum] = clean;
+      renderSubjectTabs();
+      renderPalette();
+    }
+
+    function checkNumericalPractice(qNum) {
+      const qObj = paper.questions.find(x => x.q === qNum);
+      if (qObj && responses[qNum]) showPracticeFeedback(qObj, responses[qNum]);
+    }
+
+    function clearResponse() {
+      const qObj = paper.questions[currentIdx];
+      delete responses[qObj.q];
+      delete marked[qObj.q];
+      renderQuestion(currentIdx);
+    }
+
+    function markForReview() {
+      const qObj = paper.questions[currentIdx];
+      marked[qObj.q] = true;
+      if (currentIdx + 1 < paper.questions.length) renderQuestion(currentIdx + 1);
+      else renderPalette();
+    }
+
+    function saveAndNext() {
+      if (currentIdx + 1 < paper.questions.length) renderQuestion(currentIdx + 1);
+      else renderPalette();
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) renderQuestion(currentIdx - 1);
+    }
+
+    function confirmSubmit() {
+      const ansCnt = Object.keys(responses).filter(k => responses[k] !== "").length;
+      if (confirm(`Submit exam now?\nAnswered: ${ansCnt} / ${paper.questions.length} questions.`)) {
+        submitExam();
+      }
+    }
+
+    async function submitExam() {
+      if (submitted) return;
+      submitted = true;
+      if (timerHandle) clearInterval(timerHandle);
+
+      document.getElementById("cbtShell").classList.remove("active");
+      document.getElementById("btnTopSubmit").style.display = "none";
+      document.getElementById("timerBadge").style.display = "none";
+      document.getElementById("resultScreen").classList.add("active");
+
+      let totalCorrect = 0, totalWrong = 0, totalUnatt = 0, totalScore = 0;
+      const subjRows = paper.subjects.map(subj => {
+        const subQs = paper.questions.filter(x => x.subject === subj);
+        let c = 0, w = 0, u = 0, sc = 0;
+        subQs.forEach(qObj => {
+          const val = responses[qObj.q];
+          if (val === undefined || val === "") { u++; }
+          else if (isCorrectAnswer(qObj, val)) { c++; sc += 4; }
+          else { w++; sc -= 1; }
+        });
+        totalCorrect += c; totalWrong += w; totalUnatt += u; totalScore += sc;
+        return { subj, total: subQs.length, c, w, u, sc };
+      });
+
+      const attempted = totalCorrect + totalWrong;
+      const acc = attempted ? Math.round((totalCorrect * 100) / attempted) : 0;
+
+      document.getElementById("resPaperTitle").textContent = `${paper.title} • ${examMode === "exam" ? "NTA Timed CBT Mode" : "Practice Mode"}`;
+      document.getElementById("resScore").textContent = `${totalScore} / ${paper.total_marks}`;
+      document.getElementById("resCorrect").textContent = totalCorrect;
+      document.getElementById("resWrong").textContent = totalWrong;
+      document.getElementById("resUnatt").textContent = totalUnatt;
+      document.getElementById("resAcc").textContent = `${acc}%`;
+
+      document.querySelector("#resSubjTable tbody").innerHTML = subjRows.map(r => `
+        <tr>
+          <td style="font-weight:800;">${r.subj}</td>
+          <td>${r.total}</td>
+          <td style="color:#15803d; font-weight:700;">${r.c}</td>
+          <td style="color:#b91c1c; font-weight:700;">${r.w}</td>
+          <td>${r.u}</td>
+          <td style="font-weight:900; color:#1d4ed8;">${r.sc} / ${r.total * 4}</td>
+        </tr>
+      `).join("");
+
+      renderReview("all");
+      await syncScoreToPortal(totalScore);
+    }
+
+    async function syncScoreToPortal(netScore) {
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        const raw = localStorage.getItem("cg_student_session_v1");
+        if (!raw) {
+          statusEl.style.color = "#475569";
+          statusEl.textContent = "ℹ️ Tip: Log in via Student Login on the portal to save your CBT scores to your School & District progress.";
+          return;
+        }
+        const sess = JSON.parse(raw);
+        if (!sess || !sess.token || (sess.role && sess.role !== "student")) {
+          statusEl.style.color = "#475569";
+          statusEl.textContent = "ℹ️ Practice completed (cloud score sync applies to logged-in Student accounts).";
+          return;
+        }
+        const resp = await fetch("/api/mcq-score", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sess.token },
+          body: JSON.stringify({
+            chapter_id: paper.id,
+            class_name: paper.exam || "JEE Main",
+            subject: "PCM Full Paper",
+            chapter_title: paper.title,
+            score: Math.max(0, Math.min(paper.total_marks, netScore)),
+            total: paper.total_marks,
+            mode: examMode === "exam" ? "JEE CBT" : "JEE Practice"
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          statusEl.style.color = "#15803d";
+          statusEl.textContent = "✅ Your score has been saved to your CG SVG Student & School Dashboard!";
+        }
+      } catch (e) {
+        statusEl.textContent = "";
+      }
+    }
+
+    function renderReview(filter) {
+      const wrap = document.getElementById("reviewList");
+      const items = paper.questions.filter(qObj => {
+        const val = responses[qObj.q];
+        const hasVal = val !== undefined && val !== "";
+        const ok = hasVal && isCorrectAnswer(qObj, val);
+        if (filter === "correct") return ok;
+        if (filter === "wrong") return hasVal && !ok;
+        if (filter === "unattempted") return !hasVal;
+        return true;
+      });
+      if (!items.length) {
+        wrap.innerHTML = `<p style="color:#64748b; font-weight:700;">No questions in this filter.</p>`;
+        return;
+      }
+      wrap.innerHTML = items.map(qObj => {
+        const val = responses[qObj.q];
+        const hasVal = val !== undefined && val !== "";
+        const ok = hasVal && isCorrectAnswer(qObj, val);
+        const cls = !hasVal ? "" : (ok ? "ok" : "bad");
+        const badge = !hasVal ? "⚪ Unattempted (0)" : (ok ? "✅ Correct (+4)" : "❌ Wrong (-1)");
+        const ansFmt = qObj.type === "mcq" ? `Option (${qObj.answer})` : qObj.answer;
+        const yourFmt = !hasVal ? "—" : (qObj.type === "mcq" ? `Option (${val})` : val);
+        return `<div class="rev-item ${cls}">
+          <div class="rev-head">
+            <span>Q${qObj.q} • ${qObj.subject} (${qObj.type.toUpperCase()})</span>
+            <span>${badge} | Your Answer: <strong>${yourFmt}</strong> | Official Key: <strong style="color:#15803d;">${ansFmt}</strong></span>
+          </div>
+          <img src="${qObj.img}" alt="Q${qObj.q}" loading="lazy" />
+        </div>`;
+      }).join("");
+    }
+
+    loadPaper();
+  </script>
+</body>
+</html>

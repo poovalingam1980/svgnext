@@ -51,5 +51,5 @@ function dashboard(){let a=records(),n=a.length,avg=n?a.reduce((s,x)=>s+x.score,
 $('export').addEventListener('click',()=>{let rows=[['Name','School','Class','Roll','Score','Total','Date'],...records().map(x=>[x.name,x.school,x.cls,x.roll,x.score,x.total,x.date])],csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='metallurgy_assessment_records.csv';a.click();URL.revokeObjectURL(a.href)});
 $('clear').addEventListener('click',()=>{if(confirm('Delete all assessment records saved in this browser?')){localStorage.removeItem('metallurgyRecords');dashboard()}});dashboard();
 </script>
-<script src="../ncert-tracker.js?v=4.82" defer></script>
+<script src="../ncert-tracker.js?v=4.83" defer></script>
 </body></html>
