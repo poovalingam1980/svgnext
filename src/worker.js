@@ -1,5 +1,5 @@
 // ============================================================================
-// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.86)
+// Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.87)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
 // Public (10-digit Mobile), CEO (Read-Only Executive), Admin (Full Control)
 // Backed by Cloudflare D1 (DB) + Static Assets (ASSETS)
@@ -3441,21 +3441,31 @@ async function handleTranslateTa(request) {
 
   try {
     const gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ta&dt=t&q=" + encodeURIComponent(text);
-    const resp = await fetch(gUrl, {
-      headers: { "User-Agent": "Mozilla/5.0" }
-    });
-    if (!resp.ok) {
-      return jsonResponse({ ok: false, error: "Translation upstream error (" + resp.status + ")" }, 502);
+    const resp = await fetch(gUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (resp.ok) {
+      const data = await resp.json();
+      const ta = Array.isArray(data) && Array.isArray(data[0])
+        ? data[0].map(seg => (Array.isArray(seg) && seg[0] ? String(seg[0]) : "")).join("").trim()
+        : "";
+      if (ta) return jsonResponse({ ok: true, ta, provider: "google" }, 200, "public, max-age=86400");
     }
-    const data = await resp.json();
-    const ta = Array.isArray(data) && Array.isArray(data[0])
-      ? data[0].map(seg => (Array.isArray(seg) && seg[0] ? String(seg[0]) : "")).join("").trim()
-      : "";
-    if (!ta) return jsonResponse({ ok: false, error: "Empty translation result." }, 502);
-    return jsonResponse({ ok: true, ta }, 200, "public, max-age=86400");
-  } catch (err) {
-    return jsonResponse({ ok: false, error: "Translation failed: " + (err && err.message ? err.message : String(err)) }, 502);
-  }
+  } catch (e) {}
+
+  try {
+    const clean = text.replace(/\s+/g, " ").trim().slice(0, 480);
+    const mUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(clean) + "&langpair=en|ta";
+    const resp2 = await fetch(mUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (resp2.ok) {
+      const data2 = await resp2.json();
+      const ta2 = data2 && data2.responseData && data2.responseData.translatedText
+        ? String(data2.responseData.translatedText).trim() : "";
+      if (ta2 && !ta2.toUpperCase().includes("MYMEMORY WARNING")) {
+        return jsonResponse({ ok: true, ta: ta2, provider: "mymemory" }, 200, "public, max-age=86400");
+      }
+    }
+  } catch (e) {}
+
+  return jsonResponse({ ok: false, error: "Translation temporarily unavailable." }, 502);
 }
 
 export default {

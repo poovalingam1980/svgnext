@@ -792,6 +792,39 @@
     }
 
     // ---------- Bilingual Tamil Translation Engine ----------
+    async function translateViaGoogleDirect(src) {
+      const gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ta&dt=t&q=" + encodeURIComponent(src);
+      const resp = await fetch(gUrl);
+      if (!resp.ok) return "";
+      const data = await resp.json();
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        return data[0].map(seg => (Array.isArray(seg) && seg[0] ? String(seg[0]) : "")).join("").trim();
+      }
+      return "";
+    }
+
+    async function translateViaWorker(src) {
+      const resp = await fetch("/api/translate-ta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: src })
+      });
+      if (!resp.ok) return "";
+      const data = await resp.json();
+      return (data && data.ok && data.ta) ? String(data.ta).trim() : "";
+    }
+
+    async function translateViaMyMemory(src) {
+      const clean = src.replace(/\s+/g, " ").trim().slice(0, 480);
+      const mUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(clean) + "&langpair=en|ta";
+      const resp = await fetch(mUrl);
+      if (!resp.ok) return "";
+      const data = await resp.json();
+      const ta = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText).trim() : "";
+      if (!ta || ta.toUpperCase().includes("MYMEMORY WARNING")) return "";
+      return ta;
+    }
+
     async function fetchTamilTranslation(qObj) {
       if (!qObj) return "";
       if (qObj.text_ta) return qObj.text_ta;
@@ -802,19 +835,17 @@
       if (inflightTa[key]) return inflightTa[key];
 
       inflightTa[key] = (async () => {
-        try {
-          const resp = await fetch("/api/translate-ta", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: src })
-          });
-          const data = await resp.json();
-          if (resp.ok && data && data.ok && data.ta) {
-            taCache[key] = data.ta;
-            saveTaCache();
-            return data.ta;
-          }
-        } catch (e) {}
+        const providers = [translateViaGoogleDirect, translateViaWorker, translateViaMyMemory];
+        for (const fn of providers) {
+          try {
+            const ta = await fn(src);
+            if (ta) {
+              taCache[key] = ta;
+              saveTaCache();
+              return ta;
+            }
+          } catch (e) {}
+        }
         return "";
       })();
 
@@ -1021,7 +1052,7 @@
       if (!navigator.onLine) showNetBanner("offline");
       flushPendingScores();
       try {
-        const res = await fetch(`./${paperSlug}/paper.json?v=4.86`);
+        const res = await fetch(`./${paperSlug}/paper.json?v=4.87`);
         if (!res.ok) throw new Error("Paper not found");
         paper = await res.json();
         hasAnswerKey = paper.has_answer_key !== false;
@@ -1268,7 +1299,7 @@
         txtEl.textContent = ta;
       } else {
         txtEl.className = "q-tamil-loading";
-        txtEl.textContent = "ℹ️ தமிழ் மொழிபெயர்ப்பு தற்போது கிடைக்கவில்லை — மேலே உள்ள அசல் வினாவைப் பார்த்துப் பதிலளிக்கவும்.";
+        txtEl.innerHTML = 'ℹ️ தமிழ் மொழிபெயர்ப்பு தற்போது கிடைக்கவில்லை — மேலே உள்ள அசல் வினாவைப் பார்த்துப் பதிலளிக்கவும். <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.76rem; margin-left:6px;" onclick="renderTamilCompanion(paper.questions[currentIdx])">🔄 மீண்டும் முயற்சி செய்க</button>';
       }
     }
 
