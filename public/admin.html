@@ -1351,7 +1351,7 @@ document.getElementById('ceoAccountForm').onsubmit = async (e) => {
   document.getElementById('ceoAdmPwd').value = '';
 };
 
-// ===== v4.87: SCHOOL MASTER EDIT MODAL =====
+// ===== v4.88: SCHOOL MASTER EDIT MODAL =====
 function openEditSchoolModal(udise) {
   const s = (ACCOUNTS_DATA.school_accounts || []).find(x => x.udise === udise);
   if (!s) return;
@@ -1429,7 +1429,7 @@ async function saveEditSchoolModal(e) {
   }
 }
 
-// ===== v4.87: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
+// ===== v4.88: AUTO-SEND GENERATED PASSWORDS VIA APPS SCRIPT =====
 async function autoSendGeneratedCreds() {
   const withEmail = (LAST_GEN_CREDS || []).filter(c => c.school_email && c.school_email.includes('@'));
   const statusEl = document.getElementById('autoSendCredsStatus');
@@ -1471,7 +1471,7 @@ async function autoSendGeneratedCreds() {
   btn.disabled = false;
 }
 
-// ===== v4.87: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
+// ===== v4.88: TAB 7 — BULK MAIL & PORTAL NOTIFICATIONS =====
 async function loadCommsTab() {
   if (!ACCOUNTS_DATA || !(ACCOUNTS_DATA.school_accounts || []).length) {
     await loadAccounts();
@@ -1750,7 +1750,7 @@ async function syncFromPortalDb() {
   }
 }
 
-// ===== v4.87: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
+// ===== v4.88: ZERO-DEPENDENCY BULK UPLOAD HM NAME, WHATSAPP & SCHOOL EMAIL (.XLSX / .CSV) =====
 function downloadContactsTemplateCsv() {
   const csv = [
     'UNIQUE_NO,UDISE_NO,School_Name,HM_Name,HM_Mobile,School_Gmail_Old',

@@ -610,7 +610,7 @@
 
       <!-- JEE Main Bilingual Language Selector (Hidden for JEE Advanced) -->
       <div class="lang-section" id="langSection">
-        <div class="lang-sec-title">🌐 தேர்வு மொழியைத் தேர்ந்தெடுக்கவும் (Select JEE Main Exam Language):</div>
+        <div class="lang-sec-title">🌐 தேர்வு மொழியைத் தேர்ந்தெடுக்கவும் (Select Exam Language):</div>
         <div class="mode-picker" style="margin-bottom:0;">
           <div class="mode-opt active-teal" id="langBiBtn" onclick="selectLang('bilingual')">
             <div class="m-title">🇮🇳 இருமொழி (English + தமிழ்)</div>
@@ -737,7 +737,10 @@
     const SUBJ_TA = {
       Mathematics: "கணிதம்",
       Physics: "இயற்பியல்",
-      Chemistry: "வேதியியல்"
+      Chemistry: "வேதியியல்",
+      Biology: "உயிரியல்",
+      Botany: "தாவரவியல்",
+      Zoology: "விலங்கியல்"
     };
 
     let paper = null;
@@ -1052,7 +1055,7 @@
       if (!navigator.onLine) showNetBanner("offline");
       flushPendingScores();
       try {
-        const res = await fetch(`./${paperSlug}/paper.json?v=4.87`);
+        const res = await fetch(`./${paperSlug}/paper.json?v=4.88`);
         if (!res.ok) throw new Error("Paper not found");
         paper = await res.json();
         hasAnswerKey = paper.has_answer_key !== false;
@@ -1086,9 +1089,13 @@
         if (hasAnswerKey) {
           document.getElementById("metaMarkingVal").textContent = "+4 / -1";
           document.getElementById("metaMarkingLbl").textContent = "NTA Marking Scheme";
+          const subjSummary = paper.subjects.map(s => SUBJ_TA[s] ? `${s} (${SUBJ_TA[s]})` : s).join(", ");
+          const numCount = paper.questions.filter(q => q.type === "num").length;
+          const mcqCount = paper.questions.length - numCount;
+          const typeDesc = numCount > 0 ? `${mcqCount} MCQs + ${numCount} Numerical` : `${mcqCount} MCQs`;
           rulesEl.innerHTML = `
-            <li><strong>Subjects / பாடங்கள்:</strong> Mathematics (கணிதம்), Physics (இயற்பியல்), Chemistry (வேதியியல்) — 60 MCQs + 15 Numerical.</li>
-            <li><strong>Bilingual Support (இருமொழி வசதி):</strong> JEE Main தேர்வுக்கு மட்டும் <strong>English + தமிழ்</strong> இருமொழி வசதி உள்ளது; தேர்வு நடக்கும்போதும் மேலே உள்ள 🌐 பொத்தான் மூலம் மொழியை மாற்றலாம்.</li>
+            <li><strong>Subjects / பாடங்கள்:</strong> ${subjSummary} — ${typeDesc}.</li>
+            <li><strong>Bilingual Support (இருமொழி வசதி):</strong> ${paper.exam || "CBT"} தேர்வுக்கு <strong>English + தமிழ்</strong> இருமொழி வசதி உள்ளது; தேர்வு நடக்கும்போதும் மேலே உள்ள 🌐 பொத்தான் மூலம் மொழியை மாற்றலாம்.</li>
             <li><strong>Scoring:</strong> சரியான விடைக்கு +4 மதிப்பெண்கள், தவறான விடைக்கு −1 மதிப்பெண், பதிலளிக்காத வினாவுக்கு 0 மதிப்பெண்.</li>
             <li><strong>Auto-Save &amp; Offline Safety:</strong> பதில்களும் மீதமுள்ள நேரமும் தானாகச் சேமிக்கப்படும்; இணையம் துண்டிக்கப்பட்டாலும் தேர்வு தொடரும்.</li>
           `;
@@ -1676,11 +1683,11 @@
         const payload = {
           chapter_id: paper.id,
           class_name: paper.exam || "JEE Main",
-          subject: "PCM Full Paper",
+          subject: (paper.exam === "NEET-UG" ? "PCB Full Paper" : "PCM Full Paper"),
           chapter_title: paper.title,
           score: Math.max(0, Math.min(paper.total_marks, netScore)),
           total: paper.total_marks,
-          mode: examMode === "exam" ? "JEE CBT" : "JEE Practice"
+          mode: (paper.exam === "NEET-UG" ? (examMode === "exam" ? "NEET CBT" : "NEET Practice") : (examMode === "exam" ? "JEE CBT" : "JEE Practice"))
         };
         if (!navigator.onLine) {
           queuePendingScore(payload);
