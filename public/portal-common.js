@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.81) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.82) */
 
 /* 1. Service Worker Registration */
 
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.81) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.82) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -807,6 +807,27 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       }
     }
     injectHeaderPill();
+    (function injectStandaloneRefreshBtn() {
+      try {
+        var isStandaloneOnly = (
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          (window.navigator && window.navigator.standalone === true)
+        );
+        if (!isStandaloneOnly || document.getElementById("cgPwaRefreshBtn")) return;
+        var rb = document.createElement("button");
+        rb.type = "button";
+        rb.id = "cgPwaRefreshBtn";
+        rb.className = "cg-pwa-refresh-btn no-print";
+        rb.title = "Refresh Page";
+        rb.setAttribute("aria-label", "Refresh Page");
+        rb.innerHTML = "↻ Refresh";
+        rb.onclick = function() { window.location.reload(); };
+        var pill = document.getElementById("cgHdrAuthPill");
+        if (pill && pill.parentNode) {
+          pill.parentNode.insertBefore(rb, pill.nextSibling);
+        }
+      } catch (e) {}
+    })();
 
     var activeLoginRole = "student"; // 'student' | 'school' | 'public' | 'ceo' | 'admin'
 
@@ -1578,7 +1599,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.81: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.82: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1654,7 +1675,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 })();
 
 /* ==========================================================================
-   v4.81: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   v4.82: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
    ========================================================================== */
 (function () {
   try {

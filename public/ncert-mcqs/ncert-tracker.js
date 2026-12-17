@@ -303,7 +303,7 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ============================================================================
-  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.81
+  // BILINGUAL (தமிழ் + ENGLISH) ENGINE — v4.82
   // 1) Offline Bilingual UI labels across all 58 NCERT chapters
   // 2) Instant Offline Tamil-English Maths & Physics Glossary Modal (180+ terms)
   // 3) 1-Click Live Full-Page Tamil Translation (with notranslate protection)
@@ -603,7 +603,7 @@
 
 
 /* =========================================================================
-   v4.81: AUTO-HIDE LEGACY OFFLINE NAME/SCHOOL/ROLL INPUTS & FILL FROM EMIS
+   v4.82: AUTO-HIDE LEGACY OFFLINE NAME/SCHOOL/ROLL INPUTS & FILL FROM EMIS
    ========================================================================= */
 (function cgHideOfflineRegFields() {
   function run() {
