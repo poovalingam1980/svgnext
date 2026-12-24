@@ -1,5 +1,5 @@
 /* ============================================================================
-   CG SVG SMART STUDY HIGHLIGHTER (v4.93)
+   CG SVG SMART STUDY HIGHLIGHTER (v4.94)
    Works across all 61 NCERT MCQ Modules & 40+ Higher Education Guidance Pages
    Features: 3-Color Text Selection Highlight, Mobile 1-Tap Block Mode,
              Auto-Save (localStorage), "My Highlights" Quick Revision & Print
