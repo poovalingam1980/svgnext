@@ -3468,6 +3468,165 @@ async function handleTranslateTa(request) {
   return jsonResponse({ ok: false, error: "Translation temporarily unavailable." }, 502);
 }
 
+
+// =========================================================================
+// v4.96: SIVAGANGAI E-DESCRIPTIVE (PHASE 1 PILOT — CLASS 10 MATHS) API
+// =========================================================================
+let _edescSchemaReady = false;
+async function ensureEdescSchema(db) {
+  if (_edescSchemaReady || !db) return;
+  const stmts = [
+    `CREATE TABLE IF NOT EXISTS edesc_attempts (
+      attempt_id TEXT PRIMARY KEY,
+      exam_id TEXT NOT NULL,
+      student_emis TEXT NOT NULL,
+      student_name TEXT NOT NULL DEFAULT '',
+      school_udise TEXT NOT NULL DEFAULT '',
+      block_name TEXT NOT NULL DEFAULT '',
+      mcq_score REAL NOT NULL DEFAULT 0,
+      descriptive_ai_score REAL NOT NULL DEFAULT 0,
+      descriptive_final_score REAL NOT NULL DEFAULT 0,
+      total_score REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'SUBMITTED',
+      submitted_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    `CREATE TABLE IF NOT EXISTS edesc_ai_evaluations (
+      eval_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      attempt_id TEXT NOT NULL,
+      question_id TEXT NOT NULL,
+      model_name TEXT NOT NULL DEFAULT 'gemini-2.5-flash',
+      ocr_extracted_text TEXT DEFAULT '',
+      step_breakdown_json TEXT NOT NULL DEFAULT '[]',
+      ai_suggested_marks REAL NOT NULL DEFAULT 0,
+      max_marks REAL NOT NULL DEFAULT 2,
+      confidence_score REAL NOT NULL DEFAULT 0,
+      uncertainty_flag INTEGER NOT NULL DEFAULT 0,
+      uncertainty_reason TEXT DEFAULT '',
+      feedback_ta TEXT DEFAULT '',
+      feedback_en TEXT DEFAULT '',
+      evaluated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(attempt_id, question_id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS edesc_audit_logs (
+      log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_role TEXT NOT NULL,
+      actor_id TEXT NOT NULL,
+      action TEXT NOT NULL,
+      target_type TEXT NOT NULL,
+      target_id TEXT NOT NULL,
+      old_val_json TEXT DEFAULT '{}',
+      new_val_json TEXT DEFAULT '{}',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`
+  ];
+  for (const s of stmts) {
+    try { await db.prepare(s).run(); } catch (e) {}
+  }
+  _edescSchemaReady = true;
+}
+
+async function handleEdescApi(request, env, path) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204 });
+  await ensureEdescSchema(env.DB);
+
+  // 1) POST /api/edesc/submit
+  if (path === "/api/edesc/submit" && request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (e) {
+      return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+    }
+    const examId = String(body.exam_id || "SVG_10_MATH_PILOT_01").trim();
+    const emis = String(body.student_emis || "").trim() || ("ANON_" + Date.now());
+    const name = String(body.student_name || "").trim();
+    const udise = String(body.school_udise || "").trim();
+    const block = String(body.block_name || "").trim();
+    const attemptId = "ATT_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+    await env.DB.prepare(
+      `INSERT INTO edesc_attempts (attempt_id, exam_id, student_emis, student_name, school_udise, block_name, status)
+       VALUES (?, ?, ?, ?, ?, ?, 'SUBMITTED')`
+    ).bind(attemptId, examId, emis, name, udise, block).run();
+
+    return jsonResponse({ ok: true, attempt_id: attemptId, status: "SUBMITTED" });
+  }
+
+  // 2) POST /api/edesc/evaluate-ai (Zero-PII Gemini Vision Step-Mark Evaluator)
+  if (path === "/api/edesc/evaluate-ai" && request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (e) {
+      return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+    }
+    const apiKey = env.GEMINI_API_KEY || "";
+    if (!apiKey) {
+      return jsonResponse({
+        ok: false,
+        configured: false,
+        error: "GEMINI_API_KEY secret is not configured yet. Run: wrangler secret put GEMINI_API_KEY"
+      }, 200);
+    }
+    const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+    const questionText = String(body.question_text || "").slice(0, 1500);
+    const maxMarks = Number(body.max_marks || 2);
+    const rubric = Array.isArray(body.rubric) ? body.rubric : [];
+    const dataUrl = String(body.image_data_url || "");
+    const m = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!m) return jsonResponse({ ok: false, error: "Valid base64 image_data_url required." }, 400);
+
+    const prompt = [
+      "You are an experienced Tamil Nadu State Board Class 10 Mathematics examiner.",
+      "Evaluate ONLY the handwritten mathematical solution in the attached anonymized image against the marking scheme.",
+      "Award step marks fairly even if an alternate valid mathematical method is used.",
+      "If handwriting is blurry, scratched out, or uncertain, set uncertainty_flag to true and explain briefly.",
+      `Question: ${questionText}`,
+      `Max Marks: ${maxMarks}`,
+      `Marking Scheme (Rubric): ${JSON.stringify(rubric)}`,
+      "Respond STRICTLY as valid JSON matching this schema:",
+      '{"ocr_extracted_text":"string","steps":[{"step":1,"awarded":0,"max":1,"note":"string"}],"ai_suggested_marks":0,"confidence_score":0.95,"uncertainty_flag":false,"uncertainty_reason":"","feedback_ta":"string","feedback_en":"string"}'
+    ].join("\n");
+
+    const gEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const gResp = await fetch(gEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: m[1], data: m[2] } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json"
+        }
+      })
+    });
+    if (!gResp.ok) {
+      const errTxt = await gResp.text();
+      return jsonResponse({ ok: false, error: "Gemini API error (" + gResp.status + "): " + errTxt.slice(0, 240) }, 502);
+    }
+    const gJson = await gResp.json();
+    const rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    let parsed = {};
+    try { parsed = JSON.parse(rawText); } catch (e) { parsed = { raw: rawText }; }
+    return jsonResponse({ ok: true, model, evaluation: parsed });
+  }
+
+  // 3) GET /api/edesc/analytics
+  if (path === "/api/edesc/analytics" && request.method === "GET") {
+    const row = await env.DB.prepare(
+      `SELECT COUNT(*) AS total_attempts, AVG(total_score) AS avg_score FROM edesc_attempts`
+    ).first();
+    return jsonResponse({
+      ok: true,
+      total_attempts: row ? Number(row.total_attempts || 0) : 0,
+      avg_score: row && row.avg_score ? Number(Number(row.avg_score).toFixed(2)) : 0
+    });
+  }
+
+  return jsonResponse({ ok: false, error: "Unknown E-Descriptive endpoint: " + path }, 404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -3499,6 +3658,7 @@ export default {
     if (p === "/api/admin/notifications") return await handleAdminNotifications(request, env);
         if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return await handleAdminSchoolsUpload(request, env);
         if (p === "/api/translate-ta") return await handleTranslateTa(request);
+        if (p.startsWith("/api/edesc/")) return await handleEdescApi(request, env, p);
         return jsonResponse({ ok: false, error: "API endpoint not found: " + p }, 404);
       } catch (err) {
         return jsonResponse({

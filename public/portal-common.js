@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.95) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.96) */
 
 /* 1. Service Worker Registration */
 
@@ -29,7 +29,7 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     "July", "August", "September", "October", "November", "December"
   ];
 
-  window.PORTAL_LAST_UPDATED = { day: 15, month: 11, year: 2026 };
+  window.PORTAL_LAST_UPDATED = { day: 25, month: 12, year: 2026 };
 
   function getCurrentPortalDateParts() {
     return window.PORTAL_LAST_UPDATED;
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.95) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.96) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -1599,7 +1599,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.95: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.96: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1675,7 +1675,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 })();
 
 /* ==========================================================================
-   v4.95: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   v4.96: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
    ========================================================================== */
 (function () {
   try {
@@ -1711,7 +1711,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   if (document.getElementById('cgHighlighterScript')) return;
   var s = document.createElement('script');
   s.id = 'cgHighlighterScript';
-  s.src = './cg-highlighter.js?v=4.95';
+  s.src = './cg-highlighter.js?v=4.96';
   s.defer = true;
   document.head.appendChild(s);
 })();
