@@ -3569,17 +3569,7 @@ async function ensureEdescSchema(db) {
   }
   const seedStmts = [
     `INSERT OR IGNORE INTO edesc_exams (exam_id, title_ta, title_en, class_level, subject_code, status) VALUES ('SVG_10_MATH_PILOT_01', '10-ஆம் வகுப்பு கணிதம் முன்னோட்டத் தேர்வு', 'Class 10 Maths Pilot Exam', 10, 'MATH', 'ACTIVE')`,
-    `INSERT OR IGNORE INTO edesc_questions (question_id, exam_id, q_no, section, q_type, max_marks, question_ta, question_en) VALUES
-      ('Q01','SVG_10_MATH_PILOT_01',1,'A','MCQ',1,'Q1','Q1'),
-      ('Q02','SVG_10_MATH_PILOT_01',2,'A','MCQ',1,'Q2','Q2'),
-      ('Q03','SVG_10_MATH_PILOT_01',3,'A','MCQ',1,'Q3','Q3'),
-      ('Q04','SVG_10_MATH_PILOT_01',4,'A','MCQ',1,'Q4','Q4'),
-      ('Q05','SVG_10_MATH_PILOT_01',5,'A','MCQ',1,'Q5','Q5'),
-      ('Q06','SVG_10_MATH_PILOT_01',6,'A','MCQ',1,'Q6','Q6'),
-      ('Q15','SVG_10_MATH_PILOT_01',15,'B','SHORT',2,'Q15','Q15'),
-      ('Q16','SVG_10_MATH_PILOT_01',16,'B','SHORT',2,'Q16','Q16'),
-      ('Q25','SVG_10_MATH_PILOT_01',25,'C','LONG',5,'Q25','Q25'),
-      ('Q26','SVG_10_MATH_PILOT_01',26,'C','LONG',5,'Q26','Q26')`
+    `INSERT OR IGNORE INTO edesc_questions (question_id, exam_id, q_no, section, q_type, max_marks, question_ta, question_en) VALUES ('Q01','SVG_10_MATH_PILOT_01',1,'A','MCQ',1,'Q01','Q01'),('Q02','SVG_10_MATH_PILOT_01',2,'A','MCQ',1,'Q02','Q02'),('Q03','SVG_10_MATH_PILOT_01',3,'A','MCQ',1,'Q03','Q03'),('Q04','SVG_10_MATH_PILOT_01',4,'A','MCQ',1,'Q04','Q04'),('Q05','SVG_10_MATH_PILOT_01',5,'A','MCQ',1,'Q05','Q05'),('Q06','SVG_10_MATH_PILOT_01',6,'A','MCQ',1,'Q06','Q06'),('Q07','SVG_10_MATH_PILOT_01',7,'A','MCQ',1,'Q07','Q07'),('Q08','SVG_10_MATH_PILOT_01',8,'A','MCQ',1,'Q08','Q08'),('Q09','SVG_10_MATH_PILOT_01',9,'A','MCQ',1,'Q09','Q09'),('Q10','SVG_10_MATH_PILOT_01',10,'A','MCQ',1,'Q10','Q10'),('Q11','SVG_10_MATH_PILOT_01',11,'A','MCQ',1,'Q11','Q11'),('Q12','SVG_10_MATH_PILOT_01',12,'A','MCQ',1,'Q12','Q12'),('Q13','SVG_10_MATH_PILOT_01',13,'A','MCQ',1,'Q13','Q13'),('Q14','SVG_10_MATH_PILOT_01',14,'A','MCQ',1,'Q14','Q14'),('Q15','SVG_10_MATH_PILOT_01',15,'B','SHORT',2,'Q15','Q15'),('Q16','SVG_10_MATH_PILOT_01',16,'B','SHORT',2,'Q16','Q16'),('Q17','SVG_10_MATH_PILOT_01',17,'B','SHORT',2,'Q17','Q17'),('Q18','SVG_10_MATH_PILOT_01',18,'B','SHORT',2,'Q18','Q18'),('Q19','SVG_10_MATH_PILOT_01',19,'B','SHORT',2,'Q19','Q19'),('Q20','SVG_10_MATH_PILOT_01',20,'B','SHORT',2,'Q20','Q20'),('Q21','SVG_10_MATH_PILOT_01',21,'B','SHORT',2,'Q21','Q21'),('Q22','SVG_10_MATH_PILOT_01',22,'B','SHORT',2,'Q22','Q22'),('Q23','SVG_10_MATH_PILOT_01',23,'B','SHORT',2,'Q23','Q23'),('Q24','SVG_10_MATH_PILOT_01',24,'B','SHORT',2,'Q24','Q24'),('Q25','SVG_10_MATH_PILOT_01',25,'C','LONG',5,'Q25','Q25'),('Q26','SVG_10_MATH_PILOT_01',26,'C','LONG',5,'Q26','Q26'),('Q27','SVG_10_MATH_PILOT_01',27,'C','LONG',5,'Q27','Q27'),('Q28','SVG_10_MATH_PILOT_01',28,'C','LONG',5,'Q28','Q28'),('Q29','SVG_10_MATH_PILOT_01',29,'C','LONG',5,'Q29','Q29'),('Q30','SVG_10_MATH_PILOT_01',30,'C','LONG',5,'Q30','Q30'),('Q31','SVG_10_MATH_PILOT_01',31,'C','LONG',5,'Q31','Q31'),('Q32','SVG_10_MATH_PILOT_01',32,'C','LONG',5,'Q32','Q32'),('Q33','SVG_10_MATH_PILOT_01',33,'C','LONG',5,'Q33','Q33'),('Q34','SVG_10_MATH_PILOT_01',34,'C','LONG',5,'Q34','Q34')`
   ];
   for (const ss of seedStmts) { try { await db.prepare(ss).run(); } catch (e) {} }
   _edescSchemaReady = true;
@@ -3607,7 +3597,7 @@ async function handleEdescApi(request, env, path) {
     } catch (e) {}
     return jsonResponse({
       ok: true,
-      version: "v5.01",
+      version: "v5.02",
       r2_connected: Boolean(env.EDESC_R2),
       d1_connected: Boolean(env.DB),
       gemini_configured: Boolean(env.GEMINI_API_KEY),
@@ -3989,6 +3979,100 @@ async function handleEdescApi(request, env, path) {
       r2_kb: filesAgg ? Math.round(Number(filesAgg.total_bytes || 0) / 1024) : 0,
       blocks: blocks.results || []
     });
+  }
+
+
+  // 9) GET /api/edesc/questions — Fetch custom/D1-saved questions for an exam
+  if (path === "/api/edesc/questions" && request.method === "GET") {
+    const examId = String(url.searchParams.get("exam_id") || "SVG_10_MATH_PILOT_01").trim();
+    const res = await env.DB.prepare(
+      `SELECT question_id, q_no, section, q_type, max_marks, chapter_no, chapter_name_ta, chapter_name_en, competency, question_ta, question_en, options_json, correct_option, marking_scheme_json
+       FROM edesc_questions WHERE exam_id = ? AND LENGTH(question_ta) > 4 ORDER BY q_no ASC`
+    ).bind(examId).all();
+    return jsonResponse({ ok: true, exam_id: examId, questions: res.results || [] });
+  }
+
+  // 10) POST /api/edesc/admin/question — Add or update a question + rubric in D1 Question Bank
+  if (path === "/api/edesc/admin/question" && request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (e) {
+      return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+    }
+    const examId = String(body.exam_id || "SVG_10_MATH_PILOT_01").trim();
+    const qNo = Math.max(1, Number(body.q_no || 35));
+    const qId = String(body.question_id || ("Q" + String(qNo).padStart(2, "0"))).trim();
+    const sec = String(body.section || "B").toUpperCase();
+    const qType = sec === "A" ? "MCQ" : (sec === "B" ? "SHORT" : "LONG");
+    const maxMarks = Number(body.max_marks || (sec === "A" ? 1 : (sec === "B" ? 2 : 5)));
+    const qTa = String(body.question_ta || "").trim();
+    const qEn = String(body.question_en || qTa).trim();
+    if (!qTa) return jsonResponse({ ok: false, error: "Question text is required." }, 400);
+
+    await env.DB.prepare(
+      `INSERT INTO edesc_questions
+       (question_id, exam_id, q_no, section, q_type, max_marks, chapter_no, chapter_name_ta, chapter_name_en, competency, question_ta, question_en, options_json, correct_option, marking_scheme_json)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(question_id) DO UPDATE SET
+         q_no=excluded.q_no, section=excluded.section, q_type=excluded.q_type, max_marks=excluded.max_marks,
+         chapter_no=excluded.chapter_no, chapter_name_ta=excluded.chapter_name_ta, chapter_name_en=excluded.chapter_name_en,
+         competency=excluded.competency, question_ta=excluded.question_ta, question_en=excluded.question_en,
+         options_json=excluded.options_json, correct_option=excluded.correct_option, marking_scheme_json=excluded.marking_scheme_json`
+    ).bind(
+      qId, examId, qNo, sec, qType, maxMarks,
+      Number(body.chapter_no || 1),
+      String(body.chapter_name_ta || "கணிதம்"),
+      String(body.chapter_name_en || "Mathematics"),
+      String(body.competency || "Application"),
+      qTa, qEn,
+      JSON.stringify(body.options || []),
+      String(body.correct_option || ""),
+      JSON.stringify(body.rubric || [])
+    ).run();
+
+    return jsonResponse({ ok: true, question_id: qId, message: "Question saved to D1 Question Bank." });
+  }
+
+  // 11) POST /api/edesc/role-login — Role-Based Access Control (Student / Teacher / CEO)
+  if (path === "/api/edesc/role-login" && request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (e) {
+      return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+    }
+    const role = String(body.role || "STUDENT").toUpperCase();
+    const secret = env.AUTH_SECRET || "ceosvg-edesc-fallback-secret";
+
+    if (role === "STUDENT") {
+      const emis = String(body.student_emis || "").trim();
+      const name = String(body.student_name || "").trim();
+      if (!emis || !name) return jsonResponse({ ok: false, error: "மாணவர் EMIS எண் மற்றும் பெயர் அவசியம்." }, 400);
+      const token = await createSessionToken({ role: "STUDENT", emis, name, udise: String(body.school_udise || ""), block: String(body.block_name || "") }, secret);
+      return jsonResponse({ ok: true, role: "STUDENT", display_name: name, emis, token });
+    }
+
+    if (role === "TEACHER") {
+      const pin = String(body.passcode || "").trim();
+      const expectedPin = env.EDESC_TEACHER_PIN || "SVG2026";
+      const adminKey = env.ADMIN_KEY || "";
+      if (!pin || (pin !== expectedPin && (!adminKey || pin !== adminKey))) {
+        return jsonResponse({ ok: false, error: "தவறான ஆசிரியர் கடவுச்சொல் (Teacher PIN)." }, 401);
+      }
+      const tName = String(body.teacher_name || "Class 10 Maths Teacher").trim();
+      const token = await createSessionToken({ role: "TEACHER", name: tName, udise: String(body.school_udise || "") }, secret);
+      return jsonResponse({ ok: true, role: "TEACHER", display_name: tName, token });
+    }
+
+    if (role === "CEO") {
+      const pass = String(body.passcode || "").trim();
+      const adminKey = env.ADMIN_KEY || "";
+      const ceoPass = env.CEO_PASSWORD || "CEOSVG2026";
+      if (!pass || (pass !== ceoPass && (!adminKey || pass !== adminKey))) {
+        return jsonResponse({ ok: false, error: "தவறான CEO / அலுவலர் கடவுச்சொல்." }, 401);
+      }
+      const token = await createSessionToken({ role: "CEO", name: "CEO / District Officer, Sivagangai" }, secret);
+      return jsonResponse({ ok: true, role: "CEO", display_name: "CEO / District Officer, Sivagangai", token });
+    }
+
+    return jsonResponse({ ok: false, error: "Invalid role." }, 400);
   }
 
   return jsonResponse({ ok: false, error: "Unknown E-Descriptive endpoint: " + path }, 404);

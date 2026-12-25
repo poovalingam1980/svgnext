@@ -1077,7 +1077,7 @@
       if (!navigator.onLine) showNetBanner("offline");
       flushPendingScores();
       try {
-        const res = await fetch(`./${paperSlug}/paper.json?v=5.01`);
+        const res = await fetch(`./${paperSlug}/paper.json?v=5.02`);
         if (!res.ok) throw new Error("Paper not found");
         paper = await res.json();
         hasAnswerKey = paper.has_answer_key !== false;
