@@ -3494,7 +3494,7 @@ async function ensureEdescSchema(db) {
       eval_id INTEGER PRIMARY KEY AUTOINCREMENT,
       attempt_id TEXT NOT NULL,
       question_id TEXT NOT NULL,
-      model_name TEXT NOT NULL DEFAULT 'gemini-2.5-flash',
+      model_name TEXT NOT NULL DEFAULT 'gemini-3.8-flash',
       ocr_extracted_text TEXT DEFAULT '',
       step_breakdown_json TEXT NOT NULL DEFAULT '[]',
       ai_suggested_marks REAL NOT NULL DEFAULT 0,
@@ -3564,8 +3564,8 @@ async function handleEdescApi(request, env, path) {
         error: "GEMINI_API_KEY secret is not configured yet. Run: wrangler secret put GEMINI_API_KEY"
       }, 200);
     }
-    const primaryModel = env.GEMINI_MODEL || "gemini-2.5-flash";
-    const candidateModels = [primaryModel, "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter((v, i, a) => a.indexOf(v) === i);
+    const primaryModel = env.GEMINI_MODEL || "gemini-3.8-flash";
+    const candidateModels = [primaryModel, "gemini-3.5-flash-lite", "gemini-3.5-flash"].filter((v, i, a) => a.indexOf(v) === i);
     const questionText = String(body.question_text || "").slice(0, 1500);
     const maxMarks = Number(body.max_marks || 2);
     const rubric = Array.isArray(body.rubric) ? body.rubric : [];

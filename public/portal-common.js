@@ -1,4 +1,4 @@
-/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.97) */
+/* cg.ceosvg.in — Shared Portal Common JavaScript (portal-common.js · v4.98) */
 
 /* 1. Service Worker Registration */
 
@@ -616,7 +616,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 })();
 
-/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.97) */
+/* 7. Hybrid Bookmark (localStorage) + Optional Cloudflare D1 Cloud Sync (v4.98) */
 (function() {
   if (window.__ceosvgBookmarkInit) return;
   window.__ceosvgBookmarkInit = true;
@@ -1599,7 +1599,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 
 
 /* =========================================================================
-   v4.97: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
+   v4.98: LIVE PORTAL NOTIFICATIONS FOR REGISTERED STUDENTS & PUBLIC USERS
    ========================================================================= */
 (function initPortalUserNotifications() {
   function run() {
@@ -1675,7 +1675,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 })();
 
 /* ==========================================================================
-   v4.97: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
+   v4.98: GLOBAL ONE-CLICK SSO BRIDGE FROM portal.ceosvg.in (?sso_code=...)
    ========================================================================== */
 (function () {
   try {
@@ -1711,7 +1711,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   if (document.getElementById('cgHighlighterScript')) return;
   var s = document.createElement('script');
   s.id = 'cgHighlighterScript';
-  s.src = './cg-highlighter.js?v=4.97';
+  s.src = './cg-highlighter.js?v=4.98';
   s.defer = true;
   document.head.appendChild(s);
 })();

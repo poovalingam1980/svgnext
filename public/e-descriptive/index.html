@@ -1147,7 +1147,7 @@ async function runAiEvaluation(tryLiveApi) {
         const ev = data.evaluation;
         state.aiEvals['Q15'] = {
           live: true,
-          model: data.model || 'gemini-2.5-flash',
+          model: data.model || 'gemini-3.8-flash',
           ocr: ev.ocr_extracted_text || 'OCR extracted successfully',
           steps: Array.isArray(ev.steps) && ev.steps.length ? ev.steps : [{ step: 1, awarded: ev.ai_suggested_marks || 0, max: 2, note: 'Live Gemini Evaluation' }],
           suggested: Number(ev.ai_suggested_marks ?? 0),
