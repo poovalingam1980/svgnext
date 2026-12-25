@@ -737,6 +737,199 @@ async function handlePublicAuth(request, env) {
 }
 
 // ============================================================================
+// ============================================================================
+// v5.06: UNIFIED PORTAL.CEOSVG.IN CLASS/SUBJECT TEACHER AUTH (EMIS + WA4@YOB)
+//        & CROSS-SUBDOMAIN SSO HANDOFF (cg.ceosvg.in <-> exam.ceosvg.in)
+// ============================================================================
+async function sha256HexPlain(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str || "")));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function extractBirthYear4(dobRaw) {
+  const s = String(dobRaw || "").trim();
+  if (!s) return "";
+  const m4 = s.match(/(19\d{2}|20\d{2})/);
+  if (m4) return m4[1];
+  return "";
+}
+
+async function resolveSchoolMetaByUno(db, uNo) {
+  const u = String(uNo || "").trim();
+  if (!db || !u) return { udise: "", school_name: "", block_name: "" };
+  const row = await db.prepare("SELECT udise, school_name_en, block_name FROM schools WHERE uno = ? LIMIT 1").bind(u).first().catch(() => null);
+  if (row) return { udise: row.udise || "", school_name: row.school_name_en || "", block_name: row.block_name || "" };
+  return { udise: "", school_name: "", block_name: "" };
+}
+
+async function verifyPortalTeacherCredentials(env, rawLoginId, rawPassword) {
+  const loginId = String(rawLoginId || "").trim();
+  const password = String(rawPassword || "").trim();
+  if (!loginId || !password) return null;
+
+  // Tier 1: Exact portal.ceosvg.in Class Teacher Auth (ceosvg_live/class_teacher_auth/<emisId>)
+  if (env.PORTAL_DB) {
+    try {
+      const ctKey = "ceosvg_live/class_teacher_auth/" + loginId;
+      const row = await env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind(ctKey).first().catch(() => null);
+      if (row && row.v) {
+        const rec = JSON.parse(await resolvePortalChunkedVal(env.PORTAL_DB, ctKey, row.v));
+        if (rec && rec.passHash) {
+          const computed = await sha256HexPlain(`${loginId}::${password}`);
+          if (safeEqual(computed.toLowerCase(), String(rec.passHash).trim().toLowerCase())) {
+            const sch = await resolveSchoolMetaByUno(env.DB, rec.uNo);
+            return {
+              ok: true,
+              source: "portal_class_teacher",
+              emis_id: String(rec.emisId || loginId),
+              name: String(rec.nameEn || rec.nameTa || loginId).trim(),
+              name_ta: String(rec.nameTa || "").trim(),
+              desig: String(rec.desig || "Class Teacher").trim(),
+              subject: `Class ${rec.std || "10"} (${rec.secId || "A"}) • ${rec.desig || "Class Teacher"}`,
+              uNo: String(rec.uNo || ""),
+              school_udise: sch.udise,
+              school_name: sch.school_name || String(rec.schoolNameEn || rec.schoolNameTa || ""),
+              block_name: sch.block_name || "",
+              std: String(rec.std || "10"),
+              sec_id: String(rec.secId || ""),
+              allowed_secs: Array.isArray(rec.allowedSecIds) ? rec.allowedSecIds : (rec.secId ? [rec.secId] : [])
+            };
+          }
+          return { ok: false, error: "வகுப்பாசிரியர் கடவுச்சொல் தவறானது (எ.கா: முதல் 4 இலக்க WhatsApp@பிறந்த ஆண்டு — 9626@1980)." };
+        }
+      }
+    } catch {}
+
+    // Tier 2: Any Subject Teacher in PORTAL_DB (emis_staff_by_uno + school_extra WhatsApp + DOB year)
+    if (/^\d{4}@\d{4}$/.test(password) && /^\d{5,15}$/.test(loginId)) {
+      try {
+        const [wa4Input, yobInput] = password.split("@");
+        const likePat = `%${loginId}%`;
+        const [metaRow, staffRes, staticRes] = await Promise.all([
+          env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/emis_staff_meta").first().catch(() => null),
+          env.PORTAL_DB.prepare("SELECT k, v FROM portal_kv_store WHERE k >= ? AND k < ? AND v LIKE ? LIMIT 6").bind("ceosvg_live/emis_staff_by_uno/", "ceosvg_live/emis_staff_by_uno0", likePat).all().catch(() => ({ results: [] })),
+          env.PORTAL_DB.prepare("SELECT k, v FROM portal_kv_store WHERE k >= ? AND k < ? AND v LIKE ? LIMIT 6").bind("ceosvg_live/static_master/emis_staff_by_uno/", "ceosvg_live/static_master/emis_staff_by_uno0", likePat).all().catch(() => ({ results: [] }))
+        ]);
+        let pool = [];
+        if (metaRow && metaRow.v) {
+          try { const mo = JSON.parse(metaRow.v); if (Array.isArray(mo.pool)) pool = mo.pool; } catch {}
+        }
+        const allRows = [
+          ...((staffRes && staffRes.results) || []).map(r => ({ uNo: String(r.k || "").replace("ceosvg_live/emis_staff_by_uno/", ""), k: r.k, v: r.v })),
+          ...((staticRes && staticRes.results) || []).map(r => ({ uNo: String(r.k || "").replace("ceosvg_live/static_master/emis_staff_by_uno/", ""), k: r.k, v: r.v }))
+        ];
+        for (const sr of allRows) {
+          let arr = [];
+          try { arr = JSON.parse(await resolvePortalChunkedVal(env.PORTAL_DB, sr.k, sr.v)); } catch { continue; }
+          if (!Array.isArray(arr)) continue;
+          const hit = arr.find(r => Array.isArray(r) && String(r[1] || "").trim() === loginId);
+          if (!hit) continue;
+
+          // Load school_extra/<uNo> to get updated WhatsApp & DOB
+          let prof = null;
+          const exRow = await env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/school_extra/" + sr.uNo).first().catch(() => null);
+          if (exRow && exRow.v) {
+            try {
+              const exObj = JSON.parse(await resolvePortalChunkedVal(env.PORTAL_DB, "ceosvg_live/school_extra/" + sr.uNo, exRow.v));
+              if (exObj && exObj.ebs2026 && exObj.ebs2026.staffProfiles && exObj.ebs2026.staffProfiles[loginId]) {
+                prof = exObj.ebs2026.staffProfiles[loginId];
+              }
+            } catch {}
+          }
+          const phones = [
+            prof && prof.whatsapp, prof && prof.whatsappNo, prof && prof.whatsappNumber, prof && prof.mobile, prof && prof.phone, prof && prof.altMobile,
+            hit[17], hit[18]
+          ].map(clean10Digits).filter(Boolean);
+          const yob = extractBirthYear4((prof && prof.dob) || hit[5] || "");
+          const waOk = phones.some(ph => ph.slice(0, 4) === wa4Input);
+          const yobOk = yob && yob === yobInput;
+          if (waOk && yobOk) {
+            const sch = await resolveSchoolMetaByUno(env.DB, sr.uNo);
+            const desig = String((prof && prof.desig) || pool[hit[3]] || "Subject Teacher").trim();
+            const subj = String((prof && prof.subject) || pool[hit[7]] || desig).trim();
+            return {
+              ok: true,
+              source: "portal_subject_teacher",
+              emis_id: loginId,
+              name: String((prof && prof.name) || hit[2] || loginId).trim(),
+              name_ta: String((prof && prof.nameTa) || hit[13] || "").trim(),
+              desig,
+              subject: subj,
+              mobile: phones[0] || "",
+              uNo: sr.uNo,
+              school_udise: sch.udise,
+              school_name: sch.school_name,
+              block_name: sch.block_name
+            };
+          }
+          return { ok: false, error: "ஆசிரியர் கடவுச்சொல் பொருந்தவில்லை (முதல் 4 இலக்க WhatsApp@பிறந்த ஆண்டு, எ.கா: 9626@1980)." };
+        }
+      } catch {}
+    }
+  }
+  return null;
+}
+
+async function handleExamSsoHandoff(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  const secret = getAuthSecret(env);
+  const rawTok = getBearerToken(request);
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const sess = await verifySessionToken(rawTok || String(body.token || ""), secret);
+  if (!sess) return jsonResponse({ ok: false, error: "Valid cg.ceosvg.in session required." }, 401);
+
+  const roleUp = String(sess.role || "STUDENT").toUpperCase();
+  const payload = {
+    type: "exam_sso",
+    role: roleUp === "ADMIN" ? "CEO" : roleUp,
+    display_name: String(sess.display_name || sess.name || sess.school_name || roleUp),
+    emis: String(sess.emis || sess.emis_id || ""),
+    mobile: String(sess.mobile || sess.username || ""),
+    school_udise: String(sess.udise || sess.school_udise || ""),
+    school_name: String(sess.school_name || ""),
+    block_name: String(sess.block_name || sess.block || ""),
+    subject: String(sess.subject || ""),
+    exp: Date.now() + 120000
+  };
+  const handoffToken = await createSessionToken(payload, secret);
+  return jsonResponse({ ok: true, exam_sso: handoffToken, role: payload.role, display_name: payload.display_name });
+}
+
+async function handleExamSsoExchange(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  const secret = getAuthSecret(env);
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const raw = String(body.exam_sso || "").trim();
+  const data = await verifySessionToken(raw, secret);
+  if (!data || data.type !== "exam_sso" || (data.exp && Date.now() > Number(data.exp))) {
+    return jsonResponse({ ok: false, error: "SSO இணைப்பு காலாவதியாகிவிட்டது. cg.ceosvg.in வழியே மீண்டும் உள்நுழையவும்." }, 401);
+  }
+  const freshToken = await createSessionToken({
+    role: data.role,
+    display_name: data.display_name,
+    emis: data.emis,
+    mobile: data.mobile,
+    udise: data.school_udise,
+    school_name: data.school_name,
+    block_name: data.block_name,
+    subject: data.subject
+  }, secret);
+  return jsonResponse({
+    ok: true,
+    role: data.role,
+    display_name: data.display_name,
+    emis: data.emis,
+    mobile: data.mobile,
+    school_udise: data.school_udise,
+    school_name: data.school_name,
+    block_name: data.block_name,
+    subject: data.subject,
+    token: freshToken
+  });
+}
+
 // 2B. TEACHER REGISTRATION & LOGIN (10-DIGIT MOBILE + 4-DIGIT PIN, ALL DISTRICTS)
 // ============================================================================
 async function handleTeacherAuth(request, env) {
@@ -763,14 +956,53 @@ async function handleTeacherAuth(request, env) {
     let body;
     try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400); }
     const action = String(body.action || "").trim().toLowerCase();
-    const mobile = String(body.mobile || "").replace(/\D/g, "");
-    const pin = String(body.pin || "").trim();
+    const rawId = String(body.emis_id || body.login_id || body.mobile || "").trim();
+    const mobile = rawId.replace(/\D/g, "");
+    const pin = String(body.password || body.pin || "").trim();
+
+    if (action === "login") {
+      // First try portal.ceosvg.in Class Teacher / Subject Teacher Auth (EMIS ID + WA4@YOB, e.g. 9626@1980)
+      const portalRes = await verifyPortalTeacherCredentials(env, rawId, pin);
+      if (portalRes && portalRes.ok) {
+        const token = await createSessionToken({
+          role: "teacher",
+          emis_id: portalRes.emis_id,
+          username: portalRes.mobile || portalRes.emis_id,
+          display_name: portalRes.name,
+          udise: portalRes.school_udise || "",
+          school_name: portalRes.school_name || "",
+          block_name: portalRes.block_name || "",
+          subject: portalRes.subject || ""
+        }, secret);
+        return jsonResponse({
+          ok: true,
+          role: "teacher",
+          auth_source: portalRes.source,
+          token,
+          user: {
+            id: 0,
+            emis_id: portalRes.emis_id,
+            mobile: portalRes.mobile || portalRes.emis_id,
+            name: portalRes.name,
+            district: "Sivagangai",
+            school_udise: portalRes.school_udise || "",
+            school_name: portalRes.school_name || "",
+            block_name: portalRes.block_name || "",
+            subject: portalRes.subject || portalRes.desig || "Teacher"
+          },
+          bookmarks: []
+        });
+      }
+      if (portalRes && portalRes.ok === false) {
+        return jsonResponse({ ok: false, error: portalRes.error }, 401);
+      }
+    }
 
     if (!MOBILE_RE.test(mobile)) {
-      return jsonResponse({ ok: false, error: "Please enter a valid 10-digit mobile number." }, 400);
+      return jsonResponse({ ok: false, error: "சரியான ஆசிரியர் EMIS ID (portal.ceosvg.in) அல்லது 10-இலக்க மொபைல் எண்ணை உள்ளிடவும்." }, 400);
     }
     if (!PIN_RE.test(pin)) {
-      return jsonResponse({ ok: false, error: "Please enter a 4-digit numeric PIN." }, 400);
+      return jsonResponse({ ok: false, error: "கடவுச்சொல் (எ.கா: 9626@1980) அல்லது 4-இலக்க PIN உள்ளிடவும்." }, 400);
     }
 
     if (action === "register") {
@@ -4180,7 +4412,7 @@ async function handleEdescApi(request, env, path) {
     } catch (e) {}
     return jsonResponse({
       ok: true,
-      version: "v5.05",
+      version: "v5.06",
       r2_connected: Boolean(env.EDESC_R2),
       d1_connected: Boolean(env.DB),
       gemini_configured: Boolean(env.GEMINI_API_KEY),
@@ -4659,10 +4891,49 @@ async function handleEdescApi(request, env, path) {
       return jsonResponse({ ok: true, role: "STUDENT", verified_from_d1: false, display_name: name, emis, school_udise: String(body.school_udise || ""), block_name: String(body.block_name || ""), token });
     }
 
+    if (role === "SCHOOL") {
+      const rawSid = String(body.school_id || body.uNo || body.udise || "").trim();
+      const pwd = String(body.passcode || body.password || "").trim();
+      if (!rawSid || !pwd) return jsonResponse({ ok: false, error: "பள்ளி U.No / UDISE மற்றும் கடவுச்சொல் அவசியம்." }, 400);
+      const portalOk = await verifySchoolViaDirectPortalDb(env.PORTAL_DB, env.DB, rawSid, pwd).catch(() => null);
+      if (portalOk && portalOk.ok) {
+        const sc = portalOk.school || {};
+        const token = await createSessionToken({ role: "SCHOOL", display_name: sc.nameEn || sc.nameTa || rawSid, udise: sc.udiseNo || "", school_name: sc.nameEn || "", block_name: sc.block || "" }, secret);
+        return jsonResponse({ ok: true, role: "SCHOOL", verified_from_d1: true, display_name: sc.nameEn || sc.nameTa || rawSid, school_udise: sc.udiseNo || "", school_name: sc.nameEn || "", block_name: sc.block || "", token });
+      }
+      return jsonResponse({ ok: false, error: "பள்ளி U.No / UDISE அல்லது கடவுச்சொல் தவறானது." }, 401);
+    }
+
     if (role === "TEACHER") {
-      const mobile = String(body.mobile || "").replace(/\D/g, "");
+      const rawId = String(body.emis_id || body.mobile || "").trim();
+      const mobile = rawId.replace(/\D/g, "");
       const pin = String(body.passcode || "").trim();
-      if (!pin) return jsonResponse({ ok: false, error: "ஆசிரியர் 4-இலக்க PIN அல்லது கடவுச்சொல் அவசியம்." }, 400);
+      if (!pin) return jsonResponse({ ok: false, error: "ஆசிரியர் கடவுச்சொல் (எ.கா: 9626@1980) அல்லது 4-இலக்க PIN அவசியம்." }, 400);
+
+      // v5.06: First verify portal.ceosvg.in Class Teacher / Subject Teacher (EMIS + WA4@YOB)
+      if (rawId) {
+        const ptRes = await verifyPortalTeacherCredentials(env, rawId, pin);
+        if (ptRes && ptRes.ok) {
+          const token = await createSessionToken({
+            role: "TEACHER",
+            emis: ptRes.emis_id,
+            name: ptRes.name,
+            udise: ptRes.school_udise || "",
+            school_name: ptRes.school_name || "",
+            block_name: ptRes.block_name || "",
+            subject: ptRes.subject || ""
+          }, secret);
+          return jsonResponse({
+            ok: true, role: "TEACHER", verified_from_d1: true, auth_source: ptRes.source,
+            display_name: ptRes.name, emis: ptRes.emis_id, mobile: ptRes.mobile || "",
+            school_udise: ptRes.school_udise || "", school_name: ptRes.school_name || "", block_name: ptRes.block_name || "",
+            subject: ptRes.subject || "", token
+          });
+        }
+        if (ptRes && ptRes.ok === false) {
+          return jsonResponse({ ok: false, error: ptRes.error }, 401);
+        }
+      }
 
       if (mobile && MOBILE_RE.test(mobile)) {
         const tch = await env.DB.prepare(
@@ -4710,11 +4981,36 @@ async function handleEdescApi(request, env, path) {
   return jsonResponse({ ok: false, error: "Unknown E-Descriptive endpoint: " + path }, 404);
 }
 
+function buildDynamicCeosvgCors(request) {
+  const origin = String(request.headers.get("Origin") || "").trim();
+  const allowed = /^https:\/\/([a-z0-9-]+\.)?ceosvg\.in$/i.test(origin);
+  const hdrs = {
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-admin-key",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+  if (allowed) hdrs["Access-Control-Allow-Origin"] = origin;
+  return hdrs;
+}
+
+function withCeosvgCors(resp, corsHdrs) {
+  const out = new Response(resp.body, resp);
+  for (const [k, v] of Object.entries(corsHdrs)) out.headers.set(k, v);
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const host = url.hostname.toLowerCase();
     const p = url.pathname;
+    const corsHdrs = buildDynamicCeosvgCors(request);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHdrs });
+    }
     if (p.startsWith("/api/")) {
+      const apiResp = await (async () => {
       try {
         if (p === "/api/schools") return await handleSchoolsPublic(request, env);    
     if (p === "/api/auth") return await handleAuth(request, env);    
@@ -4744,6 +5040,8 @@ export default {
     if (p === "/api/admin/notifications") return await handleAdminNotifications(request, env);
         if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return await handleAdminSchoolsUpload(request, env);
         if (p === "/api/translate-ta") return await handleTranslateTa(request);
+        if (p === "/api/sso/exam-handoff") return await handleExamSsoHandoff(request, env);
+        if (p === "/api/sso/exam-exchange") return await handleExamSsoExchange(request, env);
         if (p.startsWith("/api/edesc/")) return await handleEdescApi(request, env, p);
         return jsonResponse({ ok: false, error: "API endpoint not found: " + p }, 404);
       } catch (err) {
@@ -4752,6 +5050,13 @@ export default {
           error: "Server error (" + p + "): " + (err && err.message ? err.message : String(err))
         }, 500);
       }
+      })();
+      return withCeosvgCors(apiResp, corsHdrs);
+    }
+    // v5.06: exam.ceosvg.in Custom Domain Routing (serves E-Descriptive Exam directly at "/" — no separate landing page)
+    if (host === "exam.ceosvg.in" && (p === "/" || p === "/index.html")) {
+      const rewritten = new URL("/e-descriptive/index.html" + url.search, url.origin);
+      if (env.ASSETS) return env.ASSETS.fetch(new Request(rewritten.toString(), request));
     }
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("Not Found", { status: 404 });

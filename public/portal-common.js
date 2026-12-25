@@ -930,7 +930,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               '<div style="font-size:0.80rem;color:#334155;margin-top:3px;"><strong>' + escapeHtml(uObj.name || "") + '</strong> • ' + idLbl + (uObj.class_group ? (' • ' + escapeHtml(uObj.class_group)) : '') + (isTea && uObj.subject ? (' • ' + escapeHtml(uObj.subject)) : '') + (isPub && uObj.location ? (' • ' + escapeHtml(uObj.location)) : '') + '</div>' +
               (uObj.school_name ? ('<div style="font-size:0.75rem;color:#1e40af;margin-top:2px;font-weight:700;">🏫 ' + escapeHtml(uObj.school_name) + (uObj.district ? (' (' + escapeHtml(uObj.district) + ')') : (uObj.block_name ? (' (' + escapeHtml(uObj.block_name) + ')') : '')) + '</div>') : '') +
             '</div>' +
-            '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-size:0.78rem;font-weight:800;cursor:pointer;">Logout</button>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" onclick="window.openUnifiedExamPortal && window.openUnifiedExamPortal()" style="background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;">📝 E-Descriptive Exam</button>' +
+              '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-size:0.78rem;font-weight:800;cursor:pointer;">Logout</button>' +
+            '</div>' +
           '</div>';
         document.getElementById("cgBmLogoutBtn").onclick = function() {
           saveSession(null);
@@ -1027,7 +1030,8 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           '</div>' +
           '<form id="cgBmTeacherForm">' +
             (authMode === "register" ? '<input class="cg-bm-input" id="cgTeaName" type="text" placeholder="Teacher Full Name" required maxlength="80"/>' : '') +
-            '<input class="cg-bm-input" id="cgTeaMobile" type="tel" inputmode="numeric" placeholder="10-Digit Mobile Number" required maxlength="10"/>' +
+            (authMode === "login" ? '<div style="font-size:0.73rem;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:6px 9px;border-radius:8px;margin-bottom:8px;font-weight:700;">portal.ceosvg.in வகுப்பு / பாட ஆசிரியர்கள்: EMIS ID + முதல் 4 இலக்க WhatsApp@பிறந்த ஆண்டு (எ.கா: 9626@1980)</div>' : '') +
+            '<input class="cg-bm-input" id="cgTeaMobile" type="text" placeholder="' + (authMode === "login" ? "Teacher EMIS ID (portal.ceosvg.in) or 10-Digit Mobile" : "10-Digit Mobile Number") + '" required maxlength="20"/>' +
             (authMode === "register" ? (
               '<input class="cg-bm-input" id="cgTeaEmail" type="email" placeholder="Email Address (for PIN Reset OTP)" required maxlength="120"/>' +
               '<input class="cg-bm-input" id="cgTeaSubject" type="text" placeholder="Designation / Subject (e.g. PG Asst - Physics)" maxlength="80"/>' +
@@ -1038,7 +1042,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               '</div>' +
               '<input class="cg-bm-input" id="cgTeaSchoolOther" type="text" placeholder="Enter School Name" maxlength="140" style="display:none;"/>'
             ) : '') +
-            '<input class="cg-bm-input" id="cgTeaPin" type="password" inputmode="numeric" autocomplete="off" placeholder="4-Digit PIN" required maxlength="4"/>' +
+            '<input class="cg-bm-input" id="cgTeaPin" type="password" autocomplete="off" placeholder="' + (authMode === "login" ? "Password (e.g. 9626@1980) or 4-Digit PIN" : "4-Digit PIN") + '" required maxlength="24"/>' +
             '<button type="submit" class="cg-bm-submit" style="background:#059669;" id="cgTeaSubmit">' + (authMode === "register" ? "Register Teacher" : "Teacher Login") + '</button>' +
             (authMode === "login" ? '<div style="margin-top:8px;"><button type="button" id="cgForgotPinLink" style="background:none;border:none;color:#059669;font-size:0.76rem;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;">Forgot PIN? Reset via Email OTP</button></div>' : '') +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
@@ -1281,6 +1285,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             renderCloudBox();
             updateFabState();
             showToast("Welcome, " + (d.student && d.student.name ? d.student.name : "Student") + "!");
+            if (sessionStorage.getItem("cg_post_login_next") === "exam") { sessionStorage.removeItem("cg_post_login_next"); window.openUnifiedExamPortal && window.openUnifiedExamPortal(); }
           })
           .catch(function() {
             btn.disabled = false;
@@ -1296,10 +1301,14 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           e.preventDefault();
           var msgEl = document.getElementById("cgBmAuthMsg");
           var btn = document.getElementById("cgTeaSubmit");
+          var rawTeaId = (document.getElementById("cgTeaMobile").value || "").trim();
+          var rawTeaPwd = (document.getElementById("cgTeaPin").value || "").trim();
           var payload = {
             action: authMode,
-            mobile: (document.getElementById("cgTeaMobile").value || "").replace(/\D/g, ""),
-            pin: (document.getElementById("cgTeaPin").value || "").trim()
+            emis_id: rawTeaId,
+            mobile: rawTeaId.replace(/\D/g, ""),
+            password: rawTeaPwd,
+            pin: rawTeaPwd
           };
           if (authMode === "register") {
             payload.name = (document.getElementById("cgTeaName").value || "").trim();
@@ -1355,6 +1364,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             renderCloudBox();
             updateFabState();
             showToast("Welcome, " + (d.user && d.user.name ? d.user.name : "Teacher") + "!");
+            if (sessionStorage.getItem("cg_post_login_next") === "exam") { sessionStorage.removeItem("cg_post_login_next"); window.openUnifiedExamPortal && window.openUnifiedExamPortal(); }
           })
           .catch(function() {
             btn.disabled = false;
@@ -1714,4 +1724,61 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   s.src = './cg-highlighter.js?v=5.04';
   s.defer = true;
   document.head.appendChild(s);
+})();
+
+
+/* ===== v5.06: UNIFIED ONE-CLICK HANDOFF (cg.ceosvg.in -> exam.ceosvg.in) ===== */
+(function() {
+  function getActiveAnyCgToken() {
+    try {
+      var s1 = JSON.parse(localStorage.getItem("cg_ceosvg_session_v1") || "null");
+      if (s1 && s1.token) return s1.token;
+    } catch (e) {}
+    try {
+      var s2 = JSON.parse(sessionStorage.getItem("ceosvg_school_session_v1") || localStorage.getItem("ceosvg_school_session_v1") || "null");
+      if (s2 && s2.token) return s2.token;
+    } catch (e) {}
+    try {
+      var s3 = JSON.parse(sessionStorage.getItem("ceosvg_ceo_session_v1") || localStorage.getItem("ceosvg_ceo_session_v1") || "null");
+      if (s3 && s3.token) return s3.token;
+    } catch (e) {}
+    return "";
+  }
+
+  window.openUnifiedExamPortal = async function() {
+    var tok = getActiveAnyCgToken();
+    if (!tok) {
+      sessionStorage.setItem("cg_post_login_next", "exam");
+      var fab = document.getElementById("cgBmFab");
+      if (fab) { fab.click(); return; }
+      window.location.href = "/?next=exam";
+      return;
+    }
+    try {
+      var r = await fetch("/api/sso/exam-handoff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+        body: JSON.stringify({})
+      });
+      var d = await r.json();
+      if (r.ok && d && d.ok && d.exam_sso) {
+        window.location.href = "https://exam.ceosvg.in/?exam_sso=" + encodeURIComponent(d.exam_sso);
+        return;
+      }
+    } catch (e) {}
+    window.location.href = "https://exam.ceosvg.in/";
+  };
+
+  try {
+    var u = new URL(window.location.href);
+    if (u.searchParams.get("next") === "exam") {
+      sessionStorage.setItem("cg_post_login_next", "exam");
+      setTimeout(function() {
+        var tok = getActiveAnyCgToken();
+        if (tok) { window.openUnifiedExamPortal(); return; }
+        var fab = document.getElementById("cgBmFab");
+        if (fab) fab.click();
+      }, 450);
+    }
+  } catch (e) {}
 })();
