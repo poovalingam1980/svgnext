@@ -1981,7 +1981,7 @@ async function checkSystemHealth() {
 }
 
 
-// ==================== v5.03: 34-QUESTION LOADER, D1 QUESTION BANK & RBAC ====================
+// ==================== v5.04: 34-QUESTION LOADER, D1 QUESTION BANK & RBAC ====================
 let activeUserRole = localStorage.getItem('edesc_role') || 'CEO';
 let activeUserName = localStorage.getItem('edesc_user_name') || 'Pilot Preview (CEO)';
 let activeUserSchoolUdise = localStorage.getItem('edesc_school_udise') || '';
@@ -1989,7 +1989,7 @@ let _selectedLoginRole = 'STUDENT';
 
 async function loadFull34QuestionsAndD1() {
   try {
-    const r = await fetch('./class10_maths_pilot.json?v=5.03');
+    const r = await fetch('./class10_maths_pilot.json?v=5.04');
     if (r.ok) {
       const d = await r.json();
       if (d && Array.isArray(d.questions) && d.questions.length >= 34) {

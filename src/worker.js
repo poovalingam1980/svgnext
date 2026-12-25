@@ -2015,82 +2015,94 @@ async function extractTeachersFromPortalDb(portalDb, uNo) {
   const found = new Map();
 
   function addTeacher(nameRaw, subjectRaw, stdRaw, mobileRaw) {
-    const name = String(nameRaw || "").trim().slice(0, 80);
-    if (!name || name.length < 2 || /^(select|none|nil|n\/a|-+)$/i.test(name)) return;
-    const subject = String(subjectRaw || "").trim().slice(0, 60);
+    const name = String(nameRaw || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!name || name.length < 2 || /^(select|none|nil|n\/a|-+|\d+)$/i.test(name)) return;
+    const subject = String(subjectRaw || "").replace(/\s+/g, " ").trim().slice(0, 60);
     const std = String(stdRaw || "").trim().slice(0, 20);
     const mobile = String(mobileRaw || "").replace(/\D/g, "").slice(-10);
-    const key = (mobile || name.toLowerCase()) + "|" + subject.toLowerCase();
-    if (!found.has(key)) {
+    const key = name.toLowerCase() + "|" + subject.toLowerCase();
+    const existing = found.get(key);
+    if (!existing) {
       found.set(key, { name, subject: subject || "Subject Teacher", std: std || "10/12", mobile });
+    } else if (!existing.mobile && mobile) {
+      existing.mobile = mobile;
     }
   }
 
-  function scanObj(obj, defaultStd) {
-    if (!obj || typeof obj !== "object") return;
-    if (Array.isArray(obj)) {
-      for (const item of obj) scanObj(item, defaultStd);
+  function deepScanTeachers(node, defaultStd, parentKey = "", depth = 0) {
+    if (!node || typeof node !== "object" || depth > 7) return;
+    if (Array.isArray(node)) {
+      for (const item of node) deepScanTeachers(item, defaultStd, parentKey, depth + 1);
       return;
     }
-    const tLists = [obj.teachers, obj.subjectTeachers, obj.staff, obj.faculty, obj.teacherList];
-    for (const lst of tLists) {
-      if (!lst) continue;
-      const arr = Array.isArray(lst) ? lst : (typeof lst === "object" ? Object.values(lst) : []);
-      for (const t of arr) {
-        if (!t || typeof t !== "object") continue;
-        addTeacher(
-          t.name || t.teacherName || t.staffName || t.displayName || t.nameEn,
-          t.subject || t.subjectName || t.sub || t.designation,
-          t.std || t.className || t.class || defaultStd,
-          t.mobile || t.phone || t.whatsapp || t.contact
-        );
+    // Skip huge student arrays to keep scanning ultra-fast
+    const pk = String(parentKey || "").toLowerCase();
+    if (pk === "students" || pk === "marks" || pk === "scores" || pk === "roster") return;
+
+    // Direct teacher object detection
+    const tName = node.teacherName || node.teacher_name || node.staffName || node.staff_name || node.handledBy || node.handled_by || node.pgTeacher || node.btTeacher || node.classTeacher || node.class_teacher || (/(teacher|staff|faculty)/i.test(pk) ? (node.name || node.nameEn || node.displayName) : "");
+    if (typeof tName === "string" && tName.trim().length >= 2) {
+      const subj = node.subject || node.subjectName || node.subject_name || node.sub || node.designation || (!/(teacher|staff|faculty|sections|classes|list|cm10|cm12)/i.test(pk) ? parentKey : "");
+      const stdVal = node.std || node.className || node.class || defaultStd;
+      const mob = node.teacherMobile || node.teacherPhone || node.mobile || node.phone || node.whatsapp || node.contact || "";
+      addTeacher(tName, subj, stdVal, mob);
+    }
+
+    // Key-value map of subject -> teacherName string (e.g. { "Maths": "K. Kumar", "Tamil": "S. Devi" })
+    if (/(subjectteacher|teachermap|teachers|staffmap|subject_teacher|handled)/i.test(pk)) {
+      for (const [k, v] of Object.entries(node)) {
+        if (typeof v === "string" && v.trim().length >= 2 && !/^(updatedAt|createdAt|id|std|sec|section|class)$/i.test(k)) {
+          addTeacher(v, k, defaultStd, "");
+        }
       }
     }
-    const secLists = [obj.sections, obj.classes, obj.subjectMap, obj.subjects];
-    for (const sl of secLists) {
-      if (!sl || typeof sl !== "object") continue;
-      for (const [k, v] of Object.entries(sl)) {
-        if (!v || typeof v !== "object") continue;
-        if (v.teacherName || v.teacher || v.classTeacher) {
-          addTeacher(v.teacherName || v.teacher || v.classTeacher, v.subject || v.subjectName || k, v.std || defaultStd, v.teacherMobile || v.mobile);
-        }
-        if (v.subjectTeachers && typeof v.subjectTeachers === "object") {
-          for (const [subK, tVal] of Object.entries(v.subjectTeachers)) {
-            if (typeof tVal === "string") addTeacher(tVal, subK, v.std || defaultStd, "");
-            else if (tVal && typeof tVal === "object") addTeacher(tVal.name || tVal.teacherName, tVal.subject || subK, v.std || defaultStd, tVal.mobile || tVal.phone);
-          }
-        }
-      }
+
+    // Recurse into child objects/arrays
+    for (const [k, v] of Object.entries(node)) {
+      if (!v || typeof v !== "object") continue;
+      const kl = k.toLowerCase();
+      if (kl === "students" || kl === "marks" || kl === "scores" || kl === "attendance" || kl === "roster") continue;
+      const nextStd = /\b(10|11|12|9)\b/.test(k) ? k.match(/\b(10|11|12|9)\b/)[1] : defaultStd;
+      deepScanTeachers(v, nextStd, k, depth + 1);
     }
   }
 
   try {
+    // 1) Scan all split nodes for this school (cm10, cm12, staff/teachers, AND latest terms!)
     const splitPref = "ceosvg_live/ra_split/" + cleanUno + "/";
     const sres = await portalDb.prepare(
       "SELECT k, v FROM portal_kv_store WHERE k >= ? AND k < ? AND k NOT LIKE '%#__chunk_%'"
     ).bind(splitPref, portalD1PrefixEnd(splitPref)).all().catch(() => ({ results: [] }));
     for (const r of ((sres && sres.results) || [])) {
       const sub = String(r.k || "").slice(splitPref.length);
-      if (sub !== "cm10" && sub !== "cm12" && !sub.includes("teacher") && !sub.includes("staff")) continue;
       const fullVal = await resolvePortalChunkedVal(portalDb, r.k, r.v);
-      try { scanObj(JSON.parse(fullVal), sub === "cm10" ? "10" : "12"); } catch {}
+      const defStd = sub.includes("10") ? "10" : (sub.includes("11") ? "11" : (sub.includes("12") ? "12" : "10/12"));
+      try { deepScanTeachers(JSON.parse(fullVal), defStd, sub, 0); } catch {}
     }
+
+    // 2) Check legacy/other school teacher nodes in portal_kv_store
     const extraKeys = [
       "ceosvg_live/exam_result_analysis_by_uno/" + cleanUno,
       "ceosvg_live/teachers_by_uno/" + cleanUno,
-      "ceosvg_live/staff_by_uno/" + cleanUno
+      "ceosvg_live/staff_by_uno/" + cleanUno,
+      "ceosvg_live/school_teachers/" + cleanUno,
+      "ceosvg_live/hm_teachers/" + cleanUno
     ];
     for (const ek of extraKeys) {
       const row = await portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind(ek).first().catch(() => null);
       if (row && row.v && row.v.indexOf("__ceosvgSplit") === -1) {
         const fullVal = await resolvePortalChunkedVal(portalDb, ek, row.v);
-        try {
-          const p = JSON.parse(fullVal);
-          scanObj(p.cm10, "10");
-          scanObj(p.cm12, "12");
-          scanObj(p, "10/12");
-        } catch {}
+        try { deepScanTeachers(JSON.parse(fullVal), "10/12", ek, 0); } catch {}
       }
+    }
+
+    // 3) Also check any portal_kv_store keys containing this school's uNo and 'teacher' or 'staff'
+    const likeRes = await portalDb.prepare(
+      "SELECT k, v FROM portal_kv_store WHERE (k LIKE ? OR k LIKE ?) AND k NOT LIKE '%#__chunk_%' LIMIT 15"
+    ).bind(`%teacher%${cleanUno}%`, `%staff%${cleanUno}%`).all().catch(() => ({ results: [] }));
+    for (const r of ((likeRes && likeRes.results) || [])) {
+      const fullVal = await resolvePortalChunkedVal(portalDb, r.k, r.v);
+      try { deepScanTeachers(JSON.parse(fullVal), "10/12", r.k, 0); } catch {}
     }
   } catch (e) {}
 
@@ -3772,7 +3784,7 @@ async function handleEdescApi(request, env, path) {
     } catch (e) {}
     return jsonResponse({
       ok: true,
-      version: "v5.03",
+      version: "v5.04",
       r2_connected: Boolean(env.EDESC_R2),
       d1_connected: Boolean(env.DB),
       gemini_configured: Boolean(env.GEMINI_API_KEY),

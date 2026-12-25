@@ -105,7 +105,7 @@
     border-radius: 12px; padding: 14px; margin: 14px 0;
   }
 </style>
-<script src="/cg_ceosvg_auth.js?v=5.03" defer></script>
+<script src="/cg_ceosvg_auth.js?v=5.04" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -204,13 +204,13 @@
           <strong style="color:#1e3a8a;font-size:0.95rem;">👩‍🏫 Subject Teachers Login (Class 10 / 11 / 12 — portal.ceosvg.in &amp; E-Descriptive)</strong>
           <span id="portalTchCountBadge" style="font-size:0.76rem;color:#1e40af;background:#dbeafe;padding:3px 9px;border-radius:999px;font-weight:800;">Loading teachers...</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end;">
-          <div>
-            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">portal.ceosvg.in ஆசிரியர் பட்டியல்</label>
-            <select id="portalTchSelect" class="inp" onchange="onPortalTeacherPicked()" style="background:#fff;font-weight:700;">
-              <option value="">-- Select Teacher (or Enter Below) --</option>
-            </select>
-          </div>
+        <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:8px;align-items:center;margin-bottom:10px;">
+          <input type="search" id="portalTchFilter" class="inp" placeholder="🔍 Filter Teacher Name or Subject..." oninput="filterPortalTeacherDropdown()" style="background:#fff;"/>
+          <select id="portalTchSelect" class="inp" onchange="onPortalTeacherPicked()" style="background:#fff;font-weight:700;">
+            <option value="">-- Select Subject Teacher (Name — Subject — Std) --</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end;">
           <div>
             <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">ஆசிரியர் பெயர் *</label>
             <input id="tchNameIn" class="inp" placeholder="Teacher Name" style="background:#fff;"/>
@@ -937,14 +937,26 @@ async function loadPortalTeachersDropdown() {
     PORTAL_TCH_LIST = Array.isArray(d.portal_teachers) ? d.portal_teachers : [];
     const reg = Array.isArray(d.registered_teachers) ? d.registered_teachers : [];
     if (badge) badge.textContent = `Portal: ${PORTAL_TCH_LIST.length} • Registered Logins: ${reg.length}`;
-    sel.innerHTML = `<option value="">-- Select portal.ceosvg.in Teacher (${PORTAL_TCH_LIST.length}) --</option>` +
-      PORTAL_TCH_LIST.map((t, i) => `<option value="${i}">${esc(t.name)} — ${esc(t.subject)} (Std ${esc(t.std)})${t.mobile ? ' • ' + esc(t.mobile) : ''}</option>`).join('');
+    filterPortalTeacherDropdown();
     if (listEl) {
       listEl.innerHTML = reg.length
         ? '<strong>✅ பதிவு செய்யப்பட்ட ஆசிரியர் உள்நுழைவுகள்:</strong> ' + reg.map(t => `<span style="display:inline-block;background:#fff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;margin:2px;">👩‍🏫 ${esc(t.name)} (${esc(t.mobile)} • ${esc(t.subject || 'Subject')})</span>`).join(' ')
         : '<span style="color:#64748b;">இப்பள்ளிக்கு இன்னும் ஆசிரியர் உள்நுழைவு உருவாக்கப்படவில்லை.</span>';
     }
   } catch { if (badge) badge.textContent = 'Could not load teachers'; }
+}
+
+
+function filterPortalTeacherDropdown() {
+  const sel = document.getElementById('portalTchSelect');
+  const q = (document.getElementById('portalTchFilter')?.value || '').trim().toLowerCase();
+  if (!sel) return;
+  const filtered = PORTAL_TCH_LIST.map((t, idx) => ({ ...t, _idx: idx })).filter(t => {
+    if (!q) return true;
+    return (t.name || '').toLowerCase().includes(q) || (t.subject || '').toLowerCase().includes(q) || (t.mobile || '').includes(q);
+  });
+  sel.innerHTML = `<option value="">-- Select Subject Teacher (${filtered.length} shown) --</option>` +
+    filtered.map(t => `<option value="${t._idx}">${esc(t.name)} — ${esc(t.subject)} (Std ${esc(t.std)})${t.mobile ? ' • ' + esc(t.mobile) : ''}</option>`).join('');
 }
 
 function onPortalTeacherPicked() {

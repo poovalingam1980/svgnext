@@ -656,7 +656,7 @@
   if (document.getElementById('cgHighlighterScript')) return;
   var s = document.createElement('script');
   s.id = 'cgHighlighterScript';
-  s.src = '../cg-highlighter.js?v=5.03';
+  s.src = '../cg-highlighter.js?v=5.04';
   s.defer = true;
   document.head.appendChild(s);
 })();
