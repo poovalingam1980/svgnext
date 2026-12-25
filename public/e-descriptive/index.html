@@ -504,6 +504,33 @@
       background: transparent; border: none; font-size: 1rem; font-weight: 800;
       cursor: pointer; color: inherit; padding: 0 4px; line-height: 1;
     }
+
+    .cam-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
+      z-index: 120; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .cam-modal-backdrop.open { display: flex; }
+    .cam-modal {
+      background: #0f172a; color: #fff; border-radius: 16px; width: 100%; max-width: 620px;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); border: 1px solid #334155;
+    }
+    .cam-header {
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; font-weight: 700; font-size: 0.92rem;
+    }
+    .cam-video-wrap {
+      position: relative; background: #000; display: flex; align-items: center; justify-content: center;
+      min-height: 300px; max-height: 62vh; overflow: hidden;
+    }
+    .cam-video-wrap video { width: 100%; height: auto; max-height: 62vh; object-fit: contain; }
+    .cam-guide {
+      position: absolute; inset: 14px; border: 2px dashed rgba(56, 189, 248, 0.7);
+      border-radius: 10px; pointer-events: none;
+    }
+    .cam-footer {
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; background: #1e293b;
+    }
   </style>
 </head>
 <body>
@@ -655,6 +682,17 @@
         </div>
       </div>
 
+      
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:0.84rem; color:var(--primary-dark);">🗄️ D1 மாணவர் விடைத்தாள்கள்:</strong>
+          <select id="d1AttemptSelect" class="input-sm" onchange="loadAttemptFromD1(this.value)">
+            <option value="">— நடப்பு அமர்வு (Current Session) —</option>
+          </select>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="refreshD1Attempts()">🔄 D1 பட்டியலைப் புதுப்பி</button>
+      </div>
+
       <div class="split-2">
         <!-- Left: Answer Sheet Viewer -->
         <div class="sheet-viewer">
@@ -754,6 +792,27 @@
     </div>
   </section>
 </main>
+
+
+<div id="cameraModal" class="cam-modal-backdrop">
+  <div class="cam-modal">
+    <div class="cam-header">
+      <span id="camModalTitle">📸 நேரடி கேமரா — விடைத்தாள் படம் பிடி</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeCameraModal()">✕ மூடு</button>
+    </div>
+    <div class="cam-video-wrap">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-guide"></div>
+    </div>
+    <div class="cam-footer">
+      <span style="font-size:0.76rem; color:#94a3b8;">🔒 பெயர்/EMIS இல்லாமல் விடைப் பகுதியை மட்டும் நீலக் கோட்டிற்குள் வைத்துப் படம் எடுக்கவும்.</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="switchCameraFacing()">🔄 கேமரா மாற்று</button>
+        <button class="btn btn-accent" onclick="captureCameraFrame()">📸 படம் எடு & R2-இல் சேமி</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="toast" class="toast"></div>
 
@@ -902,6 +961,7 @@ const PILOT_QUESTIONS = [
 
 // State
 const state = {
+  attemptId: 'ATT_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2, 5).toUpperCase(),
   mcq: {},        // { Q01: 'C' }
   uploads: {},    // { Q15: [{ dataUrl, origKb, compKb, rot, name }] }
   aiEvals: {},    // { Q15: { ocr, steps, suggested, max, conf, flag, flagReason, fbTa, fbEn } }
@@ -1028,6 +1088,112 @@ function compressImageToWebP(file, maxWidth = 1280, quality = 0.72) {
   });
 }
 
+
+async function uploadPageToR2(qId, pageObj, pageOrder) {
+  try {
+    const resp = await fetch('/api/edesc/upload-file', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        exam_id: 'SVG_10_MATH_PILOT_01',
+        attempt_id: state.attemptId,
+        question_id: qId,
+        page_order: pageOrder,
+        rotation_deg: pageObj.rot || 0,
+        image_data_url: pageObj.dataUrl,
+        student_emis: document.getElementById('stuEmis')?.value || '',
+        student_name: document.getElementById('stuName')?.value || '',
+        school_udise: document.getElementById('stuUdise')?.value || '',
+        block_name: document.getElementById('stuBlock')?.value || ''
+      })
+    });
+    const data = await resp.json();
+    if (data && data.ok) {
+      pageObj.r2Key = data.r2_key;
+      pageObj.fileUrl = data.file_url;
+      pageObj.storage = data.storage;
+      return data;
+    }
+  } catch (e) {}
+  return null;
+}
+
+let _camStream = null;
+let _camTargetQ = null;
+let _camFacing = 'environment';
+
+async function openCameraModal(qId) {
+  _camTargetQ = qId;
+  const qObj = PILOT_QUESTIONS.find(q => q.id === qId);
+  document.getElementById('camModalTitle').textContent = `📸 Q.${qObj ? qObj.qNo : qId} — நேரடி கேமரா படம் பிடி`;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast('⚠️ இந்த உலாவியில் நேரடி கேமரா ஆதரவு இல்லை. "📁 கோப்பு பதிவேற்று" பயன்படுத்தவும்.');
+    return;
+  }
+  document.getElementById('cameraModal').classList.add('open');
+  await startCameraStream();
+}
+
+async function startCameraStream() {
+  stopCameraStream();
+  try {
+    _camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: _camFacing }, width: { ideal: 1600 }, height: { ideal: 1200 } },
+      audio: false
+    });
+    const vid = document.getElementById('camVideo');
+    vid.srcObject = _camStream;
+  } catch (err) {
+    closeCameraModal();
+    showToast('⚠️ கேமரா அனுமதி கிடைக்கவில்லை (' + (err.message || 'Permission denied') + '). "📁 கோப்பு பதிவேற்று" பயன்படுத்தவும்.');
+  }
+}
+
+function stopCameraStream() {
+  if (_camStream) {
+    _camStream.getTracks().forEach(t => t.stop());
+    _camStream = null;
+  }
+}
+
+function closeCameraModal() {
+  stopCameraStream();
+  document.getElementById('cameraModal').classList.remove('open');
+}
+
+async function switchCameraFacing() {
+  _camFacing = _camFacing === 'environment' ? 'user' : 'environment';
+  await startCameraStream();
+}
+
+async function captureCameraFrame() {
+  const vid = document.getElementById('camVideo');
+  if (!vid || !vid.videoWidth || !_camTargetQ) return;
+  const maxW = 1280;
+  const sc = Math.min(1, maxW / vid.videoWidth);
+  const c = document.createElement('canvas');
+  c.width = Math.round(vid.videoWidth * sc);
+  c.height = Math.round(vid.videoHeight * sc);
+  const ctx = c.getContext('2d');
+  ctx.drawImage(vid, 0, 0, c.width, c.height);
+  let dataUrl = c.toDataURL('image/webp', 0.75);
+  if (!dataUrl.startsWith('data:image/webp')) dataUrl = c.toDataURL('image/jpeg', 0.78);
+  const compKb = Math.max(1, Math.round((dataUrl.length * 3) / 4096));
+  const qId = _camTargetQ;
+  closeCameraModal();
+
+  const pageObj = { dataUrl, origKb: compKb * 6, compKb, rot: 0, name: `camera_${qId}.webp` };
+  if (!state.uploads[qId]) state.uploads[qId] = [];
+  state.uploads[qId].push(pageObj);
+  renderQuestions();
+  showToast(`📸 படம் எடுக்கப்பட்டது (${compKb} KB WebP) — R2-இல் சேமிக்கிறது...`);
+  const r2Res = await uploadPageToR2(qId, pageObj, state.uploads[qId].length);
+  renderQuestions();
+  if (r2Res && r2Res.storage === 'R2_PRIVATE') {
+    showToast(`☁️ படம் Private R2 (edesc-scripts)-இல் பாதுகாப்பாகச் சேமிக்கப்பட்டது (${compKb} KB)!`);
+  }
+}
+
 // Create Synthetic Demo Handwritten Canvas Image for Instant Testing
 function generateDemoHandwrittenPage(qId, lines) {
   const c = document.createElement('canvas');
@@ -1107,9 +1273,12 @@ function renderQuestions() {
           </details>
           <div class="upload-zone">
             <div class="upload-controls">
+              <button class="btn btn-accent btn-sm" type="button" onclick="openCameraModal('${q.id}')">
+                📸 ${currentLang === 'ta' ? 'நேரடி கேமராவில் படம் பிடி' : 'Capture via Live Camera'}
+              </button>
               <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-                📷 ${currentLang === 'ta' ? 'விடைத்தாள் படம் பதிவேற்று (Auto WebP)' : 'Upload Answer Sheet (Auto WebP)'}
-                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFileUpload('${q.id}', this)" />
+                📁 ${currentLang === 'ta' ? 'கோப்பு பதிவேற்று (Auto WebP)' : 'Upload Image File (Auto WebP)'}
+                <input type="file" accept="image/*" style="display:none;" onchange="handleFileUpload('${q.id}', this)" />
               </label>
               ${pages.length > 0 ? `<button class="btn btn-primary btn-sm" onclick="evaluateSingleLiveQuestion('${q.id}')">🤖 ${currentLang === 'ta' ? 'இந்த விடையை Live AI-இல் திருத்து' : 'Grade This Script with Live AI'}</button>` : ''}
               <span style="font-size:0.76rem; color:var(--muted);">
@@ -1121,7 +1290,7 @@ function renderQuestions() {
                 <div class="page-thumb">
                   <img src="${p.dataUrl}" style="transform:rotate(${p.rot}deg);" alt="Page ${idx+1}" />
                   <div class="thumb-meta">
-                    <strong>Page ${idx+1}</strong> • ${p.origKb} KB → <span style="color:var(--accent); font-weight:700;">${p.compKb} KB WebP</span>
+                    <strong>Page ${idx+1}</strong> • ${p.origKb} KB → <span style="color:var(--accent); font-weight:700;">${p.compKb} KB WebP</span> ${p.r2Key ? `<span class="tag tag-green" style="font-size:0.65rem;">☁️ R2</span>` : ""}
                   </div>
                   <div class="thumb-actions">
                     <button class="btn btn-outline btn-sm" onclick="rotateThumb('${q.id}',${idx})">↻ 90°</button>
@@ -1150,7 +1319,12 @@ async function handleFileUpload(qId, input) {
     if (!state.uploads[qId]) state.uploads[qId] = [];
     state.uploads[qId].push(compressed);
     renderQuestions();
-    showToast(`✅ WebP சுருக்கம் முடிந்தது: ${compressed.origKb} KB → ${compressed.compKb} KB`);
+    showToast(`✅ WebP சுருக்கம் (${compressed.origKb} KB → ${compressed.compKb} KB) — R2-இல் சேமிக்கிறது...`);
+    const r2Res = await uploadPageToR2(qId, compressed, state.uploads[qId].length);
+    renderQuestions();
+    if (r2Res && r2Res.storage === 'R2_PRIVATE') {
+      showToast(`☁️ விடைத்தாள் Private R2 (edesc-scripts)-இல் சேமிக்கப்பட்டது (${compressed.compKb} KB WebP)!`);
+    }
   } catch (err) {
     showToast('❌ படத்தைச் சுருக்குவதில் பிழை ஏற்பட்டது.');
   }
@@ -1215,25 +1389,40 @@ async function submitStudentAttempt() {
   if (Object.keys(state.uploads).length === 0) {
     loadSampleDemoAttempt();
   }
-  // Try calling live Worker endpoint if deployed on cg.ceosvg.in (graceful offline fallback)
+  const mcqKey = {};
+  let mcqScore = 0;
+  PILOT_QUESTIONS.filter(q => q.type === 'MCQ').forEach(q => {
+    mcqKey[q.id] = q.ans;
+    if (state.mcq[q.id] === q.ans) mcqScore += q.marks;
+  });
+
+  // Upload any un-uploaded pages to R2 first
+  for (const [qId, pages] of Object.entries(state.uploads)) {
+    for (let i = 0; i < pages.length; i++) {
+      if (!pages[i].r2Key) await uploadPageToR2(qId, pages[i], i + 1);
+    }
+  }
+
   try {
     await fetch('/api/edesc/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         exam_id: 'SVG_10_MATH_PILOT_01',
+        attempt_id: state.attemptId,
         student_emis: document.getElementById('stuEmis').value,
         student_name: document.getElementById('stuName').value,
         school_udise: document.getElementById('stuUdise').value,
         block_name: document.getElementById('stuBlock').value,
         mcq: state.mcq,
-        file_count: Object.keys(state.uploads).length
+        mcq_key: mcqKey,
+        mcq_score: mcqScore
       })
     });
   } catch (e) {}
-  runAiEvaluation(false);
   switchRole('ai', document.querySelectorAll('.role-tab')[1]);
-  showToast('📤 விடைத்தாள் சமர்ப்பிக்கப்பட்டது! Gemini Vision AI மதிப்பீடு தயார்.');
+  showToast('📤 விடைத்தாள்கள் R2 & D1-இல் சேமிக்கப்பட்டன! Live Gemini Vision மதிப்பீடு தொடங்குகிறது...');
+  await runAiEvaluation(true);
 }
 
 // ==================== 2. GEMINI VISION AI EVALUATION ====================
@@ -1269,6 +1458,7 @@ async function runAiEvaluation(tryLiveApi, targetQIds = null) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            attempt_id: state.attemptId,
             question_id: qId,
             question_text: currentLang === 'ta' ? qObj.ta : qObj.en,
             max_marks: qObj.marks,
@@ -1417,7 +1607,8 @@ function renderAiPanel() {
 }
 
 // ==================== 3. TEACHER VERIFICATION WORKBENCH ====================
-function initTeacherPanel() {
+function initTeacherPanel(skipRefresh = false) {
+  if (!skipRefresh) refreshD1Attempts();
   if (Object.keys(state.aiEvals).length === 0) runAiEvaluation(false);
   const sel = document.getElementById('teacherQSelect');
   sel.innerHTML = Object.keys(state.aiEvals).map(qId => {
@@ -1494,12 +1685,83 @@ function zoomViewer(delta) {
   if (img) img.style.transform = `rotate(${viewerRotation}deg) scale(${viewerZoom})`;
 }
 
-function saveTeacherMark(qId) {
+async function refreshD1Attempts() {
+  try {
+    const resp = await fetch('/api/edesc/attempts');
+    const data = await resp.json();
+    const sel = document.getElementById('d1AttemptSelect');
+    if (!sel || !data.ok) return;
+    sel.innerHTML = `<option value="">— நடப்பு அமர்வு (${state.attemptId}) —</option>` +
+      (data.attempts || []).map(a => `<option value="${a.attempt_id}">${a.student_name || a.student_emis} • ${a.block_name || 'SVG'} • [${a.status}] (${a.attempt_id})</option>`).join('');
+  } catch (e) {}
+}
+
+async function loadAttemptFromD1(attemptId) {
+  if (!attemptId) return;
+  try {
+    const resp = await fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId));
+    const data = await resp.json();
+    if (!data.ok || !data.attempt) return;
+    state.attemptId = attemptId;
+    state.uploads = {};
+    (data.files || []).forEach(f => {
+      if (!state.uploads[f.question_id]) state.uploads[f.question_id] = [];
+      state.uploads[f.question_id].push({
+        dataUrl: '/api/edesc/file?key=' + encodeURIComponent(f.r2_key),
+        r2Key: f.r2_key,
+        origKb: Math.round((f.size_bytes || 0) / 1024),
+        compKb: Math.round((f.size_bytes || 0) / 1024),
+        rot: f.rotation_deg || 0
+      });
+    });
+    state.aiEvals = {};
+    (data.evaluations || []).forEach(ev => {
+      let steps = [];
+      try { steps = JSON.parse(ev.step_breakdown_json || '[]'); } catch (e) {}
+      state.aiEvals[ev.question_id] = {
+        live: true, model: ev.model_name, ocr: ev.ocr_extracted_text, steps,
+        suggested: Number(ev.ai_suggested_marks || 0), max: Number(ev.max_marks || 2),
+        conf: Number(ev.confidence_score || 0.9), flag: Boolean(ev.uncertainty_flag),
+        flagReason: ev.uncertainty_reason || '', fbTa: ev.feedback_ta || '', fbEn: ev.feedback_en || ''
+      };
+    });
+    state.teacher = {};
+    (data.approvals || []).forEach(ap => {
+      state.teacher[ap.question_id] = { finalMarks: Number(ap.final_marks), reason: ap.override_reason, remark: ap.teacher_remark, approved: true };
+    });
+    Object.keys(state.aiEvals).forEach(k => {
+      if (!state.teacher[k]) state.teacher[k] = { finalMarks: state.aiEvals[k].suggested, reason: '', remark: state.aiEvals[k].fbTa, approved: false };
+    });
+    state.auditLogs = (data.audit_logs || []).map(l => ({
+      time: l.created_at, actor: l.actor_id, action: l.action, detail: `${l.target_id} ${l.new_val_json || ''}`
+    }));
+    initTeacherPanel(true);
+    showToast(`☁️ D1 & R2-இலிருந்து ${data.attempt.student_name || attemptId} விடைத்தாள் ஏற்றப்பட்டது!`);
+  } catch (e) {}
+}
+
+async function saveTeacherMark(qId) {
   const newMark = parseFloat(document.getElementById('tFinalMarks').value);
   const reason = document.getElementById('tOverrideReason').value;
   const remark = document.getElementById('tRemark').value;
   const oldMark = state.aiEvals[qId].suggested;
   state.teacher[qId] = { finalMarks: newMark, reason, remark, approved: true };
+
+  try {
+    await fetch('/api/edesc/teacher-verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        attempt_id: state.attemptId,
+        question_id: qId,
+        ai_marks: oldMark,
+        final_marks: newMark,
+        override_reason: reason,
+        teacher_remark: remark,
+        publish: false
+      })
+    });
+  } catch (e) {}
 
   state.auditLogs.unshift({
     time: new Date().toLocaleTimeString(),
@@ -1509,22 +1771,29 @@ function saveTeacherMark(qId) {
   });
   renderTeacherQuestion();
   renderAuditLogs();
-  showToast(`✅ ${qId} மதிப்பெண் (${newMark}) தணிக்கைப் பதிவில் (Audit Log) சேமிக்கப்பட்டது!`);
+  showToast(`✅ ${qId} மதிப்பெண் (${newMark}) D1 தணிக்கைப் பதிவில் சேமிக்கப்பட்டது!`);
 }
 
-function approveAndPublish() {
+async function approveAndPublish() {
   state.published = true;
+  try {
+    await fetch('/api/edesc/teacher-verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ attempt_id: state.attemptId, publish: true })
+    });
+  } catch (e) {}
   state.auditLogs.unshift({
     time: new Date().toLocaleTimeString(),
     actor: 'MATH_TEACHER_SVG01',
     action: 'PUBLISH_RESULT',
-    detail: 'All descriptive scripts verified & published to Student + CEO Dashboard'
+    detail: `Attempt ${state.attemptId} verified & published in D1`
   });
   const badge = document.getElementById('publishLockBadge');
   badge.className = 'tag tag-green';
-  badge.textContent = '✅ ஆசிரியர் ஒப்புதல் பெற்று வெளியிடப்பட்டது (Published)';
+  badge.textContent = '✅ ஆசிரியர் ஒப்புதல் பெற்று D1-இல் வெளியிடப்பட்டது (Published)';
   renderAuditLogs();
-  showToast('🎉 ஆசிரியர் ஒப்புதலுடன் முடிவுகள் வெளியிடப்பட்டன!');
+  showToast('🎉 ஆசிரியர் ஒப்புதலுடன் முடிவுகள் D1-இல் வெளியிடப்பட்டன!');
 }
 
 function renderAuditLogs() {
@@ -1550,7 +1819,20 @@ const CHAPTER_STATS = [
   { ch: 'Ch 7: அளவியல் (3D Solids)', comp: 'Problem Solving', pct: 49 }
 ];
 
+async function loadLiveAnalyticsFromD1() {
+  try {
+    const resp = await fetch('/api/edesc/analytics');
+    const data = await resp.json();
+    if (data && data.ok && data.total_attempts > 0) {
+      const stuEl = document.getElementById('anStuCount');
+      const avgEl = document.getElementById('anAvgScore');
+      if (stuEl) stuEl.textContent = `${data.total_attempts} (R2: ${data.r2_files} கோப்புகள்)`;
+      if (avgEl) avgEl.textContent = data.avg_score;
+    }
+  } catch (e) {}
+}
 function renderAnalytics() {
+  loadLiveAnalyticsFromD1();
   const body = document.getElementById('chapterAnalyticsBody');
   body.innerHTML = CHAPTER_STATS.map(r => {
     const color = r.pct >= 70 ? '#0f766e' : (r.pct >= 55 ? '#d97706' : '#dc2626');

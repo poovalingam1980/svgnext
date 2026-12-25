@@ -3470,7 +3470,7 @@ async function handleTranslateTa(request) {
 
 
 // =========================================================================
-// v4.96: SIVAGANGAI E-DESCRIPTIVE (PHASE 1 PILOT — CLASS 10 MATHS) API
+// v5.00: SIVAGANGAI E-DESCRIPTIVE (PHASE 1 PRODUCTION — R2 + D1 + GEMINI 3.8 FLASH)
 // =========================================================================
 let _edescSchemaReady = false;
 async function ensureEdescSchema(db) {
@@ -3482,13 +3482,45 @@ async function ensureEdescSchema(db) {
       student_emis TEXT NOT NULL,
       student_name TEXT NOT NULL DEFAULT '',
       school_udise TEXT NOT NULL DEFAULT '',
+      school_name TEXT NOT NULL DEFAULT '',
       block_name TEXT NOT NULL DEFAULT '',
+      medium TEXT NOT NULL DEFAULT 'TA',
+      started_at TEXT NOT NULL DEFAULT (datetime('now')),
+      submitted_at TEXT DEFAULT '',
       mcq_score REAL NOT NULL DEFAULT 0,
       descriptive_ai_score REAL NOT NULL DEFAULT 0,
       descriptive_final_score REAL NOT NULL DEFAULT 0,
       total_score REAL NOT NULL DEFAULT 0,
-      status TEXT NOT NULL DEFAULT 'SUBMITTED',
-      submitted_at TEXT NOT NULL DEFAULT (datetime('now'))
+      max_score REAL NOT NULL DEFAULT 84,
+      status TEXT NOT NULL DEFAULT 'IN_PROGRESS',
+      verified_by TEXT DEFAULT '',
+      verified_at TEXT DEFAULT '',
+      published_at TEXT DEFAULT ''
+    )`,
+    `CREATE TABLE IF NOT EXISTS edesc_responses (
+      response_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      attempt_id TEXT NOT NULL,
+      question_id TEXT NOT NULL,
+      selected_option TEXT DEFAULT '',
+      typed_text TEXT DEFAULT '',
+      is_mcq_correct INTEGER DEFAULT 0,
+      mcq_marks REAL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(attempt_id, question_id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS edesc_answer_files (
+      file_id TEXT PRIMARY KEY,
+      attempt_id TEXT NOT NULL,
+      question_id TEXT NOT NULL,
+      page_order INTEGER NOT NULL DEFAULT 1,
+      r2_key TEXT NOT NULL,
+      mime_type TEXT NOT NULL DEFAULT 'image/webp',
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      rotation_deg INTEGER NOT NULL DEFAULT 0,
+      quality_score REAL DEFAULT 1.0,
+      anonymized_flag INTEGER NOT NULL DEFAULT 1,
+      retention_delete_after TEXT DEFAULT '',
+      uploaded_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
     `CREATE TABLE IF NOT EXISTS edesc_ai_evaluations (
       eval_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -3505,6 +3537,19 @@ async function ensureEdescSchema(db) {
       feedback_ta TEXT DEFAULT '',
       feedback_en TEXT DEFAULT '',
       evaluated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(attempt_id, question_id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS edesc_teacher_approvals (
+      approval_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      attempt_id TEXT NOT NULL,
+      question_id TEXT NOT NULL,
+      teacher_id TEXT NOT NULL,
+      teacher_name TEXT NOT NULL DEFAULT '',
+      ai_marks REAL NOT NULL DEFAULT 0,
+      final_marks REAL NOT NULL DEFAULT 0,
+      override_reason TEXT DEFAULT '',
+      teacher_remark TEXT DEFAULT '',
+      approved_at TEXT NOT NULL DEFAULT (datetime('now')),
       UNIQUE(attempt_id, question_id)
     )`,
     `CREATE TABLE IF NOT EXISTS edesc_audit_logs (
@@ -3525,32 +3570,145 @@ async function ensureEdescSchema(db) {
   _edescSchemaReady = true;
 }
 
+function base64ToUint8Array(b64) {
+  const binStr = atob(b64);
+  const len = binStr.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+  return bytes;
+}
+
 async function handleEdescApi(request, env, path) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   await ensureEdescSchema(env.DB);
+  const url = new URL(request.url);
 
-  // 1) POST /api/edesc/submit
+  // 1) POST /api/edesc/upload-file — Store anonymized compressed WebP in Private R2 (edesc-scripts) + D1 metadata
+  if (path === "/api/edesc/upload-file" && request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (e) {
+      return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+    }
+    const examId = String(body.exam_id || "SVG_10_MATH_PILOT_01").replace(/[^A-Za-z0-9_-]/g, "");
+    const attemptId = String(body.attempt_id || ("ATT_" + Date.now().toString(36).toUpperCase())).replace(/[^A-Za-z0-9_-]/g, "");
+    const questionId = String(body.question_id || "Q15").replace(/[^A-Za-z0-9_-]/g, "");
+    const pageOrder = Math.max(1, Number(body.page_order || 1));
+    const rot = Number(body.rotation_deg || 0);
+    const dataUrl = String(body.image_data_url || "");
+    const m = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!m) return jsonResponse({ ok: false, error: "Valid image_data_url required." }, 400);
+
+    const mimeType = m[1];
+    const ext = mimeType.includes("webp") ? "webp" : (mimeType.includes("png") ? "png" : "jpg");
+    const bytes = base64ToUint8Array(m[2]);
+    if (bytes.byteLength > 2 * 1024 * 1024) {
+      return jsonResponse({ ok: false, error: "Image exceeds 2 MB limit after compression." }, 413);
+    }
+
+    const fileId = "F_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const r2Key = `edesc/2026/${examId}/${attemptId}_${questionId}_p${pageOrder}_${fileId}.${ext}`;
+    const deleteAfter = new Date(Date.now() + 180 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+    let storedInR2 = false;
+    if (env.EDESC_R2) {
+      await env.EDESC_R2.put(r2Key, bytes, {
+        httpMetadata: { contentType: mimeType },
+        customMetadata: { exam_id: examId, attempt_id: attemptId, question_id: questionId, anonymized: "1" }
+      });
+      storedInR2 = true;
+    }
+
+    // Ensure parent attempt row exists before FK insert
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO edesc_attempts (attempt_id, exam_id, student_emis, student_name, school_udise, block_name, status)
+       VALUES (?, ?, ?, ?, ?, ?, 'IN_PROGRESS')`
+    ).bind(
+      attemptId, examId,
+      String(body.student_emis || "PILOT_STU").trim(),
+      String(body.student_name || "").trim(),
+      String(body.school_udise || "").trim(),
+      String(body.block_name || "").trim()
+    ).run();
+
+    await env.DB.prepare(
+      `INSERT INTO edesc_answer_files (file_id, attempt_id, question_id, page_order, r2_key, mime_type, size_bytes, rotation_deg, anonymized_flag, retention_delete_after)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
+    ).bind(fileId, attemptId, questionId, pageOrder, r2Key, mimeType, bytes.byteLength, rot, deleteAfter).run();
+
+    return jsonResponse({
+      ok: true,
+      file_id: fileId,
+      attempt_id: attemptId,
+      r2_key: r2Key,
+      size_bytes: bytes.byteLength,
+      storage: storedInR2 ? "R2_PRIVATE" : "D1_META_ONLY",
+      file_url: "/api/edesc/file?key=" + encodeURIComponent(r2Key)
+    });
+  }
+
+  // 2) GET /api/edesc/file?key=... — Private R2 Answer-Sheet Stream
+  if (path === "/api/edesc/file" && request.method === "GET") {
+    const key = String(url.searchParams.get("key") || "").trim();
+    if (!key || !key.startsWith("edesc/") || key.includes("..")) {
+      return jsonResponse({ ok: false, error: "Invalid file key." }, 400);
+    }
+    if (!env.EDESC_R2) {
+      return jsonResponse({ ok: false, error: "EDESC_R2 bucket binding not configured." }, 503);
+    }
+    const obj = await env.EDESC_R2.get(key);
+    if (!obj) return jsonResponse({ ok: false, error: "Answer sheet not found in R2." }, 404);
+    const headers = new Headers();
+    obj.writeHttpMetadata(headers);
+    headers.set("Cache-Control", "private, max-age=3600");
+    return new Response(obj.body, { headers });
+  }
+
+  // 3) POST /api/edesc/submit — Save student attempt & auto-graded MCQ responses in D1
   if (path === "/api/edesc/submit" && request.method === "POST") {
     let body = {};
     try { body = await request.json(); } catch (e) {
       return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
     }
     const examId = String(body.exam_id || "SVG_10_MATH_PILOT_01").trim();
+    const attemptId = String(body.attempt_id || ("ATT_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 6).toUpperCase())).trim();
     const emis = String(body.student_emis || "").trim() || ("ANON_" + Date.now());
     const name = String(body.student_name || "").trim();
     const udise = String(body.school_udise || "").trim();
     const block = String(body.block_name || "").trim();
-    const attemptId = "ATT_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const mcqScore = Number(body.mcq_score || 0);
+    const mcqMap = body.mcq && typeof body.mcq === "object" ? body.mcq : {};
+    const mcqKey = body.mcq_key && typeof body.mcq_key === "object" ? body.mcq_key : {};
 
     await env.DB.prepare(
-      `INSERT INTO edesc_attempts (attempt_id, exam_id, student_emis, student_name, school_udise, block_name, status)
-       VALUES (?, ?, ?, ?, ?, ?, 'SUBMITTED')`
-    ).bind(attemptId, examId, emis, name, udise, block).run();
+      `INSERT INTO edesc_attempts (attempt_id, exam_id, student_emis, student_name, school_udise, block_name, mcq_score, total_score, status, submitted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'SUBMITTED', datetime('now'))
+       ON CONFLICT(attempt_id) DO UPDATE SET
+         student_emis=excluded.student_emis,
+         student_name=excluded.student_name,
+         school_udise=excluded.school_udise,
+         block_name=excluded.block_name,
+         mcq_score=excluded.mcq_score,
+         status='SUBMITTED',
+         submitted_at=datetime('now')`
+    ).bind(attemptId, examId, emis, name, udise, block, mcqScore, mcqScore).run();
 
-    return jsonResponse({ ok: true, attempt_id: attemptId, status: "SUBMITTED" });
+    for (const [qId, opt] of Object.entries(mcqMap)) {
+      const isCorrect = mcqKey[qId] && mcqKey[qId] === opt ? 1 : 0;
+      await env.DB.prepare(
+        `INSERT INTO edesc_responses (attempt_id, question_id, selected_option, is_mcq_correct, mcq_marks, updated_at)
+         VALUES (?, ?, ?, ?, ?, datetime('now'))
+         ON CONFLICT(attempt_id, question_id) DO UPDATE SET
+           selected_option=excluded.selected_option,
+           is_mcq_correct=excluded.is_mcq_correct,
+           mcq_marks=excluded.mcq_marks,
+           updated_at=datetime('now')`
+      ).bind(attemptId, qId, String(opt || ""), isCorrect, isCorrect).run();
+    }
+
+    return jsonResponse({ ok: true, attempt_id: attemptId, mcq_score: mcqScore, status: "SUBMITTED" });
   }
 
-  // 2) POST /api/edesc/evaluate-ai (Zero-PII Gemini Vision Step-Mark Evaluator)
+  // 4) POST /api/edesc/evaluate-ai — Zero-PII Gemini 3.8 Flash Vision + Auto-Persist to D1
   if (path === "/api/edesc/evaluate-ai" && request.method === "POST") {
     let body = {};
     try { body = await request.json(); } catch (e) {
@@ -3561,11 +3719,13 @@ async function handleEdescApi(request, env, path) {
       return jsonResponse({
         ok: false,
         configured: false,
-        error: "GEMINI_API_KEY secret is not configured yet. Run: wrangler secret put GEMINI_API_KEY"
+        error: "GEMINI_API_KEY secret is not configured yet."
       }, 200);
     }
     const primaryModel = env.GEMINI_MODEL || "gemini-3.8-flash";
     const candidateModels = [primaryModel, "gemini-3.5-flash-lite", "gemini-3.5-flash"].filter((v, i, a) => a.indexOf(v) === i);
+    const attemptId = String(body.attempt_id || "").trim();
+    const questionId = String(body.question_id || "Q15").trim();
     const questionText = String(body.question_text || "").slice(0, 1500);
     const maxMarks = Number(body.max_marks || 2);
     const rubric = Array.isArray(body.rubric) ? body.rubric : [];
@@ -3576,8 +3736,9 @@ async function handleEdescApi(request, env, path) {
     const prompt = [
       "You are an experienced Tamil Nadu State Board Class 10 Mathematics examiner.",
       "Evaluate ONLY the handwritten mathematical solution in the attached anonymized image against the marking scheme.",
+      "Read both Tamil and English mathematical handwriting carefully.",
       "Award step marks fairly even if an alternate valid mathematical method is used.",
-      "If handwriting is blurry, scratched out, or uncertain, set uncertainty_flag to true and explain briefly.",
+      "If handwriting is blurry, scratched out, or uncertain, set uncertainty_flag to true and explain briefly in Tamil.",
       `Question: ${questionText}`,
       `Max Marks: ${maxMarks}`,
       `Marking Scheme (Rubric): ${JSON.stringify(rubric)}`,
@@ -3600,7 +3761,6 @@ async function handleEdescApi(request, env, path) {
 
     let lastErr = "No Gemini model succeeded.";
     for (const mdl of candidateModels) {
-      // Try ?key= first (works reliably with AQ. keys on generateContent), then x-goog-api-key header
       const attempts = [
         {
           url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -3618,7 +3778,56 @@ async function handleEdescApi(request, env, path) {
           const rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
           let parsed = {};
           try { parsed = JSON.parse(rawText); } catch (e) { parsed = { raw: rawText }; }
-          return jsonResponse({ ok: true, model: mdl, evaluation: parsed });
+
+          // Persist Live AI evaluation to D1 if attempt_id is provided
+          let savedToD1 = false;
+          if (attemptId) {
+            try {
+              const aiMarks = Number(parsed.ai_suggested_marks ?? 0);
+              const conf = Number(parsed.confidence_score ?? 0.9);
+              const uFlag = parsed.uncertainty_flag || conf < 0.8 ? 1 : 0;
+              await env.DB.prepare(
+                `INSERT INTO edesc_ai_evaluations
+                 (attempt_id, question_id, model_name, ocr_extracted_text, step_breakdown_json, ai_suggested_marks, max_marks, confidence_score, uncertainty_flag, uncertainty_reason, feedback_ta, feedback_en, evaluated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                 ON CONFLICT(attempt_id, question_id) DO UPDATE SET
+                   model_name=excluded.model_name,
+                   ocr_extracted_text=excluded.ocr_extracted_text,
+                   step_breakdown_json=excluded.step_breakdown_json,
+                   ai_suggested_marks=excluded.ai_suggested_marks,
+                   confidence_score=excluded.confidence_score,
+                   uncertainty_flag=excluded.uncertainty_flag,
+                   uncertainty_reason=excluded.uncertainty_reason,
+                   feedback_ta=excluded.feedback_ta,
+                   feedback_en=excluded.feedback_en,
+                   evaluated_at=datetime('now')`
+              ).bind(
+                attemptId, questionId, mdl,
+                String(parsed.ocr_extracted_text || ""),
+                JSON.stringify(parsed.steps || []),
+                aiMarks, maxMarks, conf, uFlag,
+                String(parsed.uncertainty_reason || ""),
+                String(parsed.feedback_ta || ""),
+                String(parsed.feedback_en || "")
+              ).run();
+
+              // Recompute descriptive_ai_score on attempt
+              const sumRow = await env.DB.prepare(
+                `SELECT COALESCE(SUM(ai_suggested_marks), 0) AS s FROM edesc_ai_evaluations WHERE attempt_id = ?`
+              ).bind(attemptId).first();
+              const descAi = sumRow ? Number(sumRow.s || 0) : aiMarks;
+              await env.DB.prepare(
+                `UPDATE edesc_attempts SET descriptive_ai_score = ?, status = CASE WHEN status IN ('IN_PROGRESS','SUBMITTED') THEN 'AI_EVALUATED' ELSE status END WHERE attempt_id = ?`
+              ).bind(descAi, attemptId).run();
+
+              await env.DB.prepare(
+                `INSERT INTO edesc_audit_logs (actor_role, actor_id, action, target_type, target_id, new_val_json)
+                 VALUES ('SYSTEM_AI', ?, 'AI_EVAL', 'QUESTION', ?, ?)`
+              ).bind(mdl, `${attemptId}:${questionId}`, JSON.stringify({ ai_marks: aiMarks, conf })).run();
+              savedToD1 = true;
+            } catch (dbErr) {}
+          }
+          return jsonResponse({ ok: true, model: mdl, saved_to_d1: savedToD1, evaluation: parsed });
         }
         const errTxt = await gResp.text();
         lastErr = `${mdl} (${gResp.status}): ${errTxt.slice(0, 220)}`;
@@ -3630,15 +3839,125 @@ async function handleEdescApi(request, env, path) {
     return jsonResponse({ ok: false, error: "Gemini API error: " + lastErr }, 200);
   }
 
-  // 3) GET /api/edesc/analytics
-  if (path === "/api/edesc/analytics" && request.method === "GET") {
-    const row = await env.DB.prepare(
-      `SELECT COUNT(*) AS total_attempts, AVG(total_score) AS avg_score FROM edesc_attempts`
-    ).first();
+  // 5) POST /api/edesc/teacher-verify — Save mandatory teacher approval, override & immutable D1 audit log
+  if (path === "/api/edesc/teacher-verify" && request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (e) {
+      return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+    }
+    const attemptId = String(body.attempt_id || "").trim();
+    const questionId = String(body.question_id || "").trim();
+    const teacherId = String(body.teacher_id || "MATH_TEACHER_SVG01").trim();
+    const teacherName = String(body.teacher_name || "Class 10 Maths Teacher").trim();
+    const publishNow = Boolean(body.publish);
+
+    if (!attemptId) return jsonResponse({ ok: false, error: "attempt_id required." }, 400);
+
+    if (questionId) {
+      const aiMarks = Number(body.ai_marks || 0);
+      const finalMarks = Number(body.final_marks ?? aiMarks);
+      const reason = String(body.override_reason || "").trim();
+      const remark = String(body.teacher_remark || "").trim();
+
+      await env.DB.prepare(
+        `INSERT INTO edesc_teacher_approvals (attempt_id, question_id, teacher_id, teacher_name, ai_marks, final_marks, override_reason, teacher_remark, approved_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+         ON CONFLICT(attempt_id, question_id) DO UPDATE SET
+           teacher_id=excluded.teacher_id,
+           teacher_name=excluded.teacher_name,
+           final_marks=excluded.final_marks,
+           override_reason=excluded.override_reason,
+           teacher_remark=excluded.teacher_remark,
+           approved_at=datetime('now')`
+      ).bind(attemptId, questionId, teacherId, teacherName, aiMarks, finalMarks, reason, remark).run();
+
+      await env.DB.prepare(
+        `INSERT INTO edesc_audit_logs (actor_role, actor_id, action, target_type, target_id, old_val_json, new_val_json)
+         VALUES ('TEACHER', ?, ?, 'QUESTION', ?, ?, ?)`
+      ).bind(
+        teacherId,
+        finalMarks !== aiMarks ? "MARK_OVERRIDE" : "VERIFY_AI_MARK",
+        `${attemptId}:${questionId}`,
+        JSON.stringify({ ai_marks: aiMarks }),
+        JSON.stringify({ final_marks: finalMarks, reason })
+      ).run();
+    }
+
+    const finSum = await env.DB.prepare(
+      `SELECT COALESCE(SUM(final_marks), 0) AS s FROM edesc_teacher_approvals WHERE attempt_id = ?`
+    ).bind(attemptId).first();
+    const descFinal = finSum ? Number(finSum.s || 0) : 0;
+
+    if (publishNow) {
+      await env.DB.prepare(
+        `UPDATE edesc_attempts SET descriptive_final_score = ?, total_score = mcq_score + ?, status = 'PUBLISHED', verified_by = ?, verified_at = datetime('now'), published_at = datetime('now') WHERE attempt_id = ?`
+      ).bind(descFinal, descFinal, teacherId, attemptId).run();
+      await env.DB.prepare(
+        `INSERT INTO edesc_audit_logs (actor_role, actor_id, action, target_type, target_id, new_val_json)
+         VALUES ('TEACHER', ?, 'PUBLISH_RESULT', 'ATTEMPT', ?, ?)`
+      ).bind(teacherId, attemptId, JSON.stringify({ descriptive_final_score: descFinal })).run();
+    } else {
+      await env.DB.prepare(
+        `UPDATE edesc_attempts SET descriptive_final_score = ?, total_score = mcq_score + ?, status = 'TEACHER_VERIFIED', verified_by = ?, verified_at = datetime('now') WHERE attempt_id = ?`
+      ).bind(descFinal, descFinal, teacherId, attemptId).run();
+    }
+
+    return jsonResponse({ ok: true, attempt_id: attemptId, descriptive_final_score: descFinal, published: publishNow });
+  }
+
+  // 6) GET /api/edesc/attempts — List recent attempts from D1 for Teacher / CEO
+  if (path === "/api/edesc/attempts" && request.method === "GET") {
+    const res = await env.DB.prepare(
+      `SELECT attempt_id, exam_id, student_emis, student_name, school_udise, block_name, mcq_score, descriptive_ai_score, descriptive_final_score, total_score, status, submitted_at
+       FROM edesc_attempts ORDER BY rowid DESC LIMIT 30`
+    ).all();
+    return jsonResponse({ ok: true, attempts: res.results || [] });
+  }
+
+  // 7) GET /api/edesc/attempt-detail?attempt_id=... — Full R2 files + AI evals + Teacher approvals + Audit logs
+  if (path === "/api/edesc/attempt-detail" && request.method === "GET") {
+    const attemptId = String(url.searchParams.get("attempt_id") || "").trim();
+    if (!attemptId) return jsonResponse({ ok: false, error: "attempt_id required." }, 400);
+    const attempt = await env.DB.prepare(`SELECT * FROM edesc_attempts WHERE attempt_id = ?`).bind(attemptId).first();
+    const files = await env.DB.prepare(`SELECT * FROM edesc_answer_files WHERE attempt_id = ? ORDER BY question_id, page_order`).bind(attemptId).all();
+    const evals = await env.DB.prepare(`SELECT * FROM edesc_ai_evaluations WHERE attempt_id = ?`).bind(attemptId).all();
+    const approvals = await env.DB.prepare(`SELECT * FROM edesc_teacher_approvals WHERE attempt_id = ?`).bind(attemptId).all();
+    const logs = await env.DB.prepare(`SELECT * FROM edesc_audit_logs WHERE target_id LIKE ? ORDER BY log_id DESC LIMIT 40`).bind(attemptId + "%").all();
     return jsonResponse({
       ok: true,
-      total_attempts: row ? Number(row.total_attempts || 0) : 0,
-      avg_score: row && row.avg_score ? Number(Number(row.avg_score).toFixed(2)) : 0
+      attempt: attempt || null,
+      files: files.results || [],
+      evaluations: evals.results || [],
+      approvals: approvals.results || [],
+      audit_logs: logs.results || []
+    });
+  }
+
+  // 8) GET /api/edesc/analytics — Live District / Block / R2 Stats from D1
+  if (path === "/api/edesc/analytics" && request.method === "GET") {
+    const agg = await env.DB.prepare(
+      `SELECT
+        COUNT(*) AS total_attempts,
+        SUM(CASE WHEN status IN ('TEACHER_VERIFIED','PUBLISHED') THEN 1 ELSE 0 END) AS verified_count,
+        AVG(total_score) AS avg_score
+       FROM edesc_attempts`
+    ).first();
+    const filesAgg = await env.DB.prepare(
+      `SELECT COUNT(*) AS r2_files, COALESCE(SUM(size_bytes), 0) AS total_bytes FROM edesc_answer_files`
+    ).first();
+    const blocks = await env.DB.prepare(
+      `SELECT block_name, COUNT(*) AS students, AVG(total_score) AS avg_score
+       FROM edesc_attempts WHERE block_name != '' GROUP BY block_name ORDER BY avg_score DESC`
+    ).all();
+    return jsonResponse({
+      ok: true,
+      r2_connected: Boolean(env.EDESC_R2),
+      total_attempts: agg ? Number(agg.total_attempts || 0) : 0,
+      verified_count: agg ? Number(agg.verified_count || 0) : 0,
+      avg_score: agg && agg.avg_score ? Number(Number(agg.avg_score).toFixed(2)) : 0,
+      r2_files: filesAgg ? Number(filesAgg.r2_files || 0) : 0,
+      r2_kb: filesAgg ? Math.round(Number(filesAgg.total_bytes || 0) / 1024) : 0,
+      blocks: blocks.results || []
     });
   }
 
