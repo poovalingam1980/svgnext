@@ -932,6 +932,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               (uObj.school_name ? ('<div style="font-size:0.75rem;color:#1e40af;margin-top:2px;font-weight:700;">🏫 ' + escapeHtml(uObj.school_name) + (uObj.district ? (' (' + escapeHtml(uObj.district) + ')') : (uObj.block_name ? (' (' + escapeHtml(uObj.block_name) + ')') : '')) + '</div>') : '') +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              ((sess.role === "student" || sess.student) ? '<a href="./student-dashboard.html" style="background:#1e3a8a;color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;">👨‍🎓 மாணவர் முகப்பு</a>' : '') +
               '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-size:0.78rem;font-weight:800;cursor:pointer;">Logout</button>' +
             '</div>' +
           '</div>';

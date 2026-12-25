@@ -1524,6 +1524,105 @@ async function handleSchoolAuth(request, env) {
   return jsonResponse({ ok: false, error: "Unsupported action." }, 400);
 }
 
+async function handleStudentDashboard(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || String(session.role || "").toLowerCase() !== "student") {
+    return jsonResponse({ ok: false, error: "Unauthorized student session." }, 401);
+  }
+  const stuId = session.student_id || session.id || 0;
+  const rawEmis = String(session.emis || session.emis_id || session.mobile || "").trim();
+
+  let stuRow = null;
+  if (stuId) {
+    stuRow = await env.DB.prepare(
+      `SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
+              s.school_udise, COALESCE(sc.school_name_en, s.school_name, '') AS school_name,
+              COALESCE(sc.block_name, s.block_name, '') AS block_name,
+              COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name,
+              COALESCE(s.assigned_teacher_mobile, '') AS assigned_teacher_mobile,
+              COALESCE(s.assigned_teacher_subject, '') AS assigned_teacher_subject
+       FROM students s
+       LEFT JOIN schools sc ON sc.udise = s.school_udise
+       WHERE s.id = ? LIMIT 1`
+    ).bind(stuId).first().catch(() => null);
+  }
+  if (!stuRow && rawEmis) {
+    stuRow = await env.DB.prepare(
+      `SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
+              s.school_udise, COALESCE(sc.school_name_en, s.school_name, '') AS school_name,
+              COALESCE(sc.block_name, s.block_name, '') AS block_name,
+              COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name,
+              COALESCE(s.assigned_teacher_mobile, '') AS assigned_teacher_mobile,
+              COALESCE(s.assigned_teacher_subject, '') AS assigned_teacher_subject
+       FROM students s
+       LEFT JOIN schools sc ON sc.udise = s.school_udise
+       WHERE s.emis_id = ? OR s.mobile = ? LIMIT 1`
+    ).bind(rawEmis, rawEmis).first().catch(() => null);
+  }
+  const emisKey = (stuRow && (stuRow.emis_id || stuRow.mobile)) || rawEmis;
+  const resolvedStuId = (stuRow && stuRow.id) || stuId || 0;
+
+  let mcqScores = [];
+  if (resolvedStuId) {
+    mcqScores = (await env.DB.prepare(
+      `SELECT id, chapter_id, class_name, subject, chapter_title, score, total, pct, mode, submitted_at
+       FROM mcq_scores WHERE student_id = ? ORDER BY submitted_at DESC LIMIT 200`
+    ).bind(resolvedStuId).all().catch(() => ({ results: [] }))).results || [];
+  }
+
+  let edescAttempts = [];
+  let edescApprovals = [];
+  if (emisKey) {
+    try {
+      await ensureEdescSchema(env.DB);
+      edescAttempts = (await env.DB.prepare(
+        `SELECT attempt_id, exam_id, student_emis, student_name, school_udise, block_name,
+                mcq_score, descriptive_ai_score, descriptive_final_score, total_score,
+                status, verified_by, submitted_at, verified_at
+         FROM edesc_attempts
+         WHERE student_emis = ?
+         ORDER BY COALESCE(submitted_at, started_at) DESC LIMIT 50`
+      ).bind(emisKey).all()).results || [];
+
+      const pubAttempt = edescAttempts.find((a) => a.status === "PUBLISHED" || a.status === "TEACHER_VERIFIED");
+      if (pubAttempt) {
+        edescApprovals = (await env.DB.prepare(
+          `SELECT question_id, final_marks, teacher_remarks, approved_at
+           FROM edesc_teacher_approvals
+           WHERE attempt_id = ? ORDER BY question_id ASC`
+        ).bind(pubAttempt.attempt_id).all()).results || [];
+      }
+    } catch (e) {}
+  }
+
+  const mcqBest = mcqScores.length ? Math.max(...mcqScores.map((m) => Number(m.pct || 0))) : 0;
+  const edescLatest = edescAttempts.length ? Number(edescAttempts[0].total_score || edescAttempts[0].mcq_score || 0) : null;
+
+  return jsonResponse({
+    ok: true,
+    student: stuRow || {
+      id: resolvedStuId,
+      emis_id: emisKey,
+      name: session.name || session.display_name || "Student",
+      school_udise: session.udise || "",
+      school_name: session.school_name || "",
+      block_name: session.block || ""
+    },
+    stats: {
+      edesc_count: edescAttempts.length,
+      edesc_latest_score: edescLatest,
+      mcq_count: mcqScores.length,
+      mcq_best_pct: mcqBest
+    },
+    edesc_attempts: edescAttempts,
+    edesc_approvals: edescApprovals,
+    mcq_scores: mcqScores
+  });
+}
+
 async function handleSchoolData(request, env) {
   if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
   await ensureExtendedSchema(env.DB);
@@ -5070,7 +5169,8 @@ export default {
         if (p === "/api/teacher-auth") return await handleTeacherAuth(request, env);
         if (p === "/api/auth/forgot-pin") return await handleForgotPinOtp(request, env);    
     if (p === "/api/school-auth") return await handleSchoolAuth(request, env);    
-    if (p === "/api/school-data") return await handleSchoolData(request, env);    
+    if (p === "/api/school-data") return await handleSchoolData(request, env);
+    if (p === "/api/student-dashboard") return await handleStudentDashboard(request, env);    
     if (p === "/api/school-export") return await handleSchoolExport(request, env);    
     if (p === "/api/school-profile") return await handleSchoolProfile(request, env);    
     if (p === "/api/school/reset-student-pin") return await handleSchoolResetStudentPin(request, env);

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>மாணவர் முகப்பு (Student Dashboard) | cg.ceosvg.in — சிவகங்கை மாவட்டம்</title>
+<link rel="icon" type="image/png" href="./icon-192.png"/>
+<style>
+  :root{
+    --pri:#1e3a8a; --pri2:#2563eb; --teal:#0f766e; --teal2:#0d9488;
+    --bg:#f1f5f9; --card:#ffffff; --txt:#0f172a; --muted:#475569;
+    --border:#e2e8f0; --ok:#059669; --warn:#d97706; --err:#dc2626;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Tamil",Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.45;}
+  .hdr{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 58%,#0f766e 100%);color:#fff;padding:14px 18px;box-shadow:0 4px 16px rgba(15,23,42,0.18);}
+  .hdr-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .hdr-brand{display:flex;align-items:center;gap:12px;}
+  .hdr-brand img{width:44px;height:44px;border-radius:12px;background:#fff;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+  .hdr-title{font-size:1.08rem;font-weight:900;letter-spacing:-0.01em;}
+  .hdr-sub{font-size:0.78rem;color:#cbd5e1;margin-top:2px;}
+  .hdr-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid transparent;font-size:0.83rem;font-weight:800;cursor:pointer;text-decoration:none;transition:0.15s;}
+  .btn-primary{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;}
+  .btn-teal{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;}
+  .btn-ghost{background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);}
+  .btn-ghost:hover{background:rgba(255,255,255,0.24);}
+  .btn-danger{background:rgba(239,68,68,0.24);color:#fff;border-color:rgba(248,113,113,0.55);}
+  .btn-soft{background:#e2e8f0;color:var(--txt);}
+  .btn-sm{padding:6px 11px;font-size:0.78rem;}
+
+  .wrap{max-width:1180px;margin:18px auto 40px;padding:0 14px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(15,23,42,0.05);margin-bottom:16px;}
+
+  /* Login Card */
+  .login-wrap{max-width:440px;margin:36px auto;}
+  .inp{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.92rem;outline:none;font-family:inherit;background:#fff;}
+  .inp:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37,99,235,0.12);}
+  .fld{margin-bottom:12px;}
+  .fld label{display:block;font-size:0.8rem;font-weight:800;color:#334155;margin-bottom:4px;}
+
+  /* Profile Hero */
+  .profile-hero{background:linear-gradient(135deg,#eff6ff 0%,#f0fdfa 100%);border:1.5px solid #bfdbfe;border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;}
+  .stu-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:800;background:#fff;border:1px solid #cbd5e1;color:#1e293b;}
+  .pill-teal{background:#ccfbf1;border-color:#5eead4;color:#0f766e;}
+  .pill-blue{background:#dbeafe;border-color:#93c5fd;color:#1e40af;}
+
+  /* KPIs */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px;}
+  .kpi{background:#fff;border:1px solid var(--border);border-top:4px solid var(--pri2);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(15,23,42,0.04);}
+  .kpi-val{font-size:1.55rem;font-weight:900;color:var(--txt);}
+  .kpi-lbl{font-size:0.78rem;color:var(--muted);font-weight:700;margin-top:2px;}
+
+  /* Tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .tab-btn{padding:9px 15px;border-radius:11px;border:1.5px solid var(--border);background:#fff;color:#334155;font-weight:800;font-size:0.84rem;cursor:pointer;}
+  .tab-btn.active{background:var(--pri);color:#fff;border-color:var(--pri);}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  /* Table */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;}
+  table{width:100%;border-collapse:collapse;font-size:0.84rem;}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+  th{background:#f8fafc;color:#334155;font-weight:800;font-size:0.78rem;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+
+  /* Quick Links Grid */
+  .ql-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+  .ql-card{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--border);background:#fff;text-decoration:none;color:var(--txt);transition:0.15s;}
+  .ql-card:hover{border-color:var(--pri2);transform:translateY(-2px);box-shadow:0 6px 18px rgba(37,99,235,0.1);}
+  .ql-title{font-weight:900;font-size:0.92rem;color:var(--pri);}
+  .ql-sub{font-size:0.78rem;color:var(--muted);}
+
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:800;white-space:nowrap;}
+  .b-green{background:#dcfce7;color:#166534;}
+  .b-blue{background:#dbeafe;color:#1e40af;}
+  .b-amber{background:#fef3c7;color:#92400e;}
+  .b-gray{background:#f1f5f9;color:#334155;}
+
+  .detail-box{margin-top:8px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:0.79rem;}
+  .toast{position:fixed;bottom:18px;right:18px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:0.84rem;font-weight:700;z-index:9999;display:none;box-shadow:0 10px 24px rgba(0,0,0,0.28);}
+  @media(max-width:640px){.hdr-title{font-size:0.96rem;}.kpi-val{font-size:1.3rem;}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-brand">
+      <img src="./icon-192.png" alt="Sivagangai"/>
+      <div>
+        <div class="hdr-title">👨‍🎓 மாணவர் முகப்பு • Student Dashboard</div>
+        <div class="hdr-sub" id="hdrSub">சிவகங்கை மாவட்டம் • பள்ளிக்கல்வித் துறை உயர்கல்வி &amp; தேர்வு வழிகாட்டி</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <a class="btn btn-ghost btn-sm" href="./index.html">🏠 cg.ceosvg.in</a>
+      <button type="button" class="btn btn-teal btn-sm" id="btnExamTop" style="display:none;" onclick="launchStudentExam()">✍️ E-Descriptive Exam</button>
+      <button type="button" class="btn btn-danger btn-sm" id="btnLogoutTop" style="display:none;" onclick="studentLogout()">🚪 வெளியேறு</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- LOGIN VIEW (shown only if not logged in) -->
+  <section id="loginView" class="login-wrap" style="display:none;">
+    <div class="card">
+      <h2 style="margin:0 0 6px;color:var(--pri);font-size:1.15rem;">🔐 மாணவர் உள்நுழைவு (Student Login)</h2>
+      <p style="margin:0 0 14px;font-size:0.82rem;color:var(--muted);">உங்கள் பள்ளியில் வழங்கப்பட்ட 10-இலக்க EMIS எண் மற்றும் 4-இலக்க PIN கொண்டு உள்நுழையவும்.</p>
+      <form id="stuLoginForm">
+        <div class="fld">
+          <label>மாணவர் 10-இலக்க EMIS எண் (Student EMIS ID)</label>
+          <input id="inEmis" class="inp" type="text" maxlength="16" placeholder="10-இலக்க EMIS எண்" required/>
+        </div>
+        <div class="fld">
+          <label>4-இலக்க PIN (4-Digit PIN)</label>
+          <input id="inPin" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="4-இலக்க PIN" required/>
+        </div>
+        <div id="loginMsg" style="font-size:0.82rem;font-weight:700;margin-bottom:10px;"></div>
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%;padding:11px;">🔓 உள்நுழை (Login)</button>
+      </form>
+      <div style="margin-top:12px;text-align:center;">
+        <a href="./index.html" style="font-size:0.8rem;color:var(--pri2);font-weight:700;text-decoration:none;">← cg.ceosvg.in முகப்புப் பக்கத்திற்குச் செல்ல</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="dashView" style="display:none;">
+    <div class="profile-hero">
+      <div>
+        <div style="font-size:1.18rem;font-weight:900;color:#0f172a;" id="pName">மாணவர்</div>
+        <div class="stu-meta">
+          <span class="pill pill-blue" id="pEmis">EMIS: —</span>
+          <span class="pill" id="pClass">வகுப்பு: —</span>
+          <span class="pill" id="pSchool">பள்ளி: —</span>
+          <span class="pill pill-teal" id="pTeacher" style="display:none;">👩‍🏫 ஆசிரியர்: —</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-teal" onclick="launchStudentExam()">✍️ E-Descriptive தேர்வு எழுது</button>
+        <button type="button" class="btn btn-soft" onclick="loadStudentDashboard()">🔄 புதுப்பி</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="border-top-color:#0f766e;">
+        <div class="kpi-val" id="kEdCount">0</div>
+        <div class="kpi-lbl">✍️ E-Descriptive தேர்வுகள் • Attempts</div>
+      </div>
+      <div class="kpi" style="border-top-color:#2563eb;">
+        <div class="kpi-val" id="kEdLatest">— / 84</div>
+        <div class="kpi-lbl">🏆 சமீபத்திய E-Descriptive மதிப்பெண்</div>
+      </div>
+      <div class="kpi" style="border-top-color:#7c3aed;">
+        <div class="kpi-val" id="kMcqCount">0</div>
+        <div class="kpi-lbl">📝 MCQ பயிற்சித் தேர்வுகள் • Practice</div>
+      </div>
+      <div class="kpi" style="border-top-color:#059669;">
+        <div class="kpi-val" id="kMcqBest">0%</div>
+        <div class="kpi-lbl">📈 சிறந்த MCQ மதிப்பெண் • Best %</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('edesc', this)">✍️ E-Descriptive தேர்வு முடிவுகள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 MCQ பயிற்சி வரலாறு</button>
+      <button type="button" class="tab-btn" onclick="switchTab('links', this)">📚 உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</button>
+    </div>
+
+    <!-- TAB 1: E-DESCRIPTIVE EXAM RESULTS -->
+    <div id="panel_edesc" class="panel active">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;color:var(--pri);font-size:1rem;">✍️ எனது மின்-விரிவுரைத் தேர்வு (E-Descriptive) முடிவுகள்</h3>
+          <button type="button" class="btn btn-teal btn-sm" onclick="launchStudentExam()">🚀 புதிய தேர்வு எழுது (exam.ceosvg.in)</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>தேர்வு (Exam)</th>
+                <th>MCQ (/14)</th>
+                <th>AI Step-Marks (/70)</th>
+                <th>ஆசிரியர் இறுதி (/70)</th>
+                <th>மொத்தம் (/84)</th>
+                <th>நிலை (Status)</th>
+                <th>சரிபார்த்தவர் &amp; தேதி</th>
+              </tr>
+            </thead>
+            <tbody id="edBody"></tbody>
+          </table>
+        </div>
+        <div id="edBreakdownWrap" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MCQ PRACTICE HISTORY -->
+    <div id="panel_mcqs" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;color:var(--pri);font-size:1rem;">📝 எனது NCERT / PYQ பயிற்சி மதிப்பெண்கள்</h3>
+          <input type="search" id="mqFilter" class="inp" placeholder="🔍 பாடம் / அத்தியாயம் தேடு..." oninput="renderMcqList()" style="max-width:280px;"/>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>வகுப்பு &amp; பாடம்</th>
+                <th>அத்தியாயம் / தேர்வு</th>
+                <th>மதிப்பெண்</th>
+                <th>சதவீதம் (%)</th>
+                <th>தேதி</th>
+              </tr>
+            </thead>
+            <tbody id="mqBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: QUICK CAREER & PRACTICE LINKS -->
+    <div id="panel_links" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 12px;color:var(--pri);font-size:1rem;">📚 விரைவு உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</h3>
+        <div class="ql-grid">
+          <a class="ql-card" href="#" onclick="launchStudentExam();return false;">
+            <span class="ql-title">✍️ E-Descriptive Exam (exam.ceosvg.in)</span>
+            <span class="ql-sub">10-ஆம் வகுப்பு கணிதம் • AI Step-Marks &amp; ஆசிரியர் மதிப்பீடு</span>
+          </a>
+          <a class="ql-card" href="./01_00_entrance_main.html">
+            <span class="ql-title">🎯 நுழைவுத்தேர்வுகள் (NEET / JEE / CUET)</span>
+            <span class="ql-sub">முழு தேர்வு அட்டவணை &amp; தயாரிப்பு வழிகாட்டி</span>
+          </a>
+          <a class="ql-card" href="./02_00_direct_admissions.html">
+            <span class="ql-title">🏛️ நேரடிச் சேர்க்கை (TNEA / Arts / Agri)</span>
+            <span class="ql-sub">கல்லூரி சேர்க்கை &amp; கட்-ஆஃப் விவரங்கள்</span>
+          </a>
+          <a class="ql-card" href="./04_govt_exams.html">
+            <span class="ql-title">🏆 அரசுப் பணிகள் &amp; போட்டித் தேர்வுகள்</span>
+            <span class="ql-sub">TNPSC, UPSC, SSC, ரயில்வே &amp; பாதுகாப்புத் துறை</span>
+          </a>
+          <a class="ql-card" href="./06_student_support.html">
+            <span class="ql-title">🎓 கல்வி உதவித்தொகை &amp; மாணவர் உதவி</span>
+            <span class="ql-sub">புதுமைப் பெண், தமிழ்ப் புதல்வன், PM-USP &amp; கடன் உதவி</span>
+          </a>
+          <a class="ql-card" href="./student_queries.html">
+            <span class="ql-title">💬 மாணவர் சந்தேகங்கள் (Ask Mentors)</span>
+            <span class="ql-sub">உயர்கல்வி வழிகாட்டுதல் கேள்வி-பதில் மையம்</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const LS_AUTH_KEY = 'ceosvg_student_session_v1';
+let DASH_DATA = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tTmr);
+  window._tTmr = setTimeout(() => { t.style.display = 'none'; }, 3200);
+}
+
+function loadSession() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(LS_AUTH_KEY) || 'null');
+    return (obj && obj.token && (obj.role === 'student' || obj.student)) ? obj : null;
+  } catch (e) { return null; }
+}
+
+function saveSession(obj) {
+  try {
+    if (!obj) localStorage.removeItem(LS_AUTH_KEY);
+    else localStorage.setItem(LS_AUTH_KEY, JSON.stringify(obj));
+  } catch (e) {}
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const pnl = document.getElementById('panel_' + name);
+  if (pnl) pnl.classList.add('active');
+}
+
+function studentLogout() {
+  saveSession(null);
+  ['edesc_role','edesc_user_name','edesc_token','edesc_school_udise','edesc_emis','edesc_block_name'].forEach(k => localStorage.removeItem(k));
+  window.location.replace('./index.html');
+}
+
+async function launchStudentExam() {
+  const sess = loadSession();
+  if (!sess || !sess.token) {
+    showToast('முதலில் மாணவர் உள்நுழைவு செய்யவும்.');
+    return;
+  }
+  showToast('⏳ E-Descriptive தேர்வுத் தளம் திறக்கிறது...');
+  try {
+    const r = await fetch('/api/sso/exam-handoff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({})
+    });
+    const d = await r.json();
+    if (r.ok && d && d.ok && d.exam_sso) {
+      window.location.href = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso);
+      return;
+    }
+  } catch (e) {}
+  showToast('⚠️ SSO இணைப்புப் பிழை. மீண்டும் முயற்சிக்கவும்.');
+}
+
+document.getElementById('stuLoginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const emis = document.getElementById('inEmis').value.trim();
+  const pin = document.getElementById('inPin').value.trim();
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  msg.style.color = '#0f766e';
+  msg.textContent = 'சரிபார்க்கப்படுகிறது...';
+  try {
+    const r = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', emis_id: emis, mobile: emis, pin })
+    });
+    const d = await r.json();
+    btn.disabled = false;
+    if (!d || !d.ok) {
+      msg.style.color = '#dc2626';
+      msg.textContent = (d && d.error) || 'EMIS எண் அல்லது 4-இலக்க PIN தவறானது.';
+      return;
+    }
+    saveSession({ role: 'student', token: d.token, student: d.student, user: d.student });
+    loadStudentDashboard();
+  } catch (err) {
+    btn.disabled = false;
+    msg.style.color = '#dc2626';
+    msg.textContent = 'இணைய இணைப்புப் பிழை. மீண்டும் முயற்சிக்கவும்.';
+  }
+};
+
+async function loadStudentDashboard() {
+  const sess = loadSession();
+  if (!sess || !sess.token) {
+    document.getElementById('loginView').style.display = 'block';
+    document.getElementById('dashView').style.display = 'none';
+    document.getElementById('btnExamTop').style.display = 'none';
+    document.getElementById('btnLogoutTop').style.display = 'none';
+    return;
+  }
+  try {
+    const r = await fetch('/api/student-dashboard', {
+      headers: { 'Authorization': 'Bearer ' + sess.token }
+    });
+    const d = await r.json();
+    if (!r.ok || !d || !d.ok) {
+      saveSession(null);
+      document.getElementById('loginView').style.display = 'block';
+      document.getElementById('dashView').style.display = 'none';
+      return;
+    }
+    DASH_DATA = d;
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('dashView').style.display = 'block';
+    document.getElementById('btnExamTop').style.display = 'inline-flex';
+    document.getElementById('btnLogoutTop').style.display = 'inline-flex';
+
+    const st = d.student || {};
+    document.getElementById('pName').textContent = '👨‍🎓 ' + (st.name || 'மாணவர்');
+    document.getElementById('pEmis').textContent = 'EMIS: ' + (st.emis_id || st.mobile || '—');
+    document.getElementById('pClass').textContent = 'வகுப்பு: ' + (st.class_group || '10-ஆம் வகுப்பு');
+    document.getElementById('pSchool').textContent = '🏫 ' + (st.school_name || st.school_udise || 'சிவகங்கை');
+    document.getElementById('hdrSub').textContent = (st.school_name || 'சிவகங்கை மாவட்டம்') + (st.block_name ? (' • ' + st.block_name) : '');
+
+    const tPill = document.getElementById('pTeacher');
+    if (st.assigned_teacher_name) {
+      tPill.style.display = 'inline-flex';
+      tPill.textContent = '👩‍🏫 ஆசிரியர்: ' + st.assigned_teacher_name + (st.assigned_teacher_subject ? (' (' + st.assigned_teacher_subject + ')') : '');
+    } else {
+      tPill.style.display = 'none';
+    }
+
+    const stats = d.stats || {};
+    document.getElementById('kEdCount').textContent = String(stats.edesc_count || 0);
+    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? stats.edesc_latest_score : '—') + ' / 84';
+    document.getElementById('kMcqCount').textContent = String(stats.mcq_count || 0);
+    document.getElementById('kMcqBest').textContent = (stats.mcq_best_pct || 0) + '%';
+
+    renderEdescList();
+    renderMcqList();
+  } catch (e) {
+    showToast('⚠️ தரவை ஏற்றுவதில் பிழை. மீண்டும் முயற்சிக்கவும்.');
+  }
+}
+
+function renderEdescList() {
+  const rows = (DASH_DATA && DASH_DATA.edesc_attempts) || [];
+  const tb = document.getElementById('edBody');
+  const bw = document.getElementById('edBreakdownWrap');
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px;">நீங்கள் இன்னும் E-Descriptive தேர்வு எழுதவில்லை. மேலுள்ள <strong>✍️ E-Descriptive தேர்வு எழுது</strong> பொத்தானைக் கிளிக் செய்து தொடங்கலாம்!</td></tr>';
+    bw.innerHTML = '';
+    return;
+  }
+  const stBadge = {
+    PUBLISHED: '<span class="badge b-green">✅ வெளியிடப்பட்டது</span>',
+    TEACHER_VERIFIED: '<span class="badge b-blue">👩‍🏫 ஆசிரியர் சரிபார்த்தார்</span>',
+    AI_EVALUATED: '<span class="badge b-amber">🤖 AI மதிப்பீடு முடிந்தது</span>',
+    SUBMITTED: '<span class="badge b-gray">📤 சமர்ப்பிக்கப்பட்டது</span>'
+  };
+  tb.innerHTML = rows.map((r, i) => {
+    const descAi = r.descriptive_ai_score != null ? Number(r.descriptive_ai_score) : '—';
+    const descFin = r.descriptive_final_score != null ? Number(r.descriptive_final_score) : '—';
+    const mcq = Number(r.mcq_score || 0);
+    const tot = Number(r.total_score || mcq);
+    const when = (r.verified_at || r.submitted_at || '').slice(0, 16).replace('T', ' ');
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><strong>10-ஆம் வகுப்பு கணிதம்</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.exam_id || '')}</span></td>
+      <td style="font-weight:800;">${mcq}</td>
+      <td>${descAi}</td>
+      <td style="font-weight:800;color:#0f766e;">${descFin}</td>
+      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / 84</td>
+      <td>${stBadge[r.status] || esc(r.status || 'IN_PROGRESS')}</td>
+      <td style="font-size:0.76rem;color:#475569;">${esc(r.verified_by || '—')}<br/>${esc(when)}</td>
+    </tr>`;
+  }).join('');
+
+  const approvals = (DASH_DATA && DASH_DATA.edesc_approvals) || [];
+  if (approvals.length) {
+    bw.innerHTML = `<div class="detail-box">
+      <strong style="color:#0f766e;">📋 ஆசிரியர் ஒப்புதல் பெற்ற வினா வாரியான மதிப்பெண்கள் &amp; குறிப்புகள்:</strong>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;">
+        ${approvals.map(a => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;">
+          <div style="font-weight:800;color:#1e3a8a;">${esc(a.question_id)} • இறுதி மதிப்பெண்: <span style="color:#059669;">${Number(a.final_marks || 0)}</span></div>
+          ${a.teacher_remarks ? `<div style="color:#475569;margin-top:3px;">💬 ${esc(a.teacher_remarks)}</div>` : ''}
+        </div>`).join('')}
+      </div>
+    </div>`;
+  } else {
+    bw.innerHTML = '';
+  }
+}
+
+function renderMcqList() {
+  const rows = (DASH_DATA && DASH_DATA.mcq_scores) || [];
+  const q = (document.getElementById('mqFilter').value || '').trim().toLowerCase();
+  const filtered = rows.filter(r => !q || [r.class_name, r.subject, r.chapter_title].some(v => String(v || '').toLowerCase().includes(q)));
+  const tb = document.getElementById('mqBody');
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">MCQ பயிற்சிப் பதிவுகள் இல்லை.</td></tr>';
+    return;
+  }
+  tb.innerHTML = filtered.map((r, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><strong>${esc(r.class_name || '')}</strong> • ${esc(r.subject || '')}</td>
+    <td>${esc(r.chapter_title || r.chapter_id || '')}</td>
+    <td style="font-weight:800;">${Number(r.score || 0)} / ${Number(r.total || 0)}</td>
+    <td><span class="badge ${Number(r.pct || 0) >= 60 ? 'b-green' : 'b-amber'}">${Number(r.pct || 0)}%</span></td>
+    <td style="font-size:0.76rem;color:#475569;">${esc((r.submitted_at || '').slice(0, 16).replace('T', ' '))}</td>
+  </tr>`).join('');
+}
+
+loadStudentDashboard();
+</script>
+</body>
+</html>
