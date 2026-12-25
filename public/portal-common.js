@@ -932,22 +932,9 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               (uObj.school_name ? ('<div style="font-size:0.75rem;color:#1e40af;margin-top:2px;font-weight:700;">🏫 ' + escapeHtml(uObj.school_name) + (uObj.district ? (' (' + escapeHtml(uObj.district) + ')') : (uObj.block_name ? (' (' + escapeHtml(uObj.block_name) + ')') : '')) + '</div>') : '') +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-              '<button type="button" id="cgBmExamBtn" style="background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;">📝 E-Descriptive Exam</button>' +
               '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-size:0.78rem;font-weight:800;cursor:pointer;">Logout</button>' +
             '</div>' +
           '</div>';
-        var examBtn = document.getElementById("cgBmExamBtn");
-        if (examBtn) {
-          examBtn.onclick = function() {
-            examBtn.disabled = true;
-            examBtn.textContent = "⏳ திறக்கிறது...";
-            if (typeof window.openUnifiedExamPortal === "function") {
-              window.openUnifiedExamPortal(examBtn);
-            } else {
-              window.location.href = "https://exam.ceosvg.in/";
-            }
-          };
-        }
         document.getElementById("cgBmLogoutBtn").onclick = function() {
           saveSession(null);
           renderCloudBox();
@@ -1297,7 +1284,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             saveBookmarks(merged);
             renderCloudBox();
             updateFabState();
-            showToast("Welcome, " + (d.student && d.student.name ? d.student.name : "Student") + "!");
+            showToast("Welcome, " + (d.student && d.student.name ? d.student.name : "Student") + "!"); var _cb = document.getElementById("cgBmCloseBtn"); if (_cb) _cb.click();
             sessionStorage.removeItem("cg_post_login_next");
           })
           .catch(function() {
@@ -1376,7 +1363,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             saveSession({ role: "teacher", token: d.token, user: d.user });
             renderCloudBox();
             updateFabState();
-            showToast("Welcome, " + (d.user && d.user.name ? d.user.name : "Teacher") + "!");
+            showToast("Welcome, " + (d.user && d.user.name ? d.user.name : "Teacher") + "!"); var _cb = document.getElementById("cgBmCloseBtn"); if (_cb) _cb.click();
             sessionStorage.removeItem("cg_post_login_next");
           })
           .catch(function() {
@@ -1420,7 +1407,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             saveBookmarks(merged);
             renderCloudBox();
             updateFabState();
-            showToast("Welcome, " + (d.user && d.user.name ? d.user.name : "User") + "!");
+            showToast("Welcome, " + (d.user && d.user.name ? d.user.name : "User") + "!"); var _cb = document.getElementById("cgBmCloseBtn"); if (_cb) _cb.click();
           })
           .catch(function() { btn.disabled = false; msgEl.style.color = "#b91c1c"; msgEl.textContent = "Network error."; });
         };
@@ -1743,6 +1730,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
 /* ===== v5.06: UNIFIED ONE-CLICK HANDOFF (cg.ceosvg.in -> exam.ceosvg.in) ===== */
 (function() {
   function getActiveAnyCgToken() {
+    try {
+      var s0 = JSON.parse(localStorage.getItem("ceosvg_student_session_v1") || "null");
+      if (s0 && s0.token) return s0.token;
+    } catch (e) {}
     try {
       var s1 = JSON.parse(localStorage.getItem("cg_ceosvg_session_v1") || "null");
       if (s1 && s1.token) return s1.token;
