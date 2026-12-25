@@ -674,6 +674,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     } catch (e) {}
   }
 
+  window.__cgShowToast = showToast;
   function showToast(msg) {
     var el = document.getElementById("cgBmToast");
     if (!el) return;
@@ -931,10 +932,22 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               (uObj.school_name ? ('<div style="font-size:0.75rem;color:#1e40af;margin-top:2px;font-weight:700;">🏫 ' + escapeHtml(uObj.school_name) + (uObj.district ? (' (' + escapeHtml(uObj.district) + ')') : (uObj.block_name ? (' (' + escapeHtml(uObj.block_name) + ')') : '')) + '</div>') : '') +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-              '<button type="button" onclick="window.openUnifiedExamPortal && window.openUnifiedExamPortal()" style="background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;">📝 E-Descriptive Exam</button>' +
+              '<button type="button" id="cgBmExamBtn" style="background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;">📝 E-Descriptive Exam</button>' +
               '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-size:0.78rem;font-weight:800;cursor:pointer;">Logout</button>' +
             '</div>' +
           '</div>';
+        var examBtn = document.getElementById("cgBmExamBtn");
+        if (examBtn) {
+          examBtn.onclick = function() {
+            examBtn.disabled = true;
+            examBtn.textContent = "⏳ திறக்கிறது...";
+            if (typeof window.openUnifiedExamPortal === "function") {
+              window.openUnifiedExamPortal(examBtn);
+            } else {
+              window.location.href = "https://exam.ceosvg.in/";
+            }
+          };
+        }
         document.getElementById("cgBmLogoutBtn").onclick = function() {
           saveSession(null);
           renderCloudBox();
@@ -1745,25 +1758,32 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     return "";
   }
 
-  window.openUnifiedExamPortal = async function() {
+  window.openUnifiedExamPortal = async function(triggerBtn) {
     var tok = getActiveAnyCgToken();
     if (!tok) {
       sessionStorage.removeItem("cg_post_login_next");
+      if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = "📝 E-Descriptive Exam"; }
       var fab = document.getElementById("cgBmFab");
       if (fab) {
         fab.click();
-        showToast("முதலில் உள்நுழையவும் — பிறகு தேவைப்படும்போது E-Descriptive Exam செல்லலாம்.");
+        if (typeof window.__cgShowToast === "function") {
+          window.__cgShowToast("முதலில் உள்நுழையவும் — பிறகு தேவைப்படும்போது E-Descriptive Exam செல்லலாம்.");
+        }
         return;
       }
       window.location.href = "https://exam.ceosvg.in/";
       return;
     }
     try {
+      var ctrl = new AbortController();
+      var tmr = setTimeout(function() { ctrl.abort(); }, 4000);
       var r = await fetch("/api/sso/exam-handoff", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
-        body: JSON.stringify({})
+        body: JSON.stringify({}),
+        signal: ctrl.signal
       });
+      clearTimeout(tmr);
       var d = await r.json();
       if (r.ok && d && d.ok && d.exam_sso) {
         window.location.href = "https://exam.ceosvg.in/?exam_sso=" + encodeURIComponent(d.exam_sso);
