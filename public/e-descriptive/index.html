@@ -452,6 +452,58 @@
       margin-bottom: 4px;
     }
     .field input, .field select { width: 100%; }
+
+    .ai-progress-box {
+      display: none;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .ai-progress-box.active { display: block; }
+    .ai-spinner {
+      width: 20px; height: 20px;
+      border: 3px solid #bfdbfe;
+      border-top-color: #1d4ed8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ai-prog-track {
+      height: 10px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .ai-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1d4ed8, #0f766e);
+      transition: width 0.35s ease;
+    }
+    .ai-status-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ai-status-banner.show { display: flex; }
+    .ai-status-banner.ok { background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; }
+    .ai-status-banner.err { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+    .ai-status-banner.info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+    .banner-close {
+      background: transparent; border: none; font-size: 1rem; font-weight: 800;
+      cursor: pointer; color: inherit; padding: 0 4px; line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -568,6 +620,23 @@
 
       <div class="notice-box notice-amber" data-ta="⚙️ $0 இலவசத் திட்ட Rate-Limit பாதுகாப்பு: D1-இல் உள்ள edesc_ai_queue வழியாக 12 வினாடிகளுக்கு 1 விடைத்தாள் (5 RPM) என்ற வேகத்தில் வரிசைப்படுத்தப்பட்டு Gemini 2.5 Flash / Flash-Lite மூலம் திருத்தப்படும். 80%-க்கும் குறைவான நம்பகத்தன்மை (Confidence) இருந்தால் தானாக ⚠️ ஆசிரியர் கவனத்திற்குக் குறிக்கப்படும்." data-en="⚙️ $0 Free-Tier Rate-Limit Guard: Scripts are queued in D1 (edesc_ai_queue) at 5 RPM (1 call / 12s) for Gemini Flash / Flash-Lite. Any answer with <80% confidence is automatically flagged ⚠️ for priority teacher review.">
         ⚙️ $0 இலவசத் திட்ட Rate-Limit பாதுகாப்பு: D1-இல் உள்ள <code>edesc_ai_queue</code> வழியாக 12 வினாடிகளுக்கு 1 விடைத்தாள் (5 RPM) என்ற வேகத்தில் வரிசைப்படுத்தப்பட்டு Gemini Flash / Flash-Lite மூலம் திருத்தப்படும். 80%-க்கும் குறைவான நம்பகத்தன்மை (Confidence) இருந்தால் தானாக ⚠️ ஆசிரியர் கவனத்திற்குக் குறிக்கப்படும்.
+      </div>
+
+      
+      <div id="aiProgressBox" class="ai-progress-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:10px; font-weight:700; color:#1e3a8a;">
+            <span class="ai-spinner"></span>
+            <span id="aiProgressText">Gemini 3.8 Flash Vision விடைத்தாளைப் படித்து மதிப்பீடு செய்கிறது...</span>
+          </div>
+          <span id="aiElapsedBadge" class="tag tag-blue">⏱ 0 வினாடி</span>
+        </div>
+        <div class="ai-prog-track"><div id="aiProgFill" class="ai-prog-fill"></div></div>
+      </div>
+
+      <div id="aiStatusBanner" class="ai-status-banner info">
+        <span id="aiStatusText"></span>
+        <button class="banner-close" onclick="hideAiBanner()" title="மூடு">✕</button>
       </div>
 
       <div class="kpi-grid" id="aiKpiGrid"></div>
@@ -842,12 +911,54 @@ const state = {
 };
 
 // Utility Toast
-function showToast(msg) {
+function showToast(msg, ms = 7000) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
+  el.innerHTML = `<div style="display:flex; align-items:center; gap:10px; max-width:540px;"><span>${msg}</span><button onclick="document.getElementById('toast').style.display='none'" style="background:none;border:none;color:#fff;font-weight:800;cursor:pointer;font-size:1rem;">✕</button></div>`;
   el.style.display = 'block';
   clearTimeout(window._t);
-  window._t = setTimeout(() => { el.style.display = 'none'; }, 3400);
+  window._t = setTimeout(() => { el.style.display = 'none'; }, ms);
+}
+
+function showAiBanner(type, text) {
+  const b = document.getElementById('aiStatusBanner');
+  const t = document.getElementById('aiStatusText');
+  if (!b || !t) return;
+  b.className = 'ai-status-banner show ' + type;
+  t.textContent = text;
+}
+function hideAiBanner() {
+  const b = document.getElementById('aiStatusBanner');
+  if (b) b.className = 'ai-status-banner';
+}
+
+let _aiElapsedTimer = null;
+function setAiProgress(active, text, pct) {
+  const box = document.getElementById('aiProgressBox');
+  const txt = document.getElementById('aiProgressText');
+  const fill = document.getElementById('aiProgFill');
+  const badge = document.getElementById('aiElapsedBadge');
+  if (!box) return;
+  if (active) {
+    box.classList.add('active');
+    if (text) txt.textContent = text;
+    if (typeof pct === 'number') fill.style.width = Math.max(8, Math.min(100, pct)) + '%';
+    if (!_aiElapsedTimer) {
+      let secs = 0;
+      badge.textContent = '⏱ 0 வினாடி';
+      _aiElapsedTimer = setInterval(() => {
+        secs++;
+        badge.textContent = `⏱ ${secs} வினாடி`;
+      }, 1000);
+    }
+  } else {
+    box.classList.remove('active');
+    if (_aiElapsedTimer) { clearInterval(_aiElapsedTimer); _aiElapsedTimer = null; }
+  }
+}
+
+async function evaluateSingleLiveQuestion(qId) {
+  switchRole('ai', document.querySelectorAll('.role-tab')[1]);
+  await runAiEvaluation(true, [qId]);
 }
 
 // Language Switch
@@ -1000,6 +1111,7 @@ function renderQuestions() {
                 📷 ${currentLang === 'ta' ? 'விடைத்தாள் படம் பதிவேற்று (Auto WebP)' : 'Upload Answer Sheet (Auto WebP)'}
                 <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFileUpload('${q.id}', this)" />
               </label>
+              ${pages.length > 0 ? `<button class="btn btn-primary btn-sm" onclick="evaluateSingleLiveQuestion('${q.id}')">🤖 ${currentLang === 'ta' ? 'இந்த விடையை Live AI-இல் திருத்து' : 'Grade This Script with Live AI'}</button>` : ''}
               <span style="font-size:0.76rem; color:var(--muted);">
                 ${currentLang === 'ta' ? 'பெயர்/EMIS இல்லாமல் விடையை மட்டும் தெளிவாகப் படம் எடுக்கவும்.' : 'Capture only the written answer without student name/EMIS.'}
               </span>
@@ -1125,51 +1237,83 @@ async function submitStudentAttempt() {
 }
 
 // ==================== 2. GEMINI VISION AI EVALUATION ====================
-async function runAiEvaluation(tryLiveApi) {
+async function runAiEvaluation(tryLiveApi, targetQIds = null) {
   if (Object.keys(state.uploads).length === 0) loadSampleDemoAttempt();
 
   if (tryLiveApi) {
-    try {
-      const q15Img = (state.uploads['Q15'] && state.uploads['Q15'][0]) ? state.uploads['Q15'][0].dataUrl : '';
-      const resp = await fetch('/api/edesc/evaluate-ai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question_id: 'Q15',
-          question_text: PILOT_QUESTIONS.find(q => q.id === 'Q15').en,
-          max_marks: 2,
-          rubric: PILOT_QUESTIONS.find(q => q.id === 'Q15').rubric,
-          image_data_url: q15Img
-        })
-      });
-      const data = await resp.json();
-      if (data && data.ok && data.evaluation) {
-        const ev = data.evaluation;
-        state.aiEvals['Q15'] = {
-          live: true,
-          model: data.model || 'gemini-3.8-flash',
-          ocr: ev.ocr_extracted_text || 'OCR extracted successfully',
-          steps: Array.isArray(ev.steps) && ev.steps.length ? ev.steps : [{ step: 1, awarded: ev.ai_suggested_marks || 0, max: 2, note: 'Live Gemini Evaluation' }],
-          suggested: Number(ev.ai_suggested_marks ?? 0),
-          max: 2,
-          conf: Number(ev.confidence_score ?? 0.9),
-          flag: Boolean(ev.uncertainty_flag),
-          flagReason: ev.uncertainty_reason || '',
-          fbTa: ev.feedback_ta || 'நேரடி Gemini Vision மதிப்பீடு முடிந்தது.',
-          fbEn: ev.feedback_en || 'Live Gemini Vision evaluation complete.'
-        };
-        if (!state.teacher['Q15']) state.teacher['Q15'] = { finalMarks: state.aiEvals['Q15'].suggested, reason: '', remark: state.aiEvals['Q15'].fbTa, approved: false };
-        renderAiPanel();
-        showToast(`✅ Live Gemini Vision (${data.model}) வெற்றிகரமாக Q.15 விடைத்தாளை மதிப்பீடு செய்தது!`);
-        return;
-      } else {
-        const errMsg = (data && data.error) ? data.error : 'Unknown API response';
-        showToast('⚠️ Live API பதில்: ' + errMsg);
-        console.warn('Live Gemini API response:', data);
-      }
-    } catch (e) {
-      showToast('ℹ️ உள்ளூர் முன்னோட்ட நிலை (Demo Mode) — Live Worker API cg.ceosvg.in-இல் இயங்கும்.');
+    hideAiBanner();
+    const qIds = (Array.isArray(targetQIds) && targetQIds.length)
+      ? targetQIds
+      : Object.keys(state.uploads).filter(k => (state.uploads[k] || []).length > 0);
+
+    if (!qIds.length) {
+      showAiBanner('err', '⚠️ பதிவேற்றிய விடைத்தாள் எதுவும் இல்லை. முதலில் பிரிவு B அல்லது C-இல் விடைத்தாள் படத்தைப் பதிவேற்றவும்.');
+      return;
     }
+
+    let successCount = 0;
+    let lastModel = 'gemini-3.8-flash';
+    let lastError = '';
+
+    for (let i = 0; i < qIds.length; i++) {
+      const qId = qIds[i];
+      const qObj = PILOT_QUESTIONS.find(q => q.id === qId);
+      const imgUrl = (state.uploads[qId] && state.uploads[qId][0]) ? state.uploads[qId][0].dataUrl : '';
+      if (!qObj || !imgUrl) continue;
+
+      const pct = Math.round(((i + 0.35) / qIds.length) * 100);
+      setAiProgress(true, `🔄 Q.${qObj.qNo} விடைத்தாளை Gemini Vision படித்து Step-Marks கணக்கிடுகிறது... (${i + 1}/${qIds.length})`, pct);
+
+      try {
+        const resp = await fetch('/api/edesc/evaluate-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question_id: qId,
+            question_text: currentLang === 'ta' ? qObj.ta : qObj.en,
+            max_marks: qObj.marks,
+            rubric: qObj.rubric || [],
+            image_data_url: imgUrl
+          })
+        });
+        const data = await resp.json();
+        if (data && data.ok && data.evaluation) {
+          const ev = data.evaluation;
+          lastModel = data.model || 'gemini-3.8-flash';
+          state.aiEvals[qId] = {
+            live: true,
+            model: lastModel,
+            ocr: ev.ocr_extracted_text || 'OCR extracted successfully',
+            steps: Array.isArray(ev.steps) && ev.steps.length ? ev.steps : [{ step: 1, awarded: ev.ai_suggested_marks || 0, max: qObj.marks, note: 'Live Gemini Evaluation' }],
+            suggested: Number(ev.ai_suggested_marks ?? 0),
+            max: qObj.marks,
+            conf: Number(ev.confidence_score ?? 0.9),
+            flag: Boolean(ev.uncertainty_flag),
+            flagReason: ev.uncertainty_reason || '',
+            fbTa: ev.feedback_ta || 'நேரடி Gemini Vision மதிப்பீடு முடிந்தது.',
+            fbEn: ev.feedback_en || 'Live Gemini Vision evaluation complete.'
+          };
+          state.teacher[qId] = { finalMarks: state.aiEvals[qId].suggested, reason: '', remark: state.aiEvals[qId].fbTa, approved: false };
+          successCount++;
+          renderAiPanel();
+        } else {
+          lastError = (data && data.error) ? data.error : 'Unknown API response';
+        }
+      } catch (e) {
+        lastError = 'இணையம் அல்லது Worker API இணைப்பில் பிழை: ' + (e.message || e);
+      }
+      setAiProgress(true, `✅ Q.${qObj.qNo} முடிந்தது (${i + 1}/${qIds.length})`, Math.round(((i + 1) / qIds.length) * 100));
+    }
+
+    setAiProgress(false);
+    if (successCount > 0) {
+      showAiBanner('ok', `✅ வெற்றிகரமாக ${successCount}/${qIds.length} விடைத்தாள்கள் Live ${lastModel} மூலம் திருத்தப்பட்டன! கீழே உள்ள Step-Marks & தமிழ் பின்னூட்டத்தைப் பார்வையிட்டு, 3-வது தாவலில் ஆசிரியர் ஒப்புதல் அளிக்கலாம்.`);
+      showToast(`✅ ${successCount} விடைத்தாள்(கள்) Live Gemini Vision மூலம் திருத்தப்பட்டன!`);
+    } else {
+      showAiBanner('err', '⚠️ Live API பிழை: ' + (lastError || 'மதிப்பீடு தோல்வியடைந்தது.'));
+    }
+    renderAiPanel();
+    return;
   }
 
   state.aiEvals = {
@@ -1219,18 +1363,12 @@ async function runAiEvaluation(tryLiveApi) {
       fbEn: 'Great step presentation and accurate volume ratio.'
     }
   };
-
-  // Pre-fill teacher verification defaults from AI
   Object.keys(state.aiEvals).forEach(qId => {
     if (!state.teacher[qId]) {
-      state.teacher[qId] = {
-        finalMarks: state.aiEvals[qId].suggested,
-        reason: '',
-        remark: state.aiEvals[qId].fbTa,
-        approved: false
-      };
+      state.teacher[qId] = { finalMarks: state.aiEvals[qId].suggested, reason: '', remark: state.aiEvals[qId].fbTa, approved: false };
     }
   });
+  showAiBanner('info', 'ℹ️ மாதிரி AI மதிப்பீட்டு முடிவுகள் காட்டப்படுகின்றன. உங்கள் கைப்பட எழுதிய விடைத்தாளைச் சோதிக்க மேலே உள்ள "🌐 Live Worker Gemini API சோதனை" பொத்தானை அழுத்தவும்.');
   renderAiPanel();
 }
 
