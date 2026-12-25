@@ -3567,6 +3567,21 @@ async function ensureEdescSchema(db) {
   for (const s of stmts) {
     try { await db.prepare(s).run(); } catch (e) {}
   }
+  const seedStmts = [
+    `INSERT OR IGNORE INTO edesc_exams (exam_id, title_ta, title_en, class_level, subject_code, status) VALUES ('SVG_10_MATH_PILOT_01', '10-ஆம் வகுப்பு கணிதம் முன்னோட்டத் தேர்வு', 'Class 10 Maths Pilot Exam', 10, 'MATH', 'ACTIVE')`,
+    `INSERT OR IGNORE INTO edesc_questions (question_id, exam_id, q_no, section, q_type, max_marks, question_ta, question_en) VALUES
+      ('Q01','SVG_10_MATH_PILOT_01',1,'A','MCQ',1,'Q1','Q1'),
+      ('Q02','SVG_10_MATH_PILOT_01',2,'A','MCQ',1,'Q2','Q2'),
+      ('Q03','SVG_10_MATH_PILOT_01',3,'A','MCQ',1,'Q3','Q3'),
+      ('Q04','SVG_10_MATH_PILOT_01',4,'A','MCQ',1,'Q4','Q4'),
+      ('Q05','SVG_10_MATH_PILOT_01',5,'A','MCQ',1,'Q5','Q5'),
+      ('Q06','SVG_10_MATH_PILOT_01',6,'A','MCQ',1,'Q6','Q6'),
+      ('Q15','SVG_10_MATH_PILOT_01',15,'B','SHORT',2,'Q15','Q15'),
+      ('Q16','SVG_10_MATH_PILOT_01',16,'B','SHORT',2,'Q16','Q16'),
+      ('Q25','SVG_10_MATH_PILOT_01',25,'C','LONG',5,'Q25','Q25'),
+      ('Q26','SVG_10_MATH_PILOT_01',26,'C','LONG',5,'Q26','Q26')`
+  ];
+  for (const ss of seedStmts) { try { await db.prepare(ss).run(); } catch (e) {} }
   _edescSchemaReady = true;
 }
 
@@ -3582,6 +3597,23 @@ async function handleEdescApi(request, env, path) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   await ensureEdescSchema(env.DB);
   const url = new URL(request.url);
+
+  // 0) GET /api/edesc/health — Live status check for R2, D1 & Gemini API Key
+  if (path === "/api/edesc/health" && request.method === "GET") {
+    let r2Count = 0;
+    try {
+      const r = await env.DB.prepare(`SELECT COUNT(*) AS c FROM edesc_answer_files`).first();
+      r2Count = r ? Number(r.c || 0) : 0;
+    } catch (e) {}
+    return jsonResponse({
+      ok: true,
+      version: "v5.01",
+      r2_connected: Boolean(env.EDESC_R2),
+      d1_connected: Boolean(env.DB),
+      gemini_configured: Boolean(env.GEMINI_API_KEY),
+      stored_files_count: r2Count
+    });
+  }
 
   // 1) POST /api/edesc/upload-file — Store anonymized compressed WebP in Private R2 (edesc-scripts) + D1 metadata
   if (path === "/api/edesc/upload-file" && request.method === "POST") {
@@ -3761,79 +3793,77 @@ async function handleEdescApi(request, env, path) {
 
     let lastErr = "No Gemini model succeeded.";
     for (const mdl of candidateModels) {
-      const attempts = [
-        {
-          url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          headers: { "Content-Type": "application/json" }
-        },
-        {
-          url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`,
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }
-        }
-      ];
-      for (const att of attempts) {
-        const gResp = await fetch(att.url, { method: "POST", headers: att.headers, body: reqPayload });
-        if (gResp.ok) {
-          const gJson = await gResp.json();
-          const rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-          let parsed = {};
-          try { parsed = JSON.parse(rawText); } catch (e) { parsed = { raw: rawText }; }
+      const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      let gResp;
+      try {
+        gResp = await fetch(gUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: reqPayload,
+          signal: AbortSignal.timeout(22000)
+        });
+      } catch (tErr) {
+        lastErr = `${mdl} timeout/network: ${tErr && tErr.message ? tErr.message : String(tErr)}`;
+        continue;
+      }
+      if (gResp.ok) {
+        const gJson = await gResp.json();
+        const rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        let parsed = {};
+        try { parsed = JSON.parse(rawText); } catch (e) { parsed = { raw: rawText }; }
 
-          // Persist Live AI evaluation to D1 if attempt_id is provided
-          let savedToD1 = false;
-          if (attemptId) {
-            try {
-              const aiMarks = Number(parsed.ai_suggested_marks ?? 0);
-              const conf = Number(parsed.confidence_score ?? 0.9);
-              const uFlag = parsed.uncertainty_flag || conf < 0.8 ? 1 : 0;
-              await env.DB.prepare(
-                `INSERT INTO edesc_ai_evaluations
-                 (attempt_id, question_id, model_name, ocr_extracted_text, step_breakdown_json, ai_suggested_marks, max_marks, confidence_score, uncertainty_flag, uncertainty_reason, feedback_ta, feedback_en, evaluated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-                 ON CONFLICT(attempt_id, question_id) DO UPDATE SET
-                   model_name=excluded.model_name,
-                   ocr_extracted_text=excluded.ocr_extracted_text,
-                   step_breakdown_json=excluded.step_breakdown_json,
-                   ai_suggested_marks=excluded.ai_suggested_marks,
-                   confidence_score=excluded.confidence_score,
-                   uncertainty_flag=excluded.uncertainty_flag,
-                   uncertainty_reason=excluded.uncertainty_reason,
-                   feedback_ta=excluded.feedback_ta,
-                   feedback_en=excluded.feedback_en,
-                   evaluated_at=datetime('now')`
-              ).bind(
-                attemptId, questionId, mdl,
-                String(parsed.ocr_extracted_text || ""),
-                JSON.stringify(parsed.steps || []),
-                aiMarks, maxMarks, conf, uFlag,
-                String(parsed.uncertainty_reason || ""),
-                String(parsed.feedback_ta || ""),
-                String(parsed.feedback_en || "")
-              ).run();
+        let savedToD1 = false;
+        if (attemptId) {
+          try {
+            const aiMarks = Number(parsed.ai_suggested_marks ?? 0);
+            const conf = Number(parsed.confidence_score ?? 0.9);
+            const uFlag = parsed.uncertainty_flag || conf < 0.8 ? 1 : 0;
+            await env.DB.prepare(
+              `INSERT INTO edesc_ai_evaluations
+               (attempt_id, question_id, model_name, ocr_extracted_text, step_breakdown_json, ai_suggested_marks, max_marks, confidence_score, uncertainty_flag, uncertainty_reason, feedback_ta, feedback_en, evaluated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+               ON CONFLICT(attempt_id, question_id) DO UPDATE SET
+                 model_name=excluded.model_name,
+                 ocr_extracted_text=excluded.ocr_extracted_text,
+                 step_breakdown_json=excluded.step_breakdown_json,
+                 ai_suggested_marks=excluded.ai_suggested_marks,
+                 confidence_score=excluded.confidence_score,
+                 uncertainty_flag=excluded.uncertainty_flag,
+                 uncertainty_reason=excluded.uncertainty_reason,
+                 feedback_ta=excluded.feedback_ta,
+                 feedback_en=excluded.feedback_en,
+                 evaluated_at=datetime('now')`
+            ).bind(
+              attemptId, questionId, mdl,
+              String(parsed.ocr_extracted_text || ""),
+              JSON.stringify(parsed.steps || []),
+              aiMarks, maxMarks, conf, uFlag,
+              String(parsed.uncertainty_reason || ""),
+              String(parsed.feedback_ta || ""),
+              String(parsed.feedback_en || "")
+            ).run();
 
-              // Recompute descriptive_ai_score on attempt
-              const sumRow = await env.DB.prepare(
-                `SELECT COALESCE(SUM(ai_suggested_marks), 0) AS s FROM edesc_ai_evaluations WHERE attempt_id = ?`
-              ).bind(attemptId).first();
-              const descAi = sumRow ? Number(sumRow.s || 0) : aiMarks;
-              await env.DB.prepare(
-                `UPDATE edesc_attempts SET descriptive_ai_score = ?, status = CASE WHEN status IN ('IN_PROGRESS','SUBMITTED') THEN 'AI_EVALUATED' ELSE status END WHERE attempt_id = ?`
-              ).bind(descAi, attemptId).run();
+            const sumRow = await env.DB.prepare(
+              `SELECT COALESCE(SUM(ai_suggested_marks), 0) AS s FROM edesc_ai_evaluations WHERE attempt_id = ?`
+            ).bind(attemptId).first();
+            const descAi = sumRow ? Number(sumRow.s || 0) : aiMarks;
+            await env.DB.prepare(
+              `UPDATE edesc_attempts SET descriptive_ai_score = ?, status = CASE WHEN status IN ('IN_PROGRESS','SUBMITTED') THEN 'AI_EVALUATED' ELSE status END WHERE attempt_id = ?`
+            ).bind(descAi, attemptId).run();
 
-              await env.DB.prepare(
-                `INSERT INTO edesc_audit_logs (actor_role, actor_id, action, target_type, target_id, new_val_json)
-                 VALUES ('SYSTEM_AI', ?, 'AI_EVAL', 'QUESTION', ?, ?)`
-              ).bind(mdl, `${attemptId}:${questionId}`, JSON.stringify({ ai_marks: aiMarks, conf })).run();
-              savedToD1 = true;
-            } catch (dbErr) {}
-          }
-          return jsonResponse({ ok: true, model: mdl, saved_to_d1: savedToD1, evaluation: parsed });
+            await env.DB.prepare(
+              `INSERT INTO edesc_audit_logs (actor_role, actor_id, action, target_type, target_id, new_val_json)
+               VALUES ('SYSTEM_AI', ?, 'AI_EVAL', 'QUESTION', ?, ?)`
+            ).bind(mdl, `${attemptId}:${questionId}`, JSON.stringify({ ai_marks: aiMarks, conf })).run();
+            savedToD1 = true;
+          } catch (dbErr) {}
         }
-        const errTxt = await gResp.text();
-        lastErr = `${mdl} (${gResp.status}): ${errTxt.slice(0, 220)}`;
-        if (gResp.status === 429) {
-          return jsonResponse({ ok: false, error: "Gemini Rate Limit (429): 15 வினாடிகள் கழித்து மீண்டும் முயலவும். " + lastErr }, 200);
-        }
+        return jsonResponse({ ok: true, model: mdl, saved_to_d1: savedToD1, evaluation: parsed });
+      }
+      const errTxt = await gResp.text();
+      lastErr = `${mdl} (${gResp.status}): ${errTxt.slice(0, 220)}`;
+      if (gResp.status === 429) {
+        return jsonResponse({ ok: false, error: "Gemini Rate Limit (429): 15 வினாடிகள் கழித்து மீண்டும் முயலவும். " + lastErr }, 200);
       }
     }
     return jsonResponse({ ok: false, error: "Gemini API error: " + lastErr }, 200);

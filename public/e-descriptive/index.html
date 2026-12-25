@@ -556,6 +556,10 @@
 </header>
 
 <main class="container">
+  <div id="sysHealthStrip" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px 14px; margin-bottom:12px; font-size:0.78rem; font-weight:700;">
+    <span id="healthBadges">🔄 இணைப்பு நிலை சரிபார்க்கப்படுகிறது (R2 • D1 • Gemini)...</span>
+    <button class="btn btn-outline btn-sm" onclick="checkSystemHealth()">🔄 நிலை புதுப்பி</button>
+  </div>
   <!-- Role Switcher -->
   <div class="role-tabs">
     <button class="role-tab active" onclick="switchRole('student', this)">
@@ -656,7 +660,7 @@
             <span class="ai-spinner"></span>
             <span id="aiProgressText">Gemini 3.8 Flash Vision விடைத்தாளைப் படித்து மதிப்பீடு செய்கிறது...</span>
           </div>
-          <span id="aiElapsedBadge" class="tag tag-blue">⏱ 0 வினாடி</span>
+          <div style="display:flex; align-items:center; gap:8px;"><span id="aiElapsedBadge" class="tag tag-blue">⏱ 0 வினாடி</span><button class="btn btn-outline btn-sm" onclick="cancelLiveAi()">⏹ நிறுத்து</button></div>
         </div>
         <div class="ai-prog-track"><div id="aiProgFill" class="ai-prog-fill"></div></div>
       </div>
@@ -1113,8 +1117,12 @@ async function uploadPageToR2(qId, pageObj, pageOrder) {
       pageObj.fileUrl = data.file_url;
       pageObj.storage = data.storage;
       return data;
+    } else if (data && data.error) {
+      showToast('⚠️ R2/D1 சேமிப்புப் பிழை: ' + data.error);
     }
-  } catch (e) {}
+  } catch (e) {
+    showToast('⚠️ R2 இணைப்புப் பிழை: ' + (e.message || e));
+  }
   return null;
 }
 
@@ -1454,9 +1462,12 @@ async function runAiEvaluation(tryLiveApi, targetQIds = null) {
       setAiProgress(true, `🔄 Q.${qObj.qNo} விடைத்தாளை Gemini Vision படித்து Step-Marks கணக்கிடுகிறது... (${i + 1}/${qIds.length})`, pct);
 
       try {
+        window._aiAbortCtrl = new AbortController();
+        const _tId = setTimeout(() => { if (window._aiAbortCtrl) window._aiAbortCtrl.abort(); }, 35000);
         const resp = await fetch('/api/edesc/evaluate-ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: window._aiAbortCtrl.signal,
           body: JSON.stringify({
             attempt_id: state.attemptId,
             question_id: qId,
@@ -1466,6 +1477,7 @@ async function runAiEvaluation(tryLiveApi, targetQIds = null) {
             image_data_url: imgUrl
           })
         });
+        clearTimeout(_tId);
         const data = await resp.json();
         if (data && data.ok && data.evaluation) {
           const ev = data.evaluation;
@@ -1490,7 +1502,7 @@ async function runAiEvaluation(tryLiveApi, targetQIds = null) {
           lastError = (data && data.error) ? data.error : 'Unknown API response';
         }
       } catch (e) {
-        lastError = 'இணையம் அல்லது Worker API இணைப்பில் பிழை: ' + (e.message || e);
+        lastError = (e && e.name === 'AbortError') ? '35 வினாடிகளுக்குள் Gemini பதில் வரவில்லை (Timeout). மீண்டும் ஒருமுறை முயற்சிக்கவும்.' : ('இணையம்/Worker பிழை: ' + (e.message || e));
       }
       setAiProgress(true, `✅ Q.${qObj.qNo} முடிந்தது (${i + 1}/${qIds.length})`, Math.round(((i + 1) / qIds.length) * 100));
     }
@@ -1888,9 +1900,35 @@ setInterval(() => {
   if (el) el.textContent = `⏱ ${h}:${m}:${s}`;
 }, 1000);
 
+
+function cancelLiveAi() {
+  if (window._aiAbortCtrl) window._aiAbortCtrl.abort();
+  setAiProgress(false);
+  showAiBanner('info', '⏹ AI மதிப்பீடு பயனரால் நிறுத்தப்பட்டது. மீண்டும் "🌐 Live Worker Gemini API சோதனை" அழுத்தித் தொடங்கலாம்.');
+}
+
+async function checkSystemHealth() {
+  const el = document.getElementById('healthBadges');
+  if (!el) return;
+  try {
+    const r = await fetch('/api/edesc/health');
+    const d = await r.json();
+    if (d && d.ok) {
+      el.innerHTML =
+        `<span class="tag ${d.r2_connected ? 'tag-green' : 'tag-red'}">${d.r2_connected ? '☁️ R2 (edesc-scripts): இணைக்கப்பட்டது' : '⚠️ R2: இணைக்கப்படவில்லை'}</span> ` +
+        `<span class="tag ${d.d1_connected ? 'tag-green' : 'tag-red'}">${d.d1_connected ? '🗄️ D1: இணைக்கப்பட்டது' : '⚠️ D1: இல்லை'}</span> ` +
+        `<span class="tag ${d.gemini_configured ? 'tag-green' : 'tag-amber'}">${d.gemini_configured ? '🤖 Gemini 3.8 Vision: தயார்' : '⚠️ Gemini Key இல்லை'}</span> ` +
+        `<span class="tag tag-blue">📁 சேமித்த விடைத்தாள்கள்: ${d.stored_files_count || 0}</span>`;
+      return;
+    }
+  } catch (e) {}
+  el.innerHTML = '<span class="tag tag-amber">⚠️ Worker API இணைப்பு சரிபார்க்க இயலவில்லை (Hard Refresh Ctrl+Shift+R செய்யவும்)</span>';
+}
+
 // Initialize
 renderQuestions();
 renderAnalytics();
+checkSystemHealth();
 </script>
 </body>
 </html>

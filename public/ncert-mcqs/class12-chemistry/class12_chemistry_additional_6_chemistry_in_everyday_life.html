@@ -47,5 +47,5 @@ function loadDashboard(){let a=JSON.parse(localStorage.getItem('chemistryEveryda
 function exportCSV(){let a=JSON.parse(localStorage.getItem('chemistryEverydayLifeRecords')||'[]'),rows=[['Name','School','Class','Roll','Score','Total','Percent','Date'],...a.map(x=>[x.name,x.school,x.cls,x.roll,x.score,x.total,x.percent,x.date])],csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n'),blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='chemistry_in_everyday_life_results.csv';link.click();URL.revokeObjectURL(url)}
 function clearRecords(){if(confirm('Delete all locally saved Chemistry in Everyday Life records?')){localStorage.removeItem('chemistryEverydayLifeRecords');loadDashboard()}}loadDashboard();
 </script>
-<script src="../ncert-tracker.js?v=5.00" defer></script>
+<script src="../ncert-tracker.js?v=5.01" defer></script>
 </body></html>
