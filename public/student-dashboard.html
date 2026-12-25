@@ -98,7 +98,7 @@
     </div>
     <div class="hdr-actions">
       <a class="btn btn-ghost btn-sm" href="./index.html">🏠 cg.ceosvg.in</a>
-      <button type="button" class="btn btn-teal btn-sm" id="btnExamTop" style="display:none;" onclick="launchStudentExam()">✍️ E-Descriptive Exam</button>
+      
       <button type="button" class="btn btn-danger btn-sm" id="btnLogoutTop" style="display:none;" onclick="studentLogout()">🚪 வெளியேறு</button>
     </div>
   </div>
@@ -141,7 +141,7 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-teal" onclick="launchStudentExam()">✍️ E-Descriptive தேர்வு எழுது</button>
+        <button type="button" class="btn btn-teal" onclick="switchTab('edesc', document.querySelector('.tab-btn'))">📋 தேர்வுப் பெட்டிகள் பார்</button>
         <button type="button" class="btn btn-soft" onclick="loadStudentDashboard()">🔄 புதுப்பி</button>
       </div>
     </div>
@@ -171,25 +171,30 @@
       <button type="button" class="tab-btn" onclick="switchTab('links', this)">📚 உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</button>
     </div>
 
-    <!-- TAB 1: E-DESCRIPTIVE EXAM RESULTS -->
+    <!-- TAB 1: E-DESCRIPTIVE EXAM BOXES + SCORES & REVIEW -->
     <div id="panel_edesc" class="panel active">
       <div class="card">
+        <h3 style="margin:0 0 12px;color:var(--pri);font-size:1rem;">📋 தேர்வுப் பெட்டிகள் — எழுத / தொடர தேர்வைத் தேர்ந்தெடுக்கவும்</h3>
+        <div id="stuExamBoxGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;"></div>
+      </div>
+
+      <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-          <h3 style="margin:0;color:var(--pri);font-size:1rem;">✍️ எனது மின்-விரிவுரைத் தேர்வு (E-Descriptive) முடிவுகள்</h3>
-          <button type="button" class="btn btn-teal btn-sm" onclick="launchStudentExam()">🚀 புதிய தேர்வு எழுது (exam.ceosvg.in)</button>
+          <h3 style="margin:0;color:var(--pri);font-size:1rem;">🏆 தேர்வு வாரியான மதிப்பெண்கள் &amp; சதவீதம் (Score &amp; %)</h3>
         </div>
         <div class="tbl-wrap">
           <table>
             <thead>
               <tr>
-                <th>#</th>
-                <th>தேர்வு (Exam)</th>
+                <th>தேர்வு எண்</th>
+                <th>பாடம் (Subject)</th>
                 <th>MCQ (/14)</th>
-                <th>AI Step-Marks (/70)</th>
+                <th>AI (/70)</th>
                 <th>ஆசிரியர் இறுதி (/70)</th>
                 <th>மொத்தம் (/84)</th>
+                <th>சதவீதம் (%)</th>
                 <th>நிலை (Status)</th>
-                <th>சரிபார்த்தவர் &amp; தேதி</th>
+                <th>வினா-விடை Review</th>
               </tr>
             </thead>
             <tbody id="edBody"></tbody>
@@ -414,10 +419,41 @@ async function loadStudentDashboard() {
 
 function renderEdescList() {
   const rows = (DASH_DATA && DASH_DATA.edesc_attempts) || [];
+  const boxGrid = document.getElementById('stuExamBoxGrid');
+  const exams = [
+    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு கணிதம் (Class 10 Mathematics)', marks: 84, mins: 150 }
+  ];
+
+  if (boxGrid) {
+    boxGrid.innerHTML = exams.map(ex => {
+      const att = rows.find(a => a.exam_id === ex.exam_id);
+      let badgeHtml = '<span class="badge b-green">🟢 புதிய தேர்வு</span>';
+      let actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="launchStudentExam()">▶️ தேர்வைத் தொடங்கு / தொடர் (Start / Resume)</button>`;
+      if (att && att.status === 'PUBLISHED') {
+        const tot = Number(att.total_score || 0);
+        const pct = Math.round((tot / ex.marks) * 1000) / 10;
+        badgeHtml = `<span class="badge b-green">✅ ${tot} / ${ex.marks} (${pct}%)</span>`;
+        actionHtml = `<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="openStuReviewModal('${esc(att.attempt_id)}')">👁️ வினா-விடை Review பார்</button>`;
+      } else if (att && ['SUBMITTED', 'AI_EVALUATED', 'TEACHER_VERIFIED'].includes(att.status)) {
+        badgeHtml = '<span class="badge b-amber">⏳ AI திருத்தம் / ஆசிரியர் சரிபார்ப்பில்</span>';
+        actionHtml = `<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px;" disabled>🔒 ஆசிரியர் ஒப்புதலுக்குப் பின் Review திறக்கும்</button>`;
+      }
+      return `<div style="border:2px solid #cbd5e1;border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff 0%,#f8fafc 100%);box-shadow:0 4px 14px rgba(15,23,42,0.06);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="background:#1e3a8a;color:#fff;padding:3px 10px;border-radius:999px;font-size:0.76rem;font-weight:900;">தேர்வு எண்: ${ex.exam_no}</span>
+          ${badgeHtml}
+        </div>
+        <div style="font-size:1rem;font-weight:900;color:#0f172a;margin-bottom:4px;">📘 ${ex.subject_ta}</div>
+        <div style="font-size:0.8rem;color:#475569;">மொத்த மதிப்பெண்: <strong>${ex.marks}</strong> • கால அளவு: <strong>${ex.mins} நிமிடங்கள்</strong> • Pause / Resume வசதி உண்டு</div>
+        ${actionHtml}
+      </div>`;
+    }).join('');
+  }
+
   const tb = document.getElementById('edBody');
   const bw = document.getElementById('edBreakdownWrap');
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px;">நீங்கள் இன்னும் E-Descriptive தேர்வு எழுதவில்லை. மேலுள்ள <strong>✍️ E-Descriptive தேர்வு எழுது</strong> பொத்தானைக் கிளிக் செய்து தொடங்கலாம்!</td></tr>';
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:24px;">நீங்கள் இன்னும் E-Descriptive தேர்வு எழுதவில்லை. மேலுள்ள <strong>தேர்வுப் பெட்டியை (#01)</strong> கிளிக் செய்து தொடங்கலாம்!</td></tr>';
     bw.innerHTML = '';
     return;
   }
@@ -432,16 +468,18 @@ function renderEdescList() {
     const descFin = r.descriptive_final_score != null ? Number(r.descriptive_final_score) : '—';
     const mcq = Number(r.mcq_score || 0);
     const tot = Number(r.total_score || mcq);
-    const when = (r.verified_at || r.submitted_at || '').slice(0, 16).replace('T', ' ');
+    const pct = Math.round((tot / 84) * 1000) / 10;
+    const isPub = r.status === 'PUBLISHED';
     return `<tr>
-      <td>${i + 1}</td>
-      <td><strong>10-ஆம் வகுப்பு கணிதம்</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.exam_id || '')}</span></td>
+      <td style="font-weight:800;">#${String(i + 1).padStart(2, '0')}</td>
+      <td><strong>10-ஆம் வகுப்பு கணிதம்</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.verified_by ? 'ஆசிரியர்: ' + r.verified_by : '')}</span></td>
       <td style="font-weight:800;">${mcq}</td>
       <td>${descAi}</td>
       <td style="font-weight:800;color:#0f766e;">${descFin}</td>
       <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / 84</td>
+      <td style="font-weight:900;color:${pct >= 60 ? '#059669' : '#d97706'};">${pct}%</td>
       <td>${stBadge[r.status] || esc(r.status || 'IN_PROGRESS')}</td>
-      <td style="font-size:0.76rem;color:#475569;">${esc(r.verified_by || '—')}<br/>${esc(when)}</td>
+      <td>${isPub ? `<button type="button" class="btn btn-primary btn-sm" onclick="openStuReviewModal('${esc(r.attempt_id)}')">👁️ Review</button>` : '<span style="font-size:0.75rem;color:#94a3b8;">பூட்டப்பட்டுள்ளது</span>'}</td>
     </tr>`;
   }).join('');
 
@@ -481,6 +519,64 @@ function renderMcqList() {
 }
 
 loadStudentDashboard();
+</script>
+
+<div id="stuRevModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:9999;align-items:center;justify-content:center;padding:14px;">
+  <div style="background:#fff;border-radius:16px;max-width:780px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+    <div style="padding:14px 18px;background:#1e3a8a;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+      <strong>👁️ வினா-விடை &amp; ஆசிரியர் மதிப்பீடு Review (Read-Only)</strong>
+      <button type="button" onclick="document.getElementById('stuRevModal').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer;">✕ மூடு</button>
+    </div>
+    <div id="stuRevBody" style="padding:16px;overflow-y:auto;"></div>
+  </div>
+</div>
+<script>
+async function openStuReviewModal(attemptId) {
+  const mod = document.getElementById('stuRevModal');
+  const body = document.getElementById('stuRevBody');
+  body.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;">ஏற்றப்படுகிறது...</div>';
+  mod.style.display = 'flex';
+  try {
+    const r = await fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId));
+    const d = await r.json();
+    if (!r.ok || !d || !d.ok || !d.attempt || d.attempt.status !== 'PUBLISHED') {
+      body.innerHTML = '<div style="text-align:center;padding:24px;color:#dc2626;">ஆசிரியர் இறுதி ஒப்புதல் அளித்த பின்னரே Review திறக்கும்.</div>';
+      return;
+    }
+    const a = d.attempt;
+    const tot = Number(a.total_score || 0);
+    const pct = Math.round((tot / 84) * 1000) / 10;
+    const files = d.files || [];
+    const evals = d.ai_evaluations || d.evals || [];
+    const apps = d.teacher_approvals || d.approvals || [];
+    const appMap = {}; apps.forEach(x => appMap[x.question_id] = x);
+    const evalMap = {}; evals.forEach(x => evalMap[x.question_id] = x);
+    const fileMap = {}; files.forEach(f => (fileMap[f.question_id] = fileMap[f.question_id] || []).push(f));
+    const qIds = Array.from(new Set([...Object.keys(appMap), ...Object.keys(evalMap), ...Object.keys(fileMap)])).sort();
+
+    let html = `<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px;margin-bottom:12px;font-size:0.86rem;">
+      <strong>மொத்த மதிப்பெண்: ${tot} / 84 (${pct}%)</strong> • MCQ: ${a.mcq_score || 0}/14 • ஆசிரியர் இறுதி விரிவுரை: ${a.descriptive_final_score || 0}/70 • சரிபார்த்தவர்: ${esc(a.verified_by || '—')}
+    </div>`;
+    if (!qIds.length) {
+      html += '<div style="color:#64748b;padding:12px;">விரிவான விடைத்தாள் பதிவுகள் இல்லை.</div>';
+    } else {
+      html += qIds.map(qId => {
+        const ap = appMap[qId];
+        const ev = evalMap[qId];
+        const fls = fileMap[qId] || [];
+        return `<div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:10px;">
+          <div style="font-weight:900;color:#1e3a8a;">${esc(qId)} — ஆசிரியர் இறுதி மதிப்பெண்: <span style="color:#059669;">${ap ? ap.final_marks : '—'}</span> ${ev ? `(AI: ${ev.ai_suggested_marks}/${ev.max_marks})` : ''}</div>
+          ${ap && ap.teacher_remarks ? `<div style="font-size:0.82rem;color:#0f766e;margin-top:4px;">💬 ஆசிரியர் குறிப்பு: ${esc(ap.teacher_remarks)}</div>` : ''}
+          ${ev && ev.feedback_ta ? `<div style="font-size:0.8rem;color:#475569;margin-top:4px;">🤖 AI கருத்து: ${esc(ev.feedback_ta)}</div>` : ''}
+          ${fls.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">${fls.map(f => `<a href="/api/edesc/file?key=${encodeURIComponent(f.r2_key)}" target="_blank"><img src="/api/edesc/file?key=${encodeURIComponent(f.r2_key)}" style="max-height:160px;border-radius:8px;border:1px solid #cbd5e1;"/></a>`).join('')}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+    body.innerHTML = html;
+  } catch (e) {
+    body.innerHTML = '<div style="text-align:center;padding:24px;color:#dc2626;">தரவை ஏற்ற இயலவில்லை.</div>';
+  }
+}
 </script>
 </body>
 </html>

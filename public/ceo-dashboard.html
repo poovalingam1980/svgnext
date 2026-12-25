@@ -443,9 +443,9 @@ async function loadCeoEdescData() {
         <td>${esc(r.block_name || '-')}</td>
         <td>${Number(r.mcq_score || 0)}</td>
         <td>${Number(r.descriptive_final_score || 0)}</td>
-        <td><strong>${Number(r.total_score || 0)}</strong></td>
+        <td><strong>${Number(r.total_score || 0)} / 84</strong> <span style="color:#059669;font-size:0.76rem;font-weight:800;">(${Math.round((Number(r.total_score || 0)/84)*1000)/10}%)</span></td>
         <td>${esc(r.verified_by || '-')}</td>
-        <td><span style="background:#ccfbf1;color:#115e59;padding:2px 8px;border-radius:999px;font-weight:700;font-size:0.74rem;">${esc(r.status)}</span></td>
+        <td><button type="button" class="btn btn-primary btn-sm" style="padding:4px 9px;font-size:0.74rem;" onclick="openCeoScriptViewer('${esc(r.attempt_id)}')">👁️ விடைத்தாள் பார்</button></td>
       </tr>
     `).join('');
   } catch {
@@ -453,6 +453,70 @@ async function loadCeoEdescData() {
   }
 }
 
+</script>
+
+<!-- CEO FULL EVALUATED SCRIPT INSPECTOR MODAL (v5.13) -->
+<div id="ceoScriptModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:9999;align-items:center;justify-content:center;padding:14px;">
+  <div style="background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+    <div style="padding:14px 18px;background:#0f172a;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+      <strong>🏛️ CEO விடைத்தாள் ஆய்வு — முழுமையாகத் திருத்திய விடைத்தாள் (Read-Only)</strong>
+      <button type="button" onclick="document.getElementById('ceoScriptModal').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer;">✕ மூடு</button>
+    </div>
+    <div id="ceoScriptBody" style="padding:16px;overflow-y:auto;"></div>
+  </div>
+</div>
+<script>
+async function openCeoScriptViewer(attemptId) {
+  const mod = document.getElementById('ceoScriptModal');
+  const body = document.getElementById('ceoScriptBody');
+  body.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;">முழு விடைத்தாள் &amp; மதிப்பீட்டு விவரங்கள் ஏற்றப்படுகின்றன...</div>';
+  mod.style.display = 'flex';
+  try {
+    const r = await fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId));
+    const d = await r.json();
+    if (!r.ok || !d || !d.ok || !d.attempt) {
+      body.innerHTML = '<div style="text-align:center;padding:24px;color:#dc2626;">விடைத்தாள் விவரம் கிடைக்கவில்லை.</div>';
+      return;
+    }
+    const a = d.attempt;
+    const tot = Number(a.total_score || 0);
+    const pct = Math.round((tot / 84) * 1000) / 10;
+    const files = d.files || [];
+    const evals = d.ai_evaluations || d.evals || [];
+    const apps = d.teacher_approvals || d.approvals || [];
+    const appMap = {}; apps.forEach(x => appMap[x.question_id] = x);
+    const evalMap = {}; evals.forEach(x => evalMap[x.question_id] = x);
+    const fileMap = {}; files.forEach(f => (fileMap[f.question_id] = fileMap[f.question_id] || []).push(f));
+    const qIds = Array.from(new Set([...Object.keys(appMap), ...Object.keys(evalMap), ...Object.keys(fileMap)])).sort();
+
+    let html = `<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px;margin-bottom:14px;font-size:0.86rem;">
+      <div style="font-weight:900;color:#1e3a8a;font-size:0.98rem;">👨‍🎓 ${esc(a.student_name || a.student_emis)} (${esc(a.student_emis)})</div>
+      <div style="margin-top:4px;color:#334155;">பள்ளி: <strong>${esc(a.school_name || a.school_udise || '—')}</strong> • வட்டாரம்: <strong>${esc(a.block_name || '—')}</strong></div>
+      <div style="margin-top:6px;">MCQ: <strong>${a.mcq_score || 0}/14</strong> | AI: <strong>${a.descriptive_ai_score ?? '—'}/70</strong> | ஆசிரியர் இறுதி: <strong style="color:#0f766e;">${a.descriptive_final_score ?? '—'}/70</strong> | மொத்தம்: <strong style="color:#1e3a8a;">${tot}/84 (${pct}%)</strong> | ஒப்புதல்: <strong>${esc(a.verified_by || '—')}</strong></div>
+    </div>`;
+    if (!qIds.length) {
+      html += '<div style="color:#64748b;padding:14px;">பதிவேற்றிய விரிவான விடைத்தாள் படங்கள் இல்லை.</div>';
+    } else {
+      html += qIds.map(qId => {
+        const ap = appMap[qId];
+        const ev = evalMap[qId];
+        const fls = fileMap[qId] || [];
+        return `<div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:900;color:#1e3a8a;">
+            <span>வினா: ${esc(qId)}</span>
+            <span>AI: ${ev ? ev.ai_suggested_marks + '/' + ev.max_marks : '—'} • <span style="color:#059669;">ஆசிரியர் இறுதி: ${ap ? ap.final_marks : '—'}</span></span>
+          </div>
+          ${ap && ap.teacher_remarks ? `<div style="font-size:0.82rem;color:#0f766e;margin-top:4px;">👩‍🏫 ஆசிரியர் குறிப்பு: ${esc(ap.teacher_remarks)}</div>` : ''}
+          ${ev && ev.feedback_ta ? `<div style="font-size:0.8rem;color:#475569;margin-top:4px;">🤖 AI மதிப்பீடு: ${esc(ev.feedback_ta)}</div>` : ''}
+          ${fls.length ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">${fls.map(f => `<a href="/api/edesc/file?key=${encodeURIComponent(f.r2_key)}" target="_blank"><img src="/api/edesc/file?key=${encodeURIComponent(f.r2_key)}" style="max-height:220px;border-radius:8px;border:1px solid #94a3b8;"/></a>`).join('')}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+    body.innerHTML = html;
+  } catch (e) {
+    body.innerHTML = '<div style="text-align:center;padding:24px;color:#dc2626;">விடைத்தாள் தரவை ஏற்ற இயலவில்லை.</div>';
+  }
+}
 </script>
 </body>
 </html>

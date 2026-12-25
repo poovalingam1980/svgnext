@@ -1751,6 +1751,14 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   }
 
   window.openUnifiedExamPortal = async function(triggerBtn) {
+    // Students always land on their clean Student Dashboard (cg.ceosvg.in/student-dashboard.html) first
+    try {
+      var stuSess = JSON.parse(localStorage.getItem("ceosvg_student_session_v1") || "null");
+      if (stuSess && stuSess.token && (stuSess.role === "student" || stuSess.student)) {
+        window.location.href = "./student-dashboard.html";
+        return;
+      }
+    } catch (e) {}
     var tok = getActiveAnyCgToken();
     if (!tok) {
       sessionStorage.removeItem("cg_post_login_next");
