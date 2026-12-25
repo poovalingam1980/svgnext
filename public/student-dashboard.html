@@ -97,13 +97,16 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <a class="btn btn-ghost btn-sm" href="./index.html">🏠 cg.ceosvg.in</a>
-      
+      <button type="button" class="btn btn-ghost btn-sm" id="btnFsToggle" onclick="toggleFullScreenMode()">⛶ முழுத்திரை</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="returnToCgHome()">🏠 cg.ceosvg.in</button>
       <button type="button" class="btn btn-danger btn-sm" id="btnLogoutTop" style="display:none;" onclick="studentLogout()">🚪 வெளியேறு</button>
     </div>
   </div>
 </header>
 
+<div id="fsPromptBar" onclick="enterFullScreenMode()" style="background:linear-gradient(90deg,#0f766e,#1e3a8a);color:#fff;padding:7px 14px;text-align:center;font-size:0.8rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+  <span>⛶ Address Bar இல்லாமல் முழுத்திரையில் (Full Screen) பார்க்க இங்கே கிளிக் செய்க</span>
+</div>
 <main class="wrap">
   <!-- LOGIN VIEW (shown only if not logged in) -->
   <section id="loginView" class="login-wrap" style="display:none;">
@@ -235,7 +238,7 @@
         <h3 style="margin:0 0 12px;color:var(--pri);font-size:1rem;">📚 விரைவு உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</h3>
         <div class="ql-grid">
           <a class="ql-card" href="#" onclick="launchStudentExam();return false;">
-            <span class="ql-title">✍️ E-Descriptive Exam (exam.ceosvg.in)</span>
+            <span class="ql-title">✍️ E-Descriptive Exam</span>
             <span class="ql-sub">10-ஆம் வகுப்பு கணிதம் • AI Step-Marks &amp; ஆசிரியர் மதிப்பீடு</span>
           </a>
           <a class="ql-card" href="./01_00_entrance_main.html">
@@ -304,19 +307,95 @@ function switchTab(name, btn) {
   if (pnl) pnl.classList.add('active');
 }
 
-function studentLogout() {
-  saveSession(null);
-  ['edesc_role','edesc_user_name','edesc_token','edesc_school_udise','edesc_emis','edesc_block_name'].forEach(k => localStorage.removeItem(k));
+function updateFsUi() {
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const btn = document.getElementById('btnFsToggle');
+  if (btn) btn.textContent = isFs ? '🗗 முழுத்திரை மூடு' : '⛶ முழுத்திரை';
+  const bar = document.getElementById('fsPromptBar');
+  if (bar) bar.style.display = isFs ? 'none' : 'flex';
+}
+document.addEventListener('fullscreenchange', updateFsUi);
+document.addEventListener('webkitfullscreenchange', updateFsUi);
+
+function enterFullScreenMode() {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } catch (e) {}
+}
+
+function toggleFullScreenMode() {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      enterFullScreenMode();
+    }
+  } catch (e) {}
+}
+
+function returnToCgHome() {
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+  if (window.opener && !window.opener.closed) {
+    try { window.opener.focus(); } catch (e) {}
+    window.close();
+    setTimeout(() => { window.location.replace('./index.html'); }, 150);
+    return;
+  }
   window.location.replace('./index.html');
 }
 
+function studentLogout() {
+  saveSession(null);
+  ['edesc_role','edesc_user_name','edesc_token','edesc_school_udise','edesc_emis','edesc_block_name'].forEach(k => localStorage.removeItem(k));
+  returnToCgHome();
+}
+
+function closeExamOverlay(shouldRefresh) {
+  const ov = document.getElementById('examFrameOverlay');
+  const fr = document.getElementById('examOverlayFrame');
+  if (fr) fr.src = 'about:blank';
+  if (ov) ov.style.display = 'none';
+  if (shouldRefresh) loadStudentDashboard();
+}
+
+window.addEventListener('message', (ev) => {
+  if (!ev || !ev.data || ev.data.type !== 'EDESC_EMBED_ACTION') return;
+  const act = ev.data.action;
+  if (act === 'pause') {
+    try {
+      const emis = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || 'stu';
+      localStorage.setItem('cg_edesc_paused_' + emis, JSON.stringify({ exam_id: 'SVG_10_MATH_PILOT_01', remSecs: ev.data.remSecs || 0, at: Date.now() }));
+    } catch (e) {}
+    closeExamOverlay(true);
+    showToast('⏸️ தேர்வு இடைநிறுத்தப்பட்டது. மீண்டும் தேர்வுப் பெட்டியை கிளிக் செய்து தொடரலாம்.');
+  } else if (act === 'back' || act === 'submitted') {
+    if (act === 'submitted') {
+      try {
+        const emis = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || 'stu';
+        localStorage.removeItem('cg_edesc_paused_' + emis);
+      } catch (e) {}
+    }
+    closeExamOverlay(true);
+  } else if (act === 'logout') {
+    closeExamOverlay(false);
+    studentLogout();
+  }
+});
+
 async function launchStudentExam() {
+  enterFullScreenMode();
   const sess = loadSession();
   if (!sess || !sess.token) {
     showToast('முதலில் மாணவர் உள்நுழைவு செய்யவும்.');
     return;
   }
-  showToast('⏳ E-Descriptive தேர்வுத் தளம் திறக்கிறது...');
+  showToast('⏳ E-Descriptive தேர்வுத் தளம் முழுத்திரையில் திறக்கிறது...');
   try {
     const r = await fetch('/api/sso/exam-handoff', {
       method: 'POST',
@@ -325,6 +404,13 @@ async function launchStudentExam() {
     });
     const d = await r.json();
     if (r.ok && d && d.ok && d.exam_sso) {
+      const ov = document.getElementById('examFrameOverlay');
+      const fr = document.getElementById('examOverlayFrame');
+      if (ov && fr) {
+        fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1';
+        ov.style.display = 'flex';
+        return;
+      }
       window.location.href = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso);
       return;
     }
@@ -368,7 +454,6 @@ async function loadStudentDashboard() {
   if (!sess || !sess.token) {
     document.getElementById('loginView').style.display = 'block';
     document.getElementById('dashView').style.display = 'none';
-    document.getElementById('btnExamTop').style.display = 'none';
     document.getElementById('btnLogoutTop').style.display = 'none';
     return;
   }
@@ -386,7 +471,6 @@ async function loadStudentDashboard() {
     DASH_DATA = d;
     document.getElementById('loginView').style.display = 'none';
     document.getElementById('dashView').style.display = 'block';
-    document.getElementById('btnExamTop').style.display = 'inline-flex';
     document.getElementById('btnLogoutTop').style.display = 'inline-flex';
 
     const st = d.student || {};
@@ -427,18 +511,27 @@ function renderEdescList() {
   if (boxGrid) {
     boxGrid.innerHTML = exams.map(ex => {
       const att = rows.find(a => a.exam_id === ex.exam_id);
-      let badgeHtml = '<span class="badge b-green">🟢 புதிய தேர்வு</span>';
-      let actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="launchStudentExam()">▶️ தேர்வைத் தொடங்கு / தொடர் (Start / Resume)</button>`;
+      const emisKey = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || 'stu';
+      let pausedObj = null;
+      try { pausedObj = JSON.parse(localStorage.getItem('cg_edesc_paused_' + emisKey) || 'null'); } catch (e) {}
+      let badgeHtml = '<span class="badge b-green">🟢 முதல் தேர்வு • தயார்</span>';
+      let actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam()">▶️ தேர்வைத் தொடங்கு (Start Exam)</button>`;
+      let cardClick = 'launchStudentExam()';
       if (att && att.status === 'PUBLISHED') {
         const tot = Number(att.total_score || 0);
         const pct = Math.round((tot / ex.marks) * 1000) / 10;
         badgeHtml = `<span class="badge b-green">✅ ${tot} / ${ex.marks} (${pct}%)</span>`;
-        actionHtml = `<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="openStuReviewModal('${esc(att.attempt_id)}')">👁️ வினா-விடை Review பார்</button>`;
+        actionHtml = `<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();openStuReviewModal('${esc(att.attempt_id)}')">👁️ வினா-விடை Review பார்</button>`;
+        cardClick = `openStuReviewModal('${esc(att.attempt_id)}')`;
       } else if (att && ['SUBMITTED', 'AI_EVALUATED', 'TEACHER_VERIFIED'].includes(att.status)) {
         badgeHtml = '<span class="badge b-amber">⏳ AI திருத்தம் / ஆசிரியர் சரிபார்ப்பில்</span>';
         actionHtml = `<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px;" disabled>🔒 ஆசிரியர் ஒப்புதலுக்குப் பின் Review திறக்கும்</button>`;
+        cardClick = '';
+      } else if (pausedObj && pausedObj.exam_id === ex.exam_id) {
+        badgeHtml = '<span class="badge b-amber">⏸️ இடைநிறுத்தப்பட்டது (Paused)</span>';
+        actionHtml = `<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam()">▶️ தேர்வை மீண்டும் தொடர் (Resume Exam)</button>`;
       }
-      return `<div style="border:2px solid #cbd5e1;border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff 0%,#f8fafc 100%);box-shadow:0 4px 14px rgba(15,23,42,0.06);">
+      return `<div ${cardClick ? `onclick="${cardClick}"` : ''} style="border:2px solid #93c5fd;border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff 0%,#eff6ff 100%);box-shadow:0 6px 18px rgba(30,58,138,0.1);cursor:${cardClick ? 'pointer' : 'default'};transition:0.15s;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
           <span style="background:#1e3a8a;color:#fff;padding:3px 10px;border-radius:999px;font-size:0.76rem;font-weight:900;">தேர்வு எண்: ${ex.exam_no}</span>
           ${badgeHtml}
@@ -578,5 +671,10 @@ async function openStuReviewModal(attemptId) {
   }
 }
 </script>
+
+<!-- FULL-SCREEN EMBEDDED EXAM OVERLAY (NO ADDRESS BAR!) -->
+<div id="examFrameOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:#0f172a;flex-direction:column;">
+  <iframe id="examOverlayFrame" src="about:blank" allow="camera; microphone; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;flex:1;background:#f8fafc;"></iframe>
+</div>
 </body>
 </html>

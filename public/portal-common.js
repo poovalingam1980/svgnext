@@ -1750,12 +1750,27 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     return "";
   }
 
+  function openAppPopupWindow(targetUrl, winName) {
+    try {
+      var w = (window.screen && screen.availWidth) ? screen.availWidth : 1366;
+      var h = (window.screen && screen.availHeight) ? screen.availHeight : 768;
+      var feats = "popup=yes,toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,left=0,top=0,width=" + w + ",height=" + h;
+      var pop = window.open(targetUrl, winName || "ceosvg_exam_app", feats);
+      if (pop && !pop.closed) {
+        try { pop.focus(); } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+    window.location.href = targetUrl;
+    return false;
+  }
+
   window.openUnifiedExamPortal = async function(triggerBtn) {
-    // Students always land on their clean Student Dashboard (cg.ceosvg.in/student-dashboard.html) first
+    // Students always land on their clean Student Dashboard (cg.ceosvg.in/student-dashboard.html) in a full-screen app popup
     try {
       var stuSess = JSON.parse(localStorage.getItem("ceosvg_student_session_v1") || "null");
       if (stuSess && stuSess.token && (stuSess.role === "student" || stuSess.student)) {
-        window.location.href = "./student-dashboard.html";
+        openAppPopupWindow("./student-dashboard.html?popup=1", "ceosvg_student_dashboard");
         return;
       }
     } catch (e) {}
@@ -1786,7 +1801,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       clearTimeout(tmr);
       var d = await r.json();
       if (r.ok && d && d.ok && d.exam_sso) {
-        window.location.href = "https://exam.ceosvg.in/?exam_sso=" + encodeURIComponent(d.exam_sso);
+        openAppPopupWindow("https://exam.ceosvg.in/?exam_sso=" + encodeURIComponent(d.exam_sso), "ceosvg_exam_portal");
         return;
       }
     } catch (e) {}

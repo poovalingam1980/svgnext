@@ -809,10 +809,11 @@
       <button class="btn btn-ghost btn-sm" onclick="closeRoleModal()">✕</button>
     </div>
     <div style="padding:18px;">
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:14px;">
         <button id="rbStu" class="btn btn-primary btn-sm" onclick="selectLoginRole('STUDENT')">👨‍🎓 மாணவர்</button>
         <button id="rbTch" class="btn btn-outline btn-sm" onclick="selectLoginRole('TEACHER')">👩‍🏫 ஆசிரியர்</button>
-        <button id="rbCeo" class="btn btn-outline btn-sm" onclick="selectLoginRole('CEO')">🏛️ CEO / DEO</button>
+        <button id="rbSch" class="btn btn-outline btn-sm" onclick="selectLoginRole('SCHOOL')">🏫 பள்ளி</button>
+        <button id="rbCeo" class="btn btn-outline btn-sm" onclick="selectLoginRole('CEO')">🏛️ CEO</button>
       </div>
       <div id="roleFormFields"></div>
       <div id="roleLoginErr" style="color:var(--danger); font-size:0.8rem; font-weight:700; margin-top:8px;"></div>
@@ -2050,26 +2051,31 @@ function closeRoleModal() {
 
 function selectLoginRole(role) {
   _selectedLoginRole = role;
-  ['rbStu','rbTch','rbCeo'].forEach(id => {
+  ['rbStu','rbTch','rbSch','rbCeo'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.className = 'btn btn-outline btn-sm';
   });
-  const activeBtn = role === 'STUDENT' ? 'rbStu' : (role === 'TEACHER' ? 'rbTch' : 'rbCeo');
-  document.getElementById(activeBtn).className = 'btn btn-primary btn-sm';
+  const activeBtn = role === 'STUDENT' ? 'rbStu' : (role === 'TEACHER' ? 'rbTch' : (role === 'SCHOOL' ? 'rbSch' : 'rbCeo'));
+  const abEl = document.getElementById(activeBtn);
+  if (abEl) abEl.className = 'btn btn-primary btn-sm';
   document.getElementById('roleLoginErr').textContent = '';
 
   const box = document.getElementById('roleFormFields');
   if (role === 'STUDENT') {
     box.innerHTML = `
-      <div class="field" style="margin-bottom:8px;"><label>மாணவர் EMIS எண் (பள்ளி உள்நுழைவில் உருவாக்கியது)</label><input id="rlEmis" class="input-sm" value="${document.getElementById('stuEmis')?.value || ''}" placeholder="10+ இலக்க EMIS எண்" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>மாணவர் 10-இலக்க EMIS எண்</label><input id="rlEmis" class="input-sm" value="${document.getElementById('stuEmis')?.value || ''}" placeholder="10-இலக்க EMIS எண்" /></div>
       <div class="field" style="margin-bottom:8px;"><label>மாணவர் 4-இலக்க PIN</label><input id="rlStuPin" type="password" maxlength="4" class="input-sm" placeholder="பள்ளியில் வழங்கிய 4-இலக்க PIN" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>பெயர் (முன்னோட்ட சோதனைக்கு மட்டும் — D1 பதிவு இருந்தால் தானாக வரும்)</label><input id="rlName" class="input-sm" value="${document.getElementById('stuName')?.value || ''}" /></div>
       <div style="font-size:0.75rem; color:var(--muted);">மாணவர் தேர்வு முடித்தவுடன் பள்ளி ஆசிரியர் முகப்பில் உடனடியாகப் பிரதிபலிக்கும்.</div>`;
   } else if (role === 'TEACHER') {
     box.innerHTML = `
-      <div class="field" style="margin-bottom:8px;"><label>ஆசிரியர் 10-இலக்க மொபைல் எண் (ID)</label><input id="rlTchMob" maxlength="10" class="input-sm" placeholder="பள்ளி உள்நுழைவில் உருவாக்கிய மொபைல் எண்" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>ஆசிரியர் 4-இலக்க PIN (அல்லது Pilot PIN: SVG2026)</label><input id="rlPin" type="password" class="input-sm" placeholder="4-இலக்க PIN" /></div>
-      <div style="font-size:0.75rem; color:var(--muted);">உங்கள் பள்ளி மாணவர்களின் விடைத்தாள்கள் மட்டுமே உங்கள் சரிபார்ப்பு முகப்பில் தோன்றும்.</div>`;
+      <div class="field" style="margin-bottom:8px;"><label>ஆசிரியர் EMIS ID (portal.ceosvg.in) அல்லது 10-இலக்க மொபைல்</label><input id="rlTchMob" maxlength="20" class="input-sm" placeholder="Teacher EMIS ID (அல்லது மொபைல்)" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>கடவுச்சொல் (முதல் 4 இலக்க WhatsApp@பிறந்த ஆண்டு — எ.கா: 9626@1980) அல்லது 4-இலக்க PIN</label><input id="rlPin" type="password" class="input-sm" placeholder="9626@1980 அல்லது 4-இலக்க PIN" /></div>
+      <div style="font-size:0.75rem; color:var(--muted);">portal.ceosvg.in வகுப்பாசிரியர் & பாட ஆசிரியர்கள் அதே கடவுச்சொல்லில் நேரடியாக உள்நுழையலாம்.</div>`;
+  } else if (role === 'SCHOOL') {
+    box.innerHTML = `
+      <div class="field" style="margin-bottom:8px;"><label>பள்ளி U.No அல்லது 11-இலக்க UDISE எண்</label><input id="rlSchId" maxlength="20" class="input-sm" placeholder="U.No அல்லது UDISE" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>பள்ளி கடவுச்சொல் / 6-இலக்க PIN (portal.ceosvg.in)</label><input id="rlSchPass" type="password" class="input-sm" placeholder="பள்ளி Password / PIN" /></div>
+      <div style="font-size:0.75rem; color:var(--muted);">portal.ceosvg.in & cg.ceosvg.in பள்ளி உள்நுழைவு அதே கடவுச்சொல்லில் இயங்கும்.</div>`;
   } else {
     box.innerHTML = `
       <div class="field" style="margin-bottom:8px;"><label>CEO / DEO / Admin கடவுச்சொல்</label><input id="rlCeoPass" type="password" class="input-sm" placeholder="Admin Key அல்லது CEOSVG2026" /></div>
@@ -2086,8 +2092,12 @@ async function submitRoleLogin() {
     payload.pin = (document.getElementById('rlStuPin')?.value || '').trim();
     payload.student_name = (document.getElementById('rlName')?.value || '').trim();
   } else if (_selectedLoginRole === 'TEACHER') {
-    payload.mobile = (document.getElementById('rlTchMob')?.value || '').trim();
+    payload.emis_id = (document.getElementById('rlTchMob')?.value || '').trim();
+    payload.mobile = payload.emis_id;
     payload.passcode = (document.getElementById('rlPin')?.value || '').trim();
+  } else if (_selectedLoginRole === 'SCHOOL') {
+    payload.school_id = (document.getElementById('rlSchId')?.value || '').trim();
+    payload.passcode = (document.getElementById('rlSchPass')?.value || '').trim();
   } else {
     payload.passcode = document.getElementById('rlCeoPass').value.trim();
   }
@@ -2151,6 +2161,46 @@ applyRolePermissions();
 loadFull34QuestionsAndD1();
 renderAnalytics();
 checkSystemHealth();
+
+/* ===== v5.06: AUTO SSO EXCHANGE FROM cg.ceosvg.in & DIRECT-ACCESS GATE ===== */
+(async function initExamSsoFromCg() {
+  try {
+    const u = new URL(window.location.href);
+    const ssoTok = (u.searchParams.get('exam_sso') || '').trim();
+    if (ssoTok) {
+      u.searchParams.delete('exam_sso');
+      window.history.replaceState({}, document.title, u.pathname + (u.search || '') + (u.hash || ''));
+      const r = await fetch('/api/sso/exam-exchange', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ exam_sso: ssoTok })
+      });
+      const d = await r.json();
+      if (r.ok && d && d.ok) {
+        activeUserRole = d.role;
+        activeUserName = d.display_name || d.role;
+        activeUserSchoolUdise = d.school_udise || '';
+        localStorage.setItem('edesc_role', activeUserRole);
+        localStorage.setItem('edesc_user_name', activeUserName);
+        localStorage.setItem('edesc_token', d.token || '');
+        localStorage.setItem('edesc_school_udise', activeUserSchoolUdise);
+        if (d.school_udise && document.getElementById('stuUdise')) document.getElementById('stuUdise').value = d.school_udise;
+        if (d.block_name && document.getElementById('stuBlock')) document.getElementById('stuBlock').value = d.block_name;
+        if (d.role === 'STUDENT') {
+          if (d.emis && document.getElementById('stuEmis')) document.getElementById('stuEmis').value = d.emis;
+          if (d.display_name && document.getElementById('stuName')) document.getElementById('stuName').value = d.display_name;
+        }
+        applyRolePermissions();
+        showToast(`✅ cg.ceosvg.in வழியே ${activeUserName} (${activeUserRole}) உள்நுழைவு வெற்றிகரம்!`);
+        return;
+      }
+    }
+    // If opened directly on exam.ceosvg.in without an active session, prompt login (no standalone landing page)
+    if (window.location.hostname.toLowerCase() === 'exam.ceosvg.in' && !localStorage.getItem('edesc_token')) {
+      setTimeout(() => { if (typeof openRoleModal === 'function') openRoleModal(); }, 250);
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
