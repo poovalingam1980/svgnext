@@ -1569,8 +1569,41 @@ async function handleSchoolData(request, env) {
     : 0;
   const bestPct = mcqScores.length ? Math.max(...mcqScores.map((m) => Number(m.pct || 0))) : 0;
 
+  // v5.08: E-Descriptive Exam attempts & marks for this school
+  let edescAttempts = [];
+  try {
+    await ensureEdescSchema(env.DB);
+    const edRes = await env.DB.prepare(
+      `SELECT a.attempt_id, a.exam_id, a.student_emis, a.student_name, a.school_udise, a.block_name,
+              a.mcq_score, a.descriptive_ai_score, a.descriptive_final_score, a.total_score,
+              a.status, a.verified_by, a.submitted_at, a.verified_at,
+              COALESCE(s.class_group, '') AS class_group,
+              COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name
+       FROM edesc_attempts a
+       LEFT JOIN students s ON (s.emis_id = a.student_emis OR s.mobile = a.student_emis)
+       WHERE a.school_udise = ?
+          OR a.student_emis IN (SELECT COALESCE(NULLIF(emis_id,''), mobile) FROM students WHERE school_udise = ?)
+       ORDER BY COALESCE(a.submitted_at, a.started_at) DESC
+       LIMIT 500`
+    ).bind(udise, udise).all();
+    edescAttempts = edRes.results || [];
+  } catch (e) {}
+
+  const edescPublished = edescAttempts.filter((x) => x.status === "PUBLISHED").length;
+  const edescPending = edescAttempts.filter((x) => x.status !== "PUBLISHED").length;
+  const edescAvg = edescAttempts.length
+    ? Math.round((edescAttempts.reduce((sum, x) => sum + Number(x.total_score || 0), 0) / edescAttempts.length) * 10) / 10
+    : 0;
+
   return jsonResponse({
     ok: true,
+    edesc_attempts: edescAttempts,
+    edesc_stats: {
+      total_attempts: edescAttempts.length,
+      published_count: edescPublished,
+      pending_count: edescPending,
+      avg_total_score: edescAvg
+    },
     must_change_password: !!(userRow && userRow.must_change_password),
     needs_profile_setup: !!(
       (userRow && userRow.must_change_password) ||
@@ -1601,6 +1634,25 @@ async function handleSchoolExport(request, env) {
   const udise = session.udise;
   const type = (new URL(request.url).searchParams.get("type") || "students").toLowerCase();
 
+  if (type === "edesc") {
+    await ensureEdescSchema(env.DB);
+    const rows = (await env.DB.prepare(
+      `SELECT a.student_emis AS EMIS_ID, a.student_name AS Student_Name,
+              COALESCE(s.class_group, '') AS Class_Group,
+              COALESCE(s.assigned_teacher_name, '') AS Assigned_Teacher,
+              a.exam_id AS Exam_ID, a.mcq_score AS MCQ_Score_14,
+              a.descriptive_ai_score AS AI_Step_Score_70,
+              a.descriptive_final_score AS Teacher_Final_70,
+              a.total_score AS Total_Score_84, a.status AS Status,
+              a.verified_by AS Verified_By, a.submitted_at AS Submitted_At
+       FROM edesc_attempts a
+       LEFT JOIN students s ON (s.emis_id = a.student_emis OR s.mobile = a.student_emis)
+       WHERE a.school_udise = ?
+          OR a.student_emis IN (SELECT COALESCE(NULLIF(emis_id,''), mobile) FROM students WHERE school_udise = ?)
+       ORDER BY COALESCE(a.submitted_at, a.started_at) DESC`
+    ).bind(udise, udise).all()).results || [];
+    return toCsvResponse(rows, `school_${udise}_edescriptive_marks.csv`);
+  }
   if (type === "mcq_scores") {
     const res = await env.DB.prepare(
       `SELECT s.name AS student_name, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.class_group,

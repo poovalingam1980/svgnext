@@ -105,7 +105,7 @@
     border-radius: 12px; padding: 14px; margin: 14px 0;
   }
 </style>
-<script src="/cg_ceosvg_auth.js?v=5.05" defer></script>
+<script src="/cg_ceosvg_auth.js?v=5.06" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -170,6 +170,7 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('students', this)">👨‍🎓 Students &amp; PIN Reset • மாணவர்கள்</button>
       <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 Student MCQ Scores • மதிப்பெண்கள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('edesc', this)">✍️ E-Descriptive Exam • விரிவுரைத் தேர்வு <span id="edescTabBadge" style="background:#0f766e;color:#fff;padding:1px 7px;border-radius:999px;font-size:0.72rem;margin-left:4px;">0</span></button>
     </div>
 
     <!-- TAB 1: STUDENTS + FORGOT PIN RESET -->
@@ -237,7 +238,7 @@
         <div id="tchCreateMsg" style="margin-top:8px;font-size:0.82rem;font-weight:700;"></div>
         <div id="registeredTchList" style="margin-top:8px;font-size:0.8rem;color:#334155;"></div>
       </div>
-      <!-- v5.05: TEACHER MAPPING TOOLBAR FOR ALREADY-REGISTERED STUDENTS -->
+      <!-- v5.06: TEACHER MAPPING TOOLBAR FOR ALREADY-REGISTERED STUDENTS -->
       <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <strong style="color:#0f172a;font-size:0.88rem;">🔗 ஏற்கனவே இணைத்த மாணவர்களுக்கு ஆசிரியர் மேப்பிங் (Student ↔ Teacher Mapping)</strong>
@@ -313,6 +314,42 @@
             </tr>
           </thead>
           <tbody id="mqBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: E-DESCRIPTIVE EXAM RESULTS & MARKS (v5.08) -->
+    <div id="panel_edesc" class="panel">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+        <div class="kpi" style="border-top-color:#0f766e;padding:12px;"><div class="kpi-val" id="kEdTotal">0</div><div class="kpi-lbl">தேர்வு எழுதியோர் • Attempted</div></div>
+        <div class="kpi" style="border-top-color:#059669;padding:12px;"><div class="kpi-val" id="kEdPub">0</div><div class="kpi-lbl">வெளியிடப்பட்டவை • Published</div></div>
+        <div class="kpi" style="border-top-color:#d97706;padding:12px;"><div class="kpi-val" id="kEdPend">0</div><div class="kpi-lbl">ஆசிரியர் சரிபார்ப்பு நிலுவை</div></div>
+        <div class="kpi" style="border-top-color:#2563eb;padding:12px;"><div class="kpi-val" id="kEdAvg">0 / 84</div><div class="kpi-lbl">சராசரி மதிப்பெண் • Avg Score</div></div>
+      </div>
+      <div class="toolbar" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <input type="search" class="inp" id="edSearch" placeholder="🔍 மாணவர் பெயர் / EMIS எண் / ஆசிரியர் / நிலை..." oninput="renderEdesc()" style="max-width:340px;"/>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" onclick="loadDashboard()">🔄 புதுப்பி (Refresh)</button>
+          <button type="button" class="btn btn-green" onclick="exportCsv('edesc')">📥 E-Descriptive CSV</button>
+          <button type="button" class="btn btn-primary" onclick="openSchoolExamPortal()">✍️ E-Descriptive Exam தளம் திற</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>மாணவர் &amp; EMIS எண்</th>
+              <th>வகுப்பு / ஆசிரியர்</th>
+              <th>MCQ (/14)</th>
+              <th>AI Step-Marks (/70)</th>
+              <th>ஆசிரியர் இறுதி (/70)</th>
+              <th>மொத்தம் (/84)</th>
+              <th>நிலை (Status)</th>
+              <th>சரிபார்த்தவர் &amp; நேரம்</th>
+            </tr>
+          </thead>
+          <tbody id="edBody"></tbody>
         </table>
       </div>
     </div>
@@ -490,6 +527,7 @@ async function loadDashboard() {
 
     renderStudents();
     renderMcqs();
+    renderEdesc();
     loadPortalStudentsDropdown();
     loadSchoolNotifications(sc);
   } catch {}
@@ -524,6 +562,77 @@ function renderStudents() {
       <td><button type="button" class="btn btn-amber btn-sm" onclick="resetStudentPin(${s.id}, '${esc(s.name).replace(/'/g, "\\'")}', '${esc(s.emis_id)}')">🔑 Reset PIN</button></td>
     </tr>`;
   }).join('');
+}
+
+function renderEdesc() {
+  const rows = (SDATA && SDATA.edesc_attempts) || [];
+  const st = (SDATA && SDATA.edesc_stats) || {};
+  const badge = document.getElementById('edescTabBadge');
+  if (badge) badge.textContent = String(rows.length);
+  const elT = document.getElementById('kEdTotal');
+  const elP = document.getElementById('kEdPub');
+  const elPe = document.getElementById('kEdPend');
+  const elA = document.getElementById('kEdAvg');
+  if (elT) elT.textContent = String(st.total_attempts ?? rows.length);
+  if (elP) elP.textContent = String(st.published_count ?? 0);
+  if (elPe) elPe.textContent = String(st.pending_count ?? 0);
+  if (elA) elA.textContent = (st.avg_total_score ?? 0) + ' / 84';
+
+  const q = ((document.getElementById('edSearch') && document.getElementById('edSearch').value) || '').trim().toLowerCase();
+  const filtered = rows.filter(r => {
+    if (!q) return true;
+    return [r.student_name, r.student_emis, r.class_group, r.assigned_teacher_name, r.status, r.verified_by]
+      .some(v => String(v || '').toLowerCase().includes(q));
+  });
+  const tb = document.getElementById('edBody');
+  if (!tb) return;
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:22px;">இப்பள்ளியில் இதுவரை E-Descriptive தேர்வு எழுதிய மாணவர் பதிவுகள் இல்லை.</td></tr>';
+    return;
+  }
+  const statusMap = {
+    PUBLISHED: '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.75rem;">✅ வெளியிடப்பட்டது</span>',
+    TEACHER_VERIFIED: '<span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.75rem;">👩‍🏫 சரிபார்க்கப்பட்டது</span>',
+    AI_EVALUATED: '<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.75rem;">🤖 AI திருத்தம் முடிந்தது</span>',
+    SUBMITTED: '<span style="background:#f1f5f9;color:#334155;padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.75rem;">📤 சமர்ப்பிக்கப்பட்டது</span>'
+  };
+  tb.innerHTML = filtered.map((r, idx) => {
+    const descFinal = r.descriptive_final_score != null ? Number(r.descriptive_final_score) : '—';
+    const descAi = r.descriptive_ai_score != null ? Number(r.descriptive_ai_score) : '—';
+    const mcq = Number(r.mcq_score || 0);
+    const tot = Number(r.total_score || mcq);
+    const stHtml = statusMap[r.status] || ('<span>' + esc(r.status || 'IN_PROGRESS') + '</span>');
+    const when = (r.verified_at || r.submitted_at || '').slice(0, 16).replace('T', ' ');
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td><strong>${esc(r.student_name || '—')}</strong><br/><span style="font-size:0.76rem;color:#475569;font-family:monospace;">${esc(r.student_emis || '')}</span></td>
+      <td>${esc(r.class_group || '10th')}<br/><span style="font-size:0.76rem;color:#0f766e;">${esc(r.assigned_teacher_name || '—')}</span></td>
+      <td style="font-weight:800;">${mcq}</td>
+      <td>${descAi}</td>
+      <td style="font-weight:800;color:#0f766e;">${descFinal}</td>
+      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / 84</td>
+      <td>${stHtml}</td>
+      <td style="font-size:0.76rem;color:#475569;">${esc(r.verified_by || '—')}<br/>${esc(when)}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function openSchoolExamPortal() {
+  const sess = getSess();
+  if (!sess || !sess.token) { window.location.href = 'https://exam.ceosvg.in/'; return; }
+  try {
+    const r = await fetch('/api/sso/exam-handoff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({})
+    });
+    const d = await r.json();
+    if (r.ok && d && d.ok && d.exam_sso) {
+      window.open('https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso), '_blank');
+      return;
+    }
+  } catch (e) {}
+  window.open('https://exam.ceosvg.in/', '_blank');
 }
 
 function renderMcqs() {
@@ -962,7 +1071,7 @@ function markSchoolNotifsRead() {
   document.getElementById('schoolNotifCount').textContent = `${SCHOOL_NOTIFS.length} (All Read)`;
 }
 
-/* ===== v5.05: PORTAL TEACHERS (WITH WHATSAPP) + AUTO-MATCH & STUDENT MAPPING ===== */
+/* ===== v5.06: PORTAL TEACHERS (WITH WHATSAPP) + AUTO-MATCH & STUDENT MAPPING ===== */
 let PORTAL_TCH_LIST = [];
 let REGISTERED_TCH_LIST = [];
 

@@ -1031,7 +1031,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
           '<form id="cgBmTeacherForm">' +
             (authMode === "register" ? '<input class="cg-bm-input" id="cgTeaName" type="text" placeholder="Teacher Full Name" required maxlength="80"/>' : '') +
             (authMode === "login" ? '<div style="font-size:0.73rem;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:6px 9px;border-radius:8px;margin-bottom:8px;font-weight:700;">portal.ceosvg.in வகுப்பு / பாட ஆசிரியர்கள்: EMIS ID + முதல் 4 இலக்க WhatsApp@பிறந்த ஆண்டு (எ.கா: 9626@1980)</div>' : '') +
-            '<input class="cg-bm-input" id="cgTeaMobile" type="text" placeholder="' + (authMode === "login" ? "Teacher EMIS ID (portal.ceosvg.in) or 10-Digit Mobile" : "10-Digit Mobile Number") + '" required maxlength="20"/>' +
+            '<input class="cg-bm-input" id="cgTeaMobile" type="text" placeholder="' + (authMode === "login" ? "ஆசிரியர் EMIS ID (portal.ceosvg.in)" : "10-Digit Mobile Number") + '" required maxlength="20"/>' +
             (authMode === "register" ? (
               '<input class="cg-bm-input" id="cgTeaEmail" type="email" placeholder="Email Address (for PIN Reset OTP)" required maxlength="120"/>' +
               '<input class="cg-bm-input" id="cgTeaSubject" type="text" placeholder="Designation / Subject (e.g. PG Asst - Physics)" maxlength="80"/>' +
@@ -1042,7 +1042,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               '</div>' +
               '<input class="cg-bm-input" id="cgTeaSchoolOther" type="text" placeholder="Enter School Name" maxlength="140" style="display:none;"/>'
             ) : '') +
-            '<input class="cg-bm-input" id="cgTeaPin" type="password" autocomplete="off" placeholder="' + (authMode === "login" ? "Password (e.g. 9626@1980) or 4-Digit PIN" : "4-Digit PIN") + '" required maxlength="24"/>' +
+            '<input class="cg-bm-input" id="cgTeaPin" type="password" autocomplete="off" placeholder="' + (authMode === "login" ? "முதல் 4 இலக்க WhatsApp@பிறந்த ஆண்டு (எ.கா: 9626@1980)" : "4-Digit PIN") + '" required maxlength="32"/>' +
             '<button type="submit" class="cg-bm-submit" style="background:#059669;" id="cgTeaSubmit">' + (authMode === "register" ? "Register Teacher" : "Teacher Login") + '</button>' +
             (authMode === "login" ? '<div style="margin-top:8px;"><button type="button" id="cgForgotPinLink" style="background:none;border:none;color:#059669;font-size:0.76rem;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;">Forgot PIN? Reset via Email OTP</button></div>' : '') +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +
@@ -1285,7 +1285,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             renderCloudBox();
             updateFabState();
             showToast("Welcome, " + (d.student && d.student.name ? d.student.name : "Student") + "!");
-            if (sessionStorage.getItem("cg_post_login_next") === "exam") { sessionStorage.removeItem("cg_post_login_next"); window.openUnifiedExamPortal && window.openUnifiedExamPortal(); }
+            sessionStorage.removeItem("cg_post_login_next");
           })
           .catch(function() {
             btn.disabled = false;
@@ -1364,7 +1364,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             renderCloudBox();
             updateFabState();
             showToast("Welcome, " + (d.user && d.user.name ? d.user.name : "Teacher") + "!");
-            if (sessionStorage.getItem("cg_post_login_next") === "exam") { sessionStorage.removeItem("cg_post_login_next"); window.openUnifiedExamPortal && window.openUnifiedExamPortal(); }
+            sessionStorage.removeItem("cg_post_login_next");
           })
           .catch(function() {
             btn.disabled = false;
@@ -1748,10 +1748,14 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
   window.openUnifiedExamPortal = async function() {
     var tok = getActiveAnyCgToken();
     if (!tok) {
-      sessionStorage.setItem("cg_post_login_next", "exam");
+      sessionStorage.removeItem("cg_post_login_next");
       var fab = document.getElementById("cgBmFab");
-      if (fab) { fab.click(); return; }
-      window.location.href = "/?next=exam";
+      if (fab) {
+        fab.click();
+        showToast("முதலில் உள்நுழையவும் — பிறகு தேவைப்படும்போது E-Descriptive Exam செல்லலாம்.");
+        return;
+      }
+      window.location.href = "https://exam.ceosvg.in/";
       return;
     }
     try {
