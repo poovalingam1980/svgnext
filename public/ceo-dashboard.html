@@ -142,6 +142,7 @@
       <button type="button" class="tab-btn active" onclick="switchTab('schools', this)">🏫 State Board HSS Schools • மேல்நிலைப்பள்ளிகள்</button>
       <button type="button" class="tab-btn" onclick="switchTab('subjects', this)">📊 Subject-wise MCQs • பாடம் வாரியாக</button>
       <button type="button" class="tab-btn" onclick="switchTab('blocks', this)">📍 Block &amp; Assembly • ஒன்றியம் &amp; தொகுதி</button>
+      <button type="button" class="tab-btn" onclick="switchTab('edesc', this); loadCeoEdescData();">📝 E-Descriptive (10th Maths) • ஆசிரியர் ஒப்புதல் மதிப்பெண்கள்</button>
     </div>
 
     <!-- TAB 3: BLOCKS & ASSEMBLIES -->
@@ -221,6 +222,25 @@
             <tr><th>வகுப்பு</th><th>பாடம் (Subject)</th><th>பங்கேற்ற மாணவர்கள்</th><th>மொத்த முயற்சிகள்</th><th>சராசரி மதிப்பெண் %</th></tr>
           </thead>
           <tbody id="subjBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <!-- TAB 4: E-DESCRIPTIVE (10TH MATHS TEACHER-VERIFIED REFLECTION) -->
+    <div id="panel_edesc" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;color:#1e3a8a;">📝 சிவகங்கை E-Descriptive (10-ஆம் வகுப்பு கணிதம் — ஆசிரியர் ஒப்புதல் பெற்ற மதிப்பெண்கள்)</h3>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoEdescData()">🔄 புதுப்பி (Refresh)</button>
+          <a href="./e-descriptive/index.html" class="btn btn-primary btn-sm" style="text-decoration:none;">🚀 E-Descriptive திற</a>
+        </div>
+      </div>
+      <div id="ceoEdescKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>வ.எண்</th><th>மாணவர் (EMIS)</th><th>பள்ளி (UDISE)</th><th>ஒன்றியம்</th><th>MCQ</th><th>விரிவான (Final)</th><th>மொத்தம் (/84)</th><th>ஒப்புதல் ஆசிரியர்</th><th>நிலை</th></tr>
+          </thead>
+          <tbody id="ceoEdescBody"><tr><td colspan="9" style="text-align:center;color:#64748b;">ஏற்றப்படுகிறது...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -392,6 +412,47 @@ function exportCeo(type) {
 }
 
 if (getSess()) loadDashboard();
+
+async function loadCeoEdescData() {
+  const kpiEl = document.getElementById('ceoEdescKpis');
+  const bodyEl = document.getElementById('ceoEdescBody');
+  if (!kpiEl || !bodyEl) return;
+  try {
+    const [anR, atR] = await Promise.all([
+      fetch('/api/edesc/analytics', { cache: 'no-store' }),
+      fetch('/api/edesc/attempts?published_only=1', { cache: 'no-store' })
+    ]);
+    const an = await anR.json();
+    const at = await atR.json();
+    kpiEl.innerHTML = `
+      <div class="kpi"><div class="lbl">மொத்தத் தேர்வு முயற்சிகள்</div><div class="val">${an.total_attempts || 0}</div></div>
+      <div class="kpi"><div class="lbl">ஆசிரியர் ஒப்புதல் &amp; வெளியீடு</div><div class="val" style="color:#0f766e;">${an.verified_count || 0}</div></div>
+      <div class="kpi"><div class="lbl">மாவட்ட சராசரி (/84)</div><div class="val">${an.avg_score || 0}</div></div>
+      <div class="kpi"><div class="lbl">Private R2 விடைத்தாள்கள்</div><div class="val">${an.r2_files || 0}</div></div>
+    `;
+    const rows = (at && at.ok && Array.isArray(at.attempts)) ? at.attempts : [];
+    if (!rows.length) {
+      bodyEl.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;">ஆசிரியர் ஒப்புதல் பெற்று வெளியிடப்பட்ட E-Descriptive மதிப்பெண்கள் இன்னும் இல்லை.</td></tr>';
+      return;
+    }
+    bodyEl.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${esc(r.student_name || r.student_emis)}</strong><div style="font-size:0.74rem;color:#64748b;">${esc(r.student_emis)}</div></td>
+        <td>${esc(r.school_name || r.school_udise || '-')}</td>
+        <td>${esc(r.block_name || '-')}</td>
+        <td>${Number(r.mcq_score || 0)}</td>
+        <td>${Number(r.descriptive_final_score || 0)}</td>
+        <td><strong>${Number(r.total_score || 0)}</strong></td>
+        <td>${esc(r.verified_by || '-')}</td>
+        <td><span style="background:#ccfbf1;color:#115e59;padding:2px 8px;border-radius:999px;font-weight:700;font-size:0.74rem;">${esc(r.status)}</span></td>
+      </tr>
+    `).join('');
+  } catch {
+    bodyEl.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#b91c1c;">E-Descriptive தரவை ஏற்ற இயலவில்லை.</td></tr>';
+  }
+}
+
 </script>
 </body>
 </html>

@@ -1753,7 +1753,8 @@ function zoomViewer(delta) {
 
 async function refreshD1Attempts() {
   try {
-    const resp = await fetch('/api/edesc/attempts');
+    const scopeQ = (activeUserRole === 'TEACHER' && activeUserSchoolUdise) ? ('?school_udise=' + encodeURIComponent(activeUserSchoolUdise)) : '';
+    const resp = await fetch('/api/edesc/attempts' + scopeQ);
     const data = await resp.json();
     const sel = document.getElementById('d1AttemptSelect');
     if (!sel || !data.ok) return;
@@ -1846,7 +1847,7 @@ async function approveAndPublish() {
     await fetch('/api/edesc/teacher-verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ attempt_id: state.attemptId, publish: true })
+      body: JSON.stringify({ attempt_id: state.attemptId, teacher_id: activeUserName, teacher_name: activeUserName, publish: true })
     });
   } catch (e) {}
   state.auditLogs.unshift({
@@ -1980,14 +1981,15 @@ async function checkSystemHealth() {
 }
 
 
-// ==================== v5.02: 34-QUESTION LOADER, D1 QUESTION BANK & RBAC ====================
+// ==================== v5.03: 34-QUESTION LOADER, D1 QUESTION BANK & RBAC ====================
 let activeUserRole = localStorage.getItem('edesc_role') || 'CEO';
 let activeUserName = localStorage.getItem('edesc_user_name') || 'Pilot Preview (CEO)';
+let activeUserSchoolUdise = localStorage.getItem('edesc_school_udise') || '';
 let _selectedLoginRole = 'STUDENT';
 
 async function loadFull34QuestionsAndD1() {
   try {
-    const r = await fetch('./class10_maths_pilot.json?v=5.02');
+    const r = await fetch('./class10_maths_pilot.json?v=5.03');
     if (r.ok) {
       const d = await r.json();
       if (d && Array.isArray(d.questions) && d.questions.length >= 34) {
@@ -2059,14 +2061,15 @@ function selectLoginRole(role) {
   const box = document.getElementById('roleFormFields');
   if (role === 'STUDENT') {
     box.innerHTML = `
-      <div class="field" style="margin-bottom:8px;"><label>மாணவர் EMIS எண்</label><input id="rlEmis" class="input-sm" value="${document.getElementById('stuEmis')?.value || '20263323010042'}" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>மாணவர் பெயர்</label><input id="rlName" class="input-sm" value="${document.getElementById('stuName')?.value || 'கார்த்திக் முருகன்'}" /></div>
-      <div style="font-size:0.75rem; color:var(--muted);">மாணவர் உள்நுழைவில் தேர்வுத் தளம் (Tab 1) மட்டுமே திறக்கும்.</div>`;
+      <div class="field" style="margin-bottom:8px;"><label>மாணவர் EMIS எண் (பள்ளி உள்நுழைவில் உருவாக்கியது)</label><input id="rlEmis" class="input-sm" value="${document.getElementById('stuEmis')?.value || ''}" placeholder="10+ இலக்க EMIS எண்" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>மாணவர் 4-இலக்க PIN</label><input id="rlStuPin" type="password" maxlength="4" class="input-sm" placeholder="பள்ளியில் வழங்கிய 4-இலக்க PIN" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>பெயர் (முன்னோட்ட சோதனைக்கு மட்டும் — D1 பதிவு இருந்தால் தானாக வரும்)</label><input id="rlName" class="input-sm" value="${document.getElementById('stuName')?.value || ''}" /></div>
+      <div style="font-size:0.75rem; color:var(--muted);">மாணவர் தேர்வு முடித்தவுடன் பள்ளி ஆசிரியர் முகப்பில் உடனடியாகப் பிரதிபலிக்கும்.</div>`;
   } else if (role === 'TEACHER') {
     box.innerHTML = `
-      <div class="field" style="margin-bottom:8px;"><label>ஆசிரியர் பெயர்</label><input id="rlTchName" class="input-sm" value="கணித ஆசிரியர் (Sivagangai)" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>ஆசிரியர் கடவுச்சொல் (Teacher PIN)</label><input id="rlPin" type="password" class="input-sm" placeholder="Pilot PIN: SVG2026" /></div>
-      <div style="font-size:0.75rem; color:var(--muted);">AI மதிப்பீடு (Tab 2), ஆசிரியர் சரிபார்ப்பு (Tab 3) & வினா வங்கி திறக்கும்.</div>`;
+      <div class="field" style="margin-bottom:8px;"><label>ஆசிரியர் 10-இலக்க மொபைல் எண் (ID)</label><input id="rlTchMob" maxlength="10" class="input-sm" placeholder="பள்ளி உள்நுழைவில் உருவாக்கிய மொபைல் எண்" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>ஆசிரியர் 4-இலக்க PIN (அல்லது Pilot PIN: SVG2026)</label><input id="rlPin" type="password" class="input-sm" placeholder="4-இலக்க PIN" /></div>
+      <div style="font-size:0.75rem; color:var(--muted);">உங்கள் பள்ளி மாணவர்களின் விடைத்தாள்கள் மட்டுமே உங்கள் சரிபார்ப்பு முகப்பில் தோன்றும்.</div>`;
   } else {
     box.innerHTML = `
       <div class="field" style="margin-bottom:8px;"><label>CEO / DEO / Admin கடவுச்சொல்</label><input id="rlCeoPass" type="password" class="input-sm" placeholder="Admin Key அல்லது CEOSVG2026" /></div>
@@ -2080,10 +2083,11 @@ async function submitRoleLogin() {
   const payload = { role: _selectedLoginRole };
   if (_selectedLoginRole === 'STUDENT') {
     payload.student_emis = document.getElementById('rlEmis').value.trim();
-    payload.student_name = document.getElementById('rlName').value.trim();
+    payload.pin = (document.getElementById('rlStuPin')?.value || '').trim();
+    payload.student_name = (document.getElementById('rlName')?.value || '').trim();
   } else if (_selectedLoginRole === 'TEACHER') {
-    payload.teacher_name = document.getElementById('rlTchName').value.trim();
-    payload.passcode = document.getElementById('rlPin').value.trim();
+    payload.mobile = (document.getElementById('rlTchMob')?.value || '').trim();
+    payload.passcode = (document.getElementById('rlPin')?.value || '').trim();
   } else {
     payload.passcode = document.getElementById('rlCeoPass').value.trim();
   }
@@ -2098,6 +2102,10 @@ async function submitRoleLogin() {
     localStorage.setItem('edesc_role', activeUserRole);
     localStorage.setItem('edesc_user_name', activeUserName);
     localStorage.setItem('edesc_token', d.token || '');
+    activeUserSchoolUdise = d.school_udise || '';
+    localStorage.setItem('edesc_school_udise', activeUserSchoolUdise);
+    if (d.school_udise && document.getElementById('stuUdise')) document.getElementById('stuUdise').value = d.school_udise;
+    if (d.block_name && document.getElementById('stuBlock')) document.getElementById('stuBlock').value = d.block_name;
     if (d.role === 'STUDENT') {
       document.getElementById('stuEmis').value = payload.student_emis;
       document.getElementById('stuName').value = payload.student_name;

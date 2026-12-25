@@ -105,7 +105,7 @@
     border-radius: 12px; padding: 14px; margin: 14px 0;
   }
 </style>
-<script src="/cg_ceosvg_auth.js?v=5.02" defer></script>
+<script src="/cg_ceosvg_auth.js?v=5.03" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -179,6 +179,12 @@
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
           <strong id="portalStuCardTitle" style="color:#0f766e;font-size:0.95rem;">➕ Create Student Login (Student Dropdown — portal.ceosvg.in)</strong>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select id="portalStdSelect" class="inp" onchange="loadPortalStudentsDropdown()" style="background:#fff;font-weight:800;padding:4px 8px;font-size:0.78rem;width:auto;">
+              <option value="all">📚 All (10, 11 &amp; 12)</option>
+              <option value="10">📘 10th Std (10-ஆம் வகுப்பு)</option>
+              <option value="11">📗 11th Std (11-ஆம் வகுப்பு)</option>
+              <option value="12">📙 12th Std (12-ஆம் வகுப்பு)</option>
+            </select>
             <span id="portalStuCountBadge" style="font-size:0.76rem;color:#0f766e;background:#ccfbf1;padding:3px 9px;border-radius:999px;font-weight:800;">Loading list...</span>
             <button type="button" class="btn btn-soft btn-sm" onclick="toggleManualStudentEntry()">✏️ Manual EMIS Entry</button>
           </div>
@@ -190,6 +196,43 @@
           </select>
         </div>
         <div id="emisLookupResult" style="margin-top:10px;display:none;"></div>
+      </div>
+
+      <!-- v5.03: SUBJECT TEACHERS LOGIN CREATOR (portal.ceosvg.in -> portal_users) -->
+      <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <strong style="color:#1e3a8a;font-size:0.95rem;">👩‍🏫 Subject Teachers Login (Class 10 / 11 / 12 — portal.ceosvg.in &amp; E-Descriptive)</strong>
+          <span id="portalTchCountBadge" style="font-size:0.76rem;color:#1e40af;background:#dbeafe;padding:3px 9px;border-radius:999px;font-weight:800;">Loading teachers...</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end;">
+          <div>
+            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">portal.ceosvg.in ஆசிரியர் பட்டியல்</label>
+            <select id="portalTchSelect" class="inp" onchange="onPortalTeacherPicked()" style="background:#fff;font-weight:700;">
+              <option value="">-- Select Teacher (or Enter Below) --</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">ஆசிரியர் பெயர் *</label>
+            <input id="tchNameIn" class="inp" placeholder="Teacher Name" style="background:#fff;"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">பாடம் (Subject)</label>
+            <input id="tchSubjIn" class="inp" value="Mathematics (Class 10)" style="background:#fff;"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">10-இலக்க மொபைல் (ID) *</label>
+            <input id="tchMobIn" class="inp" maxlength="10" placeholder="9876543210" style="background:#fff;"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">4-இலக்க PIN *</label>
+            <input id="tchPinIn" class="inp" maxlength="4" value="2026" placeholder="1234" style="background:#fff;"/>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="createSchoolTeacherLogin()" style="width:100%;">➕ Teacher ID உருவாக்கு</button>
+          </div>
+        </div>
+        <div id="tchCreateMsg" style="margin-top:8px;font-size:0.82rem;font-weight:700;"></div>
+        <div id="registeredTchList" style="margin-top:8px;font-size:0.8rem;color:#334155;"></div>
       </div>
       <div class="filter-bar">
         <div class="filter-group">
@@ -529,7 +572,8 @@ async function loadPortalStudentsDropdown() {
   const sel = document.getElementById('portalStuSelect');
   if (!sess || !sel) return;
   try {
-    const r = await fetch('/api/school/portal-students', {
+    const stdVal = document.getElementById('portalStdSelect')?.value || 'all';
+    const r = await fetch('/api/school/portal-students?std=' + encodeURIComponent(stdVal), {
       headers: { 'Authorization': 'Bearer ' + sess.token },
       cache: 'no-store'
     });
@@ -550,6 +594,7 @@ async function loadPortalStudentsDropdown() {
         : `No ${stdLbl} records in portal.ceosvg.in`;
     }
     filterPortalStudentDropdown();
+    loadPortalTeachersDropdown();
   } catch {
     if (badge) badge.textContent = 'Could not load list';
   }
@@ -874,6 +919,74 @@ function markSchoolNotifsRead() {
   localStorage.setItem('ceosvg_school_seen_notifs_v1', JSON.stringify(ids));
   document.getElementById('schoolNotifCount').textContent = `${SCHOOL_NOTIFS.length} (All Read)`;
 }
+
+/* ===== v5.03: SCHOOL SUBJECT TEACHERS IMPORT & LOGIN CREATOR ===== */
+let PORTAL_TCH_LIST = [];
+async function loadPortalTeachersDropdown() {
+  const sess = getSess();
+  const badge = document.getElementById('portalTchCountBadge');
+  const sel = document.getElementById('portalTchSelect');
+  const listEl = document.getElementById('registeredTchList');
+  if (!sess || !sel) return;
+  try {
+    const r = await fetch('/api/school/portal-teachers', {
+      headers: { 'Authorization': 'Bearer ' + sess.token }, cache: 'no-store'
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { if (badge) badge.textContent = 'Teacher list unavailable'; return; }
+    PORTAL_TCH_LIST = Array.isArray(d.portal_teachers) ? d.portal_teachers : [];
+    const reg = Array.isArray(d.registered_teachers) ? d.registered_teachers : [];
+    if (badge) badge.textContent = `Portal: ${PORTAL_TCH_LIST.length} • Registered Logins: ${reg.length}`;
+    sel.innerHTML = `<option value="">-- Select portal.ceosvg.in Teacher (${PORTAL_TCH_LIST.length}) --</option>` +
+      PORTAL_TCH_LIST.map((t, i) => `<option value="${i}">${esc(t.name)} — ${esc(t.subject)} (Std ${esc(t.std)})${t.mobile ? ' • ' + esc(t.mobile) : ''}</option>`).join('');
+    if (listEl) {
+      listEl.innerHTML = reg.length
+        ? '<strong>✅ பதிவு செய்யப்பட்ட ஆசிரியர் உள்நுழைவுகள்:</strong> ' + reg.map(t => `<span style="display:inline-block;background:#fff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;margin:2px;">👩‍🏫 ${esc(t.name)} (${esc(t.mobile)} • ${esc(t.subject || 'Subject')})</span>`).join(' ')
+        : '<span style="color:#64748b;">இப்பள்ளிக்கு இன்னும் ஆசிரியர் உள்நுழைவு உருவாக்கப்படவில்லை.</span>';
+    }
+  } catch { if (badge) badge.textContent = 'Could not load teachers'; }
+}
+
+function onPortalTeacherPicked() {
+  const idx = document.getElementById('portalTchSelect')?.value;
+  if (idx === '' || !PORTAL_TCH_LIST[Number(idx)]) return;
+  const t = PORTAL_TCH_LIST[Number(idx)];
+  document.getElementById('tchNameIn').value = t.name || '';
+  document.getElementById('tchSubjIn').value = t.subject ? `${t.subject} (Std ${t.std})` : 'Mathematics (Class 10)';
+  if (t.mobile) document.getElementById('tchMobIn').value = t.mobile;
+}
+
+async function createSchoolTeacherLogin() {
+  const sess = getSess();
+  const msg = document.getElementById('tchCreateMsg');
+  if (!sess) return;
+  const name = (document.getElementById('tchNameIn')?.value || '').trim();
+  const subject = (document.getElementById('tchSubjIn')?.value || '').trim();
+  const mobile = (document.getElementById('tchMobIn')?.value || '').replace(/\D/g, '');
+  const pin = (document.getElementById('tchPinIn')?.value || '').trim();
+  msg.style.color = '#1e40af';
+  msg.textContent = '⏳ ஆசிரியர் உள்நுழைவு உருவாக்கப்படுகிறது...';
+  try {
+    const r = await fetch('/api/school/create-teacher', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({ name, subject, mobile, pin })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      msg.style.color = '#b91c1c';
+      msg.textContent = '⚠️ ' + (d.error || 'Failed to create teacher login');
+      return;
+    }
+    msg.style.color = '#0f766e';
+    msg.textContent = `✅ ஆசிரியர் உள்நுழைவு தயார்! ID (Mobile): ${mobile} | PIN: ${pin} — இனி https://cg.ceosvg.in/e-descriptive/ இல் உள்நுழைந்து மாணவர் விடைத்தாள்களைத் திருத்தலாம்.`;
+    loadPortalTeachersDropdown();
+  } catch {
+    msg.style.color = '#b91c1c';
+    msg.textContent = '⚠️ இணைப்புப் பிழை.';
+  }
+}
+
 </script>
 </body>
 </html>
