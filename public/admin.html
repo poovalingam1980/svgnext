@@ -119,7 +119,40 @@
       <button type="button" class="tab" onclick="openTab('logs', this)">📋 Logs &amp; Bookmarks</button>
       <button type="button" class="tab" onclick="openTab('accounts', this); loadAccounts();">🏫 Schools Master &amp; Accounts (309 / CEO) • பள்ளிகள் &amp; கடவுச்சொல்</button>
       <button type="button" class="tab" onclick="openTab('comms', this); loadCommsTab();">📢 Bulk Mail &amp; Notifications • மின்னஞ்சல் &amp; அறிவிப்புகள்</button>
+      <button type="button" class="tab" onclick="openTab('edescAdmin', this); loadAdminEdesc();">✍️ E-Descriptive Exam • ஆசிரியர் ஒப்புதல் மதிப்பெண்கள்</button>
     </div>
+
+    <!-- TAB: E-DESCRIPTIVE EXAM APPROVALS & MARKS (v5.12) -->
+    <section id="tab_edescAdmin" class="panel">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <input type="search" id="edAdmSearch" class="inp" placeholder="🔍 மாணவர் / EMIS / பள்ளி / வட்டாரம் / ஆசிரியர்..." oninput="renderAdminEdesc()"/>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" onclick="loadAdminEdesc()">🔄 புதுப்பி</button>
+          <a href="https://exam.ceosvg.in/" target="_blank" class="btn btn-green" style="text-decoration:none;">🚀 E-Descriptive தளம் திற</a>
+        </div>
+      </div>
+      <div id="edAdmKpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>மாணவர் &amp; EMIS</th>
+              <th>பள்ளி &amp; வட்டாரம்</th>
+              <th>MCQ (/14)</th>
+              <th>AI (/70)</th>
+              <th>ஆசிரியர் இறுதி (/70)</th>
+              <th>மொத்தம் (/84) &amp; %</th>
+              <th>நிலை (Status)</th>
+              <th>ஒப்புதல் ஆசிரியர்</th>
+            </tr>
+          </thead>
+          <tbody id="edAdmBody"></tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- TAB 1: SCHOOL-WISE ANALYTICS -->
     <section id="tab_schoolStats" class="panel active">
@@ -2022,6 +2055,56 @@ async function uploadSchoolContactsFile() {
   }
 }
 
+
+let _admEdescRows = [];
+async function loadAdminEdesc() {
+  const tb = document.getElementById('edAdmBody');
+  if (tb) tb.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:#64748b;">ஏற்றப்படுகிறது...</td></tr>';
+  try {
+    const r = await fetch('/api/edesc/attempts?exam_id=SVG_10_MATH_PILOT_01');
+    const d = await r.json();
+    _admEdescRows = (d && d.ok && Array.isArray(d.attempts)) ? d.attempts : [];
+    renderAdminEdesc();
+  } catch (e) {
+    if (tb) tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#dc2626;padding:18px;">தரவை ஏற்ற இயலவில்லை.</td></tr>';
+  }
+}
+
+function renderAdminEdesc() {
+  const rows = _admEdescRows || [];
+  const pub = rows.filter(x => x.status === 'PUBLISHED').length;
+  const avg = rows.length ? Math.round((rows.reduce((s, x) => s + Number(x.total_score || 0), 0) / rows.length) * 10) / 10 : 0;
+  const kpi = document.getElementById('edAdmKpi');
+  if (kpi) {
+    kpi.innerHTML = `
+      <div class="kpi" style="border-top-color:#0f766e;"><div class="kpi-val">${rows.length}</div><div class="kpi-lbl">மொத்த தேர்வுகள்</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val">${pub}</div><div class="kpi-lbl">ஆசிரியர் ஒப்புதல் (Published)</div></div>
+      <div class="kpi" style="border-top-color:#2563eb;"><div class="kpi-val">${avg} / 84</div><div class="kpi-lbl">மாவட்ட சராசரி</div></div>`;
+  }
+  const q = ((document.getElementById('edAdmSearch') && document.getElementById('edAdmSearch').value) || '').trim().toLowerCase();
+  const filt = rows.filter(r => !q || [r.student_name, r.student_emis, r.school_udise, r.block_name, r.verified_by, r.status].some(v => String(v || '').toLowerCase().includes(q)));
+  const tb = document.getElementById('edAdmBody');
+  if (!tb) return;
+  if (!filt.length) {
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">E-Descriptive பதிவுகள் இல்லை.</td></tr>';
+    return;
+  }
+  tb.innerHTML = filt.map((r, i) => {
+    const tot = Number(r.total_score || r.mcq_score || 0);
+    const pct = Math.round((tot / 84) * 1000) / 10;
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><strong>${r.student_name || '—'}</strong><br/><span style="font-size:12px;color:#475569;">${r.student_emis || ''}</span></td>
+      <td>${r.school_udise || '—'}<br/><span style="font-size:12px;color:#475569;">${r.block_name || ''}</span></td>
+      <td>${Number(r.mcq_score || 0)}</td>
+      <td>${r.descriptive_ai_score != null ? r.descriptive_ai_score : '—'}</td>
+      <td style="font-weight:800;color:#0f766e;">${r.descriptive_final_score != null ? r.descriptive_final_score : '—'}</td>
+      <td style="font-weight:900;color:#1e3a8a;">${tot} / 84 (${pct}%)</td>
+      <td>${r.status || ''}</td>
+      <td>${r.verified_by || '—'}</td>
+    </tr>`;
+  }).join('');
+}
 </script>
 </body>
 </html>

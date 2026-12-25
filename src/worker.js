@@ -880,17 +880,51 @@ async function handleExamSsoHandoff(request, env) {
   if (!sess) return jsonResponse({ ok: false, error: "Valid cg.ceosvg.in session required." }, 401);
 
   const roleUp = String(sess.role || "STUDENT").toUpperCase();
+  let dispName = String(sess.display_name || sess.name || sess.school_name || roleUp);
+  let emisVal = String(sess.emis || sess.emis_id || "");
+  let udiseVal = String(sess.udise || sess.school_udise || "");
+  let schNameVal = String(sess.school_name || "");
+  let blkVal = String(sess.block_name || sess.block || "");
+  let clsVal = String(sess.class_group || "");
+
+  if (roleUp === "STUDENT" && env.DB) {
+    try {
+      const stuId = sess.student_id || sess.id || 0;
+      const sRow = stuId
+        ? await env.DB.prepare(
+            `SELECT COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group, s.school_udise,
+                    COALESCE(sc.school_name_en, s.school_name, '') AS school_name,
+                    COALESCE(sc.block_name, s.block_name, '') AS block_name
+             FROM students s LEFT JOIN schools sc ON sc.udise = s.school_udise WHERE s.id = ? LIMIT 1`
+          ).bind(stuId).first()
+        : (emisVal ? await env.DB.prepare(
+            `SELECT COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group, s.school_udise,
+                    COALESCE(sc.school_name_en, s.school_name, '') AS school_name,
+                    COALESCE(sc.block_name, s.block_name, '') AS block_name
+             FROM students s LEFT JOIN schools sc ON sc.udise = s.school_udise WHERE s.emis_id = ? OR s.mobile = ? LIMIT 1`
+          ).bind(emisVal, emisVal).first() : null);
+      if (sRow) {
+        if (sRow.name) dispName = String(sRow.name);
+        if (sRow.emis_id) emisVal = String(sRow.emis_id);
+        if (sRow.school_udise) udiseVal = String(sRow.school_udise);
+        if (sRow.school_name) schNameVal = String(sRow.school_name);
+        if (sRow.block_name) blkVal = String(sRow.block_name);
+        if (sRow.class_group) clsVal = String(sRow.class_group);
+      }
+    } catch (e) {}
+  }
+
   const payload = {
     type: "exam_sso",
     role: roleUp === "ADMIN" ? "CEO" : roleUp,
-    display_name: String(sess.display_name || sess.name || sess.school_name || roleUp),
-    emis: String(sess.emis || sess.emis_id || ""),
+    display_name: dispName,
+    emis: emisVal,
     mobile: String(sess.mobile || sess.username || ""),
-    school_udise: String(sess.udise || sess.school_udise || ""),
-    school_name: String(sess.school_name || ""),
-    block_name: String(sess.block_name || sess.block || ""),
-    subject: String(sess.subject || ""),
-    exp: Date.now() + 120000
+    school_udise: udiseVal,
+    school_name: schNameVal,
+    block_name: blkVal,
+    class_group: clsVal,
+    subject: String(sess.subject || "")
   };
   const handoffToken = await createSessionToken(payload, secret);
   return jsonResponse({ ok: true, exam_sso: handoffToken, role: payload.role, display_name: payload.display_name });
