@@ -105,7 +105,7 @@
     border-radius: 12px; padding: 14px; margin: 14px 0;
   }
 </style>
-<script src="/cg_ceosvg_auth.js?v=5.04" defer></script>
+<script src="/cg_ceosvg_auth.js?v=5.05" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -201,8 +201,11 @@
       <!-- v5.03: SUBJECT TEACHERS LOGIN CREATOR (portal.ceosvg.in -> portal_users) -->
       <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <strong style="color:#1e3a8a;font-size:0.95rem;">👩‍🏫 Subject Teachers Login (Class 10 / 11 / 12 — portal.ceosvg.in &amp; E-Descriptive)</strong>
-          <span id="portalTchCountBadge" style="font-size:0.76rem;color:#1e40af;background:#dbeafe;padding:3px 9px;border-radius:999px;font-weight:800;">Loading teachers...</span>
+          <strong style="color:#1e3a8a;font-size:0.95rem;">👩‍🏫 Subject Teachers &amp; WhatsApp Directory (portal.ceosvg.in &amp; E-Descriptive)</strong>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span id="portalTchCountBadge" style="font-size:0.76rem;color:#1e40af;background:#dbeafe;padding:3px 9px;border-radius:999px;font-weight:800;">Loading teachers...</span>
+            <button type="button" class="btn btn-green btn-sm" onclick="exportCsv('teachers')" title="ஆசிரியர் பட்டியல் + WhatsApp எண்கள் பதிவிறக்கம்">📥 Export Teachers CSV (WhatsApp)</button>
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:8px;align-items:center;margin-bottom:10px;">
           <input type="search" id="portalTchFilter" class="inp" placeholder="🔍 Filter Teacher Name or Subject..." oninput="filterPortalTeacherDropdown()" style="background:#fff;"/>
@@ -220,7 +223,7 @@
             <input id="tchSubjIn" class="inp" value="Mathematics (Class 10)" style="background:#fff;"/>
           </div>
           <div>
-            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">10-இலக்க மொபைல் (ID) *</label>
+            <label style="display:block;font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:3px;">10-இலக்க WhatsApp / மொபைல் (ID) *</label>
             <input id="tchMobIn" class="inp" maxlength="10" placeholder="9876543210" style="background:#fff;"/>
           </div>
           <div>
@@ -234,9 +237,24 @@
         <div id="tchCreateMsg" style="margin-top:8px;font-size:0.82rem;font-weight:700;"></div>
         <div id="registeredTchList" style="margin-top:8px;font-size:0.8rem;color:#334155;"></div>
       </div>
+      <!-- v5.05: TEACHER MAPPING TOOLBAR FOR ALREADY-REGISTERED STUDENTS -->
+      <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong style="color:#0f172a;font-size:0.88rem;">🔗 ஏற்கனவே இணைத்த மாணவர்களுக்கு ஆசிரியர் மேப்பிங் (Student ↔ Teacher Mapping)</strong>
+          <button type="button" class="btn btn-primary btn-sm" id="autoMapAllBtn" onclick="autoMapAllStudents()">⚡ அனைவருக்கும் தானியங்கி ஆசிரியர் இணைப்பு (Auto-Map All)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="bulkMapTeacherSel" class="inp" style="flex:1;min-width:240px;background:#fff;font-weight:700;">
+            <option value="">-- இணைக்க வேண்டிய ஆசிரியரைத் தேர்ந்தெடுக்கவும் (Select Teacher) --</option>
+          </select>
+          <button type="button" class="btn btn-green btn-sm" onclick="bulkMapSelectedStudents()">🔗 தேர்ந்தெடுத்த மாணவர்களுக்கு இணை (Map Selected)</button>
+          <span id="bulkMapMsg" style="font-size:0.8rem;font-weight:700;color:#0f766e;"></span>
+        </div>
+      </div>
+
       <div class="filter-bar">
         <div class="filter-group">
-          <input type="search" class="inp" id="stSearch" placeholder="🔍 மாணவர் பெயர் / 10-இலக்க EMIS ID / வகுப்பு..." oninput="renderStudents()"/>
+          <input type="search" class="inp" id="stSearch" placeholder="🔍 மாணவர் பெயர் / EMIS ID / வகுப்பு / ஆசிரியர்..." oninput="renderStudents()"/>
         </div>
         <button type="button" class="btn btn-green" onclick="exportCsv('students')">📥 Export Students CSV</button>
       </div>
@@ -247,9 +265,11 @@
         <table>
           <thead>
             <tr>
+              <th style="width:32px;text-align:center;"><input type="checkbox" id="stSelAll" onchange="toggleSelectAllStudents(this.checked)" title="Select All"/></th>
               <th>Student Name / பெயர்</th>
               <th>10-Digit EMIS ID</th>
               <th>Class / Group</th>
+              <th>👨‍🏫 Assigned Teacher / ஆசிரியர்</th>
               <th>MCQ Attempts</th>
               <th>Avg %</th>
               <th>Last Login</th>
@@ -479,19 +499,25 @@ function renderStudents() {
   const q = (document.getElementById('stSearch').value || '').trim().toLowerCase();
   const rows = (SDATA.students || []).filter(s => {
     if (!q) return true;
-    return `${s.name} ${s.emis_id} ${s.class_group}`.toLowerCase().includes(q);
+    return `${s.name} ${s.emis_id} ${s.class_group} ${s.assigned_teacher_name || ''} ${s.assigned_teacher_mobile || ''}`.toLowerCase().includes(q);
   });
   const body = document.getElementById('stBody');
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">உங்கள் பள்ளியில் இன்னும் மாணவர்கள் பதிவு செய்யவில்லை (அல்லது தேடலுக்குப் பொருந்தவில்லை).</td></tr>';
+    body.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:24px;">உங்கள் பள்ளியில் இன்னும் மாணவர்கள் பதிவு செய்யவில்லை (அல்லது தேடலுக்குப் பொருந்தவில்லை).</td></tr>';
     return;
   }
   body.innerHTML = rows.map(s => {
     const avgCls = s.avg_mcq_pct >= 75 ? 'pill-g' : (s.avg_mcq_pct >= 50 ? 'pill-y' : 'pill-r');
+    const tCell = s.assigned_teacher_name
+      ? `<div style="font-weight:700;color:#1e3a8a;font-size:0.82rem;">👩‍🏫 ${esc(s.assigned_teacher_name)}</div>
+         <div style="font-size:0.73rem;color:#475569;">${esc(s.assigned_teacher_subject || '')}${s.assigned_teacher_mobile ? ' • 📱 ' + esc(s.assigned_teacher_mobile) : ''}</div>`
+      : `<button type="button" class="btn btn-soft btn-sm" style="font-size:0.72rem;padding:3px 8px;" onclick="quickAutoMapSingle(${s.id}, '${esc(s.class_group || '').replace(/'/g, "\\'")}')">⚡ ஆசிரியரை இணை</button>`;
     return `<tr>
+      <td style="text-align:center;"><input type="checkbox" class="st-map-chk" value="${s.id}"/></td>
       <td><strong>${esc(s.name)}</strong></td>
       <td><code>${esc(s.emis_id)}</code></td>
       <td>${esc(s.class_group || '-')}</td>
+      <td>${tCell}</td>
       <td>${s.mcq_attempts || 0}</td>
       <td>${s.mcq_attempts ? `<span class="pill ${avgCls}">${s.avg_mcq_pct}%</span>` : '-'}</td>
       <td style="font-size:0.78rem;color:#64748b;">${esc((s.last_login_at || '').slice(0, 16))}</td>
@@ -701,12 +727,22 @@ function renderSingleStudentCreateForm(emis, name, group, isManual, defaultStd) 
           <label style="display:block;font-size:0.76rem;font-weight:800;color:#334155;margin-bottom:4px;">4-Digit PIN (Blank = Auto)</label>
           <input type="tel" inputmode="numeric" id="csPin" class="inp" maxlength="4" pattern="\d{4}" placeholder="🎲 Auto 4-digit PIN"/>
         </div>
+        <div style="grid-column:1 / -1;">
+          <label style="display:block;font-size:0.76rem;font-weight:800;color:#1e3a8a;margin-bottom:4px;">👨‍🏫 தானியங்கி ஆசிரியர் இணைப்பு (Auto-Matched Teacher &amp; WhatsApp)</label>
+          <select id="csTeacherSel" class="inp" style="background:#eff6ff;border-color:#93c5fd;font-weight:700;color:#1e3a8a;"></select>
+        </div>
         <div>
-          <button type="submit" class="btn btn-green" id="csSubmitBtn" style="width:100%;justify-content:center;padding:10px;">✅ Create Login</button>
+          <button type="submit" class="btn btn-green" id="csSubmitBtn" style="width:100%;justify-content:center;padding:10px;">✅ Create Login + ஆசிரியர் இணை</button>
         </div>
       </form>
       <div id="csMsg" style="margin-top:8px;font-size:0.82rem;font-weight:700;"></div>
     </div>`;
+
+  populateCreateStudentTeacherAutoMatch(stdSelVal, cleanGroup);
+  const csStdEl = document.getElementById('csClassStd');
+  const csGrpEl = document.getElementById('csGroup');
+  if (csStdEl) csStdEl.onchange = () => populateCreateStudentTeacherAutoMatch(csStdEl.value, csGrpEl ? csGrpEl.value : '');
+  if (csGrpEl) csGrpEl.oninput = () => populateCreateStudentTeacherAutoMatch(csStdEl ? csStdEl.value : stdSelVal, csGrpEl.value);
 
   document.getElementById('createSingleStuForm').onsubmit = async (ev) => {
     ev.preventDefault();
@@ -718,11 +754,17 @@ function renderSingleStudentCreateForm(emis, name, group, isManual, defaultStd) 
     if (grpVal) {
       finalClassGroup = /^(9|10|11|12)\b/.test(grpVal) ? grpVal : `${stdVal} - ${grpVal}`;
     }
+    const selTchVal = (document.getElementById('csTeacherSel')?.value || '').trim();
+    let selTchObj = null;
+    if (selTchVal) { try { selTchObj = JSON.parse(selTchVal); } catch {} }
     const payload = {
       emis_id: (document.getElementById('csEmis').value || '').replace(/\D/g, '').trim(),
       name: (document.getElementById('csName').value || '').trim(),
       class_group: finalClassGroup.slice(0, 60),
-      pin: (document.getElementById('csPin').value || '').replace(/\D/g, '').trim()
+      pin: (document.getElementById('csPin').value || '').replace(/\D/g, '').trim(),
+      assigned_teacher_name: selTchObj ? (selTchObj.name || '') : '',
+      assigned_teacher_mobile: selTchObj ? (selTchObj.mobile || '') : '',
+      assigned_teacher_subject: selTchObj ? (selTchObj.subject || '') : ''
     };
     if (!/^\d{10}$/.test(payload.emis_id)) {
       sMsg.style.color = '#dc2626';
@@ -920,8 +962,117 @@ function markSchoolNotifsRead() {
   document.getElementById('schoolNotifCount').textContent = `${SCHOOL_NOTIFS.length} (All Read)`;
 }
 
-/* ===== v5.03: SCHOOL SUBJECT TEACHERS IMPORT & LOGIN CREATOR ===== */
+/* ===== v5.05: PORTAL TEACHERS (WITH WHATSAPP) + AUTO-MATCH & STUDENT MAPPING ===== */
 let PORTAL_TCH_LIST = [];
+let REGISTERED_TCH_LIST = [];
+
+function getCombinedTeacherOptions() {
+  const out = [];
+  const seen = new Set();
+  for (const rt of (REGISTERED_TCH_LIST || [])) {
+    const key = (rt.name || '').trim().toLowerCase();
+    if (!key) continue;
+    seen.add(key);
+    out.push({
+      name: rt.name,
+      mobile: (rt.mobile || '').replace(/\D/g, '').slice(-10),
+      subject: rt.subject || 'Subject Teacher',
+      desig: '',
+      std: '',
+      section: '',
+      class_taught: '',
+      is_registered: true
+    });
+  }
+  for (const pt of (PORTAL_TCH_LIST || [])) {
+    const key = (pt.name || '').trim().toLowerCase();
+    if (!key) continue;
+    const mob = (pt.whatsapp || pt.mobile || '').replace(/\D/g, '').slice(-10);
+    if (seen.has(key)) {
+      const ex = out.find(x => x.name.toLowerCase() === key);
+      if (ex) {
+        if (!ex.mobile && mob) ex.mobile = mob;
+        if (!ex.desig && pt.desig) ex.desig = pt.desig;
+        if (!ex.class_taught && pt.class_taught) ex.class_taught = pt.class_taught;
+        if (!ex.std && pt.std) ex.std = pt.std;
+        if (!ex.section && pt.section) ex.section = pt.section;
+      }
+      continue;
+    }
+    seen.add(key);
+    out.push({
+      name: pt.name,
+      mobile: mob,
+      subject: pt.subject || pt.desig || 'Subject Teacher',
+      desig: pt.desig || '',
+      std: pt.std || '',
+      section: pt.section || '',
+      class_taught: pt.class_taught || '',
+      is_registered: false
+    });
+  }
+  return out;
+}
+
+function autoMatchTeacherClient(stdStr, groupStr) {
+  const pool = getCombinedTeacherOptions();
+  if (!pool.length) return null;
+  const cg = `${stdStr || ''} ${groupStr || ''}`.trim();
+  const stdM = cg.match(/\b(9|10|11|12)\b/);
+  const stuStd = stdM ? stdM[1] : '10';
+  const secM = cg.match(/sec(?:tion)?\s*[-:.]?\s*([A-Z])/i) || cg.match(/-\s*([A-Z])\b/i);
+  const stuSec = secM ? secM[1].toUpperCase() : '';
+  const cgLow = cg.toLowerCase();
+  let best = null, bestSc = -1;
+  for (const t of pool) {
+    let sc = 0;
+    const blob = `${t.subject} ${t.desig} ${t.class_taught} ${t.std}`.toLowerCase();
+    if (stuSec && t.section && t.section.toUpperCase() === stuSec) sc += 100;
+    if (t.std && t.std.includes(stuStd)) sc += 45;
+    if (t.class_taught && t.class_taught.includes(stuStd)) sc += 45;
+    if ((stuStd === '10' || stuStd === '9') && /\bbt\b|graduate|10th|class 10|high/i.test(blob)) sc += 35;
+    if ((stuStd === '11' || stuStd === '12') && /\bpg\b|post graduate|11th|12th|higher/i.test(blob)) sc += 35;
+    if (stuStd === '10' && /math|கணிதம்/i.test(blob)) sc += 28;
+    if ((stuStd === '11' || stuStd === '12')) {
+      if (/bio|botany|zoology/i.test(cgLow) && /bio|botany|zoology|chem|phys/i.test(blob)) sc += 25;
+      else if (/comp|cs\b/i.test(cgLow) && /comp|math|phys/i.test(blob)) sc += 25;
+      else if (/comm|acc/i.test(cgLow) && /comm|acc|econ/i.test(blob)) sc += 25;
+      else if (/math/i.test(cgLow) && /math/i.test(blob)) sc += 25;
+    }
+    if (t.mobile) sc += 15;
+    if (t.is_registered) sc += 12;
+    if (sc > bestSc) { bestSc = sc; best = t; }
+  }
+  return best;
+}
+
+function populateCreateStudentTeacherAutoMatch(stdStr, groupStr) {
+  const sel = document.getElementById('csTeacherSel');
+  if (!sel) return;
+  const pool = getCombinedTeacherOptions();
+  const matched = autoMatchTeacherClient(stdStr, groupStr);
+  sel.innerHTML = `<option value="">-- ஆசிரியர் இணைப்பு இல்லை (Optional) --</option>` +
+    pool.map(t => {
+      const val = JSON.stringify({ name: t.name, mobile: t.mobile, subject: t.subject });
+      const isMatch = matched && matched.name === t.name;
+      const lbl = `${isMatch ? '✨ [Auto] ' : ''}${t.name} — ${t.subject}${t.desig ? ' (' + t.desig + ')' : ''}${t.mobile ? ' • 📱 ' + t.mobile : ''}`;
+      return `<option value="${esc(val)}"${isMatch ? ' selected' : ''}>${esc(lbl)}</option>`;
+    }).join('');
+}
+
+function populateBulkMapTeacherDropdown() {
+  const sel = document.getElementById('bulkMapTeacherSel');
+  if (!sel) return;
+  const pool = getCombinedTeacherOptions();
+  sel.innerHTML = `<option value="">-- இணைக்க வேண்டிய ஆசிரியரைத் தேர்ந்தெடுக்கவும் (${pool.length} Teachers) --</option>` +
+    pool.map(t => {
+      const val = JSON.stringify({ name: t.name, mobile: t.mobile, subject: t.subject });
+      const tag = t.is_registered ? ' ✅' : '';
+      const lbl = `${t.name} — ${t.subject}${t.desig ? ' (' + t.desig + ')' : ''}${t.mobile ? ' • 📱 ' + t.mobile : ''}${tag}`;
+      return `<option value="${esc(val)}">${esc(lbl)}</option>`;
+    }).join('');
+}
+
 async function loadPortalTeachersDropdown() {
   const sess = getSess();
   const badge = document.getElementById('portalTchCountBadge');
@@ -935,17 +1086,18 @@ async function loadPortalTeachersDropdown() {
     const d = await r.json();
     if (!r.ok || !d.ok) { if (badge) badge.textContent = 'Teacher list unavailable'; return; }
     PORTAL_TCH_LIST = Array.isArray(d.portal_teachers) ? d.portal_teachers : [];
-    const reg = Array.isArray(d.registered_teachers) ? d.registered_teachers : [];
-    if (badge) badge.textContent = `Portal: ${PORTAL_TCH_LIST.length} • Registered Logins: ${reg.length}`;
+    REGISTERED_TCH_LIST = Array.isArray(d.registered_teachers) ? d.registered_teachers : [];
+    const waCount = PORTAL_TCH_LIST.filter(t => t.whatsapp || t.mobile).length;
+    if (badge) badge.textContent = `Portal: ${PORTAL_TCH_LIST.length} (📱 ${waCount} WhatsApp) • Logins: ${REGISTERED_TCH_LIST.length}`;
     filterPortalTeacherDropdown();
+    populateBulkMapTeacherDropdown();
     if (listEl) {
-      listEl.innerHTML = reg.length
-        ? '<strong>✅ பதிவு செய்யப்பட்ட ஆசிரியர் உள்நுழைவுகள்:</strong> ' + reg.map(t => `<span style="display:inline-block;background:#fff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;margin:2px;">👩‍🏫 ${esc(t.name)} (${esc(t.mobile)} • ${esc(t.subject || 'Subject')})</span>`).join(' ')
+      listEl.innerHTML = REGISTERED_TCH_LIST.length
+        ? '<strong>✅ பதிவு செய்யப்பட்ட ஆசிரியர் உள்நுழைவுகள்:</strong> ' + REGISTERED_TCH_LIST.map(t => `<span style="display:inline-block;background:#fff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;margin:2px;">👩‍🏫 ${esc(t.name)} (📱 ${esc(t.mobile)} • ${esc(t.subject || 'Subject')})</span>`).join(' ')
         : '<span style="color:#64748b;">இப்பள்ளிக்கு இன்னும் ஆசிரியர் உள்நுழைவு உருவாக்கப்படவில்லை.</span>';
     }
   } catch { if (badge) badge.textContent = 'Could not load teachers'; }
 }
-
 
 function filterPortalTeacherDropdown() {
   const sel = document.getElementById('portalTchSelect');
@@ -953,10 +1105,15 @@ function filterPortalTeacherDropdown() {
   if (!sel) return;
   const filtered = PORTAL_TCH_LIST.map((t, idx) => ({ ...t, _idx: idx })).filter(t => {
     if (!q) return true;
-    return (t.name || '').toLowerCase().includes(q) || (t.subject || '').toLowerCase().includes(q) || (t.mobile || '').includes(q);
+    return `${t.name || ''} ${t.name_ta || ''} ${t.subject || ''} ${t.desig || ''} ${t.whatsapp || t.mobile || ''} ${t.staff_id || ''}`.toLowerCase().includes(q);
   });
   sel.innerHTML = `<option value="">-- Select Subject Teacher (${filtered.length} shown) --</option>` +
-    filtered.map(t => `<option value="${t._idx}">${esc(t.name)} — ${esc(t.subject)} (Std ${esc(t.std)})${t.mobile ? ' • ' + esc(t.mobile) : ''}</option>`).join('');
+    filtered.map(t => {
+      const mob = t.whatsapp || t.mobile || '';
+      const subLbl = t.subject && t.subject !== '-' ? t.subject : (t.desig || 'Teacher');
+      const clsLbl = t.class_taught && t.class_taught !== '-' ? ` • ${t.class_taught}` : (t.std ? ` • Std ${t.std}` : '');
+      return `<option value="${t._idx}">${esc(t.name)}${t.name_ta ? ' (' + esc(t.name_ta) + ')' : ''} — ${esc(subLbl)}${esc(clsLbl)}${mob ? ' • 📱 ' + esc(mob) : ''}</option>`;
+    }).join('');
 }
 
 function onPortalTeacherPicked() {
@@ -964,8 +1121,11 @@ function onPortalTeacherPicked() {
   if (idx === '' || !PORTAL_TCH_LIST[Number(idx)]) return;
   const t = PORTAL_TCH_LIST[Number(idx)];
   document.getElementById('tchNameIn').value = t.name || '';
-  document.getElementById('tchSubjIn').value = t.subject ? `${t.subject} (Std ${t.std})` : 'Mathematics (Class 10)';
-  if (t.mobile) document.getElementById('tchMobIn').value = t.mobile;
+  const sub = t.subject && t.subject !== '-' ? t.subject : (t.desig || 'Mathematics');
+  const cls = t.class_taught && t.class_taught !== '-' ? ` (${t.class_taught})` : (t.std ? ` (Std ${t.std})` : '');
+  document.getElementById('tchSubjIn').value = `${sub}${cls}`;
+  const mob = t.whatsapp || t.mobile || '';
+  if (mob) document.getElementById('tchMobIn').value = mob;
 }
 
 async function createSchoolTeacherLogin() {
@@ -991,11 +1151,125 @@ async function createSchoolTeacherLogin() {
       return;
     }
     msg.style.color = '#0f766e';
-    msg.textContent = `✅ ஆசிரியர் உள்நுழைவு தயார்! ID (Mobile): ${mobile} | PIN: ${pin} — இனி https://cg.ceosvg.in/e-descriptive/ இல் உள்நுழைந்து மாணவர் விடைத்தாள்களைத் திருத்தலாம்.`;
+    msg.textContent = `✅ ஆசிரியர் உள்நுழைவு தயார்! ID (WhatsApp/Mobile): ${mobile} | PIN: ${pin} — இனி https://cg.ceosvg.in/e-descriptive/ இல் உள்நுழைந்து மாணவர் விடைத்தாள்களைத் திருத்தலாம்.`;
     loadPortalTeachersDropdown();
   } catch {
     msg.style.color = '#b91c1c';
     msg.textContent = '⚠️ இணைப்புப் பிழை.';
+  }
+}
+
+function toggleSelectAllStudents(checked) {
+  document.querySelectorAll('.st-map-chk').forEach(cb => { cb.checked = !!checked; });
+}
+
+async function bulkMapSelectedStudents() {
+  const sess = getSess();
+  const msg = document.getElementById('bulkMapMsg');
+  if (!sess) return;
+  const selVal = document.getElementById('bulkMapTeacherSel')?.value || '';
+  if (!selVal) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '⚠️ முதலில் ஒரு ஆசிரியரைத் தேர்ந்தெடுக்கவும்.';
+    return;
+  }
+  const ids = Array.from(document.querySelectorAll('.st-map-chk:checked')).map(cb => Number(cb.value)).filter(Boolean);
+  if (!ids.length) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '⚠️ கீழே உள்ள பட்டியலில் மாணவர்களை டிக் (✓) செய்யவும்.';
+    return;
+  }
+  let tObj = null;
+  try { tObj = JSON.parse(selVal); } catch {}
+  if (!tObj || !tObj.name) return;
+  msg.style.color = '#1e40af';
+  msg.textContent = `⏳ ${ids.length} மாணவர்களுக்கு ஆசிரியர் இணைக்கப்படுகிறார்...`;
+  try {
+    const r = await fetch('/api/school/map-student-teacher', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({
+        action: 'manual',
+        student_ids: ids,
+        teacher_name: tObj.name,
+        teacher_mobile: tObj.mobile || '',
+        teacher_subject: tObj.subject || '',
+        auto_create_teacher_login: true
+      })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      msg.style.color = '#dc2626';
+      msg.textContent = '⚠️ ' + (d.error || 'Mapping failed');
+      return;
+    }
+    msg.style.color = '#059669';
+    msg.textContent = `✅ ${d.mapped_count} மாணவர்களுக்கு ${tObj.name} இணைக்கப்பட்டார்!${d.teacher_login_created ? ' (Teacher Login தானாக உருவாக்கப்பட்டது • PIN: 2026)' : ''}`;
+    await loadDashboard();
+  } catch {
+    msg.style.color = '#dc2626';
+    msg.textContent = '⚠️ இணைப்புப் பிழை.';
+  }
+}
+
+async function autoMapAllStudents() {
+  const sess = getSess();
+  const msg = document.getElementById('bulkMapMsg');
+  const btn = document.getElementById('autoMapAllBtn');
+  if (!sess) return;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ தானியங்கி இணைப்பு...'; }
+  msg.style.color = '#1e40af';
+  msg.textContent = '⏳ வகுப்பு & பாடத்தின் அடிப்படையில் ஆசிரியர்கள் இணைக்கப்படுகிறார்கள்...';
+  try {
+    const r = await fetch('/api/school/map-student-teacher', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({ action: 'auto_map_all', overwrite: false })
+    });
+    const d = await r.json();
+    if (btn) { btn.disabled = false; btn.textContent = '⚡ அனைவருக்கும் தானியங்கி ஆசிரியர் இணைப்பு (Auto-Map All)'; }
+    if (!r.ok || !d.ok) {
+      msg.style.color = '#dc2626';
+      msg.textContent = '⚠️ ' + (d.error || 'Auto-map failed');
+      return;
+    }
+    msg.style.color = '#059669';
+    msg.textContent = `✅ ${d.mapped_count} / ${d.total_students} மாணவர்களுக்கு ஆசிரியர்கள் தானாக இணைக்கப்பட்டனர்!`;
+    await loadDashboard();
+  } catch {
+    if (btn) { btn.disabled = false; btn.textContent = '⚡ அனைவருக்கும் தானியங்கி ஆசிரியர் இணைப்பு (Auto-Map All)'; }
+    msg.style.color = '#dc2626';
+    msg.textContent = '⚠️ இணைப்புப் பிழை.';
+  }
+}
+
+async function quickAutoMapSingle(studentId, classGroup) {
+  const sess = getSess();
+  const msg = document.getElementById('bulkMapMsg');
+  if (!sess) return;
+  const matched = autoMatchTeacherClient(classGroup, classGroup);
+  if (!matched) {
+    alert('இப்பள்ளிக்கு ஆசிரியர் பட்டியல் இல்லை. மேலே ஆசிரியரை உருவாக்கவும்.');
+    return;
+  }
+  const r = await fetch('/api/school/map-student-teacher', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+    body: JSON.stringify({
+      action: 'manual',
+      student_ids: [studentId],
+      teacher_name: matched.name,
+      teacher_mobile: matched.mobile || '',
+      teacher_subject: matched.subject || '',
+      auto_create_teacher_login: true
+    })
+  });
+  const d = await r.json();
+  if (r.ok && d.ok) {
+    if (msg) { msg.style.color = '#059669'; msg.textContent = `✅ ${matched.name} இணைக்கப்பட்டார்!`; }
+    await loadDashboard();
+  } else {
+    alert((d && d.error) || 'Mapping failed');
   }
 }
 

@@ -140,7 +140,10 @@ async function ensureExtendedSchema(db) {
       "block_name TEXT DEFAULT ''",
       "emis_id TEXT DEFAULT ''",
       "district TEXT DEFAULT 'Sivagangai'",
-      "email TEXT DEFAULT ''"
+      "email TEXT DEFAULT ''",
+      "assigned_teacher_name TEXT DEFAULT ''",
+      "assigned_teacher_mobile TEXT DEFAULT ''",
+      "assigned_teacher_subject TEXT DEFAULT ''"
     ]) {
       try { await db.prepare(`ALTER TABLE students ADD COLUMN ${col}`).run(); } catch {}
     }
@@ -1303,6 +1306,9 @@ async function handleSchoolData(request, env) {
     env.DB.prepare("SELECT udise, uno, block_name, assembly, school_name_en, school_name_ta, management, level, school_email, hm_name, hm_whatsapp, profile_updated_at, login_enabled FROM schools WHERE udise = ?").bind(udise).first(),
     env.DB.prepare("SELECT active, must_change_password, login_count, last_login_at FROM portal_users WHERE id = ?").bind(session.user_id).first(),
     env.DB.prepare(`SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.mobile, s.name, s.class_group,
+                           COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name,
+                           COALESCE(s.assigned_teacher_mobile, '') AS assigned_teacher_mobile,
+                           COALESCE(s.assigned_teacher_subject, '') AS assigned_teacher_subject,
                            s.login_count, s.created_at, s.last_login_at,
                            COUNT(m.id) AS mcq_attempts, COALESCE(ROUND(AVG(m.pct), 1), 0) AS avg_mcq_pct,
                            COALESCE(MAX(m.pct), 0) AS best_mcq_pct
@@ -1373,8 +1379,66 @@ async function handleSchoolExport(request, env) {
     return toCsvResponse(res.results || [], `school_${udise}_mcq_scores.csv`);
   }
 
+  if (type === "teachers") {
+    const scRow = await env.DB.prepare("SELECT uno, school_name_en FROM schools WHERE udise = ?").bind(udise).first();
+    const schoolUno = String((scRow && scRow.uno) || session.uno || "").trim();
+    const portalTeachers = env.PORTAL_DB && schoolUno ? await extractTeachersFromPortalDb(env.PORTAL_DB, schoolUno) : [];
+    const regRes = await env.DB.prepare(
+      "SELECT username AS mobile, display_name AS name, subject, active, login_count FROM portal_users WHERE role = 'teacher' AND school_udise = ?"
+    ).bind(udise).all();
+    const regByMob = new Map();
+    const regByName = new Map();
+    for (const rt of ((regRes && regRes.results) || [])) {
+      if (rt.mobile) regByMob.set(String(rt.mobile).replace(/\D/g, "").slice(-10), rt);
+      if (rt.name) regByName.set(String(rt.name).trim().toLowerCase(), rt);
+    }
+    const rows = [];
+    const seen = new Set();
+    for (const pt of portalTeachers) {
+      const mob = String(pt.whatsapp || pt.mobile || "").replace(/\D/g, "").slice(-10);
+      const regHit = (mob && regByMob.get(mob)) || regByName.get(String(pt.name || "").trim().toLowerCase());
+      const dedupKey = (pt.staff_id || "") + "|" + mob + "|" + String(pt.name || "").toLowerCase();
+      seen.add(dedupKey);
+      rows.push({
+        staff_id: pt.staff_id || "",
+        teacher_name: pt.name || "",
+        teacher_name_ta: pt.name_ta || "",
+        designation: pt.desig || "",
+        subject: pt.subject || "",
+        class_taught: pt.class_taught || pt.std || "",
+        whatsapp_mobile: mob,
+        alt_mobile: pt.alt_mobile || "",
+        email: pt.email || "",
+        login_status: regHit ? "Registered" : "Not Created"
+      });
+    }
+    for (const rt of ((regRes && regRes.results) || [])) {
+      const mob = String(rt.mobile || "").replace(/\D/g, "").slice(-10);
+      const already = rows.some(r => (mob && r.whatsapp_mobile === mob) || r.teacher_name.toLowerCase() === String(rt.name || "").trim().toLowerCase());
+      if (!already) {
+        rows.push({
+          staff_id: "",
+          teacher_name: rt.name || "",
+          teacher_name_ta: "",
+          designation: "Subject Teacher",
+          subject: rt.subject || "",
+          class_taught: "",
+          whatsapp_mobile: mob,
+          alt_mobile: "",
+          email: "",
+          login_status: "Registered"
+        });
+      }
+    }
+    return toCsvResponse(rows, `school_${udise}_teachers_whatsapp.csv`);
+  }
+
   const res = await env.DB.prepare(
-    `SELECT COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group, s.login_count,
+    `SELECT COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group,
+            COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name,
+            COALESCE(s.assigned_teacher_mobile, '') AS assigned_teacher_whatsapp,
+            COALESCE(s.assigned_teacher_subject, '') AS assigned_teacher_subject,
+            s.login_count,
             COUNT(m.id) AS mcq_attempts, COALESCE(ROUND(AVG(m.pct), 1), 0) AS avg_mcq_pct, s.last_login_at
      FROM students s LEFT JOIN mcq_scores m ON m.student_id = s.id
      WHERE s.school_udise = ? GROUP BY s.id ORDER BY s.name ASC`
@@ -1975,17 +2039,37 @@ async function handleSchoolCreateStudent(request, env) {
     }, 409);
   }
 
-  const scRow = await env.DB.prepare("SELECT school_name_en, block_name FROM schools WHERE udise = ?").bind(session.udise).first();
+  const scRow = await env.DB.prepare("SELECT uno, school_name_en, block_name FROM schools WHERE udise = ?").bind(session.udise).first();
   const schoolName = (scRow && scRow.school_name_en) || session.school_name || "";
   const blockName = (scRow && scRow.block_name) || session.block_name || "";
+  const schoolUno = String((scRow && scRow.uno) || session.uno || "").trim();
+
+  let assignedTeacherName = String(body.assigned_teacher_name || "").trim().slice(0, 80);
+  let assignedTeacherMobile = String(body.assigned_teacher_mobile || "").replace(/\D/g, "").slice(-10);
+  let assignedTeacherSubject = String(body.assigned_teacher_subject || "").trim().slice(0, 80);
+
+  if (!assignedTeacherName) {
+    try {
+      const portalTeachers = env.PORTAL_DB && schoolUno ? await extractTeachersFromPortalDb(env.PORTAL_DB, schoolUno) : [];
+      const regRes = await env.DB.prepare(
+        "SELECT display_name AS name, username AS mobile, subject FROM portal_users WHERE role = 'teacher' AND school_udise = ? AND active = 1"
+      ).bind(session.udise).all();
+      const matched = autoMatchTeacherForStudent({ class_group: classGroup }, portalTeachers, (regRes && regRes.results) || []);
+      if (matched) {
+        assignedTeacherName = matched.name || "";
+        assignedTeacherMobile = matched.mobile || "";
+        assignedTeacherSubject = matched.subject || "";
+      }
+    } catch {}
+  }
 
   const salt = generateSaltHex(16);
   const hash = await hashPin(pin, salt);
 
   const ins = await env.DB.prepare(
-    `INSERT INTO students (mobile, emis_id, name, class_group, school_udise, school_name, block_name, pin_hash, pin_salt, login_count, created_at, last_login_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'), datetime('now'))`
-  ).bind(emis, emis, name, classGroup, session.udise, schoolName, blockName, hash, salt).run();
+    `INSERT INTO students (mobile, emis_id, name, class_group, school_udise, school_name, block_name, assigned_teacher_name, assigned_teacher_mobile, assigned_teacher_subject, pin_hash, pin_salt, login_count, created_at, last_login_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'), datetime('now'))`
+  ).bind(emis, emis, name, classGroup, session.udise, schoolName, blockName, assignedTeacherName, assignedTeacherMobile, assignedTeacherSubject, hash, salt).run();
 
   const newId = Number((ins && ins.meta && ins.meta.last_row_id) || 0);
   if (newId) {
@@ -2000,6 +2084,7 @@ async function handleSchoolCreateStudent(request, env) {
     emis_id: emis,
     class_group: classGroup,
     school_name: schoolName,
+    assigned_teacher: assignedTeacherName ? { name: assignedTeacherName, mobile: assignedTeacherMobile, subject: assignedTeacherSubject } : null,
     new_pin: pin
   });
 }
@@ -2007,106 +2092,335 @@ async function handleSchoolCreateStudent(request, env) {
 
 
 // =========================================================================
-// v5.03: PORTAL_DB SUBJECT TEACHERS EXTRACTOR & SCHOOL TEACHER LOGIN CREATOR
-// =========================================================================
+// v5.05: EXACT PORTAL_DB TEACHERS + WHATSAPP EXTRACTOR (emis_staff_by_uno + school_extra/staffProfiles + cm10/cm12)
+function clean10Digits(raw) {
+  const d = String(raw || "").replace(/\D/g, "");
+  if (d.length === 10 && /^[6-9]/.test(d)) return d;
+  if (d.length === 12 && d.startsWith("91") && /^[6-9]/.test(d.slice(2))) return d.slice(2);
+  if (d.length > 10 && /^[6-9]/.test(d.slice(-10))) return d.slice(-10);
+  return d.length === 10 ? d : "";
+}
+
 async function extractTeachersFromPortalDb(portalDb, uNo) {
   const cleanUno = String(uNo || "").trim();
   if (!portalDb || !cleanUno) return [];
-  const found = new Map();
+  const byKey = new Map();
+  const bySid = new Map();
 
-  function addTeacher(nameRaw, subjectRaw, stdRaw, mobileRaw) {
-    const name = String(nameRaw || "").replace(/\s+/g, " ").trim().slice(0, 80);
-    if (!name || name.length < 2 || /^(select|none|nil|n\/a|-+|\d+)$/i.test(name)) return;
-    const subject = String(subjectRaw || "").replace(/\s+/g, " ").trim().slice(0, 60);
-    const std = String(stdRaw || "").trim().slice(0, 20);
-    const mobile = String(mobileRaw || "").replace(/\D/g, "").slice(-10);
-    const key = name.toLowerCase() + "|" + subject.toLowerCase();
-    const existing = found.get(key);
+  function upsertTeacher(rec) {
+    const name = String(rec.name || "").replace(/\s+/g, " ").trim().slice(0, 90);
+    if (!name || name.length < 2 || /^(select|none|nil|n\/a|-+|\d+)$/i.test(name)) return null;
+    const staffId = String(rec.staff_id || "").trim().slice(0, 32);
+    const mob = clean10Digits(rec.whatsapp || rec.mobile || "");
+    const altMob = clean10Digits(rec.alt_mobile || "");
+    let existing = (staffId && bySid.get(staffId)) || byKey.get(name.toLowerCase());
     if (!existing) {
-      found.set(key, { name, subject: subject || "Subject Teacher", std: std || "10/12", mobile });
-    } else if (!existing.mobile && mobile) {
-      existing.mobile = mobile;
+      existing = {
+        staff_id: staffId,
+        name,
+        name_ta: String(rec.name_ta || "").trim().slice(0, 90),
+        desig: String(rec.desig || "").trim().slice(0, 60),
+        subject: String(rec.subject || "").trim().slice(0, 60) || "Subject Teacher",
+        class_taught: String(rec.class_taught || "").trim().slice(0, 40),
+        std: String(rec.std || "").trim().slice(0, 20),
+        section: String(rec.section || "").trim().slice(0, 15),
+        mobile: mob,
+        whatsapp: mob,
+        alt_mobile: altMob,
+        email: String(rec.email || "").trim().slice(0, 100),
+        is_teaching: rec.is_teaching !== false
+      };
+      byKey.set(name.toLowerCase(), existing);
+      if (staffId) bySid.set(staffId, existing);
+    } else {
+      if (staffId && !existing.staff_id) { existing.staff_id = staffId; bySid.set(staffId, existing); }
+      if (rec.name_ta && !existing.name_ta) existing.name_ta = String(rec.name_ta).trim().slice(0, 90);
+      if (rec.desig && (!existing.desig || existing.desig === "Subject Teacher")) existing.desig = String(rec.desig).trim().slice(0, 60);
+      if (rec.subject && (!existing.subject || existing.subject === "Subject Teacher" || existing.subject === "-" || existing.subject === "General")) existing.subject = String(rec.subject).trim().slice(0, 60);
+      if (rec.class_taught && (!existing.class_taught || existing.class_taught === "-")) existing.class_taught = String(rec.class_taught).trim().slice(0, 40);
+      if (rec.std && !existing.std) existing.std = String(rec.std).trim().slice(0, 20);
+      if (rec.section && !existing.section) existing.section = String(rec.section).trim().slice(0, 15);
+      if (mob) { existing.whatsapp = mob; existing.mobile = mob; }
+      if (altMob && !existing.alt_mobile) existing.alt_mobile = altMob;
+      if (rec.email && !existing.email) existing.email = String(rec.email).trim().slice(0, 100);
+      if (rec.is_teaching === true) existing.is_teaching = true;
     }
+    return existing;
   }
 
-  function deepScanTeachers(node, defaultStd, parentKey = "", depth = 0) {
-    if (!node || typeof node !== "object" || depth > 7) return;
-    if (Array.isArray(node)) {
-      for (const item of node) deepScanTeachers(item, defaultStd, parentKey, depth + 1);
-      return;
-    }
-    // Skip huge student arrays to keep scanning ultra-fast
-    const pk = String(parentKey || "").toLowerCase();
-    if (pk === "students" || pk === "marks" || pk === "scores" || pk === "roster") return;
+  try {
+    // 1) Parallel load exact portal.ceosvg.in keys (matches ceosvg_fb_cache_worker schema)
+    const [metaRow, staffRow, staticStaffRow, extraRow, cm10Row, cm12Row] = await Promise.all([
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/emis_staff_meta").first().catch(() => null),
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/emis_staff_by_uno/" + cleanUno).first().catch(() => null),
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/static_master/emis_staff_by_uno/" + cleanUno).first().catch(() => null),
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/school_extra/" + cleanUno).first().catch(() => null),
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/ra_split/" + cleanUno + "/cm10").first().catch(() => null),
+      portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/ra_split/" + cleanUno + "/cm12").first().catch(() => null)
+    ]);
 
-    // Direct teacher object detection
-    const tName = node.teacherName || node.teacher_name || node.staffName || node.staff_name || node.handledBy || node.handled_by || node.pgTeacher || node.btTeacher || node.classTeacher || node.class_teacher || (/(teacher|staff|faculty)/i.test(pk) ? (node.name || node.nameEn || node.displayName) : "");
-    if (typeof tName === "string" && tName.trim().length >= 2) {
-      const subj = node.subject || node.subjectName || node.subject_name || node.sub || node.designation || (!/(teacher|staff|faculty|sections|classes|list|cm10|cm12)/i.test(pk) ? parentKey : "");
-      const stdVal = node.std || node.className || node.class || defaultStd;
-      const mob = node.teacherMobile || node.teacherPhone || node.mobile || node.phone || node.whatsapp || node.contact || "";
-      addTeacher(tName, subj, stdVal, mob);
+    let pool = [];
+    if (metaRow && metaRow.v) {
+      try {
+        const metaObj = JSON.parse(await resolvePortalChunkedVal(portalDb, "ceosvg_live/emis_staff_meta", metaRow.v));
+        if (Array.isArray(metaObj.pool)) pool = metaObj.pool;
+      } catch {}
     }
 
-    // Key-value map of subject -> teacherName string (e.g. { "Maths": "K. Kumar", "Tamil": "S. Devi" })
-    if (/(subjectteacher|teachermap|teachers|staffmap|subject_teacher|handled)/i.test(pk)) {
-      for (const [k, v] of Object.entries(node)) {
-        if (typeof v === "string" && v.trim().length >= 2 && !/^(updatedAt|createdAt|id|std|sec|section|class)$/i.test(k)) {
-          addTeacher(v, k, defaultStd, "");
+    // Parse school_extra first to get removedStaffIds & staffProfiles (which contain school-updated WhatsApp numbers!)
+    let removedSet = new Set();
+    let staffProfiles = {};
+    let extraObj = null;
+    if (extraRow && extraRow.v) {
+      try {
+        const fullExtra = await resolvePortalChunkedVal(portalDb, "ceosvg_live/school_extra/" + cleanUno, extraRow.v);
+        extraObj = JSON.parse(fullExtra);
+        if (extraObj && extraObj.ebs2026) {
+          if (Array.isArray(extraObj.ebs2026.removedStaffIds)) {
+            removedSet = new Set(extraObj.ebs2026.removedStaffIds.map(x => String(x || "").trim()).filter(Boolean));
+          }
+          if (extraObj.ebs2026.staffProfiles && typeof extraObj.ebs2026.staffProfiles === "object") {
+            staffProfiles = extraObj.ebs2026.staffProfiles;
+          }
+        }
+      } catch {}
+    }
+
+    const pickProfilePhone = (p) => {
+      if (!p || typeof p !== "object") return "";
+      return clean10Digits(p.whatsapp || p.whatsappNo || p.whatsappNumber || p.wa || p.mobile || p.mobileNo || p.phone || p.contact || p.altMobile || "");
+    };
+
+    const parseCompactRows = (rawV, keyName) => {
+      if (!rawV) return;
+      let arr = [];
+      try { arr = JSON.parse(rawV); } catch { return; }
+      if (!Array.isArray(arr)) return;
+      for (const r of arr) {
+        if (!Array.isArray(r)) continue;
+        const sid = String(r[1] || "").trim();
+        if (sid && removedSet.has(sid)) continue;
+        const isTeach = r[0] === 1;
+        const desig = String(pool[r[3]] || (isTeach ? "BT ASSISTANT" : "NON-TEACHING")).trim();
+        const subject = String(pool[r[7]] || (isTeach ? "General" : "-")).trim();
+        const classTaught = String(pool[r[8]] || "").trim();
+        // Keep teaching staff + HM / PG / BT / SG / PET
+        const teachLike = isTeach || /teacher|assistant|master|headmaster|hm|pg|bt|sg|pet|lecturer|instructor/i.test(desig);
+        if (!teachLike) continue;
+        const prof = (sid && staffProfiles[sid]) ? staffProfiles[sid] : null;
+        const profMob = pickProfilePhone(prof);
+        const baseMob = clean10Digits(r[17] || r[18] || "");
+        const stdHint = /11|12|higher|pg/i.test(classTaught + " " + desig) ? "11/12" : (/10|9|high|bt/i.test(classTaught + " " + desig) ? "10" : "10/12");
+        upsertTeacher({
+          staff_id: sid,
+          name: (prof && prof.name) || r[2] || "",
+          name_ta: (prof && prof.nameTa) || r[13] || "",
+          desig: (prof && prof.desig) || desig,
+          subject: (prof && prof.subject) || subject,
+          class_taught: (prof && prof.classTaught) || classTaught,
+          std: stdHint,
+          mobile: profMob || baseMob,
+          whatsapp: profMob || baseMob,
+          alt_mobile: clean10Digits((prof && prof.altMobile) || r[18] || ""),
+          email: (prof && prof.email) || r[16] || "",
+          is_teaching: true
+        });
+      }
+    };
+
+    if (staffRow && staffRow.v) {
+      parseCompactRows(await resolvePortalChunkedVal(portalDb, "ceosvg_live/emis_staff_by_uno/" + cleanUno, staffRow.v), "emis_staff_by_uno");
+    }
+    if (staticStaffRow && staticStaffRow.v) {
+      parseCompactRows(await resolvePortalChunkedVal(portalDb, "ceosvg_live/static_master/emis_staff_by_uno/" + cleanUno, staticStaffRow.v), "static_master");
+    }
+
+    // 2) Merge school_extra staffProfiles (for any staff not in compact array) + addedStaff + ext.staff
+    if (extraObj && typeof extraObj === "object") {
+      const addedArr = [
+        ...(Array.isArray(extraObj.ebs2026 && extraObj.ebs2026.addedStaff) ? extraObj.ebs2026.addedStaff : []),
+        ...(Array.isArray(extraObj.staff) ? extraObj.staff : [])
+      ];
+      for (const st of addedArr) {
+        if (!st || typeof st !== "object") continue;
+        const sid = String(st.staffId || st.emisId || st.id || "").trim();
+        if (sid && removedSet.has(sid)) continue;
+        const desig = String(st.desig || st.designation || "").trim();
+        const teachLike = st.isTeaching !== false && (!desig || !/watchman|sweeper|scavenger|night|record clerk|office assistant|oa\b|junior assistant|ja\b/i.test(desig));
+        if (!teachLike) continue;
+        const prof = (sid && staffProfiles[sid]) ? staffProfiles[sid] : null;
+        const mob = pickProfilePhone(prof) || pickProfilePhone(st);
+        const ct = String((prof && prof.classTaught) || st.classTaught || "").trim();
+        const stdHint = /11|12|higher|pg/i.test(ct + " " + desig) ? "11/12" : (/10|9|high|bt/i.test(ct + " " + desig) ? "10" : "10/12");
+        upsertTeacher({
+          staff_id: sid,
+          name: (prof && prof.name) || st.name || st.staffName || "",
+          name_ta: (prof && prof.nameTa) || st.nameTa || "",
+          desig: (prof && prof.desig) || desig || "Subject Teacher",
+          subject: (prof && prof.subject) || st.subject || "Subject Teacher",
+          class_taught: ct,
+          std: stdHint,
+          mobile: mob,
+          whatsapp: mob,
+          alt_mobile: clean10Digits((prof && prof.altMobile) || st.altMobile || ""),
+          email: (prof && prof.email) || st.email || "",
+          is_teaching: true
+        });
+      }
+      // Overlay any remaining staffProfiles that have a name & mobile/whatsapp
+      for (const [sid, prof] of Object.entries(staffProfiles)) {
+        if (!prof || typeof prof !== "object" || removedSet.has(sid)) continue;
+        const existing = bySid.get(sid);
+        const mob = pickProfilePhone(prof);
+        if (existing) {
+          if (mob) { existing.whatsapp = mob; existing.mobile = mob; }
+          if (prof.nameTa && !existing.name_ta) existing.name_ta = String(prof.nameTa).trim();
+          if (prof.subject && existing.subject === "General") existing.subject = String(prof.subject).trim();
+        } else if (prof.name && String(prof.name).trim().length >= 2) {
+          const desig = String(prof.desig || prof.designation || "").trim();
+          if (prof.isTeaching !== false && (!desig || !/watchman|sweeper|scavenger|office assistant|junior assistant/i.test(desig))) {
+            upsertTeacher({
+              staff_id: sid,
+              name: prof.name,
+              name_ta: prof.nameTa || "",
+              desig: desig || "Subject Teacher",
+              subject: prof.subject || "Subject Teacher",
+              class_taught: prof.classTaught || "",
+              std: /11|12|pg/i.test((prof.classTaught || "") + " " + desig) ? "11/12" : "10/12",
+              mobile: mob,
+              whatsapp: mob,
+              email: prof.email || "",
+              is_teaching: true
+            });
+          }
         }
       }
     }
 
-    // Recurse into child objects/arrays
-    for (const [k, v] of Object.entries(node)) {
-      if (!v || typeof v !== "object") continue;
-      const kl = k.toLowerCase();
-      if (kl === "students" || kl === "marks" || kl === "scores" || kl === "attendance" || kl === "roster") continue;
-      const nextStd = /\b(10|11|12|9)\b/.test(k) ? k.match(/\b(10|11|12|9)\b/)[1] : defaultStd;
-      deepScanTeachers(v, nextStd, k, depth + 1);
+    // 3) Enrich with Class/Section teacher assignments from cm10 / cm12
+    const scanCm = (rawObj, defStd) => {
+      if (!rawObj || typeof rawObj !== "object") return;
+      const walk = (node, secHint, depth) => {
+        if (!node || typeof node !== "object" || depth > 5) return;
+        if (Array.isArray(node)) { for (const x of node) walk(x, secHint, depth + 1); return; }
+        const curSec = String(node.section || node.secId || node.sec || secHint || "").trim();
+        const tName = node.classTeacher || node.class_teacher || node.teacherName || node.teacher_name || "";
+        if (typeof tName === "string" && tName.trim().length >= 2) {
+          upsertTeacher({
+            name: tName,
+            subject: node.subject || "Class Teacher",
+            std: defStd,
+            section: curSec,
+            mobile: node.teacherMobile || node.mobile || node.whatsapp || ""
+          });
+        }
+        if (node.subjectTeachers && typeof node.subjectTeachers === "object") {
+          for (const [subj, val] of Object.entries(node.subjectTeachers)) {
+            if (typeof val === "string" && val.trim().length >= 2) {
+              upsertTeacher({ name: val, subject: subj, std: defStd, section: curSec });
+            } else if (val && typeof val === "object" && (val.name || val.teacherName)) {
+              upsertTeacher({ name: val.name || val.teacherName, subject: subj, std: defStd, section: curSec, mobile: val.mobile || val.whatsapp || "" });
+            }
+          }
+        }
+        for (const [k, v] of Object.entries(node)) {
+          if (!v || typeof v !== "object") continue;
+          const kl = k.toLowerCase();
+          if (kl === "students" || kl === "marks" || kl === "scores") continue;
+          const nextSec = /^[A-Z]$/i.test(k) ? k.toUpperCase() : curSec;
+          walk(v, nextSec, depth + 1);
+        }
+      };
+      walk(rawObj, "", 0);
+    };
+    if (cm10Row && cm10Row.v) {
+      try { scanCm(JSON.parse(await resolvePortalChunkedVal(portalDb, "ceosvg_live/ra_split/" + cleanUno + "/cm10", cm10Row.v)), "10"); } catch {}
     }
-  }
-
-  try {
-    // 1) Scan all split nodes for this school (cm10, cm12, staff/teachers, AND latest terms!)
-    const splitPref = "ceosvg_live/ra_split/" + cleanUno + "/";
-    const sres = await portalDb.prepare(
-      "SELECT k, v FROM portal_kv_store WHERE k >= ? AND k < ? AND k NOT LIKE '%#__chunk_%'"
-    ).bind(splitPref, portalD1PrefixEnd(splitPref)).all().catch(() => ({ results: [] }));
-    for (const r of ((sres && sres.results) || [])) {
-      const sub = String(r.k || "").slice(splitPref.length);
-      const fullVal = await resolvePortalChunkedVal(portalDb, r.k, r.v);
-      const defStd = sub.includes("10") ? "10" : (sub.includes("11") ? "11" : (sub.includes("12") ? "12" : "10/12"));
-      try { deepScanTeachers(JSON.parse(fullVal), defStd, sub, 0); } catch {}
-    }
-
-    // 2) Check legacy/other school teacher nodes in portal_kv_store
-    const extraKeys = [
-      "ceosvg_live/exam_result_analysis_by_uno/" + cleanUno,
-      "ceosvg_live/teachers_by_uno/" + cleanUno,
-      "ceosvg_live/staff_by_uno/" + cleanUno,
-      "ceosvg_live/school_teachers/" + cleanUno,
-      "ceosvg_live/hm_teachers/" + cleanUno
-    ];
-    for (const ek of extraKeys) {
-      const row = await portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind(ek).first().catch(() => null);
-      if (row && row.v && row.v.indexOf("__ceosvgSplit") === -1) {
-        const fullVal = await resolvePortalChunkedVal(portalDb, ek, row.v);
-        try { deepScanTeachers(JSON.parse(fullVal), "10/12", ek, 0); } catch {}
-      }
-    }
-
-    // 3) Also check any portal_kv_store keys containing this school's uNo and 'teacher' or 'staff'
-    const likeRes = await portalDb.prepare(
-      "SELECT k, v FROM portal_kv_store WHERE (k LIKE ? OR k LIKE ?) AND k NOT LIKE '%#__chunk_%' LIMIT 15"
-    ).bind(`%teacher%${cleanUno}%`, `%staff%${cleanUno}%`).all().catch(() => ({ results: [] }));
-    for (const r of ((likeRes && likeRes.results) || [])) {
-      const fullVal = await resolvePortalChunkedVal(portalDb, r.k, r.v);
-      try { deepScanTeachers(JSON.parse(fullVal), "10/12", r.k, 0); } catch {}
+    if (cm12Row && cm12Row.v) {
+      try { scanCm(JSON.parse(await resolvePortalChunkedVal(portalDb, "ceosvg_live/ra_split/" + cleanUno + "/cm12", cm12Row.v)), "12"); } catch {}
     }
   } catch (e) {}
 
-  return Array.from(found.values()).sort((a, b) => a.name.localeCompare(b.name));
+  return Array.from(byKey.values()).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function autoMatchTeacherForStudent(student, portalTeachers = [], registeredTeachers = []) {
+  const cg = String((student && student.class_group) || "").trim();
+  const stdMatch = cg.match(/\b(9|10|11|12)\b/);
+  const stuStd = stdMatch ? stdMatch[1] : "10";
+  const secMatch = cg.match(/sec(?:tion)?\s*[-:.]?\s*([A-Z])/i) || cg.match(/-\s*([A-Z])\b/i);
+  const stuSec = secMatch ? secMatch[1].toUpperCase() : "";
+  const cgLow = cg.toLowerCase();
+
+  // Merge registered + portal teachers into candidate pool
+  const pool = [];
+  const seen = new Set();
+  for (const rt of (registeredTeachers || [])) {
+    const mob = clean10Digits(rt.mobile || "");
+    const key = (rt.name || "").trim().toLowerCase();
+    if (!key) continue;
+    seen.add(key);
+    pool.push({
+      name: rt.name,
+      mobile: mob,
+      subject: rt.subject || "Subject Teacher",
+      desig: "",
+      std: "",
+      section: "",
+      class_taught: "",
+      is_registered: true
+    });
+  }
+  for (const pt of (portalTeachers || [])) {
+    const key = (pt.name || "").trim().toLowerCase();
+    if (!key) continue;
+    if (seen.has(key)) {
+      const ex = pool.find(x => x.name.toLowerCase() === key);
+      if (ex) {
+        if (!ex.mobile && (pt.whatsapp || pt.mobile)) ex.mobile = clean10Digits(pt.whatsapp || pt.mobile);
+        if (!ex.desig && pt.desig) ex.desig = pt.desig;
+        if (!ex.section && pt.section) ex.section = pt.section;
+        if (!ex.std && pt.std) ex.std = pt.std;
+        if (!ex.class_taught && pt.class_taught) ex.class_taught = pt.class_taught;
+      }
+      continue;
+    }
+    seen.add(key);
+    pool.push({
+      name: pt.name,
+      mobile: clean10Digits(pt.whatsapp || pt.mobile || ""),
+      subject: pt.subject || "Subject Teacher",
+      desig: pt.desig || "",
+      std: pt.std || "",
+      section: pt.section || "",
+      class_taught: pt.class_taught || "",
+      is_registered: false
+    });
+  }
+  if (!pool.length) return null;
+
+  let best = null;
+  let bestScore = -1;
+  for (const t of pool) {
+    let sc = 0;
+    const tBlob = `${t.subject} ${t.desig} ${t.class_taught} ${t.std}`.toLowerCase();
+    if (stuSec && t.section && t.section.toUpperCase() === stuSec && (!t.std || t.std.includes(stuStd))) sc += 100;
+    if (t.std && t.std.includes(stuStd)) sc += 45;
+    if (t.class_taught && t.class_taught.includes(stuStd)) sc += 45;
+    if ((stuStd === "10" || stuStd === "9") && /\bbt\b|graduate|10th|class 10|high/i.test(tBlob)) sc += 35;
+    if ((stuStd === "11" || stuStd === "12") && /\bpg\b|post graduate|11th|12th|higher/i.test(tBlob)) sc += 35;
+    if (stuStd === "10" && /math|கணிதம்/i.test(tBlob)) sc += 28;
+    if ((stuStd === "11" || stuStd === "12")) {
+      if (/bio|botany|zoology/i.test(cgLow) && /bio|botany|zoology|chem|phys/i.test(tBlob)) sc += 25;
+      else if (/comp|cs\b/i.test(cgLow) && /comp|math|phys/i.test(tBlob)) sc += 25;
+      else if (/comm|acc/i.test(cgLow) && /comm|acc|econ/i.test(tBlob)) sc += 25;
+      else if (/math/i.test(cgLow) && /math/i.test(tBlob)) sc += 25;
+    }
+    if (t.mobile) sc += 15;
+    if (t.is_registered) sc += 12;
+    if (sc > bestScore) { bestScore = sc; best = t; }
+  }
+  return best;
 }
 
 async function handleSchoolPortalTeachersList(request, env) {
@@ -2173,6 +2487,88 @@ async function handleSchoolCreateTeacher(request, env) {
      VALUES ('teacher', ?, ?, '', ?, ?, 'Sivagangai', ?, ?, ?, ?, 0, 1, 0)`
   ).bind(mobile, name, session.udise, blockName, schoolName, subject, pinHash, salt).run();
   return jsonResponse({ ok: true, created: true, teacher: { id: ins.meta.last_row_id, name, mobile, subject, school_udise: session.udise } }, 201);
+}
+
+async function handleSchoolMapStudentTeacher(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "school" || !session.udise) {
+    return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
+  }
+  let body = {};
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON." }, 400); }
+
+  const action = String(body.action || "manual").trim().toLowerCase();
+  const scRow = await env.DB.prepare("SELECT uno, school_name_en, block_name FROM schools WHERE udise = ?").bind(session.udise).first();
+  const schoolUno = String((scRow && scRow.uno) || session.uno || "").trim();
+
+  if (action === "auto_map_all") {
+    const overwrite = !!body.overwrite;
+    const portalTeachers = env.PORTAL_DB && schoolUno ? await extractTeachersFromPortalDb(env.PORTAL_DB, schoolUno) : [];
+    const regRes = await env.DB.prepare(
+      "SELECT display_name AS name, username AS mobile, subject FROM portal_users WHERE role = 'teacher' AND school_udise = ? AND active = 1"
+    ).bind(session.udise).all();
+    const registeredTeachers = (regRes && regRes.results) || [];
+    if (!portalTeachers.length && !registeredTeachers.length) {
+      return jsonResponse({ ok: false, error: "இப்பள்ளிக்கு ஆசிரியர் விவரம் கிடைக்கவில்லை." }, 404);
+    }
+    const stuRes = await env.DB.prepare(
+      "SELECT id, name, class_group, COALESCE(assigned_teacher_name, '') AS assigned_teacher_name FROM students WHERE school_udise = ?"
+    ).bind(session.udise).all();
+    const stus = (stuRes && stuRes.results) || [];
+    let mappedCount = 0;
+    for (const st of stus) {
+      if (!overwrite && st.assigned_teacher_name && st.assigned_teacher_name.trim()) continue;
+      const m = autoMatchTeacherForStudent(st, portalTeachers, registeredTeachers);
+      if (m && m.name) {
+        await env.DB.prepare(
+          "UPDATE students SET assigned_teacher_name = ?, assigned_teacher_mobile = ?, assigned_teacher_subject = ? WHERE id = ? AND school_udise = ?"
+        ).bind(m.name, m.mobile || "", m.subject || "", st.id, session.udise).run();
+        mappedCount++;
+      }
+    }
+    return jsonResponse({ ok: true, mapped_count: mappedCount, total_students: stus.length });
+  }
+
+  const studentIds = Array.isArray(body.student_ids)
+    ? body.student_ids.map(Number).filter(n => Number.isFinite(n) && n > 0)
+    : (Number(body.student_id) > 0 ? [Number(body.student_id)] : []);
+  if (!studentIds.length) {
+    return jsonResponse({ ok: false, error: "குறைந்தது ஒரு மாணவரையாவது தேர்ந்தெடுக்கவும்." }, 400);
+  }
+  const tName = String(body.teacher_name || "").trim().slice(0, 80);
+  const tMobile = clean10Digits(body.teacher_mobile || "");
+  const tSubject = String(body.teacher_subject || "").trim().slice(0, 80);
+  if (!tName) {
+    return jsonResponse({ ok: false, error: "ஆசிரியர் பெயரைத் தேர்ந்தெடுக்கவும்." }, 400);
+  }
+
+  let updated = 0;
+  for (const sid of studentIds) {
+    const r = await env.DB.prepare(
+      "UPDATE students SET assigned_teacher_name = ?, assigned_teacher_mobile = ?, assigned_teacher_subject = ? WHERE id = ? AND school_udise = ?"
+    ).bind(tName, tMobile, tSubject, sid, session.udise).run();
+    if (r && r.meta && r.meta.changes > 0) updated++;
+  }
+
+  // Optional: auto-create teacher login if valid 10-digit WhatsApp/mobile and requested
+  let teacherLoginCreated = false;
+  if (body.auto_create_teacher_login && MOBILE_RE.test(tMobile)) {
+    const exT = await env.DB.prepare("SELECT id FROM portal_users WHERE role = 'teacher' AND username = ?").bind(tMobile).first();
+    if (!exT) {
+      const salt = generateSaltHex(16);
+      const pinHash = await hashPin("2026", salt);
+      await env.DB.prepare(
+        `INSERT INTO portal_users (role, username, display_name, email, school_udise, block_name, district, school_name, subject, pin_hash, pin_salt, must_change_password, active, login_count)
+         VALUES ('teacher', ?, ?, '', ?, ?, 'Sivagangai', ?, ?, ?, ?, 0, 1, 0)`
+      ).bind(tMobile, tName, session.udise, (scRow && scRow.block_name) || "", (scRow && scRow.school_name_en) || "", tSubject || "Subject Teacher", pinHash, salt).run().catch(() => {});
+      teacherLoginCreated = true;
+    }
+  }
+
+  return jsonResponse({ ok: true, mapped_count: updated, teacher_name: tName, teacher_mobile: tMobile, teacher_login_created: teacherLoginCreated });
 }
 
 async function handleSchoolProfile(request, env) {
@@ -3784,7 +4180,7 @@ async function handleEdescApi(request, env, path) {
     } catch (e) {}
     return jsonResponse({
       ok: true,
-      version: "v5.04",
+      version: "v5.05",
       r2_connected: Boolean(env.EDESC_R2),
       d1_connected: Boolean(env.DB),
       gemini_configured: Boolean(env.GEMINI_API_KEY),
@@ -4334,7 +4730,8 @@ export default {
         if (p === "/api/school/portal-student-lookup") return await handleSchoolPortalStudentLookup(request, env);
         if (p === "/api/school/create-student") return await handleSchoolCreateStudent(request, env);
         if (p === "/api/school/portal-teachers") return await handleSchoolPortalTeachersList(request, env);
-        if (p === "/api/school/create-teacher") return await handleSchoolCreateTeacher(request, env);    
+        if (p === "/api/school/create-teacher") return await handleSchoolCreateTeacher(request, env);
+        if (p === "/api/school/map-student-teacher") return await handleSchoolMapStudentTeacher(request, env);    
     if (p === "/api/ceo-auth") return await handleCeoAuth(request, env);    
     if (p === "/api/ceo-data") return await handleCeoData(request, env);    
     if (p === "/api/ceo-export") return await handleCeoExport(request, env);    
