@@ -3564,7 +3564,8 @@ async function handleEdescApi(request, env, path) {
         error: "GEMINI_API_KEY secret is not configured yet. Run: wrangler secret put GEMINI_API_KEY"
       }, 200);
     }
-    const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+    const primaryModel = env.GEMINI_MODEL || "gemini-2.5-flash";
+    const candidateModels = [primaryModel, "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter((v, i, a) => a.indexOf(v) === i);
     const questionText = String(body.question_text || "").slice(0, 1500);
     const maxMarks = Number(body.max_marks || 2);
     const rubric = Array.isArray(body.rubric) ? body.rubric : [];
@@ -3584,32 +3585,49 @@ async function handleEdescApi(request, env, path) {
       '{"ocr_extracted_text":"string","steps":[{"step":1,"awarded":0,"max":1,"note":"string"}],"ai_suggested_marks":0,"confidence_score":0.95,"uncertainty_flag":false,"uncertainty_reason":"","feedback_ta":"string","feedback_en":"string"}'
     ].join("\n");
 
-    const gEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const gResp = await fetch(gEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: m[1], data: m[2] } }
-          ]
-        }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json"
-        }
-      })
+    const reqPayload = JSON.stringify({
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inline_data: { mime_type: m[1], data: m[2] } }
+        ]
+      }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: "application/json"
+      }
     });
-    if (!gResp.ok) {
-      const errTxt = await gResp.text();
-      return jsonResponse({ ok: false, error: "Gemini API error (" + gResp.status + "): " + errTxt.slice(0, 240) }, 502);
+
+    let lastErr = "No Gemini model succeeded.";
+    for (const mdl of candidateModels) {
+      // Try ?key= first (works reliably with AQ. keys on generateContent), then x-goog-api-key header
+      const attempts = [
+        {
+          url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          headers: { "Content-Type": "application/json" }
+        },
+        {
+          url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`,
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }
+        }
+      ];
+      for (const att of attempts) {
+        const gResp = await fetch(att.url, { method: "POST", headers: att.headers, body: reqPayload });
+        if (gResp.ok) {
+          const gJson = await gResp.json();
+          const rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+          let parsed = {};
+          try { parsed = JSON.parse(rawText); } catch (e) { parsed = { raw: rawText }; }
+          return jsonResponse({ ok: true, model: mdl, evaluation: parsed });
+        }
+        const errTxt = await gResp.text();
+        lastErr = `${mdl} (${gResp.status}): ${errTxt.slice(0, 220)}`;
+        if (gResp.status === 429) {
+          return jsonResponse({ ok: false, error: "Gemini Rate Limit (429): 15 வினாடிகள் கழித்து மீண்டும் முயலவும். " + lastErr }, 200);
+        }
+      }
     }
-    const gJson = await gResp.json();
-    const rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    let parsed = {};
-    try { parsed = JSON.parse(rawText); } catch (e) { parsed = { raw: rawText }; }
-    return jsonResponse({ ok: true, model, evaluation: parsed });
+    return jsonResponse({ ok: false, error: "Gemini API error: " + lastErr }, 200);
   }
 
   // 3) GET /api/edesc/analytics

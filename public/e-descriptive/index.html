@@ -1144,9 +1144,28 @@ async function runAiEvaluation(tryLiveApi) {
       });
       const data = await resp.json();
       if (data && data.ok && data.evaluation) {
-        showToast('✅ Live Gemini Vision API வெற்றிகரமாக மதிப்பீடு செய்தது!');
+        const ev = data.evaluation;
+        state.aiEvals['Q15'] = {
+          live: true,
+          model: data.model || 'gemini-2.5-flash',
+          ocr: ev.ocr_extracted_text || 'OCR extracted successfully',
+          steps: Array.isArray(ev.steps) && ev.steps.length ? ev.steps : [{ step: 1, awarded: ev.ai_suggested_marks || 0, max: 2, note: 'Live Gemini Evaluation' }],
+          suggested: Number(ev.ai_suggested_marks ?? 0),
+          max: 2,
+          conf: Number(ev.confidence_score ?? 0.9),
+          flag: Boolean(ev.uncertainty_flag),
+          flagReason: ev.uncertainty_reason || '',
+          fbTa: ev.feedback_ta || 'நேரடி Gemini Vision மதிப்பீடு முடிந்தது.',
+          fbEn: ev.feedback_en || 'Live Gemini Vision evaluation complete.'
+        };
+        if (!state.teacher['Q15']) state.teacher['Q15'] = { finalMarks: state.aiEvals['Q15'].suggested, reason: '', remark: state.aiEvals['Q15'].fbTa, approved: false };
+        renderAiPanel();
+        showToast(`✅ Live Gemini Vision (${data.model}) வெற்றிகரமாக Q.15 விடைத்தாளை மதிப்பீடு செய்தது!`);
+        return;
       } else {
-        showToast('ℹ️ Live API தயார் நிலையில் உள்ளது (GEMINI_API_KEY சேர்க்கப்பட்டதும் நேரடியாக இயங்கும்). Demo முடிவுகள் காட்டப்படுகின்றன.');
+        const errMsg = (data && data.error) ? data.error : 'Unknown API response';
+        showToast('⚠️ Live API பதில்: ' + errMsg);
+        console.warn('Live Gemini API response:', data);
       }
     } catch (e) {
       showToast('ℹ️ உள்ளூர் முன்னோட்ட நிலை (Demo Mode) — Live Worker API cg.ceosvg.in-இல் இயங்கும்.');
@@ -1244,7 +1263,7 @@ function renderAiPanel() {
         <div class="q-meta">
           <span class="tag tag-blue">Q.${q.qNo} (${q.marks}m)</span>
           <span class="tag ${ev.flag ? 'tag-red' : 'tag-green'}">${ev.flag ? '⚠️ Uncertainty Flag — Review Needed' : '✅ High Confidence (' + Math.round(ev.conf*100) + '%)'}</span>
-          <span class="tag tag-amber">AI பரிந்துரை: ${ev.suggested} / ${ev.max}</span>
+          <span class="tag tag-amber">AI பரிந்துரை: ${ev.suggested} / ${ev.max}</span>${ev.live ? `<span class="tag tag-green">🟢 LIVE ${ev.model || "Gemini Vision"}</span>` : ""}
         </div>
         <div style="font-size:0.84rem; margin-bottom:8px;"><strong>OCR படித்தது:</strong> <code>${ev.ocr}</code></div>
         ${ev.flag ? `<div class="notice-box notice-amber" style="margin-bottom:8px;">⚠️ <strong>AI எச்சரிக்கை:</strong> ${ev.flagReason}</div>` : ''}
