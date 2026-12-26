@@ -233,7 +233,7 @@
       <div class="card">
         <h3 style="margin:0 0 12px;color:var(--pri);font-size:1rem;">📚 விரைவு உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</h3>
         <div class="ql-grid">
-          <a class="ql-card" href="#" onclick="launchStudentExam();return false;">
+          <a class="ql-card" href="#" onclick="launchStudentExam('${ex.exam_id}');return false;">
             <span class="ql-title">✍️ E-Descriptive Exam</span>
             <span class="ql-sub">10-ஆம் வகுப்பு கணிதம் • AI Step-Marks &amp; ஆசிரியர் மதிப்பீடு</span>
           </a>
@@ -385,7 +385,7 @@ window.addEventListener('message', (ev) => {
   }
 });
 
-async function launchStudentExam() {
+async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01') {
   enterFullScreenMode();
   const sess = loadSession();
   if (!sess || !sess.token) {
@@ -404,7 +404,7 @@ async function launchStudentExam() {
       const ov = document.getElementById('examFrameOverlay');
       const fr = document.getElementById('examOverlayFrame');
       if (ov && fr) {
-        fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1';
+        fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PILOT_01');
         _examActiveLock = true;
         _examSwitchCount = 0;
         ov.style.display = 'flex';
@@ -504,7 +504,8 @@ function renderEdescList() {
   const rows = (DASH_DATA && DASH_DATA.edesc_attempts) || [];
   const boxGrid = document.getElementById('stuExamBoxGrid');
   const exams = [
-    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 31, mins: 45 }
+    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 31, mins: 45 },
+    { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 }
   ];
 
   if (boxGrid) {
@@ -517,7 +518,7 @@ function renderEdescList() {
       try { pausedObj = JSON.parse(localStorage.getItem('cg_edesc_paused_' + emisKey) || 'null'); } catch (e) {}
       let badgeHtml = '<span class="badge b-green">🟢 முதல் தேர்வு • தயார்</span>';
       let scoreSummaryHtml = '';
-      let actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam()">▶️ தேர்வைத் தொடங்கு (Start Exam)</button>`;
+      let actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}')">▶️ தேர்வைத் தொடங்கு (Start Exam)</button>`;
 
       if (att2) {
         const s1 = Number(att1.total_score || 0);
@@ -548,7 +549,7 @@ function renderEdescList() {
         badgeHtml = `<span class="badge b-green">✅ முயற்சி 1: ${tot} / ${ex.marks} (${pct}%)</span>`;
         let retakeBtn = '';
         if (rSt === 'APPROVED') {
-          retakeBtn = `<button type="button" class="btn btn-teal" style="flex:1;" onclick="event.stopPropagation();launchStudentExam()">▶️ 2-ஆம் முயற்சி தொடங்கு (Start Attempt 2)</button>`;
+          retakeBtn = `<button type="button" class="btn btn-teal" style="flex:1;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}')">▶️ 2-ஆம் முயற்சி தொடங்கு (Start Attempt 2)</button>`;
           scoreSummaryHtml = `<div style="margin-top:8px;font-size:0.8rem;color:#065f46;background:#d1fae5;padding:6px 10px;border-radius:8px;font-weight:800;">🎉 ஆசிரியர் 2-ஆம் முயற்சி எழுத அனுமதி அளித்துள்ளார்!</div>`;
         } else if (rSt === 'REQUESTED') {
           retakeBtn = `<button type="button" class="btn btn-soft" style="flex:1;" disabled>⏳ 2-ஆம் முயற்சி அனுமதி பரிசீலனையில்</button>`;
@@ -566,7 +567,7 @@ function renderEdescList() {
         actionHtml = `<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px;" disabled>🔒 ஆசிரியர் ஒப்புதலுக்குப் பின் Review திறக்கும்</button>`;
       } else if (pausedObj && pausedObj.exam_id === ex.exam_id) {
         badgeHtml = '<span class="badge b-amber">⏸️ இடைநிறுத்தப்பட்டது (Paused)</span>';
-        actionHtml = `<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam()">▶️ தேர்வை மீண்டும் தொடர் (Resume Exam)</button>`;
+        actionHtml = `<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}')">▶️ தேர்வை மீண்டும் தொடர் (Resume Exam)</button>`;
       }
       return `<div style="border:2px solid #93c5fd;border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff 0%,#eff6ff 100%);box-shadow:0 6px 18px rgba(30,58,138,0.1);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
@@ -597,17 +598,20 @@ function renderEdescList() {
   tb.innerHTML = rows.map((r, i) => {
     const descAi = r.descriptive_ai_score != null ? Number(r.descriptive_ai_score) : '—';
     const descFin = r.descriptive_final_score != null ? Number(r.descriptive_final_score) : '—';
+    const isEx2 = r.exam_id === 'SVG_10_MATH_TEST_02';
+    const maxM = isEx2 ? 100 : 31;
+    const exTitle = isEx2 ? '#02 • 10-ஆம் வகுப்பு கணிதம் (100 மதிப்பெண்)' : '#01 • 10-ஆம் வகுப்பு இயற்கணிதம் (Algebra)';
     const mcq = Number(r.mcq_score || 0);
     const tot = Number(r.total_score || mcq);
-    const pct = Math.round((tot / 31) * 1000) / 10;
+    const pct = Math.round((tot / maxM) * 1000) / 10;
     const isPub = r.status === 'PUBLISHED';
     return `<tr>
-      <td style="font-weight:800;">#${String(i + 1).padStart(2, '0')}</td>
-      <td><strong>10-ஆம் வகுப்பு இயற்கணிதம் (Algebra)</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.verified_by ? 'ஆசிரியர்: ' + r.verified_by : '')}</span></td>
+      <td style="font-weight:800;">${isEx2 ? '#02' : '#01'}</td>
+      <td><strong>${exTitle}</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.verified_by ? 'ஆசிரியர்: ' + r.verified_by : '')}</span></td>
       <td style="font-weight:800;">${mcq}</td>
       <td>${descAi}</td>
       <td style="font-weight:800;color:#0f766e;">${descFin}</td>
-      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / 31</td>
+      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / ${maxM}</td>
       <td style="font-weight:900;color:${pct >= 60 ? '#059669' : '#d97706'};">${pct}%</td>
       <td>${stBadge[r.status] || esc(r.status || 'IN_PROGRESS')}</td>
       <td>${isPub ? `<button type="button" class="btn btn-primary btn-sm" onclick="openStuReviewModal('${esc(r.attempt_id)}')">👁️ Review</button>` : '<span style="font-size:0.75rem;color:#94a3b8;">பூட்டப்பட்டுள்ளது</span>'}</td>
@@ -663,15 +667,19 @@ loadStudentDashboard();
 </div>
 <script>
 let _cachedPilotQuestions = null;
-async function getPilotQuestions() {
-  if (_cachedPilotQuestions) return _cachedPilotQuestions;
+const _stuExamBankCache = {};
+async function getPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
+  const eid = examId || 'SVG_10_MATH_PILOT_01';
+  if (_stuExamBankCache[eid]) return _stuExamBankCache[eid];
+  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.21';
   try {
-    const r = await fetch('/class10_maths_pilot.json?v=5.18');
+    const r = await fetch(url);
     if (r.ok) {
       const j = await r.json();
-      if (j && Array.isArray(j.questions)) {
-        _cachedPilotQuestions = j.questions;
-        return _cachedPilotQuestions;
+      const arr = Array.isArray(j) ? j : (j && Array.isArray(j.questions) ? j.questions : []);
+      if (arr.length) {
+        _stuExamBankCache[eid] = arr;
+        return arr;
       }
     }
   } catch (e) {}
@@ -707,19 +715,20 @@ async function openStuReviewModal(attemptId) {
   body.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;">முழு வினா-விடை &amp; தெளிவுரை ஏற்றப்படுகிறது...</div>';
   mod.style.display = 'flex';
   try {
-    const [r, qs] = await Promise.all([
-      fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId)),
-      getPilotQuestions()
-    ]);
+    const r = await fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId));
     const d = await r.json();
     if (!r.ok || !d || !d.ok || !d.attempt || d.attempt.status !== 'PUBLISHED') {
       body.innerHTML = '<div style="text-align:center;padding:24px;color:#dc2626;">ஆசிரியர் இறுதி ஒப்புதல் அளித்த பின்னரே Review திறக்கும்.</div>';
       return;
     }
     const a = d.attempt;
+    const qs = await getPilotQuestions(a.exam_id);
+    const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
+    const maxM = isEx2 ? 100 : 31;
+    const maxDesc = isEx2 ? 86 : 17;
     const attNo = Number(a.attempt_no || 1);
     const tot = Number(a.total_score || 0);
-    const pct = Math.round((tot / 31) * 1000) / 10;
+    const pct = Math.round((tot / maxM) * 1000) / 10;
     const files = d.files || [];
     const responses = d.responses || [];
     const evals = d.evaluations || d.ai_evaluations || d.evals || [];
@@ -734,7 +743,7 @@ async function openStuReviewModal(attemptId) {
 
     let html = `<div style="background:linear-gradient(135deg,#f0fdfa 0%,#eff6ff 100%);border:1.5px solid #99f6e4;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:0.86rem;line-height:1.6;">
       <span style="background:${attNo>=2?'#7c3aed':'#1e3a8a'};color:#fff;padding:2px 9px;border-radius:999px;font-size:0.74rem;font-weight:900;margin-right:6px;">முயற்சி ${attNo}</span>
-      <strong>மொத்த மதிப்பெண்: ${tot} / 31 (${pct}%)</strong> • MCQ: <strong>${a.mcq_score || 0}/14</strong> • ஆசிரியர் இறுதி விரிவுரை: <strong>${a.descriptive_final_score || 0}/17</strong> • சரிபார்த்தவர்: <strong>${esc(a.verified_by || '—')}</strong>
+      <strong>மொத்த மதிப்பெண்: ${tot} / ${maxM} (${pct}%)</strong> • MCQ: <strong>${a.mcq_score || 0}/14</strong> • ஆசிரியர் இறுதி விரிவுரை: <strong>${a.descriptive_final_score || 0}/17</strong> • சரிபார்த்தவர்: <strong>${esc(a.verified_by || '—')}</strong>
     </div>`;
 
     // 1) Section A — ALL 14 MCQs with Student Answer, Correct Answer & Explanation

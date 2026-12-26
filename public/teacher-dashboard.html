@@ -243,10 +243,27 @@
       window.location.href = './index.html';
     }
 
-    async function openTeacherGradingPortal() {
+    function closeTeacherGradingOverlay(shouldRefresh = true) {
+      const ov = document.getElementById('teacherExamOverlay');
+      const fr = document.getElementById('teacherExamFrame');
+      if (fr) fr.src = 'about:blank';
+      if (ov) ov.style.display = 'none';
+      if (shouldRefresh) loadTeacherDashboard();
+    }
+    window.addEventListener('message', (ev) => {
+      if (!ev || !ev.data || ev.data.type !== 'EDESC_EMBED_ACTION') return;
+      if (ev.data.action === 'close' || ev.data.action === 'back') {
+        closeTeacherGradingOverlay(true);
+      } else if (ev.data.action === 'logout') {
+        closeTeacherGradingOverlay(false);
+        logoutTeacher();
+      }
+    });
+
+    async function openTeacherGradingPortal(attemptId = '') {
       const sess = getSess();
       if (!sess || !sess.token) { showToast('⚠️ முதலில் உள்நுழையவும்.'); return; }
-      showToast('🚀 exam.ceosvg.in ஆசிரியர் திருத்த முகப்பு திறக்கப்படுகிறது...');
+      showToast('🚀 ஆசிரியர் விடைத்தாள் திருத்தப் பகுதி முழுத்திரையில் திறக்கப்படுகிறது...');
       try {
         const r = await fetch('/api/sso/exam-handoff', {
           method: 'POST',
@@ -255,11 +272,17 @@
         });
         const d = await r.json();
         if (r.ok && d && d.ok && d.exam_sso) {
-          window.open('https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso), '_blank');
-          return;
+          const ov = document.getElementById('teacherExamOverlay');
+          const fr = document.getElementById('teacherExamFrame');
+          const attParam = attemptId ? '&attempt_id=' + encodeURIComponent(attemptId) : '';
+          if (ov && fr) {
+            fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1' + attParam;
+            ov.style.display = 'flex';
+            return;
+          }
         }
       } catch (e) {}
-      window.open('https://exam.ceosvg.in/', '_blank');
+      showToast('⚠️ விடைத்தாள் திருத்தப் பகுதியைத் திறக்க இயலவில்லை. மீண்டும் முயற்சிக்கவும்.');
     }
 
     async function decideRetakeFromHub(attemptId, decision, stuName) {
@@ -329,7 +352,7 @@
           <td style="font-weight:800;">${mcq}</td>
           <td>${ai}</td>
           <td style="font-weight:800;color:#0f766e;">${fin}</td>
-          <td style="font-weight:900;color:#1e3a8a;">${tot} / 31 <span style="font-size:0.74rem;color:${pct>=60?'#059669':'#d97706'};">(${pct}%)</span></td>
+          <td style="font-weight:900;color:#1e3a8a;">${tot} / ${maxM} <span style="font-size:0.74rem;color:${pct>=60?'#059669':'#d97706'};">(${pct}%)</span></td>
           <td>${stMap[r.status] || esc(r.status)}</td>
           <td style="white-space:nowrap;">${actBtns}</td>
         </tr>`;
@@ -431,5 +454,10 @@
 
     document.addEventListener('DOMContentLoaded', loadTeacherDashboard);
   </script>
+
+<!-- SEAMLESS FULL-SCREEN EMBEDDED GRADING WORKBENCH (Address bar stays cg.ceosvg.in!) -->
+<div id="teacherExamOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#0f172a;flex-direction:column;">
+  <iframe id="teacherExamFrame" src="about:blank" allow="camera; microphone; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;background:#f8fafc;"></iframe>
+</div>
 </body>
 </html>

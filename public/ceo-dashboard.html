@@ -225,23 +225,56 @@
         </table>
       </div>
     </div>
-    <!-- TAB 4: E-DESCRIPTIVE (10TH MATHS TEACHER-VERIFIED REFLECTION) -->
+    <!-- TAB 4: E-DESCRIPTIVE (10TH MATHS — ALL STATE BOARD HS + HSS SCHOOLS & SCRIPTS) -->
     <div id="panel_edesc" class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <h3 style="margin:0;color:#1e3a8a;">📝 சிவகங்கை E-Descriptive (10-ஆம் வகுப்பு கணிதம் — ஆசிரியர் ஒப்புதல் பெற்ற மதிப்பெண்கள்)</h3>
-        <div style="display:flex;gap:8px;">
+        <h3 style="margin:0;color:#1e3a8a;">📝 சிவகங்கை E-Descriptive (10-ஆம் வகுப்பு கணிதம் — அனைத்து State Board உயர்நிலை &amp; மேல்நிலைப்பள்ளிகள்)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoEdescData()">🔄 புதுப்பி (Refresh)</button>
-          <a href="https://exam.ceosvg.in/" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;">🚀 E-Descriptive திற</a>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCeoEmbeddedExam()">🚀 E-Descriptive திற</button>
         </div>
       </div>
-      <div id="ceoEdescKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;"></div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr><th>வ.எண்</th><th>மாணவர் (EMIS)</th><th>பள்ளி (UDISE)</th><th>ஒன்றியம்</th><th>MCQ</th><th>விரிவான (Final)</th><th>மொத்தம் (/31)</th><th>ஒப்புதல் ஆசிரியர்</th><th>நிலை</th></tr>
-          </thead>
-          <tbody id="ceoEdescBody"><tr><td colspan="9" style="text-align:center;color:#64748b;">ஏற்றப்படுகிறது...</td></tr></tbody>
-        </table>
+      <div id="ceoEdescKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <button type="button" id="btnEdescSubSchools" class="btn btn-primary btn-sm" onclick="switchCeoEdescSub('schools')">🏫 அனைத்து State Board பள்ளிகள் (HS + HSS)</button>
+        <button type="button" id="btnEdescSubScripts" class="btn btn-soft btn-sm" onclick="switchCeoEdescSub('scripts')">📋 வெளியிடப்பட்ட மாணவர் விடைத்தாள்கள் (Scripts)</button>
+      </div>
+      <div id="ceoEdescSchoolsWrap">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
+          <input id="edescSchSearch" type="text" placeholder="🔍 பள்ளி பெயர் / UDISE தேடு..." oninput="renderCeoEdescSchools()" style="padding:7px 11px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:0.84rem;min-width:210px;" />
+          <select id="edescSchLevel" onchange="renderCeoEdescSchools()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:0.84rem;">
+            <option value="ALL">அனைத்து நிலைகளும் (HS + HSS)</option>
+            <option value="HS">உயர்நிலைப்பள்ளிகள் மட்டும் (HS)</option>
+            <option value="HSS">மேல்நிலைப்பள்ளிகள் மட்டும் (HSS)</option>
+          </select>
+          <select id="edescSchBlock" onchange="renderCeoEdescSchools()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:0.84rem;">
+            <option value="ALL">அனைத்து ஒன்றியங்களும்</option>
+          </select>
+          <select id="edescSchStatus" onchange="renderCeoEdescSchools()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:0.84rem;">
+            <option value="ALL">அனைத்துப் பள்ளிகளும்</option>
+            <option value="ACTIVE">பங்கேற்ற பள்ளிகள் மட்டும்</option>
+            <option value="PENDING">இன்னும் தொடங்காத பள்ளிகள்</option>
+          </select>
+          <span id="edescSchCountLbl" style="font-size:0.8rem;font-weight:800;color:#475569;margin-left:auto;"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>வ.எண்</th><th>பள்ளி பெயர் &amp; UDISE</th><th>நிலை</th><th>ஒன்றியம்</th><th>மொத்த முயற்சிகள்</th><th>ஆசிரியர் ஒப்புதல்</th><th>சராசரி %</th><th>நிலை</th></tr>
+            </thead>
+            <tbody id="ceoEdescSchoolsBody"><tr><td colspan="8" style="text-align:center;color:#64748b;">ஏற்றப்படுகிறது...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="ceoEdescScriptsWrap" style="display:none;">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>வ.எண்</th><th>மாணவர் (EMIS)</th><th>தேர்வு</th><th>பள்ளி (UDISE)</th><th>MCQ</th><th>விரிவான (Final)</th><th>மொத்தம் &amp; %</th><th>ஒப்புதல் ஆசிரியர்</th><th>ஆய்வு</th></tr>
+            </thead>
+            <tbody id="ceoEdescBody"><tr><td colspan="9" style="text-align:center;color:#64748b;">ஏற்றப்படுகிறது...</td></tr></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -413,41 +446,181 @@ function exportCeo(type) {
 
 if (getSess()) loadDashboard();
 
+let _ceoEdescSchools = [];
+let _ceoEdescAllAttempts = [];
+
+function isStateBoardHsOrHssClient(sc) {
+  const lvl = String((sc && sc.level) || '').trim().toUpperCase();
+  if (lvl !== 'HS' && lvl !== 'HSS') return false;
+  const mgmt = String((sc && sc.management) || '').trim().toUpperCase();
+  if (mgmt === '6CB' || mgmt === '5IC' || mgmt === '4CG' || mgmt.includes('CBSE') || mgmt.includes('ICSE')) return false;
+  const nm = String((sc && sc.school_name_en) || '').toUpperCase();
+  if (nm.includes('CBSE') || nm.includes('ICSE') || nm.includes('KENDRIYA VIDYALAYA') || nm.includes('JAWAHAR NAVODAYA')) return false;
+  return true;
+}
+
+function switchCeoEdescSub(mode) {
+  const sw = document.getElementById('ceoEdescSchoolsWrap');
+  const cw = document.getElementById('ceoEdescScriptsWrap');
+  const bs = document.getElementById('btnEdescSubSchools');
+  const bc = document.getElementById('btnEdescSubScripts');
+  if (mode === 'scripts') {
+    if (sw) sw.style.display = 'none';
+    if (cw) cw.style.display = 'block';
+    if (bs) bs.className = 'btn btn-soft btn-sm';
+    if (bc) bc.className = 'btn btn-primary btn-sm';
+  } else {
+    if (sw) sw.style.display = 'block';
+    if (cw) cw.style.display = 'none';
+    if (bs) bs.className = 'btn btn-primary btn-sm';
+    if (bc) bc.className = 'btn btn-soft btn-sm';
+  }
+}
+
+function renderCeoEdescSchools() {
+  const tb = document.getElementById('ceoEdescSchoolsBody');
+  const cntEl = document.getElementById('edescSchCountLbl');
+  if (!tb) return;
+  const q = (document.getElementById('edescSchSearch')?.value || '').trim().toLowerCase();
+  const lvl = document.getElementById('edescSchLevel')?.value || 'ALL';
+  const blk = document.getElementById('edescSchBlock')?.value || 'ALL';
+  const st = document.getElementById('edescSchStatus')?.value || 'ALL';
+  const filtered = _ceoEdescSchools.filter(s => {
+    if (lvl !== 'ALL' && s.level !== lvl) return false;
+    if (blk !== 'ALL' && s.block_name !== blk) return false;
+    if (st === 'ACTIVE' && s.attempts === 0) return false;
+    if (st === 'PENDING' && s.attempts > 0) return false;
+    if (q && !(s.school_name_en.toLowerCase().includes(q) || s.school_name_ta.toLowerCase().includes(q) || s.udise.includes(q))) return false;
+    return true;
+  });
+  if (cntEl) cntEl.textContent = `காட்டப்படும் பள்ளிகள்: ${filtered.length} / ${_ceoEdescSchools.length}`;
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:18px;">பொருந்தும் பள்ளிகள் இல்லை.</td></tr>';
+    return;
+  }
+  tb.innerHTML = filtered.map((s, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${esc(s.school_name_en)}</strong>${s.school_name_ta ? `<div style="font-size:0.74rem;color:#475569;">${esc(s.school_name_ta)}</div>` : ''}<div style="font-size:0.72rem;color:#64748b;">UDISE: ${esc(s.udise)}</div></td>
+      <td><span style="background:${s.level==='HS'?'#dbeafe':'#ede9fe'};color:${s.level==='HS'?'#1e40af':'#5b21b6'};padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;">${s.level==='HS'?'உயர்நிலை (HS)':'மேல்நிலை (HSS)'}</span></td>
+      <td>${esc(s.block_name || '—')}</td>
+      <td style="font-weight:800;">${s.attempts}</td>
+      <td style="font-weight:800;color:#0f766e;">${s.published}</td>
+      <td style="font-weight:800;color:#1e3a8a;">${s.published > 0 ? s.avg_pct + '%' : '—'}</td>
+      <td>${s.attempts > 0 ? '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;">✅ பங்கேற்றது</span>' : '<span style="background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;">⏳ நிலுவை</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+function openCeoEmbeddedExam() {
+  const ov = document.getElementById('ceoExamOverlay');
+  const fr = document.getElementById('ceoExamFrame');
+  if (ov && fr) {
+    fr.src = 'https://exam.ceosvg.in/?embed=1';
+    ov.style.display = 'flex';
+  }
+}
+function closeCeoEmbeddedExam() {
+  const ov = document.getElementById('ceoExamOverlay');
+  const fr = document.getElementById('ceoExamFrame');
+  if (fr) fr.src = 'about:blank';
+  if (ov) ov.style.display = 'none';
+  loadCeoEdescData();
+}
+window.addEventListener('message', (ev) => {
+  if (ev && ev.data && ev.data.type === 'EDESC_EMBED_ACTION' && (ev.data.action === 'close' || ev.data.action === 'back')) {
+    closeCeoEmbeddedExam();
+  }
+});
+
 async function loadCeoEdescData() {
   const kpiEl = document.getElementById('ceoEdescKpis');
   const bodyEl = document.getElementById('ceoEdescBody');
   if (!kpiEl || !bodyEl) return;
   try {
-    const [anR, atR] = await Promise.all([
+    const [anR, atAllR, schR] = await Promise.all([
       fetch('/api/edesc/analytics', { cache: 'no-store' }),
-      fetch('/api/edesc/attempts?published_only=1', { cache: 'no-store' })
+      fetch('/api/edesc/attempts', { cache: 'no-store' }),
+      fetch('/sivagangai_schools.json', { cache: 'no-store' })
     ]);
     const an = await anR.json();
-    const at = await atR.json();
+    const atAll = await atAllR.json();
+    const allSchoolsRaw = await schR.json().catch(() => []);
+    const allAtts = (atAll && atAll.ok && Array.isArray(atAll.attempts)) ? atAll.attempts : [];
+    _ceoEdescAllAttempts = allAtts;
+    const pubRows = allAtts.filter(x => x.status === 'PUBLISHED');
+
+    const byUdise = {};
+    allAtts.forEach(a => {
+      const u = String(a.school_udise || '').trim();
+      if (!u) return;
+      if (!byUdise[u]) byUdise[u] = { attempts: 0, published: 0, pctSum: 0 };
+      byUdise[u].attempts++;
+      if (a.status === 'PUBLISHED') {
+        const maxM = a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 31;
+        byUdise[u].published++;
+        byUdise[u].pctSum += (Number(a.total_score || 0) / maxM) * 100;
+      }
+    });
+
+    const sbSchools = (Array.isArray(allSchoolsRaw) ? allSchoolsRaw : []).filter(isStateBoardHsOrHssClient).map(sc => {
+      const u = String(sc.udise || '').trim();
+      const agg = byUdise[u] || { attempts: 0, published: 0, pctSum: 0 };
+      return {
+        udise: u,
+        school_name_en: String(sc.school_name_en || ''),
+        school_name_ta: String(sc.school_name_ta || ''),
+        level: String(sc.level || '').toUpperCase(),
+        block_name: String(sc.block_name || ''),
+        attempts: agg.attempts,
+        published: agg.published,
+        avg_pct: agg.published ? Math.round((agg.pctSum / agg.published) * 10) / 10 : 0
+      };
+    }).sort((a, b) => (b.attempts - a.attempts) || a.block_name.localeCompare(b.block_name) || a.school_name_en.localeCompare(b.school_name_en));
+
+    _ceoEdescSchools = sbSchools;
+    const hsCount = sbSchools.filter(s => s.level === 'HS').length;
+    const hssCount = sbSchools.filter(s => s.level === 'HSS').length;
+    const activeSchCount = sbSchools.filter(s => s.attempts > 0).length;
+
+    const blkSel = document.getElementById('edescSchBlock');
+    if (blkSel && blkSel.options.length <= 1) {
+      const blks = Array.from(new Set(sbSchools.map(s => s.block_name).filter(Boolean))).sort();
+      blkSel.innerHTML = '<option value="ALL">அனைத்து ஒன்றியங்களும்</option>' + blks.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    }
+
     kpiEl.innerHTML = `
+      <div class="kpi"><div class="lbl">மொத்த State Board பள்ளிகள்</div><div class="val">${sbSchools.length}</div></div>
+      <div class="kpi"><div class="lbl">உயர்நிலை (HS) / மேல்நிலை (HSS)</div><div class="val" style="color:#1e40af;font-size:1.15rem;">${hsCount} / ${hssCount}</div></div>
+      <div class="kpi"><div class="lbl">பங்கேற்ற பள்ளிகள்</div><div class="val" style="color:#0f766e;">${activeSchCount}</div></div>
       <div class="kpi"><div class="lbl">மொத்தத் தேர்வு முயற்சிகள்</div><div class="val">${an.total_attempts || 0}</div></div>
-      <div class="kpi"><div class="lbl">ஆசிரியர் ஒப்புதல் &amp; வெளியீடு</div><div class="val" style="color:#0f766e;">${an.verified_count || 0}</div></div>
-      <div class="kpi"><div class="lbl">மாவட்ட சராசரி (/31)</div><div class="val">${an.avg_score || 0}</div></div>
+      <div class="kpi"><div class="lbl">ஆசிரியர் ஒப்புதல் &amp; வெளியீடு</div><div class="val" style="color:#059669;">${an.verified_count || 0}</div></div>
       <div class="kpi"><div class="lbl">Private R2 விடைத்தாள்கள்</div><div class="val">${an.r2_files || 0}</div></div>
     `;
-    const rows = (at && at.ok && Array.isArray(at.attempts)) ? at.attempts : [];
-    if (!rows.length) {
+
+    renderCeoEdescSchools();
+
+    if (!pubRows.length) {
       bodyEl.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;">ஆசிரியர் ஒப்புதல் பெற்று வெளியிடப்பட்ட E-Descriptive மதிப்பெண்கள் இன்னும் இல்லை.</td></tr>';
       return;
     }
-    bodyEl.innerHTML = rows.map((r, i) => `
+    bodyEl.innerHTML = pubRows.map((r, i) => {
+      const isEx2 = r.exam_id === 'SVG_10_MATH_TEST_02';
+      const maxM = isEx2 ? 100 : 31;
+      const pct = Math.round((Number(r.total_score || 0) / maxM) * 1000) / 10;
+      return `
       <tr>
         <td>${i + 1}</td>
         <td><strong>${esc(r.student_name || r.student_emis)}</strong> <span style="background:${Number(r.attempt_no||1)>=2?'#7c3aed':'#1e3a8a'};color:#fff;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;">முயற்சி ${Number(r.attempt_no||1)}</span><div style="font-size:0.74rem;color:#64748b;">${esc(r.student_emis)}</div></td>
+        <td><span style="background:#e0e7ff;color:#1e3a8a;padding:2px 7px;border-radius:6px;font-size:0.74rem;font-weight:800;">${isEx2 ? '#02 (100m)' : '#01 (31m)'}</span></td>
         <td>${esc(r.school_name || r.school_udise || '-')}</td>
-        <td>${esc(r.block_name || '-')}</td>
         <td>${Number(r.mcq_score || 0)}</td>
         <td>${Number(r.descriptive_final_score || 0)}</td>
-        <td><strong>${Number(r.total_score || 0)} / 31</strong> <span style="color:#059669;font-size:0.76rem;font-weight:800;">(${Math.round((Number(r.total_score || 0)/31)*1000)/10}%)</span></td>
+        <td><strong>${Number(r.total_score || 0)} / ${maxM}</strong> <span style="color:#059669;font-size:0.76rem;font-weight:800;">(${pct}%)</span></td>
         <td>${esc(r.verified_by || '-')}</td>
         <td><button type="button" class="btn btn-primary btn-sm" style="padding:4px 9px;font-size:0.74rem;" onclick="openCeoScriptViewer('${esc(r.attempt_id)}')">👁️ விடைத்தாள் பார்</button></td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
   } catch {
     bodyEl.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#b91c1c;">E-Descriptive தரவை ஏற்ற இயலவில்லை.</td></tr>';
   }
@@ -466,16 +639,19 @@ async function loadCeoEdescData() {
   </div>
 </div>
 <script>
-let _ceoPilotQuestions = null;
-async function getCeoPilotQuestions() {
-  if (_ceoPilotQuestions) return _ceoPilotQuestions;
+const _ceoExamBankCache = {};
+async function getCeoPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
+  const eid = examId || 'SVG_10_MATH_PILOT_01';
+  if (_ceoExamBankCache[eid]) return _ceoExamBankCache[eid];
+  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.21';
   try {
-    const r = await fetch('/class10_maths_pilot.json?v=5.19');
+    const r = await fetch(url);
     if (r.ok) {
       const j = await r.json();
-      if (j && Array.isArray(j.questions)) {
-        _ceoPilotQuestions = j.questions;
-        return _ceoPilotQuestions;
+      const arr = Array.isArray(j) ? j : (j && Array.isArray(j.questions) ? j.questions : []);
+      if (arr.length) {
+        _ceoExamBankCache[eid] = arr;
+        return arr;
       }
     }
   } catch (e) {}
@@ -488,19 +664,20 @@ async function openCeoScriptViewer(attemptId) {
   body.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;">முழு விடைத்தாள், MCQ &amp; மதிப்பீட்டு விவரங்கள் ஏற்றப்படுகின்றன...</div>';
   mod.style.display = 'flex';
   try {
-    const [r, qs] = await Promise.all([
-      fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId)),
-      getCeoPilotQuestions()
-    ]);
+    const r = await fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId));
     const d = await r.json();
     if (!r.ok || !d || !d.ok || !d.attempt) {
       body.innerHTML = '<div style="text-align:center;padding:24px;color:#dc2626;">விடைத்தாள் விவரம் கிடைக்கவில்லை.</div>';
       return;
     }
     const a = d.attempt;
+    const qs = await getCeoPilotQuestions(a.exam_id);
+    const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
+    const maxM = isEx2 ? 100 : 31;
+    const maxDesc = isEx2 ? 86 : 17;
     const attNo = Number(a.attempt_no || 1);
     const tot = Number(a.total_score || 0);
-    const pct = Math.round((tot / 31) * 1000) / 10;
+    const pct = Math.round((tot / maxM) * 1000) / 10;
     const files = d.files || [];
     const responses = d.responses || [];
     const evals = d.evaluations || d.ai_evaluations || d.evals || [];
@@ -520,7 +697,7 @@ async function openCeoScriptViewer(attemptId) {
         <span style="background:${attNo>=2?'#7c3aed':'#1e3a8a'};color:#fff;padding:2px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;margin-left:6px;">முயற்சி ${attNo}</span>
       </div>
       <div style="margin-top:4px;color:#334155;">பள்ளி: <strong>${esc(a.school_name || a.school_udise || '—')}</strong> • வட்டாரம்: <strong>${esc(a.block_name || '—')}</strong></div>
-      <div style="margin-top:6px;">MCQ: <strong>${a.mcq_score || 0}/14</strong> | AI: <strong>${a.descriptive_ai_score ?? 0}/17</strong> | ஆசிரியர் இறுதி: <strong style="color:#0f766e;">${a.descriptive_final_score ?? 0}/17</strong> | மொத்தம்: <strong style="color:#1e3a8a;">${tot}/31 (${pct}%)</strong> | ஒப்புதல்: <strong>${esc(a.verified_by || '—')}</strong></div>
+      <div style="margin-top:6px;">MCQ: <strong>${a.mcq_score || 0}/14</strong> | AI: <strong>${a.descriptive_ai_score ?? 0}/${maxDesc}</strong> | ஆசிரியர் இறுதி: <strong style="color:#0f766e;">${a.descriptive_final_score ?? 0}/${maxDesc}</strong> | மொத்தம்: <strong style="color:#1e3a8a;">${tot}/${maxM} (${pct}%)</strong> | ஒப்புதல்: <strong>${esc(a.verified_by || '—')}</strong></div>
     </div>`;
 
     // 1) Section A — ALL 14 MCQs (Student Answer, Correct Answer & Explanation)
@@ -607,5 +784,10 @@ async function openCeoScriptViewer(attemptId) {
   }
 }
 </script>
+
+<!-- SEAMLESS CEO EMBEDDED EXAM OVERLAY (Address bar stays cg.ceosvg.in!) -->
+<div id="ceoExamOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#0f172a;flex-direction:column;">
+  <iframe id="ceoExamFrame" src="about:blank" allow="camera; microphone; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;background:#f8fafc;"></iframe>
+</div>
 </body>
 </html>
