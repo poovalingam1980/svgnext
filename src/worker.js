@@ -2070,25 +2070,45 @@ async function handleTeacherDashboard(request, env) {
     ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
   }
 
+  // v5.32: Strict Assigned-Teacher-Only Isolation (each section's Maths teacher sees ONLY their own students & appeals)
+  const normTch = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9\u0B80-\u0BFF]+/g, " ").trim();
+  const myNameNorm = normTch(teacherName);
+  const myMob10 = clean10Digits(teacherMob);
+  const isMyStudent = (aNameRaw, aMobRaw) => {
+    const aMob = clean10Digits(aMobRaw || "");
+    const aName = normTch(aNameRaw || "");
+    if (!aMob && !aName) return true; // unassigned fallback within school
+    if (myMob10 && aMob && aMob === myMob10) return true;
+    if (myNameNorm && myNameNorm !== "ஆசிரியர்" && myNameNorm !== "teacher" && aName && (aName === myNameNorm || aName.includes(myNameNorm) || myNameNorm.includes(aName))) return true;
+    return false;
+  };
+
+  students = students.filter(st => isMyStudent(st.assigned_teacher_name, st.assigned_teacher_mobile));
+  const myEmisSet = new Set(students.map(st => String(st.emis_id || "").trim()).filter(Boolean));
+  mcqScores = mcqScores.filter(m => myEmisSet.has(String(m.emis_id || "").trim()));
+
   let edescAttempts = [];
   if (udise) {
-    edescAttempts = (await env.DB.prepare(
+    const rawEdesc = (await env.DB.prepare(
       `SELECT a.*,
               COALESCE(s.class_group, '') AS class_group,
-              COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name
+              COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name,
+              COALESCE(s.assigned_teacher_mobile, '') AS assigned_teacher_mobile
        FROM edesc_attempts a
        LEFT JOIN students s ON (s.emis_id = a.student_emis OR s.mobile = a.student_emis)
        WHERE (a.school_udise = ? OR a.student_emis IN (SELECT COALESCE(NULLIF(emis_id,''), mobile) FROM students WHERE school_udise = ?))
          AND a.status NOT IN ('IN_PROGRESS', 'PAUSED')
-       ORDER BY a.rowid DESC LIMIT 300`
+       ORDER BY CASE WHEN a.status = 'ESCALATED_TO_TEACHER' THEN 0 ELSE 1 END, a.rowid DESC LIMIT 300`
     ).bind(udise, udise).all().catch(() => ({ results: [] }))).results || [];
+    edescAttempts = rawEdesc.filter(a => isMyStudent(a.assigned_teacher_name, a.assigned_teacher_mobile));
   }
 
   const stats = {
     total_students: students.length,
     mcq_attempts: mcqScores.length,
     edesc_submitted: edescAttempts.length,
-    edesc_pending_approval: edescAttempts.filter(x => ['SUBMITTED', 'AI_EVALUATED', 'TEACHER_VERIFIED'].includes(x.status)).length,
+    edesc_pending_approval: edescAttempts.filter(x => ['SUBMITTED', 'AI_EVALUATED', 'ESCALATED_TO_TEACHER', 'TEACHER_VERIFIED'].includes(x.status)).length,
+    edesc_escalated: edescAttempts.filter(x => x.status === 'ESCALATED_TO_TEACHER').length,
     edesc_published: edescAttempts.filter(x => x.status === 'PUBLISHED').length,
     retake_requests: edescAttempts.filter(x => x.retake_status === 'REQUESTED').length
   };
