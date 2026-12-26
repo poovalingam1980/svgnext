@@ -3664,6 +3664,137 @@ async function handleCeoSyncClass10PortalStudents(request, env) {
   });
 }
 
+
+async function syncClass12StudentsForSchool(env, schoolRow) {
+  const uno = String((schoolRow && schoolRow.uno) || "").trim();
+  const udise = String((schoolRow && schoolRow.udise) || "").trim();
+  const schoolName = String((schoolRow && schoolRow.school_name_en) || "").trim();
+  const blockName = String((schoolRow && schoolRow.block_name) || "").trim();
+
+  if (!env.PORTAL_DB || !uno || !udise) {
+    return { uno, udise, school_name: schoolName, found: 0, inserted: 0, updated: 0 };
+  }
+
+  const [stuRes, existingRes] = await Promise.all([
+    listAll12thStudentsInPortalDb(env.PORTAL_DB, uno, "HSS", "12"),
+    env.DB.prepare("SELECT id, COALESCE(NULLIF(emis_id,''), mobile) AS emis_id FROM students WHERE school_udise = ?").bind(udise).all().catch(() => ({ results: [] }))
+  ]);
+
+  const rawStudents = (stuRes && Array.isArray(stuRes.students)) ? stuRes.students : [];
+  const class12Students = rawStudents.filter((st) => {
+    const cg = String(st.class_group || "").trim();
+    const std = String(st.std || "").trim();
+    if (std === "12") return true;
+    if (/^\s*12\b/.test(cg)) return true;
+    if (/\b(11|10|9)\b/.test(std) || /^\s*(11|10|9)\b/.test(cg)) return false;
+    return String(stuRes.primaryStd || "") === "12";
+  });
+
+  if (!class12Students.length) {
+    return { uno, udise, school_name: schoolName, found: 0, inserted: 0, updated: 0 };
+  }
+
+  const existingByEmis = new Map();
+  for (const r of ((existingRes && existingRes.results) || [])) {
+    const ek = String(r.emis_id || "").replace(/\D/g, "");
+    if (ek) existingByEmis.set(ek, r);
+  }
+
+  const defaultSalt = generateSaltHex(12);
+  const defaultHash = await hashPin("2026", defaultSalt);
+
+  let inserted = 0, updated = 0;
+  const stmts = [];
+
+  for (const st of class12Students) {
+    const emis = String(st.emis_id || "").replace(/\D/g, "");
+    if (!EMIS_RE.test(emis)) continue;
+    const stuName = String(st.name || "Student").trim().slice(0, 80);
+    const classGroup = String(st.class_group || (st.section ? `12 - Sec ${st.section}` : "12th Std")).trim().slice(0, 60);
+
+    const ex = existingByEmis.get(emis);
+    if (ex) {
+      stmts.push(
+        env.DB.prepare(
+          "UPDATE students SET name = COALESCE(NULLIF(name,''), ?), class_group = ?, school_udise = ?, school_name = ?, block_name = ? WHERE id = ?"
+        ).bind(stuName, classGroup, udise, schoolName, blockName, ex.id)
+      );
+      updated++;
+    } else {
+      stmts.push(
+        env.DB.prepare(
+          `INSERT INTO students (mobile, emis_id, name, class_group, school_udise, school_name, block_name, district, pin_hash, pin_salt, login_count, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'Sivagangai', ?, ?, 0, datetime('now'), datetime('now'))
+           ON CONFLICT(mobile) DO UPDATE SET
+             emis_id = excluded.emis_id,
+             class_group = excluded.class_group,
+             school_udise = excluded.school_udise,
+             school_name = excluded.school_name,
+             block_name = excluded.block_name`
+        ).bind(emis, emis, stuName, classGroup, udise, schoolName, blockName, defaultHash, defaultSalt)
+      );
+      inserted++;
+    }
+  }
+
+  for (let i = 0; i < stmts.length; i += 40) {
+    await env.DB.batch(stmts.slice(i, i + 40));
+  }
+
+  return { uno, udise, school_name: schoolName, found: class12Students.length, inserted, updated };
+}
+
+async function handleCeoSyncClass12PortalStudents(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  const rRole = String((session && session.role) || "").toLowerCase();
+  if (!session || (rRole !== "ceo" && rRole !== "admin")) {
+    return jsonResponse({ ok: false, error: "Unauthorized CEO/Admin session." }, 401);
+  }
+
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const offset = Math.max(0, Number(body.offset || 0) || 0);
+  const limit = Math.min(15, Math.max(1, Number(body.limit || 8) || 8));
+
+  const totalRow = await env.DB.prepare(
+    "SELECT COUNT(*) AS cnt FROM schools WHERE UPPER(COALESCE(level,'')) = 'HSS' AND TRIM(COALESCE(uno,'')) != ''"
+  ).first();
+  const totalSchools = Number((totalRow && totalRow.cnt) || 0);
+
+  const batchRes = await env.DB.prepare(
+    "SELECT uno, udise, school_name_en, block_name, level FROM schools WHERE UPPER(COALESCE(level,'')) = 'HSS' AND TRIM(COALESCE(uno,'')) != '' ORDER BY uno ASC LIMIT ? OFFSET ?"
+  ).bind(limit, offset).all();
+  const schools = (batchRes && batchRes.results) || [];
+
+  let batchFound = 0, batchInserted = 0, batchUpdated = 0;
+  for (const sc of schools) {
+    try {
+      const r = await syncClass12StudentsForSchool(env, sc);
+      batchFound += r.found;
+      batchInserted += r.inserted;
+      batchUpdated += r.updated;
+    } catch {}
+  }
+
+  const nextOffset = offset + schools.length;
+  const done = nextOffset >= totalSchools || schools.length === 0;
+
+  return jsonResponse({
+    ok: true,
+    total_schools: totalSchools,
+    processed_so_far: Math.min(totalSchools, nextOffset),
+    next_offset: nextOffset,
+    done,
+    batch_found: batchFound,
+    batch_inserted: batchInserted,
+    batch_updated: batchUpdated
+  });
+}
+
 async function handleSchoolMapStudentTeacher(request, env) {
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
   await ensureExtendedSchema(env.DB);
@@ -6061,7 +6192,8 @@ export default {
         if (p === "/api/school/create-teacher") return await handleSchoolCreateTeacher(request, env);
         if (p === "/api/school/map-student-teacher") return await handleSchoolMapStudentTeacher(request, env);
         if (p === "/api/school/sync-class10-students") return await handleSchoolSyncClass10Students(request, env);
-        if (p === "/api/ceo/sync-class10-portal-students") return await handleCeoSyncClass10PortalStudents(request, env);    
+        if (p === "/api/ceo/sync-class10-portal-students") return await handleCeoSyncClass10PortalStudents(request, env);
+        if (p === "/api/ceo/sync-class12-portal-students") return await handleCeoSyncClass12PortalStudents(request, env);    
     if (p === "/api/ceo-auth") return await handleCeoAuth(request, env);    
     if (p === "/api/ceo-data") return await handleCeoData(request, env);    
     if (p === "/api/ceo-export") return await handleCeoExport(request, env);    

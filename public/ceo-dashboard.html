@@ -183,7 +183,20 @@
     <div id="panel_schools" class="panel active">
       <div class="filter-bar">
         <h3 style="margin:0;color:#1e3a8a;">🏫 மாநிலப் பாடத்திட்ட மேல்நிலைப்பள்ளிகள் (State Board HSS Schools)</h3>
-        <button type="button" class="btn btn-green no-print" onclick="exportCeo('school_stats')">📥 Export HSS Schools CSV</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnCeoSyncClass12" class="btn btn-green no-print" style="background:#1d4ed8;color:#fff;font-weight:800;" onclick="runCeoClass12PortalSync()">🔄 12-ஆம் வகுப்பு மாணவர்கள் மொத்த இறக்குமதி (portal.ceosvg.in)</button>
+          <button type="button" class="btn btn-green no-print" onclick="exportCeo('school_stats')">📥 Export HSS Schools CSV</button>
+        </div>
+      </div>
+      <div id="ceoSync12Box" style="display:none;background:#eff6ff;border:1.5px solid #2563eb;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <strong id="ceoSync12Title" style="color:#1e3a8a;font-size:0.86rem;">⏳ portal.ceosvg.in 12-ஆம் வகுப்பு மாணவர்கள் மொத்த இறக்குமதி...</strong>
+          <span id="ceoSync12Pct" style="font-size:0.8rem;font-weight:900;color:#1e3a8a;">0%</span>
+        </div>
+        <div style="width:100%;height:10px;background:#dbeafe;border-radius:999px;overflow:hidden;margin-bottom:6px;">
+          <div id="ceoSync12Bar" style="width:0%;height:100%;background:linear-gradient(90deg,#2563eb,#7c3aed);transition:width 0.25s;"></div>
+        </div>
+        <div id="ceoSync12Stats" style="font-size:0.78rem;color:#334155;font-weight:700;">தொடங்குகிறது...</div>
       </div>
       <div class="filter-bar">
         <div class="filter-group">
@@ -798,7 +811,7 @@ async function openCeoScriptViewer(attemptId) {
 
 
 async function runCeoClass10PortalSync() {
-  const sess = (typeof loadSession === 'function') ? loadSession() : null;
+  const sess = (typeof getSess === 'function') ? getSess() : null;
   if (!sess || !sess.token) {
     alert('முதலில் CEO / Admin உள்நுழைவு செய்யவும்.');
     return;
@@ -847,6 +860,59 @@ async function runCeoClass10PortalSync() {
     if (titleEl) titleEl.textContent = '❌ இறக்குமதியில் பிழை: ' + (err.message || err);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி (portal.ceosvg.in)'; }
+  }
+}
+
+
+
+async function runCeoClass12PortalSync() {
+  const sess = (typeof getSess === 'function') ? getSess() : null;
+  if (!sess || !sess.token) {
+    alert('முதலில் CEO / Admin உள்நுழைவு செய்யவும்.');
+    return;
+  }
+  if (!confirm('மாவட்டத்தின் அனைத்து State Board மேல்நிலைப்பள்ளிகளின் 12-ஆம் வகுப்பு மாணவர்களை மட்டும் portal.ceosvg.in தளத்திலிருந்து மொத்தமாக இறக்குமதி செய்யவா?')) return;
+
+  const btn = document.getElementById('btnCeoSyncClass12');
+  const box = document.getElementById('ceoSync12Box');
+  const titleEl = document.getElementById('ceoSync12Title');
+  const pctEl = document.getElementById('ceoSync12Pct');
+  const barEl = document.getElementById('ceoSync12Bar');
+  const statsEl = document.getElementById('ceoSync12Stats');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 12-ஆம் வகுப்பு இறக்குமதி நடைபெறுகிறது...'; }
+  if (box) box.style.display = 'block';
+
+  let offset = 0, done = false;
+  let totFound = 0, totIns = 0, totUpd = 0, totalSchools = 0;
+
+  try {
+    while (!done) {
+      const r = await fetch('/api/ceo/sync-class12-portal-students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+        body: JSON.stringify({ offset, limit: 8 })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Sync failed');
+      totalSchools = d.total_schools || totalSchools;
+      totFound += Number(d.batch_found || 0);
+      totIns += Number(d.batch_inserted || 0);
+      totUpd += Number(d.batch_updated || 0);
+      offset = d.next_offset || (offset + 8);
+      done = !!d.done;
+      const pct = totalSchools > 0 ? Math.min(100, Math.round((d.processed_so_far / totalSchools) * 100)) : 100;
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
+      if (statsEl) {
+        statsEl.textContent = `🏫 மேல்நிலைப்பள்ளிகள்: ${d.processed_so_far} / ${totalSchools} • 🎓 கண்டறியப்பட்ட 12-ஆம் வகுப்பு மாணவர்கள்: ${totFound} (புதிய பதிவு: ${totIns}, புதுப்பிப்பு: ${totUpd})`;
+      }
+    }
+    if (titleEl) titleEl.textContent = '✅ 12-ஆம் வகுப்பு மாணவர்கள் அனைவரும் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டுவிட்டனர்!';
+    if (typeof loadDashboard === 'function') loadDashboard();
+  } catch (err) {
+    if (titleEl) titleEl.textContent = '❌ இறக்குமதியில் பிழை: ' + (err.message || err);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 12-ஆம் வகுப்பு மாணவர்கள் மொத்த இறக்குமதி (portal.ceosvg.in)'; }
   }
 }
 

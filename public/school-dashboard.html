@@ -1390,7 +1390,7 @@ async function quickAutoMapSingle(studentId, classGroup) {
 
 
 async function syncSchoolClass10Maths() {
-  const sess = (typeof loadSession === 'function') ? loadSession() : null;
+  const sess = (typeof getSess === 'function') ? getSess() : null;
   if (!sess || !sess.token) return;
   const btn = document.getElementById('btnSchSync10Maths');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ இறக்குமதி நடைபெறுகிறது...'; }
