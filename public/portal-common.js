@@ -1019,7 +1019,9 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
               '<input class="cg-bm-input" id="cgBmSchoolOther" type="text" placeholder="Enter School Name" maxlength="140" style="display:none;"/>' +
               '<input class="cg-bm-input" id="cgBmGroup" type="text" placeholder="Class &amp; Group (e.g. 12 Bio-Maths / 10th)" maxlength="60"/>'
             ) : '') +
-            '<input class="cg-bm-input" id="cgBmPin" type="password" inputmode="numeric" autocomplete="off" placeholder="4-Digit PIN" required maxlength="4"/>' +
+            (authMode === "login"
+              ? '<input class="cg-bm-input" id="cgBmPin" type="password" autocomplete="off" placeholder="கடவுச்சொல்: EMIS கடைசி 4 இலக்கம்@பிறந்த வருடம் (எ.கா: 7890@2011) / PIN" required maxlength="16"/>'
+              : '<input class="cg-bm-input" id="cgBmPin" type="password" inputmode="numeric" autocomplete="off" placeholder="4-Digit PIN" required maxlength="4"/>') +
             '<button type="submit" class="cg-bm-submit" id="cgBmAuthSubmit">' + (authMode === "register" ? "Register Student" : "Student Login") + '</button>' +
             (authMode === "login" ? '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><button type="button" id="cgForgotPinLink" style="background:none;border:none;color:#2563eb;font-size:0.76rem;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;">Forgot PIN? Reset via Email OTP</button></div>' : '') +
             '<div class="cg-bm-msg" id="cgBmAuthMsg"></div>' +

@@ -544,8 +544,12 @@ async function handleAuth(request, env) {
     if (!EMIS_RE.test(emisId)) {
       return jsonResponse({ ok: false, error: "சரியான 10-இலக்க EMIS ID எண்ணை உள்ளிடவும் (Valid 10-digit EMIS ID required)." }, 400);
     }
-    if (!PIN_RE.test(pin)) {
+    const isEmisYobPwd = STU_EMIS_YOB_RE.test(pin);
+    if (action === "register" && !PIN_RE.test(pin)) {
       return jsonResponse({ ok: false, error: "4-இலக்க எண் PIN உள்ளிடவும் (4-digit numeric PIN required)." }, 400);
+    }
+    if (action !== "register" && !PIN_RE.test(pin) && !isEmisYobPwd) {
+      return jsonResponse({ ok: false, error: "கடவுச்சொல் தவறு! EMIS கடைசி 4 இலக்கம்@பிறந்த வருடம் (எ.கா: " + emisId.slice(-4) + "@2011) அல்லது 4-இலக்க PIN உள்ளிடவும்." }, 400);
     }
 
     if (action === "register") {
@@ -586,15 +590,56 @@ async function handleAuth(request, env) {
     }
 
     if (action === "login") {
-      const student = await env.DB.prepare(
+      let student = await env.DB.prepare(
         "SELECT id, mobile, emis_id, name, class_group, school_udise, school_name, block_name, pin_hash, pin_salt, login_count FROM students WHERE mobile = ? OR emis_id = ?"
       ).bind(emisId, emisId).first();
-      if (!student) {
-        return jsonResponse({ ok: false, error: "இந்த 10-இலக்க EMIS ID பதிவு செய்யப்படவில்லை. முதலில் 'புதிய பதிவு' (Register) செய்யவும்." }, 404);
+
+      let verifiedByPortalDob = false;
+      if (isEmisYobPwd) {
+        const expectedPrefix = emisId.slice(-4);
+        const enteredPrefix = pin.slice(0, 4);
+        const enteredYear = pin.slice(5, 9);
+        if (enteredPrefix !== expectedPrefix) {
+          return jsonResponse({ ok: false, error: "கடவுச்சொல்லின் முதல் 4 இலக்கம் உங்கள் EMIS எண்ணின் கடைசி 4 இலக்கமாக (" + expectedPrefix + "@" + enteredYear + ") இருக்க வேண்டும்." }, 401);
+        }
+        const pInfo = env.PORTAL_DB
+          ? await fetchStudentPortalProfileAndMarks(env.PORTAL_DB, env.DB, emisId, (student && student.school_udise) || "").catch(() => null)
+          : null;
+        if (!pInfo || !pInfo.birth_year) {
+          return jsonResponse({ ok: false, error: "portal.ceosvg.in தரவில் இந்த EMIS எண்ணிற்கான பிறந்த தேதி (DOB) கிடைக்கவில்லை. உங்கள் 4-இலக்க PIN கொண்டு உள்நுழையவும்." }, 401);
+        }
+        if (String(pInfo.birth_year) !== enteredYear) {
+          return jsonResponse({ ok: false, error: "பிறந்த வருடம் (Year of Birth) தவறானது. portal.ceosvg.in-இல் உள்ள உங்கள் பிறந்த வருடத்தைச் சரியாக உள்ளிடவும்." }, 401);
+        }
+        verifiedByPortalDob = true;
+        if (!student) {
+          const salt = generateSaltHex(16);
+          const pinHash = await hashPin(pin, salt);
+          const ins = await env.DB.prepare(
+            "INSERT INTO students (mobile, emis_id, name, class_group, school_udise, school_name, block_name, district, pin_hash, pin_salt, login_count, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'Sivagangai', ?, ?, 0, datetime('now'), datetime('now'))"
+          ).bind(emisId, emisId, pInfo.name || "Student", pInfo.class_group || "", pInfo.school_udise || "", pInfo.school_name || "", pInfo.block_name || "", pinHash, salt).run();
+          student = {
+            id: ins.meta.last_row_id,
+            mobile: emisId,
+            emis_id: emisId,
+            name: pInfo.name || "Student",
+            class_group: pInfo.class_group || "",
+            school_udise: pInfo.school_udise || "",
+            school_name: pInfo.school_name || "",
+            block_name: pInfo.block_name || "",
+            login_count: 0
+          };
+        }
       }
-      const checkHash = await hashPin(pin, student.pin_salt);
-      if (!safeEqual(checkHash, student.pin_hash)) {
-        return jsonResponse({ ok: false, error: "தவறான 4-இலக்க PIN. PIN மறந்துவிட்டால் உங்கள் பள்ளி School Login மூலம் புதிய PIN பெற்றுக்கொள்ளலாம்." }, 401);
+
+      if (!verifiedByPortalDob) {
+        if (!student) {
+          return jsonResponse({ ok: false, error: "இந்த 10-இலக்க EMIS ID பதிவு செய்யப்படவில்லை. EMIS கடைசி 4 இலக்கம்@பிறந்த வருடம் (எ.கா: " + emisId.slice(-4) + "@2011) கொண்டு நேரடியாக உள்நுழையலாம்." }, 404);
+        }
+        const checkHash = await hashPin(pin, student.pin_salt);
+        if (!safeEqual(checkHash, student.pin_hash)) {
+          return jsonResponse({ ok: false, error: "தவறான கடவுச்சொல் / PIN. EMIS கடைசி 4 இலக்கம்@பிறந்த வருடம் (எ.கா: " + emisId.slice(-4) + "@2011) அல்லது 4-இலக்க PIN உள்ளிடவும்." }, 401);
+        }
       }
 
       await env.DB.prepare(
@@ -1643,6 +1688,16 @@ async function handleStudentDashboard(request, env) {
   const mcqBest = mcqScores.length ? Math.max(...mcqScores.map((m) => Number(m.pct || 0))) : 0;
   const edescLatest = edescAttempts.length ? Number(edescAttempts[edescAttempts.length - 1].total_score || edescAttempts[edescAttempts.length - 1].mcq_score || 0) : null;
 
+  let portalProfile = null;
+  if (env.PORTAL_DB && emisKey) {
+    portalProfile = await fetchStudentPortalProfileAndMarks(
+      env.PORTAL_DB,
+      env.DB,
+      emisKey,
+      (stuRow && stuRow.school_udise) || session.udise || ""
+    ).catch(() => null);
+  }
+
   return jsonResponse({
     ok: true,
     student: stuRow || {
@@ -1661,7 +1716,8 @@ async function handleStudentDashboard(request, env) {
     },
     edesc_attempts: edescAttempts,
     edesc_approvals: edescApprovals,
-    mcq_scores: mcqScores
+    mcq_scores: mcqScores,
+    portal_profile: portalProfile
   });
 }
 
@@ -2115,6 +2171,362 @@ function findEmisInStudentCollection(col, targetEmis) {
     if (rawEmis === targetEmis) return s;
   }
   return null;
+}
+
+
+const STU_EMIS_YOB_RE = /^\d{4}@(19|20)\d{2}$/;
+
+function extractDobYearFromValue(raw) {
+  if (raw == null) return "";
+  if (typeof raw === "number" && raw > 20000 && raw < 60000) {
+    // Excel serial date
+    const dt = new Date(Math.round((raw - 25569) * 86400 * 1000));
+    if (!Number.isNaN(dt.getTime())) {
+      const yr = dt.getUTCFullYear();
+      if (yr >= 1995 && yr <= 2020) return String(yr);
+    }
+  }
+  const s = String(raw).trim();
+  if (!s) return "";
+  const m = s.match(/(19\d{2}|20\d{2})/);
+  return m ? m[1] : "";
+}
+
+function formatDobDisplayValue(raw) {
+  if (raw == null) return "";
+  if (typeof raw === "number" && raw > 20000 && raw < 60000) {
+    const dt = new Date(Math.round((raw - 25569) * 86400 * 1000));
+    if (!Number.isNaN(dt.getTime())) {
+      const dd = String(dt.getUTCDate()).padStart(2, "0");
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      return `${dd}-${mm}-${dt.getUTCFullYear()}`;
+    }
+  }
+  const s = String(raw).trim();
+  if (!s) return "";
+  const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) return `${iso[3].padStart(2, "0")}-${iso[2].padStart(2, "0")}-${iso[1]}`;
+  const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (dmy) return `${dmy[1].padStart(2, "0")}-${dmy[2].padStart(2, "0")}-${dmy[3]}`;
+  return s.slice(0, 20);
+}
+
+const PORTAL_SUBJ_LABEL_MAP = {
+  tam: "தமிழ் (Tamil)", tamil: "தமிழ் (Tamil)", l1: "தமிழ் (Tamil)", lang: "தமிழ் (Tamil)", language: "தமிழ் (Tamil)",
+  eng: "ஆங்கிலம் (English)", english: "ஆங்கிலம் (English)", l2: "ஆங்கிலம் (English)",
+  mat: "கணிதம் (Maths)", math: "கணிதம் (Maths)", maths: "கணிதம் (Maths)", mathematics: "கணிதம் (Maths)",
+  sci: "அறிவியல் (Science)", science: "அறிவியல் (Science)",
+  soc: "சமூக அறிவியல் (Social)", social: "சமூக அறிவியல் (Social)", ss: "சமூக அறிவியல் (Social)", socialscience: "சமூக அறிவியல் (Social)",
+  phy: "இயற்பியல் (Physics)", physics: "இயற்பியல் (Physics)",
+  che: "வேதியியல் (Chemistry)", chem: "வேதியியல் (Chemistry)", chemistry: "வேதியியல் (Chemistry)",
+  bio: "உயிரியல் (Biology)", biology: "உயிரியல் (Biology)",
+  bot: "தாவரவியல் (Botany)", botany: "தாவரவியல் (Botany)",
+  zoo: "விலங்கியல் (Zoology)", zoology: "விலங்கியல் (Zoology)",
+  cs: "கணினி அறிவியல் (CS)", compsci: "கணினி அறிவியல் (CS)", computerscience: "கணினி அறிவியல் (CS)",
+  ca: "கணினிப் பயன்பாடு (CA)", compapp: "கணினிப் பயன்பாடு (CA)",
+  acc: "கணக்குப்பதிவியல் (Accountancy)", accountancy: "கணக்குப்பதிவியல் (Accountancy)",
+  com: "வணிகவியல் (Commerce)", commerce: "வணிகவியல் (Commerce)",
+  eco: "பொருளியல் (Economics)", economics: "பொருளியல் (Economics)",
+  bm: "வணிகக் கணிதம் (Bus. Maths)", busmaths: "வணிகக் கணிதம் (Bus. Maths)",
+  his: "வரலாறு (History)", history: "வரலாறு (History)",
+  geo: "புவியியல் (Geography)", geography: "புவியியல் (Geography)"
+};
+
+function classifyPortalTermKey(termKey, termObj) {
+  const raw = `${termKey || ""} ${(termObj && (termObj.examName || termObj.termName || termObj.title || termObj.label || termObj.term)) || ""}`.toLowerCase();
+  if (/half|hy\b|_hy|hy_|term[\s_-]*2|t2\b|அரையாண்டு/.test(raw)) {
+    return { slot: "halfyearly", order: 3, label_ta: "அரையாண்டுத் தேர்வு", label_en: "Half-Yearly" };
+  }
+  if (/mid[\s_-]*2|mt[\s_-]*2|m2\b|2nd[\s_-]*mid|second[\s_-]*mid|இரண்டாம்\s*இடை|2-?ஆம்\s*இடை/.test(raw)) {
+    return { slot: "midterm2", order: 2, label_ta: "2-ஆம் இடைப்பருவம்", label_en: "2nd Mid-Term" };
+  }
+  if (/quarter|qtr|term[\s_-]*1|t1\b|காலாண்டு/.test(raw)) {
+    return { slot: "quarterly", order: 1, label_ta: "காலாண்டுத் தேர்வு", label_en: "Quarterly" };
+  }
+  if (/mid[\s_-]*1|mt[\s_-]*1|m1\b|1st[\s_-]*mid|முதல்\s*இடை/.test(raw)) {
+    return { slot: "midterm1", order: 0, label_ta: "1-ஆம் இடைப்பருவம்", label_en: "1st Mid-Term" };
+  }
+  return { slot: "other_" + String(termKey || "exam").replace(/[^a-z0-9_]/gi, ""), order: 4, label_ta: String((termObj && (termObj.examName || termObj.title)) || termKey || "தேர்வு"), label_en: String(termKey || "Exam") };
+}
+
+function extractMarksFromPortalStudent(stuObj, termObj) {
+  const subjects = [];
+  const skipKeys = new Set([
+    "emis", "emisid", "emis_id", "studentemis", "name", "nameen", "nameta", "studentname", "studentnameta",
+    "dob", "dateofbirth", "date_of_birth", "birthdate", "gender", "sex", "std", "class", "classname",
+    "section", "sec", "secid", "group", "groupname", "groupcode", "stream", "medium", "roll", "rollno",
+    "regno", "fathername", "mothername", "mobile", "phone", "total", "tot", "grandtotal", "maxtotal",
+    "maxmarks", "percent", "percentage", "pct", "avg", "average", "result", "status", "pass", "grade",
+    "rank", "attendance", "remarks", "updatedat", "createdat", "id", "sno", "slno", "uno", "udise"
+  ]);
+  const termSubMeta = (termObj && (termObj.subjects || termObj.subjectList || termObj.subjectNames)) || null;
+  const termMaxMarks = Number((termObj && (termObj.maxMark || termObj.maxMarks || termObj.subjectMax)) || 100) || 100;
+  const subNameLookup = {};
+  const subMaxLookup = {};
+  if (Array.isArray(termSubMeta)) {
+    termSubMeta.forEach((sm, idx) => {
+      if (typeof sm === "string") {
+        subNameLookup["s" + (idx + 1)] = sm;
+        subNameLookup[sm.toLowerCase().replace(/[^a-z0-9]/g, "")] = sm;
+      } else if (sm && typeof sm === "object") {
+        const k = String(sm.key || sm.code || sm.id || ("s" + (idx + 1))).toLowerCase().replace(/[^a-z0-9]/g, "");
+        const nm = String(sm.nameTa || sm.name || sm.label || sm.title || k).trim();
+        subNameLookup[k] = nm;
+        subNameLookup["s" + (idx + 1)] = nm;
+        if (sm.max || sm.maxMark || sm.maxMarks) {
+          subMaxLookup[k] = Number(sm.max || sm.maxMark || sm.maxMarks);
+          subMaxLookup["s" + (idx + 1)] = Number(sm.max || sm.maxMark || sm.maxMarks);
+        }
+      }
+    });
+  } else if (termSubMeta && typeof termSubMeta === "object") {
+    for (const [k, v] of Object.entries(termSubMeta)) {
+      const ck = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (typeof v === "string") subNameLookup[ck] = v;
+      else if (v && typeof v === "object") {
+        subNameLookup[ck] = String(v.nameTa || v.name || v.label || k);
+        if (v.max || v.maxMark) subMaxLookup[ck] = Number(v.max || v.maxMark);
+      }
+    }
+  }
+
+  function pushSubject(rawKey, rawVal, explicitMax) {
+    if (rawVal === null || rawVal === undefined || rawVal === "") return;
+    const ck = String(rawKey || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!ck || skipKeys.has(ck)) return;
+    const isAbsent = typeof rawVal === "string" && /^(ab|abs|absent|a|-)$/i.test(rawVal.trim());
+    const numVal = isAbsent ? null : Number(rawVal);
+    if (!isAbsent && (Number.isNaN(numVal) || numVal < 0 || numVal > 200)) return;
+    const label = subNameLookup[ck] || PORTAL_SUBJ_LABEL_MAP[ck] || String(rawKey).trim().toUpperCase();
+    const maxM = Number(explicitMax || subMaxLookup[ck] || termMaxMarks || 100);
+    subjects.push({ key: ck, label, mark: isAbsent ? null : numVal, absent: isAbsent, max: maxM });
+  }
+
+  const marksSrc = stuObj.marks || stuObj.scores || stuObj.subjectMarks || stuObj.subjects;
+  if (Array.isArray(marksSrc)) {
+    marksSrc.forEach((item, idx) => {
+      if (item && typeof item === "object") {
+        pushSubject(item.code || item.subject || item.name || ("s" + (idx + 1)), item.mark ?? item.score ?? item.marks ?? item.obtained, item.max ?? item.maxMark);
+      } else {
+        pushSubject("s" + (idx + 1), item);
+      }
+    });
+  } else if (marksSrc && typeof marksSrc === "object") {
+    for (const [k, v] of Object.entries(marksSrc)) {
+      if (v && typeof v === "object") {
+        pushSubject(k, v.mark ?? v.score ?? v.marks ?? v.obtained ?? v.total, v.max ?? v.maxMark);
+      } else {
+        pushSubject(k, v);
+      }
+    }
+  }
+
+  if (!subjects.length) {
+    for (const [k, v] of Object.entries(stuObj)) {
+      const ck = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (PORTAL_SUBJ_LABEL_MAP[ck] || /^s[1-6]$/.test(ck) || /^sub[1-6]$/.test(ck)) {
+        pushSubject(k, v);
+      }
+    }
+  }
+
+  const validMarks = subjects.filter((s) => typeof s.mark === "number");
+  const computedTotal = validMarks.reduce((a, s) => a + s.mark, 0);
+  const computedMax = subjects.reduce((a, s) => a + (s.max || 100), 0) || (subjects.length * 100);
+  const total = Number.isFinite(Number(stuObj.total ?? stuObj.tot ?? stuObj.grandTotal)) && Number(stuObj.total ?? stuObj.tot ?? stuObj.grandTotal) > 0
+    ? Number(stuObj.total ?? stuObj.tot ?? stuObj.grandTotal)
+    : computedTotal;
+  const maxTotal = Number(stuObj.maxTotal ?? stuObj.maxMarks) || computedMax || (subjects.length ? subjects.length * 100 : 500);
+  const pct = maxTotal > 0 ? Math.round((total / maxTotal) * 1000) / 10 : 0;
+
+  return { subjects, total: Math.round(total * 10) / 10, max_total: maxTotal, pct };
+}
+
+async function fetchStudentPortalProfileAndMarks(portalDb, db, targetEmis, schoolUdise = "") {
+  const cleanEmis = String(targetEmis || "").replace(/\D/g, "");
+  if (!portalDb || !cleanEmis) return null;
+
+  let schoolUno = "";
+  let schoolName = "";
+  let blockName = "";
+  let resolvedUdise = String(schoolUdise || "").trim();
+
+  if (db && resolvedUdise) {
+    const scRow = await db.prepare("SELECT uno, udise, school_name_en, block_name FROM schools WHERE udise = ? LIMIT 1").bind(resolvedUdise).first().catch(() => null);
+    if (scRow) {
+      schoolUno = String(scRow.uno || "").trim();
+      schoolName = String(scRow.school_name_en || "").trim();
+      blockName = String(scRow.block_name || "").trim();
+    }
+  }
+
+  async function loadSchoolPackets(uNo) {
+    const cleanUno = String(uNo || "").trim();
+    if (!cleanUno) return { cm10: null, cm12: null, terms: [] };
+    const nodeKey = "ceosvg_live/exam_result_analysis_by_uno/" + cleanUno;
+    const nodeRow = await portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind(nodeKey).first().catch(() => null);
+    let cm10 = null, cm12 = null;
+    const terms = [];
+    if (nodeRow && typeof nodeRow.v === "string" && nodeRow.v.length > 0) {
+      if (nodeRow.v.charCodeAt(0) === 123 && nodeRow.v.indexOf("__ceosvgSplit") !== -1) {
+        const splitPref = "ceosvg_live/ra_split/" + cleanUno + "/";
+        const sres = await portalDb.prepare(
+          "SELECT k, v FROM portal_kv_store WHERE k >= ? AND k < ? AND k NOT LIKE '%#__chunk_%'"
+        ).bind(splitPref, portalD1PrefixEnd(splitPref)).all().catch(() => ({ results: [] }));
+        for (const r of ((sres && sres.results) || [])) {
+          const sub = String(r.k || "").slice(splitPref.length);
+          const fullVal = await resolvePortalChunkedVal(portalDb, r.k, r.v);
+          let parsed = null;
+          try { parsed = JSON.parse(fullVal); } catch {}
+          if (!parsed || typeof parsed !== "object") continue;
+          if (sub === "cm10") cm10 = parsed;
+          else if (sub === "cm12") cm12 = parsed;
+          else if (sub.startsWith("term/")) terms.push({ key: sub.slice(5), obj: parsed });
+        }
+      } else {
+        const fullVal = await resolvePortalChunkedVal(portalDb, nodeKey, nodeRow.v);
+        let pkt = null;
+        try { pkt = JSON.parse(fullVal); } catch {}
+        if (pkt && typeof pkt === "object") {
+          cm10 = pkt.cm10 || pkt.classMaster10 || null;
+          cm12 = pkt.cm12 || pkt.classMaster12 || null;
+          const tmap = (pkt.terms && typeof pkt.terms === "object") ? pkt.terms : {};
+          for (const tk of Object.keys(tmap)) {
+            if (tmap[tk] && typeof tmap[tk] === "object") terms.push({ key: tk, obj: tmap[tk] });
+          }
+        }
+      }
+    }
+    return { cm10, cm12, terms };
+  }
+
+  let pkt = schoolUno ? await loadSchoolPackets(schoolUno) : { cm10: null, cm12: null, terms: [] };
+
+  // Fallback: discover uNo directly from PORTAL_DB by searching EMIS
+  let hasAnyHit = false;
+  if (pkt.cm10 && findEmisInStudentCollection(pkt.cm10.students || pkt.cm10.roster || pkt.cm10.list, cleanEmis)) hasAnyHit = true;
+  if (!hasAnyHit && pkt.cm12 && findEmisInStudentCollection(pkt.cm12.students || pkt.cm12.roster || pkt.cm12.list, cleanEmis)) hasAnyHit = true;
+  if (!hasAnyHit) {
+    for (const t of pkt.terms) {
+      if (findEmisInStudentCollection(t.obj.students, cleanEmis)) { hasAnyHit = true; break; }
+    }
+  }
+
+  if (!hasAnyHit) {
+    const likePat = "%" + cleanEmis + "%";
+    const [splitHits, raHits] = await Promise.all([
+      portalDb.prepare("SELECT k FROM portal_kv_store WHERE k >= ? AND k < ? AND v LIKE ? LIMIT 8")
+        .bind("ceosvg_live/ra_split/", "ceosvg_live/ra_split0", likePat).all().catch(() => ({ results: [] })),
+      portalDb.prepare("SELECT k FROM portal_kv_store WHERE k >= ? AND k < ? AND v LIKE ? LIMIT 4")
+        .bind("ceosvg_live/exam_result_analysis_by_uno/", "ceosvg_live/exam_result_analysis_by_uno0", likePat).all().catch(() => ({ results: [] }))
+    ]);
+    let discoveredUno = "";
+    for (const r of ((splitHits && splitHits.results) || [])) {
+      const m = String(r.k || "").match(/^ceosvg_live\/ra_split\/([^/#]+)\//);
+      if (m && m[1]) { discoveredUno = m[1]; break; }
+    }
+    if (!discoveredUno) {
+      for (const r of ((raHits && raHits.results) || [])) {
+        const m = String(r.k || "").match(/^ceosvg_live\/exam_result_analysis_by_uno\/([^/#]+)/);
+        if (m && m[1]) { discoveredUno = m[1]; break; }
+      }
+    }
+    if (discoveredUno) {
+      schoolUno = discoveredUno;
+      pkt = await loadSchoolPackets(schoolUno);
+      if (db) {
+        const scRow2 = await db.prepare("SELECT uno, udise, school_name_en, block_name FROM schools WHERE uno = ? LIMIT 1").bind(schoolUno).first().catch(() => null);
+        if (scRow2) {
+          resolvedUdise = resolvedUdise || String(scRow2.udise || "").trim();
+          schoolName = schoolName || String(scRow2.school_name_en || "").trim();
+          blockName = blockName || String(scRow2.block_name || "").trim();
+        }
+      }
+    }
+  }
+
+  const gmRow = await portalDb.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/stores/CEOSVG_HSS_GROUP_MASTER_V1").first().catch(() => null);
+  let groupMaster = null;
+  if (gmRow && gmRow.v) { try { groupMaster = JSON.parse(gmRow.v); } catch {} }
+
+  const profileCandidates = [];
+  if (pkt.cm12) {
+    const h = findEmisInStudentCollection(pkt.cm12.students || pkt.cm12.roster || pkt.cm12.list, cleanEmis);
+    if (h) profileCandidates.push({ std: "12", cm: pkt.cm12, obj: h });
+  }
+  if (pkt.cm10) {
+    const h = findEmisInStudentCollection(pkt.cm10.students || pkt.cm10.roster || pkt.cm10.list, cleanEmis);
+    if (h) profileCandidates.push({ std: "10", cm: pkt.cm10, obj: h });
+  }
+
+  const termResultsBySlot = new Map();
+  for (const t of pkt.terms) {
+    const hit = findEmisInStudentCollection(t.obj.students, cleanEmis);
+    if (!hit) continue;
+    const stdGuess = (String(t.key).includes("10") || String(t.obj.std || t.obj.className || "").includes("10")) ? "10" : "12";
+    profileCandidates.push({ std: stdGuess, cm: stdGuess === "10" ? pkt.cm10 : pkt.cm12, obj: hit });
+    const cls = classifyPortalTermKey(t.key, t.obj);
+    const mInfo = extractMarksFromPortalStudent(hit, t.obj);
+    if (!mInfo.subjects.length && !mInfo.total) continue;
+    const prev = termResultsBySlot.get(cls.slot);
+    if (!prev || mInfo.subjects.length >= prev.subjects.length) {
+      termResultsBySlot.set(cls.slot, {
+        slot: cls.slot,
+        order: cls.order,
+        term_key: t.key,
+        label_ta: cls.label_ta,
+        label_en: cls.label_en,
+        total: mInfo.total,
+        max_total: mInfo.max_total,
+        pct: mInfo.pct,
+        subjects: mInfo.subjects,
+        updated_at: String(t.obj.updatedAt || "")
+      });
+    }
+  }
+
+  if (!profileCandidates.length) return null;
+
+  // Merge profile fields across all records (prefer non-empty DOB, name, etc.)
+  let nameEn = "", nameTa = "", dobRaw = "", gender = "", section = "", groupRaw = "", medium = "", fatherName = "", std = "10";
+  let cmRef = null;
+  for (const c of profileCandidates) {
+    const o = c.obj;
+    if (!nameEn) nameEn = String(o.nameEn ?? o.name ?? o.studentName ?? "").trim();
+    if (!nameTa) nameTa = String(o.nameTa ?? o.studentNameTa ?? "").trim();
+    if (!dobRaw) dobRaw = o.dob ?? o.DOB ?? o.dateOfBirth ?? o.date_of_birth ?? o.birthDate ?? o.birth_date ?? o.stuDob ?? o.studentDob ?? "";
+    if (!gender) gender = String(o.gender ?? o.sex ?? "").trim();
+    if (!section) section = String(o.section ?? o.sec ?? o.secId ?? "").trim();
+    if (!groupRaw) groupRaw = String(o.groupName ?? o.group ?? o.groupCode ?? o.stream ?? o.classGroup ?? "").trim();
+    if (!medium) medium = String(o.medium ?? o.med ?? "").trim();
+    if (!fatherName) fatherName = String(o.fatherName ?? o.father_name ?? o.parentName ?? "").trim();
+    if (c.std) std = c.std;
+    if (!cmRef && c.cm) cmRef = c.cm;
+  }
+
+  const birthYear = extractDobYearFromValue(dobRaw);
+  const dobDisplay = formatDobDisplayValue(dobRaw);
+  const classGroup = buildGroupLabelFromMaster(groupRaw, section, cmRef, groupMaster, std);
+  const termsSorted = Array.from(termResultsBySlot.values()).sort((a, b) => a.order - b.order);
+
+  return {
+    emis_id: cleanEmis,
+    name: (nameEn || nameTa || "Student").slice(0, 100),
+    name_ta: nameTa,
+    dob: dobDisplay,
+    birth_year: birthYear,
+    gender,
+    std,
+    section,
+    class_group: classGroup,
+    medium,
+    father_name: fatherName,
+    school_uno: schoolUno,
+    school_udise: resolvedUdise,
+    school_name: schoolName,
+    block_name: blockName,
+    terms: termsSorted
+  };
 }
 
 async function lookup12thStudentInPortalDb(portalDb, uNo, targetEmis) {

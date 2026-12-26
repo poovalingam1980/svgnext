@@ -108,15 +108,15 @@
   <section id="loginView" class="login-wrap" style="display:none;">
     <div class="card">
       <h2 style="margin:0 0 6px;color:var(--pri);font-size:1.15rem;">🔐 மாணவர் உள்நுழைவு (Student Login)</h2>
-      <p style="margin:0 0 14px;font-size:0.82rem;color:var(--muted);">உங்கள் பள்ளியில் வழங்கப்பட்ட 10-இலக்க EMIS எண் மற்றும் 4-இலக்க PIN கொண்டு உள்நுழையவும்.</p>
+      <p style="margin:0 0 14px;font-size:0.82rem;color:var(--muted);">உங்கள் 10-இலக்க EMIS எண் மற்றும் கடவுச்சொல் (<strong>EMIS கடைசி 4 இலக்கம்@பிறந்த வருடம்</strong>, எ.கா: <code>7890@2011</code>) அல்லது 4-இலக்க PIN கொண்டு உள்நுழையவும்.</p>
       <form id="stuLoginForm">
         <div class="fld">
           <label>மாணவர் 10-இலக்க EMIS எண் (Student EMIS ID)</label>
           <input id="inEmis" class="inp" type="text" maxlength="16" placeholder="10-இலக்க EMIS எண்" required/>
         </div>
         <div class="fld">
-          <label>4-இலக்க PIN (4-Digit PIN)</label>
-          <input id="inPin" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="4-இலக்க PIN" required/>
+          <label>கடவுச்சொல் (EMIS கடைசி 4 இலக்கம்@பிறந்த வருடம்) அல்லது 4-இலக்க PIN</label>
+          <input id="inPin" class="inp" type="password" maxlength="16" placeholder="எ.கா: 7890@2011 அல்லது 4-இலக்க PIN" required/>
         </div>
         <div id="loginMsg" style="font-size:0.82rem;font-weight:700;margin-bottom:10px;"></div>
         <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%;padding:11px;">🔓 உள்நுழை (Login)</button>
@@ -166,6 +166,7 @@
 
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('edesc', this)">✍️ E-Descriptive தேர்வு முடிவுகள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('profile', this)">👤 Student Profile &amp; தேர்வு முன்னேற்றம்</button>
       <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 MCQ பயிற்சி வரலாறு</button>
       <button type="button" class="tab-btn" onclick="switchTab('links', this)">📚 உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</button>
     </div>
@@ -204,6 +205,33 @@
     </div>
 
     <!-- TAB 2: MCQ PRACTICE HISTORY -->
+    <!-- TAB 2: STUDENT PROFILE + 3-TERM MARKS & PROGRESS CHARTS (portal.ceosvg.in) -->
+    <div id="panel_profile" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;color:var(--pri);font-size:1.05rem;">👤 மாணவர் சுயவிவரம் (Student Profile • portal.ceosvg.in)</h3>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">பிறந்த தேதி, வகுப்பு, பிரிவு மற்றும் பருவத் தேர்வு மதிப்பெண்கள் நேரடியாக portal.ceosvg.in தரவிலிருந்து இணைக்கப்பட்டுள்ளன.</div>
+          </div>
+          <span class="pill pill-teal" id="profSyncBadge">🔄 portal.ceosvg.in இணைப்பு</span>
+        </div>
+        <div id="stuProfileInfoGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;color:var(--pri);font-size:1.05rem;">📊 பருவத் தேர்வுகள் ஒப்பீடு &amp; முன்னேற்ற வரைபடம் (Quarterly • 2nd Mid-Term • Half-Yearly)</h3>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">காலாண்டு, இரண்டாம் இடைப்பருவம் மற்றும் அரையாண்டுத் தேர்வு மதிப்பெண்களின் ஒப்பீட்டுப் பகுப்பாய்வு</div>
+          </div>
+          <div id="profTrendBadge"></div>
+        </div>
+        <div id="profTermKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px;"></div>
+        <div id="profChartsWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px;"></div>
+        <div id="profMarksTableWrap" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
     <div id="panel_mcqs" class="panel">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -293,6 +321,224 @@ function saveSession(obj) {
     if (!obj) localStorage.removeItem(LS_AUTH_KEY);
     else localStorage.setItem(LS_AUTH_KEY, JSON.stringify(obj));
   } catch (e) {}
+}
+
+
+function renderStudentProfilePanel(data) {
+  const infoGrid = document.getElementById('stuProfileInfoGrid');
+  const kpiWrap = document.getElementById('profTermKpis');
+  const chartsWrap = document.getElementById('profChartsWrap');
+  const tblWrap = document.getElementById('profMarksTableWrap');
+  const trendEl = document.getElementById('profTrendBadge');
+  const syncEl = document.getElementById('profSyncBadge');
+  if (!infoGrid) return;
+
+  const stu = (data && data.student) || {};
+  const pp = (data && data.portal_profile) || null;
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  if (syncEl) {
+    syncEl.textContent = pp ? '✅ portal.ceosvg.in நேரடித் தரவு' : 'ℹ️ சுயவிவரம் (மதிப்பெண் தரவு நிலுவையில்)';
+  }
+
+  const fields = [
+    { lbl: 'மாணவர் பெயர் (Name)', val: (pp && pp.name) || stu.name || '—' },
+    { lbl: '10-இலக்க EMIS எண்', val: (pp && pp.emis_id) || stu.emis_id || '—' },
+    { lbl: 'பிறந்த தேதி (DOB)', val: (pp && pp.dob) || '—' },
+    { lbl: 'வகுப்பு & பிரிவு (Class/Group)', val: (pp && pp.class_group) || stu.class_group || '—' },
+    { lbl: 'பள்ளி (School)', val: (pp && pp.school_name) || stu.school_name || '—' },
+    { lbl: 'ஒன்றியம் (Block)', val: (pp && pp.block_name) || stu.block_name || '—' },
+    { lbl: 'வழிகாட்டி ஆசிரியர் (Teacher)', val: stu.assigned_teacher_name ? (stu.assigned_teacher_name + (stu.assigned_teacher_subject ? ' (' + stu.assigned_teacher_subject + ')' : '')) : '—' },
+    { lbl: 'பாலினம் / பயிற்று மொழி', val: [pp && pp.gender, pp && pp.medium].filter(Boolean).join(' • ') || '—' }
+  ];
+  infoGrid.innerHTML = fields.map(f => `
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
+      <div style="font-size:0.72rem;font-weight:700;color:#64748b;margin-bottom:3px;">${esc(f.lbl)}</div>
+      <div style="font-size:0.88rem;font-weight:800;color:#0f172a;word-break:break-word;">${esc(f.val)}</div>
+    </div>
+  `).join('');
+
+  const allTerms = (pp && Array.isArray(pp.terms)) ? pp.terms : [];
+  // Prioritize the 3 core exams: Quarterly, 2nd Mid-Term, Half-Yearly (plus any other if those 3 are empty)
+  const coreSlots = ['quarterly', 'midterm2', 'halfyearly'];
+  let terms = allTerms.filter(t => coreSlots.includes(t.slot));
+  if (!terms.length) terms = allTerms.slice(0, 3);
+
+  if (!terms.length) {
+    if (trendEl) trendEl.innerHTML = '';
+    if (kpiWrap) kpiWrap.innerHTML = '';
+    if (chartsWrap) chartsWrap.innerHTML = '';
+    if (tblWrap) {
+      tblWrap.innerHTML = `<div style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:22px;text-align:center;color:#475569;font-size:0.86rem;line-height:1.6;">
+        <div style="font-size:1.8rem;margin-bottom:6px;">📋</div>
+        <strong>காலாண்டு / 2-ஆம் இடைப்பருவம் / அரையாண்டுத் தேர்வு மதிப்பெண்கள் இன்னும் portal.ceosvg.in-இல் பதிவேற்றப்படவில்லை.</strong><br/>
+        உங்கள் பள்ளி Result Analysis பிரிவில் மதிப்பெண்கள் பதிவேற்றப்பட்டவுடன், இங்கு மூன்று தேர்வுகளின் ஒப்பீட்டு அட்டவணையும் முன்னேற்ற வரைபடமும் தானாகத் தோன்றும்.
+      </div>`;
+    }
+    return;
+  }
+
+  const termColors = {
+    quarterly: { bg: '#eff6ff', border: '#2563eb', text: '#1d4ed8', bar: '#2563eb' },
+    midterm2:  { bg: '#fffbeb', border: '#d97706', text: '#b45309', bar: '#f59e0b' },
+    halfyearly:{ bg: '#ecfdf5', border: '#059669', text: '#047857', bar: '#10b981' }
+  };
+  const fallbackCols = [
+    { bg: '#eff6ff', border: '#2563eb', text: '#1d4ed8', bar: '#2563eb' },
+    { bg: '#fffbeb', border: '#d97706', text: '#b45309', bar: '#f59e0b' },
+    { bg: '#ecfdf5', border: '#059669', text: '#047857', bar: '#10b981' }
+  ];
+
+  // Overall trend badge (first term vs latest term)
+  if (trendEl) {
+    if (terms.length >= 2) {
+      const diff = Math.round((Number(terms[terms.length - 1].pct || 0) - Number(terms[0].pct || 0)) * 10) / 10;
+      const isUp = diff >= 0;
+      trendEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:0.8rem;font-weight:800;background:${isUp ? '#dcfce7' : '#fee2e2'};color:${isUp ? '#166534' : '#991b1b'};border:1px solid ${isUp ? '#86efac' : '#fca5a5'};">${isUp ? '📈' : '📉'} ${isUp ? '+' : ''}${diff}% ஒட்டுமொத்த மாற்றம்</span>`;
+    } else {
+      trendEl.innerHTML = '';
+    }
+  }
+
+  // Term KPI cards
+  if (kpiWrap) {
+    kpiWrap.innerHTML = terms.map((t, i) => {
+      const c = termColors[t.slot] || fallbackCols[i % 3];
+      return `
+        <div style="background:${c.bg};border:1.5px solid ${c.border};border-radius:12px;padding:12px 14px;">
+          <div style="font-size:0.78rem;font-weight:800;color:${c.text};">${esc(t.label_ta)} (${esc(t.label_en)})</div>
+          <div style="font-size:1.35rem;font-weight:900;color:#0f172a;margin:4px 0 2px;">${t.total} <span style="font-size:0.84rem;color:#64748b;font-weight:700;">/ ${t.max_total}</span></div>
+          <div style="font-size:0.82rem;font-weight:800;color:${c.text};">சதவீதம்: ${t.pct}%</div>
+        </div>`;
+    }).join('');
+  }
+
+  // Build unified subject list across terms
+  const subjMap = new Map();
+  terms.forEach((t, ti) => {
+    (t.subjects || []).forEach(s => {
+      if (!subjMap.has(s.key)) subjMap.set(s.key, { key: s.key, label: s.label, marks: {} });
+      subjMap.get(s.key).marks[ti] = s;
+    });
+  });
+  const subjList = Array.from(subjMap.values());
+
+  // CHART 1: Overall % Trend Line + Area SVG
+  const lw = 380, lh = 210, padL = 38, padR = 24, padT = 26, padB = 38;
+  const plotW = lw - padL - padR, plotH = lh - padT - padB;
+  const pts = terms.map((t, i) => {
+    const x = terms.length === 1 ? padL + plotW / 2 : padL + (plotW * i) / (terms.length - 1);
+    const pct = Math.max(0, Math.min(100, Number(t.pct || 0)));
+    const y = padT + plotH - (pct / 100) * plotH;
+    return { x, y, pct, label: t.label_ta, col: (termColors[t.slot] || fallbackCols[i % 3]).bar };
+  });
+  const polyPts = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPts = pts.length > 1
+    ? `${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${polyPts} ${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`
+    : '';
+  const gridY = [0, 25, 50, 75, 100].map(v => {
+    const y = padT + plotH - (v / 100) * plotH;
+    return `<line x1="${padL}" y1="${y}" x2="${lw - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${v}%</text>`;
+  }).join('');
+  const lineSvg = `
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+      <div style="font-size:0.84rem;font-weight:800;color:#0f172a;margin-bottom:6px;">📈 ஒட்டுமொத்த சதவீத முன்னேற்றம் (Overall % Trend)</div>
+      <svg viewBox="0 0 ${lw} ${lh}" style="width:100%;height:auto;display:block;">
+        ${gridY}
+        ${areaPts ? `<polygon points="${areaPts}" fill="rgba(16,185,129,0.14)"/>` : ''}
+        ${pts.length > 1 ? `<polyline points="${polyPts}" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${pts.map(p => `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="${p.col}" stroke="#fff" stroke-width="2.5"/>
+          <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${p.pct}%</text>
+          <text x="${p.x.toFixed(1)}" y="${lh - 12}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${esc(p.label.slice(0, 14))}</text>
+        `).join('')}
+      </svg>
+    </div>`;
+
+  // CHART 2: Subject-wise Grouped Bar Chart SVG
+  const bw = Math.max(380, subjList.length * 72 + 50), bh = 225, bPadL = 34, bPadR = 16, bPadT = 26, bPadB = 46;
+  const bPlotW = bw - bPadL - bPadR, bPlotH = bh - bPadT - bPadB;
+  const grpW = subjList.length ? bPlotW / subjList.length : bPlotW;
+  const barW = Math.min(20, Math.max(10, (grpW - 14) / Math.max(1, terms.length)));
+  const bGrid = [0, 35, 50, 75, 100].map(v => {
+    const y = bPadT + bPlotH - (v / 100) * bPlotH;
+    return `<line x1="${bPadL}" y1="${y}" x2="${bw - bPadR}" y2="${y}" stroke="${v === 35 ? '#fca5a5' : '#e2e8f0'}" stroke-dasharray="3,3"/><text x="${bPadL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#64748b">${v}</text>`;
+  }).join('');
+  const barsHtml = subjList.map((s, si) => {
+    const gx = bPadL + si * grpW + grpW / 2;
+    const totalBarsW = terms.length * (barW + 2);
+    const startX = gx - totalBarsW / 2;
+    const shortLbl = s.label.split('(')[0].trim().slice(0, 10);
+    const rects = terms.map((t, ti) => {
+      const m = s.marks[ti];
+      const val = (m && typeof m.mark === 'number') ? m.mark : 0;
+      const maxM = (m && m.max) || 100;
+      const norm = Math.max(0, Math.min(100, (val / maxM) * 100));
+      const h = (norm / 100) * bPlotH;
+      const x = startX + ti * (barW + 2);
+      const y = bPadT + bPlotH - h;
+      const col = (termColors[t.slot] || fallbackCols[ti % 3]).bar;
+      return `
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="3" fill="${col}"><title>${esc(s.label)} — ${esc(t.label_ta)}: ${m && typeof m.mark === 'number' ? m.mark : '—'}</title></rect>
+        ${m && typeof m.mark === 'number' ? `<text x="${(x + barW/2).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">${m.mark}</text>` : ''}`;
+    }).join('');
+    return `${rects}<text x="${gx.toFixed(1)}" y="${bh - 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">${esc(shortLbl)}</text>`;
+  }).join('');
+  const legendHtml = terms.map((t, i) => {
+    const col = (termColors[t.slot] || fallbackCols[i % 3]).bar;
+    return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.74rem;font-weight:700;color:#334155;"><span style="width:10px;height:10px;border-radius:3px;background:${col};display:inline-block;"></span>${esc(t.label_ta)}</span>`;
+  }).join(' ');
+  const barSvg = `
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;overflow-x:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <span style="font-size:0.84rem;font-weight:800;color:#0f172a;">📊 பாடவாரியான ஒப்பீட்டு வரைபடம் (Subject-wise Comparison)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">${legendHtml}</div>
+      </div>
+      <svg viewBox="0 0 ${bw} ${bh}" style="width:100%;min-width:340px;height:auto;display:block;">
+        ${bGrid}
+        ${barsHtml}
+      </svg>
+    </div>`;
+
+  if (chartsWrap) chartsWrap.innerHTML = lineSvg + barSvg;
+
+  // Detailed Comparison Table
+  if (tblWrap) {
+    const headCols = terms.map(t => `<th style="text-align:center;">${esc(t.label_ta)}</th>`).join('');
+    const rows = subjList.map(s => {
+      const vals = terms.map((t, ti) => s.marks[ti]);
+      const nums = vals.filter(v => v && typeof v.mark === 'number').map(v => v.mark);
+      let trendCell = '<span style="color:#94a3b8;">—</span>';
+      if (nums.length >= 2) {
+        const d = Math.round((nums[nums.length - 1] - nums[0]) * 10) / 10;
+        trendCell = d > 0
+          ? `<span style="color:#059669;font-weight:800;">▲ +${d}</span>`
+          : (d < 0 ? `<span style="color:#dc2626;font-weight:800;">▼ ${d}</span>` : `<span style="color:#64748b;font-weight:700;">• 0</span>`);
+      }
+      const cells = vals.map(v => {
+        if (!v) return '<td style="text-align:center;color:#94a3b8;">—</td>';
+        if (v.absent) return '<td style="text-align:center;color:#dc2626;font-weight:800;">AB</td>';
+        const isLow = typeof v.mark === 'number' && v.mark < 35;
+        return `<td style="text-align:center;font-weight:800;color:${isLow ? '#dc2626' : '#0f172a'};">${v.mark}</td>`;
+      }).join('');
+      return `<tr><td style="font-weight:700;color:#1e293b;">${esc(s.label)}</td>${cells}<td style="text-align:center;">${trendCell}</td></tr>`;
+    }).join('');
+    const totCells = terms.map(t => `<td style="text-align:center;font-weight:900;color:#1e3a8a;">${t.total}/${t.max_total} (${t.pct}%)</td>`).join('');
+    tblWrap.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>பாடம் (Subject)</th>${headCols}<th style="text-align:center;">மாற்றம் (Trend)</th></tr>
+        </thead>
+        <tbody>
+          ${rows}
+          <tr style="background:#f1f5f9;">
+            <td style="font-weight:900;color:#0f172a;">🏆 மொத்தம் &amp; சதவீதம்</td>
+            ${totCells}
+            <td style="text-align:center;font-weight:800;color:#0f766e;">${terms.length >= 2 ? ((terms[terms.length-1].pct - terms[0].pct >= 0 ? '+' : '') + (Math.round((terms[terms.length-1].pct - terms[0].pct)*10)/10) + '%') : '—'}</td>
+          </tr>
+        </tbody>
+      </table>`;
+  }
 }
 
 function switchTab(name, btn) {
@@ -486,6 +732,7 @@ async function loadStudentDashboard() {
       return;
     }
     DASH_DATA = d;
+    if (typeof renderStudentProfilePanel === 'function') renderStudentProfilePanel(d);
     document.getElementById('loginView').style.display = 'none';
     document.getElementById('dashView').style.display = 'block';
     document.getElementById('btnLogoutTop').style.display = 'inline-flex';
