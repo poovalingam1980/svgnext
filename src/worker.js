@@ -915,6 +915,257 @@ async function verifyPortalTeacherCredentials(env, rawLoginId, rawPassword) {
   return null;
 }
 
+
+// ============================================================================
+// E-DESCRIPTIVE ELIGIBILITY (STATE BOARD HS/HSS + CLASS 10 ONLY) & ADMIN CLEANUP (v5.28)
+// ============================================================================
+const STATE_BOARD_MGMT_SET = new Set(["1G", "2A", "3P"]);
+const STATE_BOARD_LEVEL_SET = new Set(["HS", "HSS"]);
+
+function isStateBoardSchoolRow(scRow) {
+  if (!scRow) return false;
+  const mgmt = String(scRow.management || "").trim().toUpperCase();
+  const lvl = String(scRow.level || "").trim().toUpperCase();
+  return STATE_BOARD_MGMT_SET.has(mgmt) && STATE_BOARD_LEVEL_SET.has(lvl);
+}
+
+function isClass10Value(rawCls) {
+  const s = String(rawCls || "").trim().toUpperCase();
+  if (!s) return false;
+  if (/\b(12|11|9|8|7|6|XII|XI|IX|\+2|\+1)\b/.test(s)) return false;
+  if (/^(12|11|9|8|7|6)/.test(s)) return false;
+  return /(^|\b|CLASS\s*|STD\s*)(10|10TH|X|SSLC)(\b|\s|[-_A-Z]|$)/.test(s);
+}
+
+async function checkSchoolStateBoardEligibility(db, udise) {
+  const u = String(udise || "").trim();
+  if (!u || !db) {
+    return {
+      eligible: false,
+      school: null,
+      reason_code: "NO_STATE_BOARD_SCHOOL",
+      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது சிவகங்கை மாவட்டத்தில் தமிழ்நாடு மாநிலப் பாடத்திட்டத்தின் கீழ் பட்டியலிடப்பட்டுள்ள உயர்நிலை / மேல்நிலைப்பள்ளிகளுக்கு (State Board HS/HSS) மட்டுமே அனுமதிக்கப்பட்டுள்ளது."
+    };
+  }
+  const sc = await db.prepare(
+    "SELECT udise, school_name_en, school_name_ta, block_name, management, level FROM schools WHERE udise = ? LIMIT 1"
+  ).bind(u).first().catch(() => null);
+  if (!sc || !isStateBoardSchoolRow(sc)) {
+    return {
+      eligible: false,
+      school: sc || null,
+      reason_code: "NOT_STATE_BOARD_SCHOOL",
+      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது சிவகங்கை மாவட்டத்தில் தமிழ்நாடு மாநிலப் பாடத்திட்டத்தின் கீழ் பட்டியலிடப்பட்டுள்ள அரசு, அரசு உதவிபெறும் மற்றும் மெட்ரிக் உயர்நிலை / மேல்நிலைப்பள்ளிகளின் (State Board HS/HSS) 10-ஆம் வகுப்பு மாணவர்கள் மற்றும் ஆசிரியர்களுக்கு மட்டுமே அனுமதிக்கப்பட்டுள்ளது."
+    };
+  }
+  return { eligible: true, school: sc, reason_code: "OK", message_ta: "" };
+}
+
+async function checkStudentEdescEligibility(db, stuRow, fallbackClass = "") {
+  const udise = String((stuRow && stuRow.school_udise) || "").trim();
+  const scCheck = await checkSchoolStateBoardEligibility(db, udise);
+  if (!scCheck.eligible) {
+    return {
+      eligible: false,
+      school_is_state_board: false,
+      is_class_10: false,
+      class_label: String((stuRow && stuRow.class_group) || fallbackClass || "").trim(),
+      reason_code: scCheck.reason_code,
+      message_ta: scCheck.message_ta
+    };
+  }
+  const clsRaw = String((stuRow && stuRow.class_group) || fallbackClass || "").trim();
+  if (!isClass10Value(clsRaw)) {
+    const clsTxt = clsRaw ? ` (உங்கள் தற்போதைய வகுப்பு: ${clsRaw})` : "";
+    return {
+      eligible: false,
+      school_is_state_board: true,
+      is_class_10: false,
+      class_label: clsRaw,
+      reason_code: "NOT_CLASS_10",
+      message_ta: `ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது தமிழ்நாடு மாநிலப் பாடத்திட்டப் பள்ளிகளின் 10-ஆம் வகுப்பு (SSLC) மாணவர்களுக்கு மட்டுமே திறக்கப்பட்டுள்ளது${clsTxt}. நீங்கள் இந்தத் தளத்தின் Student Profile, MCQ பயிற்சித் தேர்வுகள் மற்றும் உயர்கல்வி வழிகாட்டுதல் பகுதியை முழுமையாகப் பயன்படுத்தலாம்.`
+    };
+  }
+  return {
+    eligible: true,
+    school_is_state_board: true,
+    is_class_10: true,
+    class_label: clsRaw,
+    reason_code: "OK",
+    message_ta: ""
+  };
+}
+
+async function handleAdminEdescCleanup(request, env) {
+  const auth = checkAdminKey(request, env);
+  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound." }, 503);
+  await ensureEdescSchema(env.DB);
+
+  // IST Today & Tomorrow helper (UTC + 5:30)
+  const istNow = new Date(Date.now() + 330 * 60 * 1000);
+  const todayIst = istNow.toISOString().slice(0, 10);
+  const tomorrowIst = new Date(istNow.getTime() + 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+  if (request.method === "GET") {
+    const totAtt = await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_attempts").first().catch(() => ({ c: 0 }));
+    const totFiles = await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_answer_files").first().catch(() => ({ c: 0 }));
+    const byDateRes = await env.DB.prepare(
+      `SELECT substr(datetime(COALESCE(submitted_at, started_at, datetime('now')), '+5 hours', '+30 minutes'), 1, 10) AS dt_ist,
+              COUNT(*) AS cnt
+       FROM edesc_attempts
+       GROUP BY dt_ist
+       ORDER BY dt_ist DESC
+       LIMIT 30`
+    ).all().catch(() => ({ results: [] }));
+
+    let r2Count = 0;
+    if (env.EDESC_R2) {
+      try {
+        let cursor = undefined;
+        let guard = 0;
+        do {
+          const list = await env.EDESC_R2.list({ prefix: "edesc/", limit: 500, cursor });
+          r2Count += (list.objects || []).length;
+          cursor = list.truncated ? list.cursor : undefined;
+          guard++;
+        } while (cursor && guard < 20);
+      } catch (e) {}
+    }
+
+    return jsonResponse({
+      ok: true,
+      today_ist: todayIst,
+      tomorrow_ist: tomorrowIst,
+      total_attempts: Number((totAtt && totAtt.c) || 0),
+      total_files_d1: Number((totFiles && totFiles.c) || 0),
+      r2_objects_count: r2Count,
+      by_date_ist: (byDateRes && byDateRes.results) || []
+    });
+  }
+
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const mode = String(body.mode || "all").trim().toLowerCase();
+
+  if (mode === "all") {
+    const cAtt = Number(((await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_attempts").first().catch(() => ({ c: 0 }))) || {}).c || 0);
+    const cFiles = Number(((await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_answer_files").first().catch(() => ({ c: 0 }))) || {}).c || 0);
+    const cApp = Number(((await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_teacher_approvals").first().catch(() => ({ c: 0 }))) || {}).c || 0);
+    const cAi = Number(((await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_ai_evaluations").first().catch(() => ({ c: 0 }))) || {}).c || 0);
+    const cResp = Number(((await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_responses").first().catch(() => ({ c: 0 }))) || {}).c || 0);
+    const cAud = Number(((await env.DB.prepare("SELECT COUNT(*) AS c FROM edesc_audit_logs").first().catch(() => ({ c: 0 }))) || {}).c || 0);
+
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM edesc_teacher_approvals"),
+      env.DB.prepare("DELETE FROM edesc_ai_evaluations"),
+      env.DB.prepare("DELETE FROM edesc_answer_files"),
+      env.DB.prepare("DELETE FROM edesc_responses"),
+      env.DB.prepare("DELETE FROM edesc_audit_logs"),
+      env.DB.prepare("DELETE FROM edesc_attempts")
+    ]);
+
+    let deletedR2 = 0;
+    if (env.EDESC_R2) {
+      try {
+        let cursor = undefined;
+        let guard = 0;
+        do {
+          const list = await env.EDESC_R2.list({ prefix: "edesc/", limit: 500, cursor });
+          const keys = (list.objects || []).map((o) => o.key).filter(Boolean);
+          if (keys.length) {
+            await env.EDESC_R2.delete(keys);
+            deletedR2 += keys.length;
+          }
+          cursor = list.truncated ? list.cursor : undefined;
+          guard++;
+        } while (cursor && guard < 30);
+      } catch (e) {}
+    }
+
+    return jsonResponse({
+      ok: true,
+      mode: "all",
+      deleted_attempts: cAtt,
+      deleted_files_d1: cFiles,
+      deleted_r2_objects: deletedR2,
+      deleted_approvals: cApp,
+      deleted_ai_evals: cAi,
+      deleted_responses: cResp,
+      deleted_audit_logs: cAud,
+      message: `அனைத்து E-Descriptive சோதனை முயற்சிகளும் சுத்தப்படுத்தப்பட்டன (${cAtt} முயற்சிகள், ${deletedR2} Private R2 விடைத்தாள்கள் நீக்கப்பட்டன).`
+    });
+  }
+
+  if (mode === "date_range") {
+    const fromDate = String(body.from_date || todayIst).trim().slice(0, 10);
+    const toDate = String(body.to_date || fromDate).trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate) || !/^\d{4}-\d{2}-\d{2}$/.test(toDate)) {
+      return jsonResponse({ ok: false, error: "சரியான தேதி வடிவம் (YYYY-MM-DD) அவசியம்." }, 400);
+    }
+    const attRows = (await env.DB.prepare(
+      `SELECT attempt_id FROM edesc_attempts
+       WHERE substr(datetime(COALESCE(submitted_at, started_at, datetime('now')), '+5 hours', '+30 minutes'), 1, 10) BETWEEN ? AND ?
+          OR substr(COALESCE(submitted_at, started_at, ''), 1, 10) BETWEEN ? AND ?`
+    ).bind(fromDate, toDate, fromDate, toDate).all().catch(() => ({ results: [] }))).results || [];
+
+    const attIds = attRows.map((r) => r.attempt_id).filter(Boolean);
+    if (!attIds.length) {
+      return jsonResponse({
+        ok: true,
+        mode: "date_range",
+        from_date: fromDate,
+        to_date: toDate,
+        deleted_attempts: 0,
+        deleted_files_d1: 0,
+        deleted_r2_objects: 0,
+        message: `${fromDate} முதல் ${toDate} வரை நீக்குவதற்கு E-Descriptive சோதனை முயற்சிகள் ஏதுமில்லை.`
+      });
+    }
+
+    let deletedR2 = 0;
+    let deletedFilesD1 = 0;
+    // Process in chunks of 40 to stay well within SQLite bind parameter limits
+    for (let i = 0; i < attIds.length; i += 40) {
+      const chunk = attIds.slice(i, i + 40);
+      const ph = chunk.map(() => "?").join(",");
+      const fileRows = (await env.DB.prepare(
+        `SELECT r2_key FROM edesc_answer_files WHERE attempt_id IN (${ph})`
+      ).bind(...chunk).all().catch(() => ({ results: [] }))).results || [];
+      const r2Keys = fileRows.map((f) => f.r2_key).filter(Boolean);
+      deletedFilesD1 += fileRows.length;
+      if (env.EDESC_R2 && r2Keys.length) {
+        try {
+          await env.EDESC_R2.delete(r2Keys);
+          deletedR2 += r2Keys.length;
+        } catch (e) {}
+      }
+      await env.DB.batch([
+        env.DB.prepare(`DELETE FROM edesc_teacher_approvals WHERE attempt_id IN (${ph})`).bind(...chunk),
+        env.DB.prepare(`DELETE FROM edesc_ai_evaluations WHERE attempt_id IN (${ph})`).bind(...chunk),
+        env.DB.prepare(`DELETE FROM edesc_answer_files WHERE attempt_id IN (${ph})`).bind(...chunk),
+        env.DB.prepare(`DELETE FROM edesc_responses WHERE attempt_id IN (${ph})`).bind(...chunk),
+        env.DB.prepare(`DELETE FROM edesc_audit_logs WHERE target_id IN (${ph})`).bind(...chunk),
+        env.DB.prepare(`DELETE FROM edesc_attempts WHERE attempt_id IN (${ph})`).bind(...chunk)
+      ]);
+    }
+
+    return jsonResponse({
+      ok: true,
+      mode: "date_range",
+      from_date: fromDate,
+      to_date: toDate,
+      deleted_attempts: attIds.length,
+      deleted_files_d1: deletedFilesD1,
+      deleted_r2_objects: deletedR2,
+      message: `${fromDate} – ${toDate} தேதிகளில் பதிவு செய்யப்பட்ட ${attIds.length} சோதனை முயற்சிகள் மற்றும் ${deletedR2} Private R2 விடைத்தாள்கள் நீக்கப்பட்டன.`
+    });
+  }
+
+  return jsonResponse({ ok: false, error: "Unsupported cleanup mode." }, 400);
+}
+
 async function handleExamSsoHandoff(request, env) {
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
   const secret = getAuthSecret(env);
@@ -957,6 +1208,34 @@ async function handleExamSsoHandoff(request, env) {
         if (sRow.class_group) clsVal = String(sRow.class_group);
       }
     } catch (e) {}
+  }
+
+  // v5.28: Enforce State Board HS/HSS + Class 10 eligibility gate for E-Descriptive
+  if (env.DB) {
+    if (roleUp === "STUDENT") {
+      const stuElig = await checkStudentEdescEligibility(env.DB, { school_udise: udiseVal, class_group: clsVal }, clsVal);
+      if (!stuElig.eligible) {
+        return jsonResponse({
+          ok: false,
+          edesc_ineligible: true,
+          reason_code: stuElig.reason_code,
+          error: stuElig.message_ta
+        }, 403);
+      }
+    } else if (roleUp === "TEACHER" || roleUp === "SCHOOL") {
+      const scElig = await checkSchoolStateBoardEligibility(env.DB, udiseVal);
+      if (!scElig.eligible) {
+        const msg = roleUp === "TEACHER"
+          ? "ℹ️ E-Descriptive விடைத்தாள் மதிப்பீட்டுத் தளம் சிவகங்கை மாவட்ட மாநிலப் பாடத்திட்டப் பள்ளிகளில் (State Board HS/HSS) பட்டியலிடப்பட்டுள்ள ஆசிரியர்களுக்கு மட்டுமே அனுமதிக்கப்பட்டுள்ளது."
+          : scElig.message_ta;
+        return jsonResponse({
+          ok: false,
+          edesc_ineligible: true,
+          reason_code: scElig.reason_code,
+          error: msg
+        }, 403);
+      }
+    }
   }
 
   const payload = {
@@ -1698,8 +1977,16 @@ async function handleStudentDashboard(request, env) {
     ).catch(() => null);
   }
 
+  const fallbackPortalClass = (portalProfile && portalProfile.profile && portalProfile.profile.class_name) || session.class_group || "";
+  const edescEligibility = await checkStudentEdescEligibility(
+    env.DB,
+    stuRow || { school_udise: session.udise || "", class_group: fallbackPortalClass },
+    fallbackPortalClass
+  );
+
   return jsonResponse({
     ok: true,
+    edesc_eligibility: edescEligibility,
     student: stuRow || {
       id: resolvedStuId,
       emis_id: emisKey,
@@ -6201,7 +6488,8 @@ export default {
     if (p === "/api/bookmarks") return await handleBookmarks(request, env);    
     if (p === "/api/admin-export") return await handleAdminExport(request, env);    
     if (p === "/api/admin-data") return await handleAdminData(request, env);    
-    if (p === "/api/admin/accounts") return await handleAdminAccounts(request, env);    
+    if (p === "/api/admin/accounts") return await handleAdminAccounts(request, env);
+    if (p === "/api/admin/edesc-cleanup") return await handleAdminEdescCleanup(request, env);    
     if (p === "/api/notifications") return await handlePublicNotifications(request, env);    
     if (p === "/api/admin/notifications") return await handleAdminNotifications(request, env);
         if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return await handleAdminSchoolsUpload(request, env);
