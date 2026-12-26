@@ -354,6 +354,11 @@ function studentLogout() {
 
 function closeExamOverlay(shouldRefresh) {
   _examActiveLock = false;
+  _uploadGraceActive = false;
+  _uploadGraceUntil = 0;
+  _softExitedForUpload = false;
+  const sb = document.getElementById('fsSoftRestoreBanner');
+  if (sb) sb.style.display = 'none';
   try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
   const ov = document.getElementById('examFrameOverlay');
   const fr = document.getElementById('examOverlayFrame');
@@ -380,6 +385,19 @@ window.addEventListener('message', (ev) => {
       } catch (e) {}
     }
     closeExamOverlay(true);
+  } else if (act === 'file_picker_start') {
+    _uploadGraceActive = true;
+    _uploadGraceUntil = Date.now() + 90000;
+    _softExitedForUpload = true;
+    const g = document.getElementById('fsLockGuard');
+    if (g) g.style.display = 'none';
+  } else if (act === 'file_picker_done') {
+    _uploadGraceActive = false;
+    _uploadGraceUntil = Date.now() + 4000;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!isFs && isExamOverlayOpen()) {
+      showFsSoftRestoreBanner('✅ கோப்பு இணைக்கப்பட்டது — தொடர்ந்து எழுதலாம் அல்லது முழுத்திரைக்குத் திரும்பலாம்.');
+    }
   } else if (act === 'logout') {
     exitLockedExamToCg();
   }
@@ -828,6 +846,14 @@ async function openStuReviewModal(attemptId) {
 
 <!-- FULL-SCREEN LOCKED EXAM OVERLAY (STUDENTS ONLY — NO ADDRESS BAR!) -->
 <div id="examFrameOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:#0f172a;flex-direction:column;">
+  <!-- Non-blocking Soft Restore Banner for Legitimate PDF/File Uploads -->
+  <div id="fsSoftRestoreBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0f766e;color:#fff;padding:7px 14px;font-size:0.8rem;font-weight:700;border-bottom:1px solid #14b8a6;z-index:10040;">
+    <span id="fsSoftRestoreMsg">📄 கோப்புப் பதிவேற்றம் முடிந்ததும் முழுத்திரைக்குத் திரும்பலாம்.</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" onclick="resumeSoftFullscreen()" style="background:#fff;color:#0f766e;border:none;border-radius:8px;padding:5px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;">⛶ முழுத்திரைக்குத் திரும்பு</button>
+      <button type="button" onclick="hideFsSoftRestoreBanner()" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:0.76rem;cursor:pointer;" title="மறை">✕</button>
+    </div>
+  </div>
   <iframe id="examOverlayFrame" src="about:blank" allow="camera; microphone; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;flex:1;background:#f8fafc;"></iframe>
   <!-- Fullscreen Exit / Window-Switch Lockdown Guard -->
   <div id="fsLockGuard" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.96);color:#fff;align-items:center;justify-content:center;padding:20px;text-align:center;">
@@ -846,10 +872,38 @@ async function openStuReviewModal(attemptId) {
 <script>
 let _examActiveLock = false;
 let _examSwitchCount = 0;
+let _uploadGraceActive = false;
+let _uploadGraceUntil = 0;
+let _softExitedForUpload = false;
 
 function isExamOverlayOpen() {
   const ov = document.getElementById('examFrameOverlay');
   return !!(ov && ov.style.display === 'flex');
+}
+
+function isInUploadGrace() {
+  return _uploadGraceActive || Date.now() < _uploadGraceUntil;
+}
+
+function showFsSoftRestoreBanner(msg) {
+  if (!isExamOverlayOpen()) return;
+  const sb = document.getElementById('fsSoftRestoreBanner');
+  const sm = document.getElementById('fsSoftRestoreMsg');
+  if (sm && msg) sm.textContent = msg;
+  if (sb) sb.style.display = 'flex';
+}
+
+function hideFsSoftRestoreBanner() {
+  const sb = document.getElementById('fsSoftRestoreBanner');
+  if (sb) sb.style.display = 'none';
+}
+
+function resumeSoftFullscreen() {
+  _softExitedForUpload = false;
+  _uploadGraceActive = false;
+  _uploadGraceUntil = 0;
+  hideFsSoftRestoreBanner();
+  enterFullScreenMode();
 }
 
 function showFsLockGuard(reasonText) {
@@ -865,11 +919,17 @@ function showFsLockGuard(reasonText) {
 function resumeLockedExamFullscreen() {
   const g = document.getElementById('fsLockGuard');
   if (g) g.style.display = 'none';
+  _softExitedForUpload = false;
+  hideFsSoftRestoreBanner();
   enterFullScreenMode();
 }
 
 function exitLockedExamToCg() {
   _examActiveLock = false;
+  _uploadGraceActive = false;
+  _uploadGraceUntil = 0;
+  _softExitedForUpload = false;
+  hideFsSoftRestoreBanner();
   const g = document.getElementById('fsLockGuard');
   if (g) g.style.display = 'none';
   closeExamOverlay(false);
@@ -879,7 +939,18 @@ function exitLockedExamToCg() {
 
 document.addEventListener('fullscreenchange', () => {
   const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (isFs) {
+    _softExitedForUpload = false;
+    hideFsSoftRestoreBanner();
+    const g = document.getElementById('fsLockGuard');
+    if (g) g.style.display = 'none';
+    return;
+  }
   if (_examActiveLock && isExamOverlayOpen() && !isFs) {
+    if (isInUploadGrace() || _softExitedForUpload) {
+      showFsSoftRestoreBanner('📄 கோப்புப் பதிவேற்றம் முடிந்ததும் முழுத்திரைக்குத் திரும்பலாம் (எச்சரிக்கை பதிவு செய்யப்படவில்லை).');
+      return;
+    }
     _examSwitchCount++;
     showFsLockGuard('நீங்கள் முழுத்திரையிலிருந்து (Full Screen) வெளியேறிவிட்டீர்கள். தேர்வைத் தொடர மீண்டும் முழுத்திரைக்குச் செல்லவும்.');
   }
@@ -887,6 +958,9 @@ document.addEventListener('fullscreenchange', () => {
 
 document.addEventListener('visibilitychange', () => {
   if (_examActiveLock && isExamOverlayOpen() && document.hidden) {
+    if (isInUploadGrace()) {
+      return;
+    }
     _examSwitchCount++;
     showFsLockGuard('தேர்வெழுதும் போது பிற சாளரம் / தாவலுக்குச் சென்றது கண்டறியப்பட்டது! மற்ற சாளரங்களைத் திறக்காமல் முழுத்திரையில் தேர்வெழுதவும்.');
   }
