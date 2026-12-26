@@ -295,7 +295,7 @@
         <div class="tbl-wrap">
           <table>
             <thead>
-              <tr><th>வ.எண்</th><th>மாணவர் (EMIS)</th><th>தேர்வு</th><th>பள்ளி (UDISE)</th><th>MCQ</th><th>விரிவான (Final)</th><th>மொத்தம் &amp; %</th><th>ஒப்புதல் ஆசிரியர்</th><th>ஆய்வு</th></tr>
+              <tr><th>வ.எண்</th><th>மாணவர் (EMIS)</th><th>தேர்வு</th><th>பள்ளியின் பெயர்</th><th>MCQ</th><th>விரிவான (Final)</th><th>மொத்தம் &amp; %</th><th>ஒப்புதல் ஆசிரியர்</th><th>ஆய்வு</th></tr>
             </thead>
             <tbody id="ceoEdescBody"><tr><td colspan="9" style="text-align:center;color:#64748b;">ஏற்றப்படுகிறது...</td></tr></tbody>
           </table>
@@ -537,13 +537,27 @@ function renderCeoEdescSchools() {
   `).join('');
 }
 
-function openCeoEmbeddedExam() {
+async function openCeoEmbeddedExam() {
   const ov = document.getElementById('ceoExamOverlay');
   const fr = document.getElementById('ceoExamFrame');
-  if (ov && fr) {
-    fr.src = 'https://exam.ceosvg.in/?embed=1';
-    ov.style.display = 'flex';
+  if (!ov || !fr) return;
+  const sess = (typeof getSess === 'function') ? getSess() : null;
+  let targetUrl = 'https://exam.ceosvg.in/?embed=1';
+  if (sess && sess.token) {
+    try {
+      const r = await fetch('/api/sso/exam-handoff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+        body: JSON.stringify({})
+      });
+      const d = await r.json();
+      if (r.ok && d && d.ok && d.exam_sso) {
+        targetUrl = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1';
+      }
+    } catch (e) {}
   }
+  fr.src = targetUrl;
+  ov.style.display = 'flex';
 }
 function closeCeoEmbeddedExam() {
   const ov = document.getElementById('ceoExamOverlay');
