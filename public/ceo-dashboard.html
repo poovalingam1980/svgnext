@@ -230,10 +230,22 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
         <h3 style="margin:0;color:#1e3a8a;">📝 சிவகங்கை E-Descriptive (10-ஆம் வகுப்பு கணிதம் — அனைத்து State Board உயர்நிலை &amp; மேல்நிலைப்பள்ளிகள்)</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnCeoSyncClass10" class="btn btn-green no-print" style="background:#0f766e;color:#fff;font-weight:800;" onclick="runCeoClass10PortalSync()">🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி (portal.ceosvg.in)</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoEdescData()">🔄 புதுப்பி (Refresh)</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="openCeoEmbeddedExam()">🚀 E-Descriptive திற</button>
         </div>
       </div>
+      <div id="ceoSync10Box" style="display:none;background:#f0fdfa;border:1.5px solid #0d9488;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <strong id="ceoSync10Title" style="color:#0f766e;font-size:0.86rem;">⏳ portal.ceosvg.in 10-ஆம் வகுப்பு மாணவர்கள் &amp; கணித ஆசிரியர்கள் இறக்குமதி...</strong>
+          <span id="ceoSync10Pct" style="font-size:0.8rem;font-weight:900;color:#1e3a8a;">0%</span>
+        </div>
+        <div style="width:100%;height:10px;background:#ccfbf1;border-radius:999px;overflow:hidden;margin-bottom:6px;">
+          <div id="ceoSync10Bar" style="width:0%;height:100%;background:linear-gradient(90deg,#0d9488,#2563eb);transition:width 0.25s;"></div>
+        </div>
+        <div id="ceoSync10Stats" style="font-size:0.78rem;color:#334155;font-weight:700;">தொடங்குகிறது...</div>
+      </div>
+
       <div id="ceoEdescKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;"></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
         <button type="button" id="btnEdescSubSchools" class="btn btn-primary btn-sm" onclick="switchCeoEdescSub('schools')">🏫 அனைத்து State Board பள்ளிகள் (HS + HSS)</button>
@@ -783,6 +795,61 @@ async function openCeoScriptViewer(attemptId) {
     body.innerHTML = '<div style="text-align:center;padding:24px;color:#dc2626;">விடைத்தாள் தரவை ஏற்ற இயலவில்லை.</div>';
   }
 }
+
+
+async function runCeoClass10PortalSync() {
+  const sess = (typeof loadSession === 'function') ? loadSession() : null;
+  if (!sess || !sess.token) {
+    alert('முதலில் CEO / Admin உள்நுழைவு செய்யவும்.');
+    return;
+  }
+  if (!confirm('மாவட்டத்தின் அனைத்து State Board உயர்நிலை மற்றும் மேல்நிலைப்பள்ளிகளின் 10-ஆம் வகுப்பு மாணவர்களையும் portal.ceosvg.in தளத்திலிருந்து இறக்கி, அவர்களது கணிதப் பாட ஆசிரியருடன் தானியங்கி முறையில் இணைக்கவா?')) return;
+
+  const btn = document.getElementById('btnCeoSyncClass10');
+  const box = document.getElementById('ceoSync10Box');
+  const titleEl = document.getElementById('ceoSync10Title');
+  const pctEl = document.getElementById('ceoSync10Pct');
+  const barEl = document.getElementById('ceoSync10Bar');
+  const statsEl = document.getElementById('ceoSync10Stats');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ இறக்குமதி நடைபெறுகிறது...'; }
+  if (box) box.style.display = 'block';
+
+  let offset = 0, done = false;
+  let totFound = 0, totIns = 0, totUpd = 0, totMaths = 0, totFallback = 0, totalSchools = 0;
+
+  try {
+    while (!done) {
+      const r = await fetch('/api/ceo/sync-class10-portal-students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+        body: JSON.stringify({ offset, limit: 8, overwrite_teacher: true })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Sync failed');
+      totalSchools = d.total_schools || totalSchools;
+      totFound += Number(d.batch_found || 0);
+      totIns += Number(d.batch_inserted || 0);
+      totUpd += Number(d.batch_updated || 0);
+      totMaths += Number(d.batch_maths_linked || 0);
+      totFallback += Number(d.batch_fallback_linked || 0);
+      offset = d.next_offset || (offset + 8);
+      done = !!d.done;
+      const pct = totalSchools > 0 ? Math.min(100, Math.round((d.processed_so_far / totalSchools) * 100)) : 100;
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
+      if (statsEl) {
+        statsEl.textContent = `🏫 பள்ளிகள்: ${d.processed_so_far} / ${totalSchools} • 👨‍🎓 கண்டறியப்பட்ட 10-ஆம் வகுப்பு மாணவர்கள்: ${totFound} (புதியவை: ${totIns}, புதுப்பிப்பு: ${totUpd}) • 👩‍🏫 கணித ஆசிரியர் இணைப்பு: ${totMaths}` + (totFallback ? ` (வகுப்பாசிரியர் இணைப்பு: ${totFallback})` : '');
+      }
+    }
+    if (titleEl) titleEl.textContent = '✅ 10-ஆம் வகுப்பு மாணவர்கள் மற்றும் கணித ஆசிரியர்கள் வெற்றிகரமாக இணைக்கப்பட்டுவிட்டனர்!';
+    if (typeof loadCeoEdescData === 'function') loadCeoEdescData();
+  } catch (err) {
+    if (titleEl) titleEl.textContent = '❌ இறக்குமதியில் பிழை: ' + (err.message || err);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி (portal.ceosvg.in)'; }
+  }
+}
+
 </script>
 
 <!-- SEAMLESS CEO EMBEDDED EXAM OVERLAY (Address bar stays cg.ceosvg.in!) -->

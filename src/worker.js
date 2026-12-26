@@ -3426,6 +3426,244 @@ async function handleSchoolCreateTeacher(request, env) {
   return jsonResponse({ ok: true, created: true, teacher: { id: ins.meta.last_row_id, name, mobile, subject, school_udise: session.udise } }, 201);
 }
 
+
+function matchClass10MathsTeacher(student, portalTeachers = []) {
+  const cg = String((student && student.class_group) || "").trim();
+  const secFromStu = String((student && student.section) || "").trim().toUpperCase();
+  const secMatch = secFromStu || ((cg.match(/sec(?:tion)?\s*[-:.]?\s*([A-Z])/i) || cg.match(/\(([A-Z])\)/i) || cg.match(/-\s*([A-Z])\b/i) || [])[1] || "").toUpperCase();
+
+  let best = null;
+  let bestScore = -1;
+  let bestIsMaths = false;
+
+  for (const pt of (portalTeachers || [])) {
+    if (!pt || !pt.name) continue;
+    const subj = String(pt.subject || "").trim();
+    const desig = String(pt.desig || "").trim();
+    const ct = String(pt.class_taught || "").trim();
+    const std = String(pt.std || "").trim();
+    const tSec = String(pt.section || "").trim().toUpperCase();
+    const mob = clean10Digits(pt.whatsapp || pt.mobile || "");
+
+    const isMaths = /\bmath|maths|mathematics|கணித/i.test(subj + " " + desig);
+    const isBtOr10 = /\b10\b|bt\b|b\.?t\.?|high|9\/10/i.test(std + " " + ct + " " + desig);
+    const isPgOnly = /\bpg\b|p\.?g\.?|post\s*grad|11\/12/i.test(desig + " " + std) && !/\b10\b/.test(std + " " + ct);
+    const isClass10Teacher = /\b10\b/.test(std) && /class\s*teacher|வகுப்பாசிரியர்/i.test(desig + " " + subj);
+
+    let score = 0;
+    if (isMaths) {
+      score += 100;
+      if (isBtOr10) score += 30;
+      if (isPgOnly) score -= 20;
+      if (secMatch && tSec && tSec === secMatch) score += 35;
+    } else if (isClass10Teacher) {
+      score += 35;
+      if (secMatch && tSec && tSec === secMatch) score += 25;
+    } else {
+      continue;
+    }
+    if (mob) score += 15;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestIsMaths = isMaths;
+      best = {
+        name: String(pt.name).trim().slice(0, 80),
+        mobile: mob,
+        subject: isMaths ? (subj && subj !== "Subject Teacher" ? subj : "Mathematics") : (subj || "Class 10 Teacher"),
+        matched_as_maths: isMaths
+      };
+    }
+  }
+  return best;
+}
+
+async function syncClass10StudentsForSchool(env, schoolRow, overwriteTeacher = true) {
+  const uno = String((schoolRow && schoolRow.uno) || "").trim();
+  const udise = String((schoolRow && schoolRow.udise) || "").trim();
+  const schoolName = String((schoolRow && schoolRow.school_name_en) || "").trim();
+  const blockName = String((schoolRow && schoolRow.block_name) || "").trim();
+  const level = String((schoolRow && schoolRow.level) || "HS").trim().toUpperCase();
+
+  if (!env.PORTAL_DB || !uno || !udise) {
+    return { uno, udise, school_name: schoolName, found: 0, inserted: 0, updated: 0, maths_linked: 0, fallback_linked: 0, no_teacher: 0 };
+  }
+
+  const [stuRes, portalTeachers, existingRes] = await Promise.all([
+    listAll12thStudentsInPortalDb(env.PORTAL_DB, uno, level, "10"),
+    extractTeachersFromPortalDb(env.PORTAL_DB, uno),
+    env.DB.prepare("SELECT id, COALESCE(NULLIF(emis_id,''), mobile) AS emis_id, assigned_teacher_name, school_udise FROM students WHERE school_udise = ?").bind(udise).all().catch(() => ({ results: [] }))
+  ]);
+
+  const rawStudents = (stuRes && Array.isArray(stuRes.students)) ? stuRes.students : [];
+  // Keep strictly Class 10 students (or all if primaryStd === "10" and no explicit 11/12 tag)
+  const class10Students = rawStudents.filter((st) => {
+    const cg = String(st.class_group || "").trim();
+    const std = String(st.std || "").trim();
+    if (std === "10") return true;
+    if (/^\s*10\b/.test(cg)) return true;
+    if (/\b(11|12|9)\b/.test(std) || /^\s*(11|12|9)\b/.test(cg)) return false;
+    return String(stuRes.primaryStd || "") === "10";
+  });
+
+  if (!class10Students.length) {
+    return { uno, udise, school_name: schoolName, found: 0, inserted: 0, updated: 0, maths_linked: 0, fallback_linked: 0, no_teacher: 0 };
+  }
+
+  const existingByEmis = new Map();
+  for (const r of ((existingRes && existingRes.results) || [])) {
+    const ek = String(r.emis_id || "").replace(/\D/g, "");
+    if (ek) existingByEmis.set(ek, r);
+  }
+
+  const defaultSalt = generateSaltHex(12);
+  const defaultHash = await hashPin("2026", defaultSalt);
+
+  let inserted = 0, updated = 0, mathsLinked = 0, fallbackLinked = 0, noTeacher = 0;
+  const stmts = [];
+
+  for (const st of class10Students) {
+    const emis = String(st.emis_id || "").replace(/\D/g, "");
+    if (!EMIS_RE.test(emis)) continue;
+    const stuName = String(st.name || "Student").trim().slice(0, 80);
+    const classGroup = String(st.class_group || (st.section ? `10 - Sec ${st.section}` : "10th Std")).trim().slice(0, 60);
+    const tMatch = matchClass10MathsTeacher(st, portalTeachers);
+
+    const tName = tMatch ? tMatch.name : "";
+    const tMob = tMatch ? tMatch.mobile : "";
+    const tSubj = tMatch ? tMatch.subject : "";
+    if (tMatch && tMatch.matched_as_maths) mathsLinked++;
+    else if (tMatch) fallbackLinked++;
+    else noTeacher++;
+
+    const ex = existingByEmis.get(emis);
+    if (ex) {
+      if (overwriteTeacher || !ex.assigned_teacher_name) {
+        stmts.push(
+          env.DB.prepare(
+            "UPDATE students SET name = COALESCE(NULLIF(name,''), ?), class_group = ?, school_udise = ?, school_name = ?, block_name = ?, assigned_teacher_name = CASE WHEN ? != '' THEN ? ELSE assigned_teacher_name END, assigned_teacher_mobile = CASE WHEN ? != '' THEN ? ELSE assigned_teacher_mobile END, assigned_teacher_subject = CASE WHEN ? != '' THEN ? ELSE assigned_teacher_subject END WHERE id = ?"
+          ).bind(stuName, classGroup, udise, schoolName, blockName, tName, tName, tName, tMob, tName, tSubj, ex.id)
+        );
+        updated++;
+      }
+    } else {
+      stmts.push(
+        env.DB.prepare(
+          `INSERT INTO students (mobile, emis_id, name, class_group, school_udise, school_name, block_name, district, assigned_teacher_name, assigned_teacher_mobile, assigned_teacher_subject, pin_hash, pin_salt, login_count, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'Sivagangai', ?, ?, ?, ?, ?, 0, datetime('now'), datetime('now'))
+           ON CONFLICT(mobile) DO UPDATE SET
+             emis_id = excluded.emis_id,
+             class_group = excluded.class_group,
+             school_udise = excluded.school_udise,
+             school_name = excluded.school_name,
+             block_name = excluded.block_name,
+             assigned_teacher_name = CASE WHEN excluded.assigned_teacher_name != '' THEN excluded.assigned_teacher_name ELSE students.assigned_teacher_name END,
+             assigned_teacher_mobile = CASE WHEN excluded.assigned_teacher_name != '' THEN excluded.assigned_teacher_mobile ELSE students.assigned_teacher_mobile END,
+             assigned_teacher_subject = CASE WHEN excluded.assigned_teacher_name != '' THEN excluded.assigned_teacher_subject ELSE students.assigned_teacher_subject END`
+        ).bind(emis, emis, stuName, classGroup, udise, schoolName, blockName, tName, tMob, tSubj, defaultHash, defaultSalt)
+      );
+      inserted++;
+    }
+  }
+
+  for (let i = 0; i < stmts.length; i += 40) {
+    await env.DB.batch(stmts.slice(i, i + 40));
+  }
+
+  return {
+    uno,
+    udise,
+    school_name: schoolName,
+    found: class10Students.length,
+    inserted,
+    updated,
+    maths_linked: mathsLinked,
+    fallback_linked: fallbackLinked,
+    no_teacher: noTeacher
+  };
+}
+
+async function handleSchoolSyncClass10Students(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || session.role !== "school" || !session.udise) {
+    return jsonResponse({ ok: false, error: "Unauthorized school session." }, 401);
+  }
+  const scRow = await env.DB.prepare("SELECT uno, udise, school_name_en, block_name, level FROM schools WHERE udise = ? LIMIT 1").bind(session.udise).first();
+  if (!scRow || !scRow.uno) {
+    return jsonResponse({ ok: false, error: "இப்பள்ளிக்கு portal.ceosvg.in U.No இணைப்பு கிடைக்கவில்லை." }, 404);
+  }
+  const res = await syncClass10StudentsForSchool(env, scRow, true);
+  return jsonResponse({ ok: true, ...res });
+}
+
+async function handleCeoSyncClass10PortalStudents(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
+  await ensureExtendedSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  const rRole = String((session && session.role) || "").toLowerCase();
+  if (!session || (rRole !== "ceo" && rRole !== "admin")) {
+    return jsonResponse({ ok: false, error: "Unauthorized CEO/Admin session." }, 401);
+  }
+
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const offset = Math.max(0, Number(body.offset || 0) || 0);
+  const limit = Math.min(15, Math.max(1, Number(body.limit || 8) || 8));
+  const overwriteTeacher = body.overwrite_teacher !== false;
+
+  const totalRow = await env.DB.prepare(
+    "SELECT COUNT(*) AS cnt FROM schools WHERE UPPER(COALESCE(level,'')) IN ('HS','HSS') AND TRIM(COALESCE(uno,'')) != ''"
+  ).first();
+  const totalSchools = Number((totalRow && totalRow.cnt) || 0);
+
+  const batchRes = await env.DB.prepare(
+    "SELECT uno, udise, school_name_en, block_name, level FROM schools WHERE UPPER(COALESCE(level,'')) IN ('HS','HSS') AND TRIM(COALESCE(uno,'')) != '' ORDER BY uno ASC LIMIT ? OFFSET ?"
+  ).bind(limit, offset).all();
+  const schools = (batchRes && batchRes.results) || [];
+
+  let batchFound = 0, batchInserted = 0, batchUpdated = 0, batchMathsLinked = 0, batchFallbackLinked = 0, batchNoTeacher = 0;
+  const schoolLogs = [];
+
+  for (const sc of schools) {
+    try {
+      const r = await syncClass10StudentsForSchool(env, sc, overwriteTeacher);
+      batchFound += r.found;
+      batchInserted += r.inserted;
+      batchUpdated += r.updated;
+      batchMathsLinked += r.maths_linked;
+      batchFallbackLinked += r.fallback_linked;
+      batchNoTeacher += r.no_teacher;
+      if (r.found > 0) schoolLogs.push(r);
+    } catch (err) {
+      schoolLogs.push({ uno: sc.uno, school_name: sc.school_name_en, error: String(err && err.message || err) });
+    }
+  }
+
+  const nextOffset = offset + schools.length;
+  const done = nextOffset >= totalSchools || schools.length === 0;
+
+  return jsonResponse({
+    ok: true,
+    total_schools: totalSchools,
+    processed_so_far: Math.min(totalSchools, nextOffset),
+    next_offset: nextOffset,
+    done,
+    batch_found: batchFound,
+    batch_inserted: batchInserted,
+    batch_updated: batchUpdated,
+    batch_maths_linked: batchMathsLinked,
+    batch_fallback_linked: batchFallbackLinked,
+    batch_no_teacher: batchNoTeacher,
+    school_logs: schoolLogs
+  });
+}
+
 async function handleSchoolMapStudentTeacher(request, env) {
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
   await ensureExtendedSchema(env.DB);
@@ -5821,7 +6059,9 @@ export default {
         if (p === "/api/school/create-student") return await handleSchoolCreateStudent(request, env);
         if (p === "/api/school/portal-teachers") return await handleSchoolPortalTeachersList(request, env);
         if (p === "/api/school/create-teacher") return await handleSchoolCreateTeacher(request, env);
-        if (p === "/api/school/map-student-teacher") return await handleSchoolMapStudentTeacher(request, env);    
+        if (p === "/api/school/map-student-teacher") return await handleSchoolMapStudentTeacher(request, env);
+        if (p === "/api/school/sync-class10-students") return await handleSchoolSyncClass10Students(request, env);
+        if (p === "/api/ceo/sync-class10-portal-students") return await handleCeoSyncClass10PortalStudents(request, env);    
     if (p === "/api/ceo-auth") return await handleCeoAuth(request, env);    
     if (p === "/api/ceo-data") return await handleCeoData(request, env);    
     if (p === "/api/ceo-export") return await handleCeoExport(request, env);    

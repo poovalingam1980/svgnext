@@ -243,6 +243,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <strong style="color:#0f172a;font-size:0.88rem;">🔗 ஏற்கனவே இணைத்த மாணவர்களுக்கு ஆசிரியர் மேப்பிங் (Student ↔ Teacher Mapping)</strong>
           <button type="button" class="btn btn-primary btn-sm" id="autoMapAllBtn" onclick="autoMapAllStudents()">⚡ அனைவருக்கும் தானியங்கி ஆசிரியர் இணைப்பு (Auto-Map All)</button>
+          <button type="button" id="btnSchSync10Maths" class="btn btn-teal btn-sm" style="background:#0f766e;color:#fff;font-weight:800;" onclick="syncSchoolClass10Maths()">🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <select id="bulkMapTeacherSel" class="inp" style="flex:1;min-width:240px;background:#fff;font-weight:700;">
@@ -1383,6 +1384,30 @@ async function quickAutoMapSingle(studentId, classGroup) {
     await loadDashboard();
   } else {
     alert((d && d.error) || 'Mapping failed');
+  }
+}
+
+
+
+async function syncSchoolClass10Maths() {
+  const sess = (typeof loadSession === 'function') ? loadSession() : null;
+  if (!sess || !sess.token) return;
+  const btn = document.getElementById('btnSchSync10Maths');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ இறக்குமதி நடைபெறுகிறது...'; }
+  try {
+    const r = await fetch('/api/school/sync-class10-students', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+      body: JSON.stringify({})
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Sync failed');
+    alert(`✅ 10-ஆம் வகுப்பு மாணவர்கள் இறக்குமதி நிறைவடைந்தது!\n• கண்டறியப்பட்ட மாணவர்கள்: ${d.found}\n• புதிய பதிவு: ${d.inserted} | புதுப்பிப்பு: ${d.updated}\n• கணித ஆசிரியர் இணைக்கப்பட்டவர்கள்: ${d.maths_linked}`);
+    if (typeof loadSchoolData === 'function') loadSchoolData();
+  } catch (err) {
+    alert('❌ பிழை: ' + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி'; }
   }
 }
 
