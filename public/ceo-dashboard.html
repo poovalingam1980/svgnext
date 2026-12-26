@@ -238,7 +238,7 @@
       <div class="tbl-wrap">
         <table>
           <thead>
-            <tr><th>வ.எண்</th><th>மாணவர் (EMIS)</th><th>பள்ளி (UDISE)</th><th>ஒன்றியம்</th><th>MCQ</th><th>விரிவான (Final)</th><th>மொத்தம் (/84)</th><th>ஒப்புதல் ஆசிரியர்</th><th>நிலை</th></tr>
+            <tr><th>வ.எண்</th><th>மாணவர் (EMIS)</th><th>பள்ளி (UDISE)</th><th>ஒன்றியம்</th><th>MCQ</th><th>விரிவான (Final)</th><th>மொத்தம் (/31)</th><th>ஒப்புதல் ஆசிரியர்</th><th>நிலை</th></tr>
           </thead>
           <tbody id="ceoEdescBody"><tr><td colspan="9" style="text-align:center;color:#64748b;">ஏற்றப்படுகிறது...</td></tr></tbody>
         </table>
@@ -427,7 +427,7 @@ async function loadCeoEdescData() {
     kpiEl.innerHTML = `
       <div class="kpi"><div class="lbl">மொத்தத் தேர்வு முயற்சிகள்</div><div class="val">${an.total_attempts || 0}</div></div>
       <div class="kpi"><div class="lbl">ஆசிரியர் ஒப்புதல் &amp; வெளியீடு</div><div class="val" style="color:#0f766e;">${an.verified_count || 0}</div></div>
-      <div class="kpi"><div class="lbl">மாவட்ட சராசரி (/84)</div><div class="val">${an.avg_score || 0}</div></div>
+      <div class="kpi"><div class="lbl">மாவட்ட சராசரி (/31)</div><div class="val">${an.avg_score || 0}</div></div>
       <div class="kpi"><div class="lbl">Private R2 விடைத்தாள்கள்</div><div class="val">${an.r2_files || 0}</div></div>
     `;
     const rows = (at && at.ok && Array.isArray(at.attempts)) ? at.attempts : [];
@@ -438,12 +438,12 @@ async function loadCeoEdescData() {
     bodyEl.innerHTML = rows.map((r, i) => `
       <tr>
         <td>${i + 1}</td>
-        <td><strong>${esc(r.student_name || r.student_emis)}</strong><div style="font-size:0.74rem;color:#64748b;">${esc(r.student_emis)}</div></td>
+        <td><strong>${esc(r.student_name || r.student_emis)}</strong> <span style="background:${Number(r.attempt_no||1)>=2?'#7c3aed':'#1e3a8a'};color:#fff;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;">முயற்சி ${Number(r.attempt_no||1)}</span><div style="font-size:0.74rem;color:#64748b;">${esc(r.student_emis)}</div></td>
         <td>${esc(r.school_name || r.school_udise || '-')}</td>
         <td>${esc(r.block_name || '-')}</td>
         <td>${Number(r.mcq_score || 0)}</td>
         <td>${Number(r.descriptive_final_score || 0)}</td>
-        <td><strong>${Number(r.total_score || 0)} / 84</strong> <span style="color:#059669;font-size:0.76rem;font-weight:800;">(${Math.round((Number(r.total_score || 0)/84)*1000)/10}%)</span></td>
+        <td><strong>${Number(r.total_score || 0)} / 31</strong> <span style="color:#059669;font-size:0.76rem;font-weight:800;">(${Math.round((Number(r.total_score || 0)/31)*1000)/10}%)</span></td>
         <td>${esc(r.verified_by || '-')}</td>
         <td><button type="button" class="btn btn-primary btn-sm" style="padding:4px 9px;font-size:0.74rem;" onclick="openCeoScriptViewer('${esc(r.attempt_id)}')">👁️ விடைத்தாள் பார்</button></td>
       </tr>
@@ -480,7 +480,7 @@ async function openCeoScriptViewer(attemptId) {
     }
     const a = d.attempt;
     const tot = Number(a.total_score || 0);
-    const pct = Math.round((tot / 84) * 1000) / 10;
+    const pct = Math.round((tot / 31) * 1000) / 10;
     const files = d.files || [];
     const evals = d.ai_evaluations || d.evals || [];
     const apps = d.teacher_approvals || d.approvals || [];

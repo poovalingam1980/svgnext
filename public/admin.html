@@ -144,7 +144,7 @@
               <th>MCQ (/14)</th>
               <th>AI (/70)</th>
               <th>ஆசிரியர் இறுதி (/70)</th>
-              <th>மொத்தம் (/84) &amp; %</th>
+              <th>மொத்தம் (/31) &amp; %</th>
               <th>நிலை (Status)</th>
               <th>ஒப்புதல் ஆசிரியர்</th>
             </tr>
@@ -2079,7 +2079,7 @@ function renderAdminEdesc() {
     kpi.innerHTML = `
       <div class="kpi" style="border-top-color:#0f766e;"><div class="kpi-val">${rows.length}</div><div class="kpi-lbl">மொத்த தேர்வுகள்</div></div>
       <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val">${pub}</div><div class="kpi-lbl">ஆசிரியர் ஒப்புதல் (Published)</div></div>
-      <div class="kpi" style="border-top-color:#2563eb;"><div class="kpi-val">${avg} / 84</div><div class="kpi-lbl">மாவட்ட சராசரி</div></div>`;
+      <div class="kpi" style="border-top-color:#2563eb;"><div class="kpi-val">${avg} / 31</div><div class="kpi-lbl">மாவட்ட சராசரி</div></div>`;
   }
   const q = ((document.getElementById('edAdmSearch') && document.getElementById('edAdmSearch').value) || '').trim().toLowerCase();
   const filt = rows.filter(r => !q || [r.student_name, r.student_emis, r.school_udise, r.block_name, r.verified_by, r.status].some(v => String(v || '').toLowerCase().includes(q)));
@@ -2091,7 +2091,7 @@ function renderAdminEdesc() {
   }
   tb.innerHTML = filt.map((r, i) => {
     const tot = Number(r.total_score || r.mcq_score || 0);
-    const pct = Math.round((tot / 84) * 1000) / 10;
+    const pct = Math.round((tot / 31) * 1000) / 10;
     return `<tr>
       <td>${i + 1}</td>
       <td><strong>${r.student_name || '—'}</strong><br/><span style="font-size:12px;color:#475569;">${r.student_emis || ''}</span></td>
@@ -2099,7 +2099,7 @@ function renderAdminEdesc() {
       <td>${Number(r.mcq_score || 0)}</td>
       <td>${r.descriptive_ai_score != null ? r.descriptive_ai_score : '—'}</td>
       <td style="font-weight:800;color:#0f766e;">${r.descriptive_final_score != null ? r.descriptive_final_score : '—'}</td>
-      <td style="font-weight:900;color:#1e3a8a;">${tot} / 84 (${pct}%)</td>
+      <td style="font-weight:900;color:#1e3a8a;">${tot} / 31 (${pct}%)</td>
       <td>${r.status || ''}</td>
       <td>${r.verified_by || '—'}</td>
     </tr>`;

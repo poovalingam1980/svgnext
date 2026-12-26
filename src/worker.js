@@ -1618,18 +1618,16 @@ async function handleStudentDashboard(request, env) {
       const allAtts = (await env.DB.prepare(
         `SELECT * FROM edesc_attempts
          WHERE TRIM(student_emis) = ? OR TRIM(student_emis) = ? OR TRIM(student_emis) = ?
-         ORDER BY rowid DESC LIMIT 50`
+         ORDER BY rowid ASC LIMIT 50`
       ).bind(k1, k2, k3).all()).results || [];
-      const rankStatus = { PUBLISHED: 5, TEACHER_VERIFIED: 4, AI_EVALUATED: 3, SUBMITTED: 2, IN_PROGRESS: 1, PAUSED: 0 };
-      const byExam = new Map();
-      for (const a of allAtts) {
+      const submittedAtts = allAtts.filter((a) => !["IN_PROGRESS", "PAUSED"].includes(a.status));
+      const seenNo = new Map();
+      edescAttempts = submittedAtts.map((a) => {
         const ex = a.exam_id || "SVG_10_MATH_PILOT_01";
-        const cur = byExam.get(ex);
-        if (!cur || (rankStatus[a.status] ?? 0) > (rankStatus[cur.status] ?? 0)) {
-          byExam.set(ex, a);
-        }
-      }
-      edescAttempts = Array.from(byExam.values()).filter((a) => !["IN_PROGRESS", "PAUSED"].includes(a.status));
+        const idx = (seenNo.get(ex) || 0) + 1;
+        seenNo.set(ex, idx);
+        return { ...a, attempt_no: Number(a.attempt_no || idx) };
+      });
 
       const pubAttempt = edescAttempts.find((a) => a.status === "PUBLISHED" || a.status === "TEACHER_VERIFIED");
       if (pubAttempt) {
@@ -1643,7 +1641,7 @@ async function handleStudentDashboard(request, env) {
   }
 
   const mcqBest = mcqScores.length ? Math.max(...mcqScores.map((m) => Number(m.pct || 0))) : 0;
-  const edescLatest = edescAttempts.length ? Number(edescAttempts[0].total_score || edescAttempts[0].mcq_score || 0) : null;
+  const edescLatest = edescAttempts.length ? Number(edescAttempts[edescAttempts.length - 1].total_score || edescAttempts[edescAttempts.length - 1].mcq_score || 0) : null;
 
   return jsonResponse({
     ok: true,
@@ -1717,16 +1715,15 @@ async function handleSchoolData(request, env) {
   try {
     await ensureEdescSchema(env.DB);
     const edRes = await env.DB.prepare(
-      `SELECT a.attempt_id, a.exam_id, a.student_emis, a.student_name, a.school_udise, a.block_name,
-              a.mcq_score, a.descriptive_ai_score, a.descriptive_final_score, a.total_score,
-              a.status, a.verified_by, a.submitted_at, a.verified_at,
+      `SELECT a.*,
               COALESCE(s.class_group, '') AS class_group,
               COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name
        FROM edesc_attempts a
        LEFT JOIN students s ON (s.emis_id = a.student_emis OR s.mobile = a.student_emis)
-       WHERE a.school_udise = ?
-          OR a.student_emis IN (SELECT COALESCE(NULLIF(emis_id,''), mobile) FROM students WHERE school_udise = ?)
-       ORDER BY COALESCE(a.submitted_at, a.started_at) DESC
+       WHERE (a.school_udise = ?
+          OR a.student_emis IN (SELECT COALESCE(NULLIF(emis_id,''), mobile) FROM students WHERE school_udise = ?))
+         AND a.status NOT IN ('IN_PROGRESS', 'PAUSED')
+       ORDER BY a.rowid ASC
        LIMIT 500`
     ).bind(udise, udise).all();
     edescAttempts = edRes.results || [];
@@ -4586,7 +4583,12 @@ async function ensureEdescSchema(db) {
     "ALTER TABLE edesc_attempts ADD COLUMN school_name TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE edesc_attempts ADD COLUMN published_at TEXT DEFAULT ''",
     "ALTER TABLE edesc_attempts ADD COLUMN verified_at TEXT DEFAULT ''",
-    "ALTER TABLE edesc_attempts ADD COLUMN time_taken_sec INTEGER NOT NULL DEFAULT 0"
+    "ALTER TABLE edesc_attempts ADD COLUMN verified_by TEXT DEFAULT ''",
+    "ALTER TABLE edesc_attempts ADD COLUMN time_taken_sec INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE edesc_attempts ADD COLUMN attempt_no INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE edesc_attempts ADD COLUMN retake_status TEXT DEFAULT ''",
+    "ALTER TABLE edesc_attempts ADD COLUMN retake_reason TEXT DEFAULT ''",
+    "ALTER TABLE edesc_attempts ADD COLUMN retake_approved_by TEXT DEFAULT ''"
   ]) {
     try { await db.prepare(colSql).run(); } catch (e) {}
   }
@@ -4957,11 +4959,12 @@ async function handleEdescApi(request, env, path) {
     return jsonResponse({ ok: true, attempts: res.results || [] });
   }
 
-  // 7) GET /api/edesc/attempt-detail?attempt_id=... — Full R2 files + AI evals + Teacher approvals + Audit logs
+  // 7) GET /api/edesc/attempt-detail?attempt_id=... — Full R2 files + MCQ responses + AI evals + Teacher approvals + Audit logs
   if (path === "/api/edesc/attempt-detail" && request.method === "GET") {
     const attemptId = String(url.searchParams.get("attempt_id") || "").trim();
     if (!attemptId) return jsonResponse({ ok: false, error: "attempt_id required." }, 400);
     const attempt = await env.DB.prepare(`SELECT * FROM edesc_attempts WHERE attempt_id = ?`).bind(attemptId).first();
+    const responses = await env.DB.prepare(`SELECT * FROM edesc_responses WHERE attempt_id = ? ORDER BY question_id ASC`).bind(attemptId).all().catch(() => ({ results: [] }));
     const files = await env.DB.prepare(`SELECT * FROM edesc_answer_files WHERE attempt_id = ? ORDER BY question_id, page_order`).bind(attemptId).all();
     const evals = await env.DB.prepare(`SELECT * FROM edesc_ai_evaluations WHERE attempt_id = ?`).bind(attemptId).all();
     const approvals = await env.DB.prepare(`SELECT * FROM edesc_teacher_approvals WHERE attempt_id = ?`).bind(attemptId).all();
@@ -4969,11 +4972,48 @@ async function handleEdescApi(request, env, path) {
     return jsonResponse({
       ok: true,
       attempt: attempt || null,
+      responses: responses.results || [],
       files: files.results || [],
       evaluations: evals.results || [],
       approvals: approvals.results || [],
       audit_logs: logs.results || []
     });
+  }
+
+  // 7b) POST /api/edesc/request-retake — Student requests a 2nd attempt (Max 2 attempts total)
+  if (path === "/api/edesc/request-retake" && request.method === "POST") {
+    const secret = getAuthSecret(env);
+    const session = await verifySessionToken(getBearerToken(request), secret);
+    if (!session || String(session.role || "").toLowerCase() !== "student") {
+      return jsonResponse({ ok: false, error: "மாணவர் உள்நுழைவு அவசியம்." }, 401);
+    }
+    let body = {};
+    try { body = await request.json(); } catch (e) {}
+    const attemptId = String(body.attempt_id || "").trim();
+    const reason = String(body.reason || "மதிப்பெண்ணை மேம்படுத்த 2-ஆம் முயற்சி விருப்பம்").trim().slice(0, 200);
+    if (!attemptId) return jsonResponse({ ok: false, error: "attempt_id required." }, 400);
+    const att = await env.DB.prepare(`SELECT * FROM edesc_attempts WHERE attempt_id = ? LIMIT 1`).bind(attemptId).first();
+    if (!att) return jsonResponse({ ok: false, error: "தேர்வு பதிவு கிடைக்கவில்லை." }, 404);
+    if (att.status !== "PUBLISHED") {
+      return jsonResponse({ ok: false, error: "முதல் முயற்சி முடிவு வெளியிடப்பட்ட பின்னரே 2-ஆம் முயற்சிக்கு விண்ணப்பிக்க முடியும்." }, 400);
+    }
+    if (Number(att.attempt_no || 1) >= 2) {
+      return jsonResponse({ ok: false, error: "அதிகபட்சம் 2 முயற்சிகள் மட்டுமே அனுமதிக்கப்படும்." }, 400);
+    }
+    const cnt = await env.DB.prepare(
+      `SELECT COUNT(*) AS c FROM edesc_attempts WHERE exam_id = ? AND TRIM(student_emis) = ? AND status IN ('SUBMITTED','AI_EVALUATED','TEACHER_VERIFIED','PUBLISHED')`
+    ).bind(att.exam_id, String(att.student_emis || "").trim()).first();
+    if (Number(cnt?.c || 0) >= 2) {
+      return jsonResponse({ ok: false, error: "நீங்கள் ஏற்கனவே 2 முயற்சிகளையும் நிறைவு செய்துவிட்டீர்கள்." }, 400);
+    }
+    await env.DB.prepare(
+      `UPDATE edesc_attempts SET retake_status = 'REQUESTED', retake_reason = ? WHERE attempt_id = ?`
+    ).bind(reason, attemptId).run();
+    await env.DB.prepare(
+      `INSERT INTO edesc_audit_logs (actor_role, actor_id, action, target_type, target_id, new_val_json)
+       VALUES ('STUDENT', ?, 'RETAKE_REQUESTED', 'ATTEMPT', ?, ?)`
+    ).bind(String(att.student_emis || "STUDENT"), attemptId, JSON.stringify({ reason })).run().catch(() => {});
+    return jsonResponse({ ok: true, attempt_id: attemptId, retake_status: "REQUESTED" });
   }
 
   // 8) GET /api/edesc/analytics — Live District / Block / R2 Stats from D1
