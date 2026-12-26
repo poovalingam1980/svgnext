@@ -1665,6 +1665,107 @@ async function handleStudentDashboard(request, env) {
   });
 }
 
+async function handleTeacherDashboard(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
+  await ensureExtendedSchema(env.DB);
+  await ensureEdescSchema(env.DB);
+  const secret = getAuthSecret(env);
+  const session = await verifySessionToken(getBearerToken(request), secret);
+  if (!session || String(session.role || "").toLowerCase() !== "teacher") {
+    return jsonResponse({ ok: false, error: "Unauthorized teacher session." }, 401);
+  }
+  const mob = String(session.username || session.mobile || "").trim();
+  const uid = session.user_id || 0;
+
+  let userRow = null;
+  if (uid) {
+    userRow = await env.DB.prepare(
+      `SELECT u.id, u.username, u.display_name, u.subject, u.school_udise,
+              COALESCE(sc.school_name_en, '') AS school_name,
+              COALESCE(sc.block_name, '') AS block_name
+       FROM portal_users u LEFT JOIN schools sc ON sc.udise = u.school_udise
+       WHERE u.id = ? LIMIT 1`
+    ).bind(uid).first().catch(() => null);
+  }
+  if (!userRow && mob) {
+    userRow = await env.DB.prepare(
+      `SELECT u.id, u.username, u.display_name, u.subject, u.school_udise,
+              COALESCE(sc.school_name_en, '') AS school_name,
+              COALESCE(sc.block_name, '') AS block_name
+       FROM portal_users u LEFT JOIN schools sc ON sc.udise = u.school_udise
+       WHERE u.username = ? AND u.role = 'teacher' LIMIT 1`
+    ).bind(mob).first().catch(() => null);
+  }
+
+  const udise = String((userRow && userRow.school_udise) || session.udise || "").trim();
+  const teacherName = String((userRow && userRow.display_name) || session.display_name || "ஆசிரியர்").trim();
+  const teacherMob = String((userRow && userRow.username) || mob || "").trim();
+
+  let students = [];
+  if (udise) {
+    students = (await env.DB.prepare(
+      `SELECT s.id, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group,
+              COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name,
+              COALESCE(s.assigned_teacher_mobile, '') AS assigned_teacher_mobile,
+              (SELECT COUNT(*) FROM mcq_scores m WHERE m.student_id = s.id) AS mcq_count,
+              (SELECT ROUND(AVG(m.pct), 1) FROM mcq_scores m WHERE m.student_id = s.id) AS avg_mcq_pct
+       FROM students s
+       WHERE s.school_udise = ?
+       ORDER BY s.name ASC LIMIT 400`
+    ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
+  }
+
+  let mcqScores = [];
+  if (udise) {
+    mcqScores = (await env.DB.prepare(
+      `SELECT m.id, s.name AS student_name, COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.class_group,
+              m.class_name, m.subject, m.chapter_title, m.score, m.total, m.pct, m.mode, m.submitted_at
+       FROM mcq_scores m JOIN students s ON m.student_id = s.id
+       WHERE s.school_udise = ?
+       ORDER BY m.submitted_at DESC LIMIT 200`
+    ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
+  }
+
+  let edescAttempts = [];
+  if (udise) {
+    edescAttempts = (await env.DB.prepare(
+      `SELECT a.*,
+              COALESCE(s.class_group, '') AS class_group,
+              COALESCE(s.assigned_teacher_name, '') AS assigned_teacher_name
+       FROM edesc_attempts a
+       LEFT JOIN students s ON (s.emis_id = a.student_emis OR s.mobile = a.student_emis)
+       WHERE (a.school_udise = ? OR a.student_emis IN (SELECT COALESCE(NULLIF(emis_id,''), mobile) FROM students WHERE school_udise = ?))
+         AND a.status NOT IN ('IN_PROGRESS', 'PAUSED')
+       ORDER BY a.rowid DESC LIMIT 300`
+    ).bind(udise, udise).all().catch(() => ({ results: [] }))).results || [];
+  }
+
+  const stats = {
+    total_students: students.length,
+    mcq_attempts: mcqScores.length,
+    edesc_submitted: edescAttempts.length,
+    edesc_pending_approval: edescAttempts.filter(x => ['SUBMITTED', 'AI_EVALUATED', 'TEACHER_VERIFIED'].includes(x.status)).length,
+    edesc_published: edescAttempts.filter(x => x.status === 'PUBLISHED').length,
+    retake_requests: edescAttempts.filter(x => x.retake_status === 'REQUESTED').length
+  };
+
+  return jsonResponse({
+    ok: true,
+    teacher: {
+      name: teacherName,
+      mobile: teacherMob,
+      subject: (userRow && userRow.subject) || "",
+      school_udise: udise,
+      school_name: (userRow && userRow.school_name) || "",
+      block_name: (userRow && userRow.block_name) || ""
+    },
+    stats,
+    students,
+    mcq_scores: mcqScores,
+    edesc_attempts: edescAttempts
+  });
+}
+
 async function handleSchoolData(request, env) {
   if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound yet." }, 503);
   await ensureExtendedSchema(env.DB);
@@ -5016,6 +5117,42 @@ async function handleEdescApi(request, env, path) {
     return jsonResponse({ ok: true, attempt_id: attemptId, retake_status: "REQUESTED" });
   }
 
+  // 7c) POST /api/edesc/decide-retake — Teacher approves or rejects a 2nd-attempt request from cg.ceosvg.in/teacher-dashboard.html
+  if (path === "/api/edesc/decide-retake" && request.method === "POST") {
+    const secret = getAuthSecret(env);
+    const session = await verifySessionToken(getBearerToken(request), secret);
+    if (!session || !["teacher", "school", "admin", "ceo"].includes(String(session.role || "").toLowerCase())) {
+      return jsonResponse({ ok: false, error: "ஆசிரியர் உள்நுழைவு அவசியம்." }, 401);
+    }
+    let body = {};
+    try { body = await request.json(); } catch (e) {}
+    const attemptId = String(body.attempt_id || "").trim();
+    const decision = String(body.decision || "APPROVED").trim().toUpperCase();
+    const teacherName = String(body.teacher_name || session.display_name || session.username || "TEACHER").trim();
+    if (!attemptId || !["APPROVED", "REJECTED"].includes(decision)) {
+      return jsonResponse({ ok: false, error: "attempt_id & decision (APPROVED/REJECTED) required." }, 400);
+    }
+    const att = await env.DB.prepare(`SELECT * FROM edesc_attempts WHERE attempt_id = ? LIMIT 1`).bind(attemptId).first();
+    if (!att) return jsonResponse({ ok: false, error: "Attempt not found." }, 404);
+    if (Number(att.attempt_no || 1) >= 2) {
+      return jsonResponse({ ok: false, error: "அதிகபட்சம் 2 முயற்சிகள் மட்டுமே அனுமதிக்கப்படும்." }, 400);
+    }
+    const cntRow = await env.DB.prepare(
+      `SELECT COUNT(*) AS c FROM edesc_attempts WHERE exam_id = ? AND TRIM(student_emis) = ? AND status IN ('SUBMITTED','AI_EVALUATED','TEACHER_VERIFIED','PUBLISHED')`
+    ).bind(att.exam_id, String(att.student_emis || "").trim()).first();
+    if (decision === "APPROVED" && Number(cntRow?.c || 0) >= 2) {
+      return jsonResponse({ ok: false, error: "இந்த மாணவர் ஏற்கனவே 2-ஆம் முயற்சியை முடித்துவிட்டார்." }, 400);
+    }
+    await env.DB.prepare(
+      `UPDATE edesc_attempts SET retake_status = ?, retake_approved_by = ? WHERE attempt_id = ?`
+    ).bind(decision, teacherName, attemptId).run();
+    await env.DB.prepare(
+      `INSERT INTO edesc_audit_logs (actor_role, actor_id, action, target_type, target_id, new_val_json)
+       VALUES ('TEACHER', ?, ?, 'ATTEMPT', ?, ?)`
+    ).bind(teacherName, decision === "APPROVED" ? "RETAKE_APPROVED" : "RETAKE_REJECTED", attemptId, JSON.stringify({ student_emis: att.student_emis, decision })).run().catch(() => {});
+    return jsonResponse({ ok: true, attempt_id: attemptId, retake_status: decision });
+  }
+
   // 8) GET /api/edesc/analytics — Live District / Block / R2 Stats from D1
   if (path === "/api/edesc/analytics" && request.method === "GET") {
     const agg = await env.DB.prepare(
@@ -5262,7 +5399,8 @@ export default {
         if (p === "/api/auth/forgot-pin") return await handleForgotPinOtp(request, env);    
     if (p === "/api/school-auth") return await handleSchoolAuth(request, env);    
     if (p === "/api/school-data") return await handleSchoolData(request, env);
-    if (p === "/api/student-dashboard") return await handleStudentDashboard(request, env);    
+    if (p === "/api/student-dashboard") return await handleStudentDashboard(request, env);
+      if (p === "/api/teacher-dashboard") return await handleTeacherDashboard(request, env);    
     if (p === "/api/school-export") return await handleSchoolExport(request, env);    
     if (p === "/api/school-profile") return await handleSchoolProfile(request, env);    
     if (p === "/api/school/reset-student-pin") return await handleSchoolResetStudentPin(request, env);

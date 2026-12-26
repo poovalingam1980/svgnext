@@ -933,6 +933,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               ((sess.role === "student" || sess.student) ? '<a href="./student-dashboard.html" style="background:#1e3a8a;color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;">👨‍🎓 மாணவர் முகப்பு</a>' : '') +
+              (isTea ? '<a href="./teacher-dashboard.html" style="background:#0f766e;color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;">👩‍🏫 ஆசிரியர் முகப்பு</a>' : '') +
               '<button type="button" id="cgBmLogoutBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:8px;padding:7px 14px;font-size:0.78rem;font-weight:800;cursor:pointer;">Logout</button>' +
             '</div>' +
           '</div>';
@@ -1771,6 +1772,10 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       var stuSess = JSON.parse(localStorage.getItem("ceosvg_student_session_v1") || "null");
       if (stuSess && stuSess.token && (stuSess.role === "student" || stuSess.student)) {
         window.location.href = "./student-dashboard.html";
+        return;
+      }
+      if (stuSess && stuSess.token && stuSess.role === "teacher") {
+        window.location.href = "./teacher-dashboard.html";
         return;
       }
     } catch (e) {}

@@ -561,7 +561,7 @@ async function openCeoScriptViewer(attemptId) {
       html += `<div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:14px;background:#f8fafc;">`;
       if (pdfFiles.length) {
         html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:${imgFiles.length ? '10px' : '0'};">` + pdfFiles.map(f => {
-          const lbl = String(f.question_id).includes('_B') ? '📄 பிரிவு B விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_C') ? '📄 பிரிவு C விடைத்தாள் PDF பார்' : '📄 விடைத்தாள் PDF பார்');
+          const lbl = String(f.question_id).includes('_ALL') ? '📄 முழு விரிவான விடைத்தாள் PDF பார் (Q.15 – Q.19)' : (String(f.question_id).includes('_B') ? '📄 பிரிவு B விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_C') ? '📄 பிரிவு C விடைத்தாள் PDF பார்' : '📄 விடைத்தாள் PDF பார்'));
           return `<a href="/api/edesc/file?key=${encodeURIComponent(f.r2_key)}" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;background:#0f766e;">${lbl}</a>`;
         }).join('') + `</div>`;
       }
