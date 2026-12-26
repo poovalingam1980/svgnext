@@ -261,7 +261,7 @@
       <div class="card">
         <h3 style="margin:0 0 12px;color:var(--pri);font-size:1rem;">📚 விரைவு உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</h3>
         <div class="ql-grid">
-          <a class="ql-card" href="#" onclick="launchStudentExam('${ex.exam_id}');return false;">
+          <a class="ql-card" href="#" onclick="launchStudentExam('SVG_10_MATH_PILOT_01');return false;">
             <span class="ql-title">✍️ E-Descriptive Exam</span>
             <span class="ql-sub">10-ஆம் வகுப்பு கணிதம் • AI Step-Marks &amp; ஆசிரியர் மதிப்பீடு</span>
           </a>
@@ -291,6 +291,18 @@
   </section>
 </main>
 
+
+<div id="edescNoticeModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:10050;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none';">
+  <div style="background:#fff;max-width:500px;width:100%;border-radius:16px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.28);border-top:5px solid #d97706;">
+    <div style="font-size:1.1rem;font-weight:900;color:#92400e;margin-bottom:10px;">📢 E-Descriptive (மின்-விரிவுரைத் தேர்வு) — முக்கியத் தகவல்</div>
+    <div id="edescNoticeModalText" style="font-size:0.93rem;line-height:1.6;color:#1e293b;margin-bottom:16px;"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+      <button type="button" class="btn btn-soft" onclick="document.getElementById('edescNoticeModal').style.display='none';switchTab('profile', document.querySelectorAll('.tab-btn')[1]);">👤 Student Profile</button>
+      <button type="button" class="btn btn-soft" onclick="document.getElementById('edescNoticeModal').style.display='none';switchTab('links', document.querySelectorAll('.tab-btn')[3]);">📚 உயர்கல்வி வழிகாட்டுதல்</button>
+      <button type="button" class="btn btn-primary" onclick="document.getElementById('edescNoticeModal').style.display='none';">சரி, புரிந்தது</button>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -649,14 +661,27 @@ window.addEventListener('message', (ev) => {
   }
 });
 
+function showEdescIneligibleNotice(msg) {
+  const mod = document.getElementById('edescNoticeModal');
+  const txt = document.getElementById('edescNoticeModalText');
+  const fallback = 'ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது சிவகங்கை மாவட்ட மாநிலப் பாடத்திட்டப் பள்ளிகளில் (State Board HS/HSS) பட்டியலிடப்பட்டுள்ள 10-ஆம் வகுப்பு மாணவர்கள் மற்றும் ஆசிரியர்களுக்கு மட்டுமே அனுமதிக்கப்பட்டுள்ளது.';
+  if (txt) txt.textContent = msg || fallback;
+  if (mod) { mod.style.display = 'flex'; return; }
+  alert(msg || fallback);
+}
+
 async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01') {
-  enterFullScreenMode();
+  const elig = DASH_DATA && DASH_DATA.edesc_eligibility;
+  if (elig && elig.eligible === false) {
+    showEdescIneligibleNotice(elig.message_ta);
+    return;
+  }
   const sess = loadSession();
   if (!sess || !sess.token) {
     showToast('முதலில் மாணவர் உள்நுழைவு செய்யவும்.');
     return;
   }
-  showToast('⏳ E-Descriptive தேர்வுத் தளம் முழுத்திரையில் திறக்கிறது...');
+  showToast('⏳ E-Descriptive தேர்வுத் தளம் சரிபார்க்கப்படுகிறது...');
   try {
     const r = await fetch('/api/sso/exam-handoff', {
       method: 'POST',
@@ -664,7 +689,12 @@ async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01') {
       body: JSON.stringify({})
     });
     const d = await r.json();
+    if (r.status === 403 && d && (d.edesc_ineligible || d.error)) {
+      showEdescIneligibleNotice(d.error);
+      return;
+    }
     if (r.ok && d && d.ok && d.exam_sso) {
+      enterFullScreenMode();
       const ov = document.getElementById('examFrameOverlay');
       const fr = document.getElementById('examOverlayFrame');
       if (ov && fr) {
@@ -773,7 +803,19 @@ function renderEdescList() {
     { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 }
   ];
 
-  if (boxGrid) {
+  const elig = DASH_DATA && DASH_DATA.edesc_eligibility;
+  if (boxGrid && elig && elig.eligible === false) {
+    boxGrid.innerHTML = `
+      <div style="grid-column:1/-1;background:linear-gradient(135deg,#fffbeb,#eff6ff);border:1.5px solid #f59e0b;border-radius:14px;padding:18px 20px;">
+        <div style="font-size:1rem;font-weight:900;color:#92400e;margin-bottom:6px;">📢 E-Descriptive (மின்-விரிவுரைத் தேர்வு) — அனுமதித் தகவல்</div>
+        <div style="font-size:0.9rem;line-height:1.6;color:#1e293b;margin-bottom:12px;">${esc(elig.message_ta || 'E-Descriptive தேர்வு தற்போது மாநிலப் பாடத்திட்டப் பள்ளிகளின் 10-ஆம் வகுப்பு மாணவர்களுக்கு மட்டுமே திறக்கப்பட்டுள்ளது.')}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-teal" onclick="switchTab('profile', document.querySelectorAll('.tab-btn')[1])">👤 Student Profile &amp; முன்னேற்ற வரைபடம்</button>
+          <button type="button" class="btn btn-primary" onclick="switchTab('mcqs', document.querySelectorAll('.tab-btn')[2])">📝 MCQ பயிற்சி வரலாறு</button>
+          <button type="button" class="btn btn-soft" onclick="switchTab('links', document.querySelectorAll('.tab-btn')[3])">📚 உயர்கல்வி வழிகாட்டுதல்</button>
+        </div>
+      </div>`;
+  } else if (boxGrid) {
     boxGrid.innerHTML = exams.map(ex => {
       const exAtts = rows.filter(a => a.exam_id === ex.exam_id).sort((x, y) => Number(x.attempt_no || 1) - Number(y.attempt_no || 1));
       const att1 = exAtts[0] || null;

@@ -632,6 +632,7 @@ async function openSchoolExamPortal() {
       body: JSON.stringify({})
     });
     const d = await r.json();
+    if (r.status === 403 && d && d.error) { alert(d.error); return; }
     if (r.ok && d && d.ok && d.exam_sso) {
       window.open('https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso), '_blank');
       return;

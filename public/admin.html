@@ -122,8 +122,43 @@
       <button type="button" class="tab" onclick="openTab('edescAdmin', this); loadAdminEdesc();">✍️ E-Descriptive Exam • ஆசிரியர் ஒப்புதல் மதிப்பெண்கள்</button>
     </div>
 
-    <!-- TAB: E-DESCRIPTIVE EXAM APPROVALS & MARKS (v5.12) -->
+    <!-- TAB: E-DESCRIPTIVE EXAM APPROVALS & MARKS (v5.28 — Admin Cleanup Tool Included) -->
     <section id="tab_edescAdmin" class="panel">
+      <!-- ADMIN-ONLY PILOT CLEANUP TOOLBOX -->
+      <div style="background:linear-gradient(135deg,#fff7ed,#fef2f2);border:1.5px solid #fca5a5;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:900;color:#991b1b;font-size:15px;">🧹 E-Descriptive சோதனை முயற்சிகள் சுத்தப்படுத்தும் கருவி (Admin Only)</div>
+            <div style="font-size:12.5px;color:#7f1d1d;margin-top:3px;">
+              முதல் கட்ட சோதனை முயற்சிகள் மற்றும் இன்றைய / நாளைய சோதனைப் பதிவுகளை (D1 தேர்வு முயற்சிகள் + Private R2 விடைத்தாள்கள்) பாதுகாப்பாக நீக்கலாம்.
+              <strong>மாணவர், பள்ளி, ஆசிரியர் கணக்குகள், வினாத்தாள் மற்றும் MCQ பதிவுகள் எதுவும் பாதிக்கப்படாது.</strong>
+            </div>
+          </div>
+          <div id="edCleanStatsBadge" style="font-size:12px;font-weight:800;background:#fff;border:1px solid #fecaca;color:#991b1b;padding:6px 10px;border-radius:10px;">
+            ⏳ தரவு எண்ணிக்கை ஏற்றப்படுகிறது...
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;">
+          <button type="button" id="btnCleanAllEdesc" class="btn" style="background:#dc2626;color:#fff;font-weight:800;" onclick="runAdminEdescCleanup('all')">
+            🗑️ அனைத்து சோதனை முயற்சிகளையும் சுத்தப்படுத்து (D1 + R2)
+          </button>
+          <span style="color:#94a3b8;font-weight:700;">|</span>
+          <label style="font-size:12.5px;font-weight:700;color:#334155;">தேதி முதல்:
+            <input type="date" id="edCleanFrom" class="inp" style="padding:5px 8px;font-size:12.5px;width:auto;"/>
+          </label>
+          <label style="font-size:12.5px;font-weight:700;color:#334155;">தேதி வரை:
+            <input type="date" id="edCleanTo" class="inp" style="padding:5px 8px;font-size:12.5px;width:auto;"/>
+          </label>
+          <button type="button" id="btnCleanTodayEdesc" class="btn" style="background:#ea580c;color:#fff;font-weight:800;" onclick="runAdminEdescCleanup('today')">
+            📅 இன்றைய சோதனை மட்டும் நீக்கு
+          </button>
+          <button type="button" id="btnCleanRangeEdesc" class="btn" style="background:#b45309;color:#fff;font-weight:800;" onclick="runAdminEdescCleanup('date_range')">
+            📆 தேர்ந்தெடுக்கப்பட்ட தேதி வரம்பு நீக்கு
+          </button>
+        </div>
+        <div id="edCleanStatusMsg" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#0f766e;display:none;"></div>
+      </div>
+
       <div class="filter-bar">
         <div class="filter-group">
           <input type="search" id="edAdmSearch" class="inp" placeholder="🔍 மாணவர் / EMIS / பள்ளி / வட்டாரம் / ஆசிரியர்..." oninput="renderAdminEdesc()"/>
@@ -142,9 +177,9 @@
               <th>மாணவர் &amp; EMIS</th>
               <th>பள்ளி &amp; வட்டாரம்</th>
               <th>MCQ (/14)</th>
-              <th>AI (/70)</th>
-              <th>ஆசிரியர் இறுதி (/70)</th>
-              <th>மொத்தம் (/31) &amp; %</th>
+              <th>AI (/11)</th>
+              <th>ஆசிரியர் இறுதி (/11)</th>
+              <th>மொத்தம் (/25) &amp; %</th>
               <th>நிலை (Status)</th>
               <th>ஒப்புதல் ஆசிரியர்</th>
             </tr>
@@ -2057,9 +2092,97 @@ async function uploadSchoolContactsFile() {
 
 
 let _admEdescRows = [];
+let _admEdescCleanStats = null;
+
+async function loadAdminEdescCleanupStats() {
+  const badge = document.getElementById('edCleanStatsBadge');
+  try {
+    const r = await fetch('/api/admin/edesc-cleanup', {
+      headers: { 'x-admin-key': getKey() }
+    });
+    const d = await r.json();
+    if (d && d.ok) {
+      _admEdescCleanStats = d;
+      const fromEl = document.getElementById('edCleanFrom');
+      const toEl = document.getElementById('edCleanTo');
+      if (fromEl && !fromEl.value && d.today_ist) fromEl.value = d.today_ist;
+      if (toEl && !toEl.value && d.tomorrow_ist) toEl.value = d.tomorrow_ist;
+      if (badge) {
+        badge.innerHTML = `📊 மொத்த முயற்சிகள்: <strong>${d.total_attempts || 0}</strong> • Private R2 கோப்புகள்: <strong>${d.r2_objects_count || 0}</strong>`;
+      }
+    } else if (badge) {
+      badge.textContent = '⚠️ Admin Key சரிபார்க்கவும்';
+    }
+  } catch (e) {
+    if (badge) badge.textContent = '⚠️ எண்ணிக்கை ஏற்றப் பிழை';
+  }
+}
+
+async function runAdminEdescCleanup(actionType) {
+  const msgEl = document.getElementById('edCleanStatusMsg');
+  const fromEl = document.getElementById('edCleanFrom');
+  const toEl = document.getElementById('edCleanTo');
+  const todayIst = (_admEdescCleanStats && _admEdescCleanStats.today_ist) || new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
+
+  let payload = { mode: 'all' };
+  let confirmTxt = '';
+  if (actionType === 'all') {
+    const tot = (_admEdescCleanStats && _admEdescCleanStats.total_attempts) || _admEdescRows.length || 0;
+    const r2 = (_admEdescCleanStats && _admEdescCleanStats.r2_objects_count) || 0;
+    confirmTxt = `⚠️ எச்சரிக்கை: இதுவரை பதிவு செய்யப்பட்ட அனைத்து E-Descriptive சோதனை முயற்சிகளையும் (${tot} முயற்சிகள் + ${r2} Private R2 விடைத்தாள்கள்) நிரந்தரமாக நீக்க வேண்டுமா?\n\n(மாணவர், பள்ளி, ஆசிரியர் கணக்குகள் மற்றும் MCQ மதிப்பெண்கள் எதுவும் நீக்கப்படாது.)`;
+    payload = { mode: 'all' };
+  } else if (actionType === 'today') {
+    confirmTxt = `📅 இன்றைய தேதி (${todayIst}) E-Descriptive சோதனை முயற்சிகள் மற்றும் அவற்றின் R2 விடைத்தாள்களை மட்டும் நீக்க வேண்டுமா?`;
+    payload = { mode: 'date_range', from_date: todayIst, to_date: todayIst };
+  } else {
+    const fDt = (fromEl && fromEl.value) || todayIst;
+    const tDt = (toEl && toEl.value) || fDt;
+    confirmTxt = `📆 ${fDt} முதல் ${tDt} வரையிலான E-Descriptive சோதனை முயற்சிகள் மற்றும் அவற்றின் R2 விடைத்தாள்களை நீக்க வேண்டுமா?`;
+    payload = { mode: 'date_range', from_date: fDt, to_date: tDt };
+  }
+
+  if (!window.confirm(confirmTxt)) return;
+
+  const btns = ['btnCleanAllEdesc', 'btnCleanTodayEdesc', 'btnCleanRangeEdesc'].map(id => document.getElementById(id)).filter(Boolean);
+  btns.forEach(b => b.disabled = true);
+  if (msgEl) {
+    msgEl.style.display = 'block';
+    msgEl.style.color = '#0369a1';
+    msgEl.textContent = '⏳ D1 பதிவுகள் மற்றும் Private R2 விடைத்தாள்கள் சுத்தப்படுத்தப்படுகின்றன...';
+  }
+  try {
+    const r = await fetch('/api/admin/edesc-cleanup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (r.ok && d && d.ok) {
+      if (msgEl) {
+        msgEl.style.color = '#047857';
+        msgEl.textContent = '✅ ' + (d.message || 'சுத்தப்படுத்தப்பட்டது.');
+      }
+      await loadAdminEdesc();
+    } else {
+      if (msgEl) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = '⚠️ ' + ((d && d.error) || 'சுத்தப்படுத்தலில் பிழை.');
+      }
+    }
+  } catch (e) {
+    if (msgEl) {
+      msgEl.style.color = '#dc2626';
+      msgEl.textContent = '⚠️ இணைய இணைப்புப் பிழை. மீண்டும் முயற்சிக்கவும்.';
+    }
+  } finally {
+    btns.forEach(b => b.disabled = false);
+  }
+}
+
 async function loadAdminEdesc() {
   const tb = document.getElementById('edAdmBody');
   if (tb) tb.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:#64748b;">ஏற்றப்படுகிறது...</td></tr>';
+  loadAdminEdescCleanupStats();
   try {
     const r = await fetch('/api/edesc/attempts?exam_id=SVG_10_MATH_PILOT_01');
     const d = await r.json();
@@ -2079,10 +2202,10 @@ function renderAdminEdesc() {
     kpi.innerHTML = `
       <div class="kpi" style="border-top-color:#0f766e;"><div class="kpi-val">${rows.length}</div><div class="kpi-lbl">மொத்த தேர்வுகள்</div></div>
       <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val">${pub}</div><div class="kpi-lbl">ஆசிரியர் ஒப்புதல் (Published)</div></div>
-      <div class="kpi" style="border-top-color:#2563eb;"><div class="kpi-val">${avg} / 31</div><div class="kpi-lbl">மாவட்ட சராசரி</div></div>`;
+      <div class="kpi" style="border-top-color:#2563eb;"><div class="kpi-val">${avg} / 25</div><div class="kpi-lbl">மாவட்ட சராசரி</div></div>`;
   }
   const q = ((document.getElementById('edAdmSearch') && document.getElementById('edAdmSearch').value) || '').trim().toLowerCase();
-  const filt = rows.filter(r => !q || [r.student_name, r.student_emis, r.school_udise, r.block_name, r.verified_by, r.status].some(v => String(v || '').toLowerCase().includes(q)));
+  const filt = rows.filter(r => !q || [r.student_name, r.student_emis, r.school_name, r.school_udise, r.block_name, r.verified_by, r.status].some(v => String(v || '').toLowerCase().includes(q)));
   const tb = document.getElementById('edAdmBody');
   if (!tb) return;
   if (!filt.length) {
@@ -2091,15 +2214,15 @@ function renderAdminEdesc() {
   }
   tb.innerHTML = filt.map((r, i) => {
     const tot = Number(r.total_score || r.mcq_score || 0);
-    const pct = Math.round((tot / 31) * 1000) / 10;
+    const pct = Math.round((tot / 25) * 1000) / 10;
     return `<tr>
       <td>${i + 1}</td>
       <td><strong>${r.student_name || '—'}</strong><br/><span style="font-size:12px;color:#475569;">${r.student_emis || ''}</span></td>
-      <td>${r.school_udise || '—'}<br/><span style="font-size:12px;color:#475569;">${r.block_name || ''}</span></td>
+      <td>${r.school_name || r.school_udise || '—'}<br/><span style="font-size:12px;color:#475569;">${r.block_name || ''}</span></td>
       <td>${Number(r.mcq_score || 0)}</td>
       <td>${r.descriptive_ai_score != null ? r.descriptive_ai_score : '—'}</td>
       <td style="font-weight:800;color:#0f766e;">${r.descriptive_final_score != null ? r.descriptive_final_score : '—'}</td>
-      <td style="font-weight:900;color:#1e3a8a;">${tot} / 31 (${pct}%)</td>
+      <td style="font-weight:900;color:#1e3a8a;">${tot} / 25 (${pct}%)</td>
       <td>${r.status || ''}</td>
       <td>${r.verified_by || '—'}</td>
     </tr>`;
