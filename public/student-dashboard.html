@@ -174,7 +174,15 @@
     <!-- TAB 1: E-DESCRIPTIVE EXAM BOXES + SCORES & REVIEW -->
     <div id="panel_edesc" class="panel active">
       <div class="card">
-        <h3 style="margin:0 0 12px;color:var(--pri);font-size:1rem;">📋 தேர்வுப் பெட்டிகள் — எழுத / தொடர தேர்வைத் தேர்ந்தெடுக்கவும்</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;color:var(--pri);font-size:1rem;">📋 தேர்வுப் பெட்டிகள் — பாடம் மற்றும் தேர்வைத் தேர்ந்தெடுக்கவும்</h3>
+          <div id="stuSubjectFilterBar" style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" data-subj="ALL" onclick="setStudentSubjectFilter('ALL', this)">📚 அனைத்தும்</button>
+            <button type="button" class="btn btn-soft btn-sm" data-subj="MAT" onclick="setStudentSubjectFilter('MAT', this)">📐 கணிதம்</button>
+            <button type="button" class="btn btn-soft btn-sm" data-subj="SCI" onclick="setStudentSubjectFilter('SCI', this)">🔬 அறிவியல்</button>
+            <button type="button" class="btn btn-soft btn-sm" data-subj="SOC" onclick="setStudentSubjectFilter('SOC', this)">🌍 சமூக அறிவியல்</button>
+          </div>
+        </div>
         <div id="stuExamBoxGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;"></div>
       </div>
 
@@ -795,13 +803,29 @@ async function loadStudentDashboard() {
   }
 }
 
+let _stuSubjectFilter = 'ALL';
+function setStudentSubjectFilter(code, btn) {
+  _stuSubjectFilter = code || 'ALL';
+  document.querySelectorAll('#stuSubjectFilterBar button').forEach(b => {
+    const active = b.getAttribute('data-subj') === _stuSubjectFilter;
+    b.className = active ? 'btn btn-primary btn-sm' : 'btn btn-soft btn-sm';
+  });
+  renderEdescList();
+}
+
+const STU_EXAM_CATALOG = [
+  { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_code: 'MAT', icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 25, mins: 45 },
+  { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_code: 'MAT', icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 },
+  { exam_id: 'SVG_10_SCI_PILOT_01', exam_no: '#03', subject_code: 'SCI', icon: '🔬', accent: '#0f766e', bg: 'linear-gradient(135deg,#fff 0%,#f0fdfa 100%)', border: '#5eead4', subject_ta: '10-ஆம் வகுப்பு அறிவியல் — மாதிரித் தேர்வு 1 (Science)', marks: 25, mins: 45 },
+  { exam_id: 'SVG_10_SOC_PILOT_01', exam_no: '#04', subject_code: 'SOC', icon: '🌍', accent: '#b45309', bg: 'linear-gradient(135deg,#fff 0%,#fffbeb 100%)', border: '#fcd34d', subject_ta: '10-ஆம் வகுப்பு சமூக அறிவியல் — மாதிரித் தேர்வு 1 (Social Science)', marks: 25, mins: 45 }
+];
+
 function renderEdescList() {
   const rows = (DASH_DATA && DASH_DATA.edesc_attempts) || [];
   const boxGrid = document.getElementById('stuExamBoxGrid');
-  const exams = [
-    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 25, mins: 45 },
-    { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 }
-  ];
+  const exams = _stuSubjectFilter === 'ALL'
+    ? STU_EXAM_CATALOG
+    : STU_EXAM_CATALOG.filter(e => e.subject_code === _stuSubjectFilter);
 
   const elig = DASH_DATA && DASH_DATA.edesc_eligibility;
   if (boxGrid && elig && elig.eligible === false) {
@@ -879,12 +903,12 @@ function renderEdescList() {
         badgeHtml = '<span class="badge b-amber">⏸️ இடைநிறுத்தப்பட்டது (Paused)</span>';
         actionHtml = `<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}')">▶️ தேர்வை மீண்டும் தொடர் (Resume Exam)</button>`;
       }
-      return `<div style="border:2px solid #93c5fd;border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff 0%,#eff6ff 100%);box-shadow:0 6px 18px rgba(30,58,138,0.1);">
+      return `<div style="border:2px solid ${ex.border || '#93c5fd'};border-radius:16px;padding:16px;background:${ex.bg || 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)'};box-shadow:0 6px 18px rgba(30,58,138,0.1);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <span style="background:#1e3a8a;color:#fff;padding:3px 10px;border-radius:999px;font-size:0.76rem;font-weight:900;">தேர்வு எண்: ${ex.exam_no}</span>
+          <span style="background:${ex.accent || '#1e3a8a'};color:#fff;padding:3px 10px;border-radius:999px;font-size:0.76rem;font-weight:900;">தேர்வு எண்: ${ex.exam_no}</span>
           ${badgeHtml}
         </div>
-        <div style="font-size:1rem;font-weight:900;color:#0f172a;margin-bottom:4px;">📘 ${ex.subject_ta}</div>
+        <div style="font-size:1rem;font-weight:900;color:#0f172a;margin-bottom:4px;">${ex.icon || '📘'} ${ex.subject_ta}</div>
         <div style="font-size:0.8rem;color:#475569;">மொத்த மதிப்பெண்: <strong>${ex.marks}</strong> • கால அளவு: <strong>${ex.mins} நிமிடங்கள்</strong> • அதிகபட்சம் 2 முயற்சிகள்</div>
         ${scoreSummaryHtml}
         ${actionHtml}
@@ -908,15 +932,15 @@ function renderEdescList() {
   tb.innerHTML = rows.map((r, i) => {
     const descAi = r.descriptive_ai_score != null ? Number(r.descriptive_ai_score) : '—';
     const descFin = r.descriptive_final_score != null ? Number(r.descriptive_final_score) : '—';
-    const isEx2 = r.exam_id === 'SVG_10_MATH_TEST_02';
-    const maxM = isEx2 ? 100 : 25;
-    const exTitle = isEx2 ? '#02 • 10-ஆம் வகுப்பு கணிதம் (100 மதிப்பெண்)' : '#01 • 10-ஆம் வகுப்பு இயற்கணிதம் (Algebra)';
+    const catEx = STU_EXAM_CATALOG.find(x => x.exam_id === r.exam_id) || STU_EXAM_CATALOG[0];
+    const maxM = catEx.marks || 25;
+    const exTitle = `${catEx.exam_no} • ${catEx.subject_ta}`;
     const mcq = Number(r.mcq_score || 0);
     const tot = Number(r.total_score || mcq);
     const pct = Math.round((tot / maxM) * 1000) / 10;
     const isPub = r.status === 'PUBLISHED';
     return `<tr>
-      <td style="font-weight:800;">${isEx2 ? '#02' : '#01'}</td>
+      <td style="font-weight:800;">${catEx.exam_no}</td>
       <td><strong>${exTitle}</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.verified_by ? 'ஆசிரியர்: ' + r.verified_by : '')}</span></td>
       <td style="font-weight:800;">${mcq}</td>
       <td>${descAi}</td>
@@ -981,7 +1005,10 @@ const _stuExamBankCache = {};
 async function getPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
   const eid = examId || 'SVG_10_MATH_PILOT_01';
   if (_stuExamBankCache[eid]) return _stuExamBankCache[eid];
-  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.23';
+  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21'
+    : eid === 'SVG_10_SCI_PILOT_01' ? '/class10_science_pilot.json?v=5.33'
+    : eid === 'SVG_10_SOC_PILOT_01' ? '/class10_social_pilot.json?v=5.33'
+    : '/class10_maths_pilot.json?v=5.23';
   try {
     const r = await fetch(url);
     if (r.ok) {

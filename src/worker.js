@@ -109,6 +109,18 @@ async function ensureExtendedSchema(db) {
       expires_at TEXT DEFAULT ''
     )`).run();
 
+    await db.prepare(`CREATE TABLE IF NOT EXISTS section_subject_teachers (
+      school_udise TEXT NOT NULL,
+      std TEXT NOT NULL DEFAULT '10',
+      section TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      teacher_name TEXT NOT NULL DEFAULT '',
+      teacher_mobile TEXT NOT NULL DEFAULT '',
+      staff_id TEXT NOT NULL DEFAULT '',
+      updated_at TEXT DEFAULT (datetime('now')),
+      PRIMARY KEY (school_udise, std, section, subject_code)
+    )`).run();
+
     await db.prepare(`CREATE TABLE IF NOT EXISTS mail_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       recipient_email TEXT NOT NULL,
@@ -2083,7 +2095,28 @@ async function handleTeacherDashboard(request, env) {
     return false;
   };
 
-  students = students.filter(st => isMyStudent(st.assigned_teacher_name, st.assigned_teacher_mobile));
+  // v5.33: Load multi-subject section_subject_teachers for this school
+  const sstBySecSubj = new Map();
+  const myAssignedSections = new Set();
+  if (udise) {
+    const sstRows = (await env.DB.prepare(
+      `SELECT section, subject_code, teacher_name, teacher_mobile FROM section_subject_teachers WHERE school_udise = ? AND std = '10'`
+    ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
+    for (const r of sstRows) {
+      const sk = normalizeSecKey(r.section || "");
+      const sc = String(r.subject_code || "").toUpperCase();
+      if (sk && sc) {
+        sstBySecSubj.set(`${sk}::${sc}`, { name: r.teacher_name || "", mobile: r.teacher_mobile || "" });
+        if (isMyStudent(r.teacher_name, r.teacher_mobile)) myAssignedSections.add(sk);
+      }
+    }
+  }
+
+  students = students.filter(st => {
+    const sk = extractStudentSectionKey(st);
+    if (sk && myAssignedSections.has(sk)) return true;
+    return isMyStudent(st.assigned_teacher_name, st.assigned_teacher_mobile);
+  });
   const myEmisSet = new Set(students.map(st => String(st.emis_id || "").trim()).filter(Boolean));
   mcqScores = mcqScores.filter(m => myEmisSet.has(String(m.emis_id || "").trim()));
 
@@ -2100,7 +2133,19 @@ async function handleTeacherDashboard(request, env) {
          AND a.status NOT IN ('IN_PROGRESS', 'PAUSED')
        ORDER BY CASE WHEN a.status = 'ESCALATED_TO_TEACHER' THEN 0 ELSE 1 END, a.rowid DESC LIMIT 300`
     ).bind(udise, udise).all().catch(() => ({ results: [] }))).results || [];
-    edescAttempts = rawEdesc.filter(a => isMyStudent(a.assigned_teacher_name, a.assigned_teacher_mobile));
+    edescAttempts = rawEdesc.filter(a => {
+      const subjCode = detectExamSubjectCode(a.exam_id);
+      const sk = extractStudentSectionKey({ class_group: a.class_group || "" });
+      const mapped = sk ? sstBySecSubj.get(`${sk}::${subjCode}`) : null;
+      if (mapped && (mapped.name || mapped.mobile)) {
+        return isMyStudent(mapped.name, mapped.mobile);
+      }
+      if (subjCode === "MAT") {
+        return isMyStudent(a.assigned_teacher_name, a.assigned_teacher_mobile);
+      }
+      const mySubjCode = detectSubjectCodeFromKey((userRow && userRow.subject) || "");
+      return !mySubjCode || mySubjCode === subjCode;
+    });
   }
 
   const stats = {
@@ -3766,6 +3811,26 @@ function extractStudentSectionKey(student) {
   return "";
 }
 
+function detectSubjectCodeFromKey(keyOrLabel) {
+  const s = String(keyOrLabel || "").trim().toLowerCase();
+  if (!s) return "";
+  if (/^(?:soc|ss|s\.s|social|social_?science|sub_?soc\w*|social_?teacher)$/.test(s) || /\bsocial\b|சமூக/.test(s)) return "SOC";
+  if (/^(?:sci|sc|science|sub_?sci\w*|science_?teacher|phy|physics|chem|chemistry|bio|biology)$/.test(s) || /\b(?:science|physics|chemistry|biology|botany|zoology)\b|அறிவியல்/.test(s)) return "SCI";
+  if (/^(?:m|mat|math|maths|mathematics|sub_?mat\w*|maths_?teacher|math_?teacher)$/.test(s) || /\b(?:math|maths|mathematics)\b|கணித/.test(s)) return "MAT";
+  if (/^(?:tam|ta|tamil|sub_?tam\w*|tamil_?teacher)$/.test(s) || /\btamil\b|தமிழ்/.test(s)) return "TAM";
+  if (/^(?:eng|en|english|sub_?eng\w*|english_?teacher)$/.test(s) || /\benglish\b|ஆங்கில/.test(s)) return "ENG";
+  return "";
+}
+
+function detectExamSubjectCode(examId) {
+  const e = String(examId || "").toUpperCase();
+  if (e.includes("_SOC_") || e.includes("SOCIAL")) return "SOC";
+  if (e.includes("_SCI_") || e.includes("SCIENCE")) return "SCI";
+  if (e.includes("_TAM_") || e.includes("TAMIL")) return "TAM";
+  if (e.includes("_ENG_") || e.includes("ENGLISH")) return "ENG";
+  return "MAT";
+}
+
 function isMathsSubjectKey(keyOrLabel) {
   const s = String(keyOrLabel || "").trim().toLowerCase();
   if (!s) return false;
@@ -3775,7 +3840,8 @@ function isMathsSubjectKey(keyOrLabel) {
 function extractSectionMathsMapFromCm10(cm10Obj, portalTeachers = []) {
   const mathsBySec = new Map();
   const classTeacherBySec = new Map();
-  if (!cm10Obj || typeof cm10Obj !== "object") return { mathsBySec, classTeacherBySec };
+  const subjectBySec = new Map();
+  if (!cm10Obj || typeof cm10Obj !== "object") return { mathsBySec, classTeacherBySec, subjectBySec };
 
   const bySid = new Map();
   const byNameLow = new Map();
@@ -3840,28 +3906,48 @@ function extractSectionMathsMapFromCm10(cm10Obj, portalTeachers = []) {
     if (rawUp && !mapObj.has(rawUp)) mapObj.set(rawUp, teacherObj);
   }
 
+  function recordSubjectSec(secRaw, subjCode, teacherObj) {
+    if (!subjCode || !teacherObj || !teacherObj.name) return;
+    const norm = normalizeSecKey(secRaw) || String(secRaw || "").trim().toUpperCase();
+    if (!norm) return;
+    const key = `${norm}::${subjCode}`;
+    if (!subjectBySec.has(key)) {
+      subjectBySec.set(key, {
+        section: norm,
+        subject_code: subjCode,
+        name: teacherObj.name,
+        mobile: teacherObj.mobile || "",
+        staff_id: teacherObj.staff_id || ""
+      });
+    }
+    if (subjCode === "MAT") recordSec(mathsBySec, secRaw, teacherObj);
+  }
+
   function extractFromSubjectContainer(container, secKey) {
     if (!container || typeof container !== "object") return;
     if (Array.isArray(container)) {
       for (const item of container) {
         if (!item || typeof item !== "object") continue;
         const sLbl = item.subject ?? item.subjectName ?? item.subName ?? item.sub ?? item.code ?? item.name ?? "";
-        if (isMathsSubjectKey(sLbl)) {
+        const sCode = detectSubjectCodeFromKey(sLbl);
+        if (sCode) {
           const ref = resolveTeacherRef(item.teacher ?? item.staff ?? item.teacherObj ?? item);
-          if (ref) recordSec(mathsBySec, secKey, ref);
+          if (ref) recordSubjectSec(secKey, sCode, ref);
         }
       }
       return;
     }
     for (const [k, v] of Object.entries(container)) {
-      if (isMathsSubjectKey(k)) {
+      const kCode = detectSubjectCodeFromKey(k);
+      if (kCode) {
         const ref = resolveTeacherRef(v);
-        if (ref) recordSec(mathsBySec, secKey, ref);
+        if (ref) recordSubjectSec(secKey, kCode, ref);
       } else if (v && typeof v === "object") {
         const sLbl = v.subject ?? v.subjectName ?? v.subName ?? v.code ?? "";
-        if (isMathsSubjectKey(sLbl)) {
+        const vCode = detectSubjectCodeFromKey(sLbl);
+        if (vCode) {
           const ref = resolveTeacherRef(v.teacher ?? v.staff ?? v);
-          if (ref) recordSec(mathsBySec, secKey, ref);
+          if (ref) recordSubjectSec(secKey, vCode, ref);
         }
       }
     }
@@ -3886,11 +3972,19 @@ function extractSectionMathsMapFromCm10(cm10Obj, portalTeachers = []) {
         }
       }
 
-      const flatMathsMob = node.mathsTeacherMobile ?? node.mathTeacherMobile ?? node.mathsMobile ?? node.matTeacherMobile ?? "";
-      for (const fk of ["mathsTeacher", "mathTeacher", "maths_teacher", "math_teacher", "mathsTeacherName", "mathTeacherName", "matTeacher", "mathematicsTeacher", "mathsStaff", "mathStaff", "mathsStaffId", "mathStaffId", "mathsTeacherId", "mathsEmisId", "maths", "math"]) {
-        if (node[fk] != null) {
-          const ref = resolveTeacherRef(node[fk], flatMathsMob);
-          if (ref) { recordSec(mathsBySec, curSec, ref); break; }
+      const flatSubjectSpecs = [
+        { code: "MAT", mob: node.mathsTeacherMobile ?? node.mathTeacherMobile ?? node.mathsMobile ?? node.matTeacherMobile ?? "", keys: ["mathsTeacher", "mathTeacher", "maths_teacher", "math_teacher", "mathsTeacherName", "mathTeacherName", "matTeacher", "mathematicsTeacher", "mathsStaff", "mathStaff", "mathsStaffId", "mathStaffId", "mathsTeacherId", "mathsEmisId", "maths", "math"] },
+        { code: "SCI", mob: node.scienceTeacherMobile ?? node.sciTeacherMobile ?? node.scienceMobile ?? "", keys: ["scienceTeacher", "sciTeacher", "science_teacher", "sci_teacher", "scienceTeacherName", "sciTeacherName", "scienceStaff", "sciStaff", "scienceStaffId", "sciStaffId", "science", "sci"] },
+        { code: "SOC", mob: node.socialTeacherMobile ?? node.socTeacherMobile ?? node.socialMobile ?? "", keys: ["socialTeacher", "socTeacher", "social_teacher", "soc_teacher", "socialScienceTeacher", "socialTeacherName", "socTeacherName", "socialStaff", "socStaff", "socialStaffId", "socStaffId", "social", "socialScience", "soc"] },
+        { code: "TAM", mob: node.tamilTeacherMobile ?? node.tamTeacherMobile ?? "", keys: ["tamilTeacher", "tamTeacher", "tamil_teacher", "tamilTeacherName", "tamilStaff", "tamilStaffId", "tamil", "tam"] },
+        { code: "ENG", mob: node.englishTeacherMobile ?? node.engTeacherMobile ?? "", keys: ["englishTeacher", "engTeacher", "english_teacher", "englishTeacherName", "englishStaff", "englishStaffId", "english", "eng"] }
+      ];
+      for (const spec of flatSubjectSpecs) {
+        for (const fk of spec.keys) {
+          if (node[fk] != null) {
+            const ref = resolveTeacherRef(node[fk], spec.mob);
+            if (ref) { recordSubjectSec(curSec, spec.code, ref); break; }
+          }
         }
       }
 
@@ -3926,7 +4020,7 @@ function extractSectionMathsMapFromCm10(cm10Obj, portalTeachers = []) {
   }
 
   scanNode(cm10Obj, "", 0);
-  return { mathsBySec, classTeacherBySec };
+  return { mathsBySec, classTeacherBySec, subjectBySec };
 }
 
 function matchClass10MathsTeacher(student, portalTeachers = [], cm10Maps = null) {
@@ -4107,6 +4201,63 @@ async function syncClass10StudentsForSchool(env, schoolRow, overwriteTeacher = t
     }
   }
 
+  // v5.33: Persist multi-subject section-to-teacher mapping (MAT, SCI, SOC, TAM, ENG)
+  const sstMapToSave = new Map();
+  if (cm10Maps && cm10Maps.subjectBySec) {
+    for (const [k, rec] of cm10Maps.subjectBySec.entries()) {
+      sstMapToSave.set(k, rec);
+    }
+  }
+  const discoveredSecs = new Set();
+  for (const st of class10Students) {
+    const sk = extractStudentSectionKey(st);
+    if (sk) discoveredSecs.add(sk);
+  }
+  if (!discoveredSecs.size) discoveredSecs.add("A");
+  for (const secKey of discoveredSecs) {
+    for (const sCode of ["MAT", "SCI", "SOC", "TAM", "ENG"]) {
+      const mk = `${secKey}::${sCode}`;
+      if (sstMapToSave.has(mk)) continue;
+      let bestPt = null, bestPtScore = -1;
+      for (const pt of (portalTeachers || [])) {
+        if (!pt || !pt.name) continue;
+        const ptCode = detectSubjectCodeFromKey((pt.subject || "") + " " + (pt.desig || ""));
+        if (ptCode !== sCode) continue;
+        const tSecs = String(pt.section || "").split(",").map(normalizeSecKey).filter(Boolean);
+        let sc = 100;
+        if (tSecs.includes(secKey)) sc += 200;
+        if (/\b10\b|bt\b|b\.?t\.?/i.test((pt.std || "") + " " + (pt.class_taught || "") + " " + (pt.desig || ""))) sc += 30;
+        if (clean10Digits(pt.whatsapp || pt.mobile || "")) sc += 15;
+        if (sc > bestPtScore) {
+          bestPtScore = sc;
+          bestPt = {
+            section: secKey,
+            subject_code: sCode,
+            name: String(pt.name).trim().slice(0, 80),
+            mobile: clean10Digits(pt.whatsapp || pt.mobile || ""),
+            staff_id: String(pt.staff_id || "").trim()
+          };
+        }
+      }
+      if (bestPt) sstMapToSave.set(mk, bestPt);
+    }
+  }
+  let subjectLinksSaved = 0;
+  for (const rec of sstMapToSave.values()) {
+    stmts.push(
+      env.DB.prepare(
+        `INSERT INTO section_subject_teachers (school_udise, std, section, subject_code, teacher_name, teacher_mobile, staff_id, updated_at)
+         VALUES (?, '10', ?, ?, ?, ?, ?, datetime('now'))
+         ON CONFLICT(school_udise, std, section, subject_code) DO UPDATE SET
+           teacher_name = CASE WHEN excluded.teacher_name != '' THEN excluded.teacher_name ELSE section_subject_teachers.teacher_name END,
+           teacher_mobile = CASE WHEN excluded.teacher_mobile != '' THEN excluded.teacher_mobile ELSE section_subject_teachers.teacher_mobile END,
+           staff_id = CASE WHEN excluded.staff_id != '' THEN excluded.staff_id ELSE section_subject_teachers.staff_id END,
+           updated_at = datetime('now')`
+      ).bind(udise, rec.section, rec.subject_code, rec.name, rec.mobile || "", rec.staff_id || "")
+    );
+    subjectLinksSaved++;
+  }
+
   for (let i = 0; i < stmts.length; i += 40) {
     await env.DB.batch(stmts.slice(i, i + 40));
   }
@@ -4118,6 +4269,7 @@ async function syncClass10StudentsForSchool(env, schoolRow, overwriteTeacher = t
     found: class10Students.length,
     inserted,
     updated,
+    subject_links_saved: subjectLinksSaved,
     maths_linked: mathsLinked,
     section_maths_linked: sectionMathsLinked,
     fallback_linked: fallbackLinked,
