@@ -324,7 +324,7 @@
         <div class="kpi" style="border-top-color:#0f766e;padding:12px;"><div class="kpi-val" id="kEdTotal">0</div><div class="kpi-lbl">தேர்வு எழுதியோர் • Attempted</div></div>
         <div class="kpi" style="border-top-color:#059669;padding:12px;"><div class="kpi-val" id="kEdPub">0</div><div class="kpi-lbl">வெளியிடப்பட்டவை • Published</div></div>
         <div class="kpi" style="border-top-color:#d97706;padding:12px;"><div class="kpi-val" id="kEdPend">0</div><div class="kpi-lbl">ஆசிரியர் சரிபார்ப்பு நிலுவை</div></div>
-        <div class="kpi" style="border-top-color:#2563eb;padding:12px;"><div class="kpi-val" id="kEdAvg">0 / 31</div><div class="kpi-lbl">சராசரி மதிப்பெண் • Avg Score</div></div>
+        <div class="kpi" style="border-top-color:#2563eb;padding:12px;"><div class="kpi-val" id="kEdAvg">0 / 25</div><div class="kpi-lbl">சராசரி மதிப்பெண் • Avg Score</div></div>
       </div>
       <div class="toolbar" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <input type="search" class="inp" id="edSearch" placeholder="🔍 மாணவர் பெயர் / EMIS எண் / ஆசிரியர் / நிலை..." oninput="renderEdesc()" style="max-width:340px;"/>
@@ -576,7 +576,7 @@ function renderEdesc() {
   if (elT) elT.textContent = String(st.total_attempts ?? rows.length);
   if (elP) elP.textContent = String(st.published_count ?? 0);
   if (elPe) elPe.textContent = String(st.pending_count ?? 0);
-  if (elA) elA.textContent = (st.avg_total_score ?? 0) + ' / 31';
+  if (elA) elA.textContent = (st.avg_total_score ?? 0) + ' / 25';
 
   const q = ((document.getElementById('edSearch') && document.getElementById('edSearch').value) || '').trim().toLowerCase();
   const filtered = rows.filter(r => {
@@ -614,7 +614,7 @@ function renderEdesc() {
       <td style="font-weight:800;">${mcq}</td>
       <td>${descAi}</td>
       <td style="font-weight:800;color:#0f766e;">${descFinal}</td>
-      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / 31 <span style="color:#059669;font-size:0.78rem;">(${Math.round((tot/31)*1000)/10}%)</span></td>
+      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / ${a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25} <span style="color:#059669;font-size:0.78rem;">(${Math.round((tot/(a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25))*1000)/10}%)</span></td>
       <td>${stHtml}</td>
       <td style="font-size:0.76rem;color:#475569;">${esc(r.verified_by || '—')}<br/>${esc(when)}</td>
     </tr>`;

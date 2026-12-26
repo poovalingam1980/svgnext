@@ -133,7 +133,7 @@
                 <th>MCQ (/14)</th>
                 <th>AI (/17)</th>
                 <th>ஆசிரியர் இறுதி (/17)</th>
-                <th>மொத்தம் (/31) &amp; %</th>
+                <th>மொத்தம் &amp; %</th>
                 <th>நிலை (Status)</th>
                 <th>செயல்</th>
               </tr>
@@ -180,8 +180,8 @@
                 <th>மாணவர் &amp; EMIS</th>
                 <th>வகுப்பு</th>
                 <th>MCQ பயிற்சி (சராசரி %)</th>
-                <th>E-Desc முயற்சி 1 (/31)</th>
-                <th>E-Desc முயற்சி 2 (/31)</th>
+                <th>E-Desc முயற்சி 1</th>
+                <th>E-Desc முயற்சி 2</th>
               </tr>
             </thead>
             <tbody id="stuBody"><tr><td colspan="6" style="text-align:center;color:#64748b;padding:22px;">ஏற்றப்படுகிறது...</td></tr></tbody>
@@ -329,7 +329,8 @@
         const ai = Number(r.descriptive_ai_score || 0);
         const fin = Number(r.descriptive_final_score || 0);
         const tot = Number(r.total_score || mcq);
-        const pct = Math.round((tot / 31) * 1000) / 10;
+        const maxM = a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25;
+        const pct = Math.round((tot / maxM) * 1000) / 10;
         const rSt = String(r.retake_status || '');
         const has2 = hasAtt2Set.has(String(r.student_emis || '').trim());
         let retakeHtml = '';
@@ -398,7 +399,7 @@
         const stuAtts = (byEmis[String(s.emis_id || '').trim()] || []).sort((x, y) => Number(x.attempt_no || 1) - Number(y.attempt_no || 1));
         const a1 = stuAtts[0];
         const a2 = stuAtts[1];
-        const fmtAtt = (a) => a ? `<strong>${Number(a.total_score||0)}/31</strong> <span style="font-size:0.73rem;color:#64748b;">(${a.status==='PUBLISHED'?'✅':'⏳'})</span>` : '<span style="color:#94a3b8;">—</span>';
+        const fmtAtt = (a) => a ? `<strong>${Number(a.total_score||0)}/${a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25}</strong> <span style="font-size:0.73rem;color:#64748b;">(${a.status==='PUBLISHED'?'✅':'⏳'})</span>` : '<span style="color:#94a3b8;">—</span>';
         return `<tr>
           <td>${i + 1}</td>
           <td><strong>${esc(s.name)}</strong><div style="font-size:0.73rem;color:#64748b;font-family:monospace;">${esc(s.emis_id)}</div></td>

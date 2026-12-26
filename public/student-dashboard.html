@@ -151,7 +151,7 @@
         <div class="kpi-lbl">✍️ E-Descriptive தேர்வுகள் • Attempts</div>
       </div>
       <div class="kpi" style="border-top-color:#2563eb;">
-        <div class="kpi-val" id="kEdLatest">— / 31</div>
+        <div class="kpi-val" id="kEdLatest">— / 25</div>
         <div class="kpi-lbl">🏆 சமீபத்திய E-Descriptive மதிப்பெண்</div>
       </div>
       <div class="kpi" style="border-top-color:#7c3aed;">
@@ -190,7 +190,7 @@
                 <th>MCQ (/14)</th>
                 <th>AI (/17)</th>
                 <th>ஆசிரியர் இறுதி (/17)</th>
-                <th>மொத்தம் (/31)</th>
+                <th>மொத்தம்</th>
                 <th>சதவீதம் (%)</th>
                 <th>நிலை (Status)</th>
                 <th>வினா-விடை Review</th>
@@ -507,7 +507,7 @@ async function loadStudentDashboard() {
 
     const stats = d.stats || {};
     document.getElementById('kEdCount').textContent = String(stats.edesc_count || 0);
-    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? stats.edesc_latest_score : '—') + ' / 31';
+    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? stats.edesc_latest_score : '—') + ' / 25';
     document.getElementById('kMcqCount').textContent = String(stats.mcq_count || 0);
     document.getElementById('kMcqBest').textContent = (stats.mcq_best_pct || 0) + '%';
 
@@ -522,7 +522,7 @@ function renderEdescList() {
   const rows = (DASH_DATA && DASH_DATA.edesc_attempts) || [];
   const boxGrid = document.getElementById('stuExamBoxGrid');
   const exams = [
-    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 31, mins: 45 },
+    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 25, mins: 45 },
     { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 }
   ];
 
@@ -617,7 +617,7 @@ function renderEdescList() {
     const descAi = r.descriptive_ai_score != null ? Number(r.descriptive_ai_score) : '—';
     const descFin = r.descriptive_final_score != null ? Number(r.descriptive_final_score) : '—';
     const isEx2 = r.exam_id === 'SVG_10_MATH_TEST_02';
-    const maxM = isEx2 ? 100 : 31;
+    const maxM = isEx2 ? 100 : 25;
     const exTitle = isEx2 ? '#02 • 10-ஆம் வகுப்பு கணிதம் (100 மதிப்பெண்)' : '#01 • 10-ஆம் வகுப்பு இயற்கணிதம் (Algebra)';
     const mcq = Number(r.mcq_score || 0);
     const tot = Number(r.total_score || mcq);
@@ -689,7 +689,7 @@ const _stuExamBankCache = {};
 async function getPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
   const eid = examId || 'SVG_10_MATH_PILOT_01';
   if (_stuExamBankCache[eid]) return _stuExamBankCache[eid];
-  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.21';
+  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.23';
   try {
     const r = await fetch(url);
     if (r.ok) {
@@ -742,7 +742,7 @@ async function openStuReviewModal(attemptId) {
     const a = d.attempt;
     const qs = await getPilotQuestions(a.exam_id);
     const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
-    const maxM = isEx2 ? 100 : 31;
+    const maxM = isEx2 ? 100 : 25;
     const maxDesc = isEx2 ? 86 : 17;
     const attNo = Number(a.attempt_no || 1);
     const tot = Number(a.total_score || 0);
@@ -799,7 +799,7 @@ async function openStuReviewModal(attemptId) {
       html += `<div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;background:#f8fafc;">`;
       if (pdfFiles.length) {
         html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:${imgFiles.length ? '10px' : '0'};">` + pdfFiles.map(f => {
-          const lbl = String(f.question_id).includes('_ALL') ? '📄 முழு விரிவான விடைத்தாள் PDF பார் (Q.15 – Q.19)' : (String(f.question_id).includes('_B') ? '📄 பிரிவு B விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_C') ? '📄 பிரிவு C விடைத்தாள் PDF பார்' : '📄 விடைத்தாள் PDF பார்'));
+          const lbl = String(f.question_id).includes('_ALL') ? '📄 முழு விரிவான விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_B') ? '📄 பிரிவு B விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_C') ? '📄 பிரிவு C விடைத்தாள் PDF பார்' : '📄 விடைத்தாள் PDF பார்'));
           return `<a href="/api/edesc/file?key=${encodeURIComponent(f.r2_key)}" target="_blank" class="btn btn-teal btn-sm" style="text-decoration:none;">${lbl}</a>`;
         }).join('') + `</div>`;
       }

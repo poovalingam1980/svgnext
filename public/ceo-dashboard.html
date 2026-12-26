@@ -557,7 +557,7 @@ async function loadCeoEdescData() {
       if (!byUdise[u]) byUdise[u] = { attempts: 0, published: 0, pctSum: 0 };
       byUdise[u].attempts++;
       if (a.status === 'PUBLISHED') {
-        const maxM = a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 31;
+        const maxM = a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25;
         byUdise[u].published++;
         byUdise[u].pctSum += (Number(a.total_score || 0) / maxM) * 100;
       }
@@ -606,7 +606,7 @@ async function loadCeoEdescData() {
     }
     bodyEl.innerHTML = pubRows.map((r, i) => {
       const isEx2 = r.exam_id === 'SVG_10_MATH_TEST_02';
-      const maxM = isEx2 ? 100 : 31;
+      const maxM = isEx2 ? 100 : 25;
       const pct = Math.round((Number(r.total_score || 0) / maxM) * 1000) / 10;
       return `
       <tr>
@@ -643,7 +643,7 @@ const _ceoExamBankCache = {};
 async function getCeoPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
   const eid = examId || 'SVG_10_MATH_PILOT_01';
   if (_ceoExamBankCache[eid]) return _ceoExamBankCache[eid];
-  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.21';
+  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.23';
   try {
     const r = await fetch(url);
     if (r.ok) {
@@ -673,7 +673,7 @@ async function openCeoScriptViewer(attemptId) {
     const a = d.attempt;
     const qs = await getCeoPilotQuestions(a.exam_id);
     const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
-    const maxM = isEx2 ? 100 : 31;
+    const maxM = isEx2 ? 100 : 25;
     const maxDesc = isEx2 ? 86 : 17;
     const attNo = Number(a.attempt_no || 1);
     const tot = Number(a.total_score || 0);
@@ -738,7 +738,7 @@ async function openCeoScriptViewer(attemptId) {
       html += `<div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:14px;background:#f8fafc;">`;
       if (pdfFiles.length) {
         html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:${imgFiles.length ? '10px' : '0'};">` + pdfFiles.map(f => {
-          const lbl = String(f.question_id).includes('_ALL') ? '📄 முழு விரிவான விடைத்தாள் PDF பார் (Q.15 – Q.19)' : (String(f.question_id).includes('_B') ? '📄 பிரிவு B விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_C') ? '📄 பிரிவு C விடைத்தாள் PDF பார்' : '📄 விடைத்தாள் PDF பார்'));
+          const lbl = String(f.question_id).includes('_ALL') ? '📄 முழு விரிவான விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_B') ? '📄 பிரிவு B விடைத்தாள் PDF பார்' : (String(f.question_id).includes('_C') ? '📄 பிரிவு C விடைத்தாள் PDF பார்' : '📄 விடைத்தாள் PDF பார்'));
           return `<a href="/api/edesc/file?key=${encodeURIComponent(f.r2_key)}" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;background:#0f766e;">${lbl}</a>`;
         }).join('') + `</div>`;
       }
