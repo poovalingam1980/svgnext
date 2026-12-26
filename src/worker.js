@@ -4577,7 +4577,7 @@ async function ensureEdescSchema(db) {
     "ALTER TABLE edesc_attempts ADD COLUMN published_at TEXT DEFAULT ''",
     "ALTER TABLE edesc_attempts ADD COLUMN verified_at TEXT DEFAULT ''"
   ]) {
-    try { await env.DB.prepare(colSql).run(); } catch (e) {}
+    try { await db.prepare(colSql).run(); } catch (e) {}
   }
   _edescSchemaReady = true;
 }

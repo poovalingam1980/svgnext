@@ -151,7 +151,7 @@
         <div class="kpi-lbl">✍️ E-Descriptive தேர்வுகள் • Attempts</div>
       </div>
       <div class="kpi" style="border-top-color:#2563eb;">
-        <div class="kpi-val" id="kEdLatest">— / 84</div>
+        <div class="kpi-val" id="kEdLatest">— / 31</div>
         <div class="kpi-lbl">🏆 சமீபத்திய E-Descriptive மதிப்பெண்</div>
       </div>
       <div class="kpi" style="border-top-color:#7c3aed;">
@@ -188,9 +188,9 @@
                 <th>தேர்வு எண்</th>
                 <th>பாடம் (Subject)</th>
                 <th>MCQ (/14)</th>
-                <th>AI (/70)</th>
-                <th>ஆசிரியர் இறுதி (/70)</th>
-                <th>மொத்தம் (/84)</th>
+                <th>AI (/17)</th>
+                <th>ஆசிரியர் இறுதி (/17)</th>
+                <th>மொத்தம் (/31)</th>
                 <th>சதவீதம் (%)</th>
                 <th>நிலை (Status)</th>
                 <th>வினா-விடை Review</th>
@@ -489,7 +489,7 @@ async function loadStudentDashboard() {
 
     const stats = d.stats || {};
     document.getElementById('kEdCount').textContent = String(stats.edesc_count || 0);
-    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? stats.edesc_latest_score : '—') + ' / 84';
+    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? stats.edesc_latest_score : '—') + ' / 31';
     document.getElementById('kMcqCount').textContent = String(stats.mcq_count || 0);
     document.getElementById('kMcqBest').textContent = (stats.mcq_best_pct || 0) + '%';
 
@@ -504,7 +504,7 @@ function renderEdescList() {
   const rows = (DASH_DATA && DASH_DATA.edesc_attempts) || [];
   const boxGrid = document.getElementById('stuExamBoxGrid');
   const exams = [
-    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு கணிதம் (Class 10 Mathematics)', marks: 84, mins: 150 }
+    { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 31, mins: 45 }
   ];
 
   if (boxGrid) {
@@ -560,15 +560,15 @@ function renderEdescList() {
     const descFin = r.descriptive_final_score != null ? Number(r.descriptive_final_score) : '—';
     const mcq = Number(r.mcq_score || 0);
     const tot = Number(r.total_score || mcq);
-    const pct = Math.round((tot / 84) * 1000) / 10;
+    const pct = Math.round((tot / 31) * 1000) / 10;
     const isPub = r.status === 'PUBLISHED';
     return `<tr>
       <td style="font-weight:800;">#${String(i + 1).padStart(2, '0')}</td>
-      <td><strong>10-ஆம் வகுப்பு கணிதம்</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.verified_by ? 'ஆசிரியர்: ' + r.verified_by : '')}</span></td>
+      <td><strong>10-ஆம் வகுப்பு இயற்கணிதம் (Algebra)</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(r.verified_by ? 'ஆசிரியர்: ' + r.verified_by : '')}</span></td>
       <td style="font-weight:800;">${mcq}</td>
       <td>${descAi}</td>
       <td style="font-weight:800;color:#0f766e;">${descFin}</td>
-      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / 84</td>
+      <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / 31</td>
       <td style="font-weight:900;color:${pct >= 60 ? '#059669' : '#d97706'};">${pct}%</td>
       <td>${stBadge[r.status] || esc(r.status || 'IN_PROGRESS')}</td>
       <td>${isPub ? `<button type="button" class="btn btn-primary btn-sm" onclick="openStuReviewModal('${esc(r.attempt_id)}')">👁️ Review</button>` : '<span style="font-size:0.75rem;color:#94a3b8;">பூட்டப்பட்டுள்ளது</span>'}</td>
@@ -637,7 +637,7 @@ async function openStuReviewModal(attemptId) {
     }
     const a = d.attempt;
     const tot = Number(a.total_score || 0);
-    const pct = Math.round((tot / 84) * 1000) / 10;
+    const pct = Math.round((tot / 31) * 1000) / 10;
     const files = d.files || [];
     const evals = d.ai_evaluations || d.evals || [];
     const apps = d.teacher_approvals || d.approvals || [];
@@ -647,7 +647,7 @@ async function openStuReviewModal(attemptId) {
     const qIds = Array.from(new Set([...Object.keys(appMap), ...Object.keys(evalMap), ...Object.keys(fileMap)])).sort();
 
     let html = `<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px;margin-bottom:12px;font-size:0.86rem;">
-      <strong>மொத்த மதிப்பெண்: ${tot} / 84 (${pct}%)</strong> • MCQ: ${a.mcq_score || 0}/14 • ஆசிரியர் இறுதி விரிவுரை: ${a.descriptive_final_score || 0}/70 • சரிபார்த்தவர்: ${esc(a.verified_by || '—')}
+      <strong>மொத்த மதிப்பெண்: ${tot} / 31 (${pct}%)</strong> • MCQ: ${a.mcq_score || 0}/14 • ஆசிரியர் இறுதி விரிவுரை: ${a.descriptive_final_score || 0}/17 • சரிபார்த்தவர்: ${esc(a.verified_by || '—')}
     </div>`;
     if (!qIds.length) {
       html += '<div style="color:#64748b;padding:12px;">விரிவான விடைத்தாள் பதிவுகள் இல்லை.</div>';
