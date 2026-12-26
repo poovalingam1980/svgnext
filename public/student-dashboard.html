@@ -869,6 +869,9 @@ function renderEdescList() {
           <button type="button" class="btn btn-primary" style="flex:1;" onclick="event.stopPropagation();openStuReviewModal('${esc(att1.attempt_id)}')">👁️ முழு வினா-விடை &amp; தெளிவுரை Review</button>
           ${retakeBtn}
         </div>`;
+      } else if (att1 && att1.status === 'ESCALATED_TO_TEACHER') {
+        badgeHtml = '<span class="badge b-amber">🔔 கணித ஆசிரியர் மறுஆய்விற்கு அனுப்பப்பட்டது</span>';
+        actionHtml = `<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px;" disabled>⏳ ஆசிரியர் மறுஆய்வு முடிந்தவுடன் Review திறக்கும்</button>`;
       } else if (att1 && ['SUBMITTED', 'AI_EVALUATED', 'TEACHER_VERIFIED'].includes(att1.status)) {
         badgeHtml = '<span class="badge b-amber">⏳ AI திருத்தம் / ஆசிரியர் சரிபார்ப்பில்</span>';
         actionHtml = `<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px;" disabled>🔒 ஆசிரியர் ஒப்புதலுக்குப் பின் Review திறக்கும்</button>`;
