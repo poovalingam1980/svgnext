@@ -1770,7 +1770,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
     try {
       var stuSess = JSON.parse(localStorage.getItem("ceosvg_student_session_v1") || "null");
       if (stuSess && stuSess.token && (stuSess.role === "student" || stuSess.student)) {
-        openAppPopupWindow("./student-dashboard.html?popup=1", "ceosvg_student_dashboard");
+        window.location.href = "./student-dashboard.html";
         return;
       }
     } catch (e) {}
@@ -1801,7 +1801,7 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       clearTimeout(tmr);
       var d = await r.json();
       if (r.ok && d && d.ok && d.exam_sso) {
-        openAppPopupWindow("https://exam.ceosvg.in/?exam_sso=" + encodeURIComponent(d.exam_sso), "ceosvg_exam_portal");
+        window.location.href = "https://exam.ceosvg.in/?exam_sso=" + encodeURIComponent(d.exam_sso);
         return;
       }
     } catch (e) {}

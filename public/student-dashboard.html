@@ -97,16 +97,12 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <button type="button" class="btn btn-ghost btn-sm" id="btnFsToggle" onclick="toggleFullScreenMode()">⛶ முழுத்திரை</button>
       <button type="button" class="btn btn-ghost btn-sm" onclick="returnToCgHome()">🏠 cg.ceosvg.in</button>
       <button type="button" class="btn btn-danger btn-sm" id="btnLogoutTop" style="display:none;" onclick="studentLogout()">🚪 வெளியேறு</button>
     </div>
   </div>
 </header>
 
-<div id="fsPromptBar" onclick="enterFullScreenMode()" style="background:linear-gradient(90deg,#0f766e,#1e3a8a);color:#fff;padding:7px 14px;text-align:center;font-size:0.8rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
-  <span>⛶ Address Bar இல்லாமல் முழுத்திரையில் (Full Screen) பார்க்க இங்கே கிளிக் செய்க</span>
-</div>
 <main class="wrap">
   <!-- LOGIN VIEW (shown only if not logged in) -->
   <section id="loginView" class="login-wrap" style="display:none;">
@@ -357,6 +353,8 @@ function studentLogout() {
 }
 
 function closeExamOverlay(shouldRefresh) {
+  _examActiveLock = false;
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
   const ov = document.getElementById('examFrameOverlay');
   const fr = document.getElementById('examOverlayFrame');
   if (fr) fr.src = 'about:blank';
@@ -383,8 +381,7 @@ window.addEventListener('message', (ev) => {
     }
     closeExamOverlay(true);
   } else if (act === 'logout') {
-    closeExamOverlay(false);
-    studentLogout();
+    exitLockedExamToCg();
   }
 });
 
@@ -408,6 +405,8 @@ async function launchStudentExam() {
       const fr = document.getElementById('examOverlayFrame');
       if (ov && fr) {
         fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1';
+        _examActiveLock = true;
+        _examSwitchCount = 0;
         ov.style.display = 'flex';
         return;
       }
@@ -672,9 +671,81 @@ async function openStuReviewModal(attemptId) {
 }
 </script>
 
-<!-- FULL-SCREEN EMBEDDED EXAM OVERLAY (NO ADDRESS BAR!) -->
+<!-- FULL-SCREEN LOCKED EXAM OVERLAY (STUDENTS ONLY — NO ADDRESS BAR!) -->
 <div id="examFrameOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:#0f172a;flex-direction:column;">
   <iframe id="examOverlayFrame" src="about:blank" allow="camera; microphone; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;flex:1;background:#f8fafc;"></iframe>
+  <!-- Fullscreen Exit / Window-Switch Lockdown Guard -->
+  <div id="fsLockGuard" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.96);color:#fff;align-items:center;justify-content:center;padding:20px;text-align:center;">
+    <div style="background:#1e293b;border:2px solid #f59e0b;border-radius:18px;max-width:460px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.5);">
+      <div style="font-size:2.4rem;margin-bottom:8px;">🔒</div>
+      <h3 style="margin:0 0 8px;color:#fcd34d;font-size:1.15rem;">தேர்வு முழுத்திரை பாதுகாப்பு (Exam Full-Screen Lock)</h3>
+      <p id="fsLockMsg" style="margin:0 0 16px;font-size:0.88rem;color:#e2e8f0;line-height:1.55;">தேர்வெழுதும் போது முழுத்திரையிலிருந்து வெளியேறவோ அல்லது மற்ற சாளரங்களைத் (Tabs / Windows) திறக்கவோ அனுமதி இல்லை.</p>
+      <div id="fsSwitchBadge" style="display:inline-block;background:rgba(239,68,68,0.22);border:1px solid #f87171;color:#fecaca;padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:800;margin-bottom:16px;">⚠️ எச்சரிக்கை எண்ணிக்கை: 0</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="btn btn-teal" style="width:100%;padding:12px;font-size:0.9rem;" onclick="resumeLockedExamFullscreen()">⛶ முழுத்திரைக்குத் திரும்பித் தேர்வைத் தொடர்</button>
+        <button type="button" class="btn btn-danger" style="width:100%;padding:10px;" onclick="exitLockedExamToCg()">🚪 தேர்வு சாளரத்தை மூடி cg.ceosvg.in திரும்பு</button>
+      </div>
+    </div>
+  </div>
 </div>
+<script>
+let _examActiveLock = false;
+let _examSwitchCount = 0;
+
+function isExamOverlayOpen() {
+  const ov = document.getElementById('examFrameOverlay');
+  return !!(ov && ov.style.display === 'flex');
+}
+
+function showFsLockGuard(reasonText) {
+  if (!_examActiveLock || !isExamOverlayOpen()) return;
+  const g = document.getElementById('fsLockGuard');
+  const m = document.getElementById('fsLockMsg');
+  const b = document.getElementById('fsSwitchBadge');
+  if (m && reasonText) m.textContent = reasonText;
+  if (b) b.textContent = '⚠️ எச்சரிக்கை எண்ணிக்கை: ' + _examSwitchCount;
+  if (g) g.style.display = 'flex';
+}
+
+function resumeLockedExamFullscreen() {
+  const g = document.getElementById('fsLockGuard');
+  if (g) g.style.display = 'none';
+  enterFullScreenMode();
+}
+
+function exitLockedExamToCg() {
+  _examActiveLock = false;
+  const g = document.getElementById('fsLockGuard');
+  if (g) g.style.display = 'none';
+  closeExamOverlay(false);
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  window.location.replace('./index.html');
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (_examActiveLock && isExamOverlayOpen() && !isFs) {
+    _examSwitchCount++;
+    showFsLockGuard('நீங்கள் முழுத்திரையிலிருந்து (Full Screen) வெளியேறிவிட்டீர்கள். தேர்வைத் தொடர மீண்டும் முழுத்திரைக்குச் செல்லவும்.');
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (_examActiveLock && isExamOverlayOpen() && document.hidden) {
+    _examSwitchCount++;
+    showFsLockGuard('தேர்வெழுதும் போது பிற சாளரம் / தாவலுக்குச் சென்றது கண்டறியப்பட்டது! மற்ற சாளரங்களைத் திறக்காமல் முழுத்திரையில் தேர்வெழுதவும்.');
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (!_examActiveLock || !isExamOverlayOpen()) return;
+  const k = (e.key || '').toLowerCase();
+  if ((e.ctrlKey && ['t','n','w','u','p'].includes(k)) || e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i','j','c'].includes(k))) {
+    e.preventDefault();
+    e.stopPropagation();
+    showToast('🔒 தேர்வெழுதும் போது பிற சாளரங்களைத் திறக்க அனுமதி இல்லை.');
+  }
+}, true);
+</script>
 </body>
 </html>
