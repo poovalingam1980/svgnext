@@ -189,8 +189,8 @@
                 <th>தேர்வு எண்</th>
                 <th>பாடம் (Subject)</th>
                 <th>MCQ (/14)</th>
-                <th>AI (/17)</th>
-                <th>ஆசிரியர் இறுதி (/17)</th>
+                <th>AI (/11)</th>
+                <th>ஆசிரியர் இறுதி (/11)</th>
                 <th>மொத்தம்</th>
                 <th>சதவீதம் (%)</th>
                 <th>நிலை (Status)</th>
@@ -823,7 +823,7 @@ function renderEdescList() {
       const emisKey = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || 'stu';
       let pausedObj = null;
       try { pausedObj = JSON.parse(localStorage.getItem('cg_edesc_paused_' + emisKey) || 'null'); } catch (e) {}
-      let badgeHtml = '<span class="badge b-green">🟢 முதல் தேர்வு • தயார்</span>';
+      let badgeHtml = `<span class="badge b-green">🟢 தேர்வு ${ex.exam_no} • தயார்</span>`;
       let scoreSummaryHtml = '';
       let actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}')">▶️ தேர்வைத் தொடங்கு (Start Exam)</button>`;
 

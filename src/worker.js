@@ -919,14 +919,15 @@ async function verifyPortalTeacherCredentials(env, rawLoginId, rawPassword) {
 // ============================================================================
 // E-DESCRIPTIVE ELIGIBILITY (STATE BOARD HS/HSS + CLASS 10 ONLY) & ADMIN CLEANUP (v5.28)
 // ============================================================================
-const STATE_BOARD_MGMT_SET = new Set(["1G", "2A", "3P"]);
-const STATE_BOARD_LEVEL_SET = new Set(["HS", "HSS"]);
-
 function isStateBoardSchoolRow(scRow) {
   if (!scRow) return false;
   const mgmt = String(scRow.management || "").trim().toUpperCase();
+  if (mgmt === "6CB" || mgmt === "5IC" || mgmt === "4CG" || mgmt.includes("CBSE") || mgmt.includes("ICSE") || mgmt.includes("CENTRAL")) return false;
+  const nm = String(scRow.school_name_en || "").toUpperCase();
+  if (nm.includes("CBSE") || nm.includes("ICSE") || nm.includes("KENDRIYA VIDYALAYA") || nm.includes("JAWAHAR NAVODAYA")) return false;
   const lvl = String(scRow.level || "").trim().toUpperCase();
-  return STATE_BOARD_MGMT_SET.has(mgmt) && STATE_BOARD_LEVEL_SET.has(lvl);
+  if (lvl === "MS" || lvl === "PS" || lvl === "PRIMARY" || lvl === "MIDDLE" || lvl.includes("MIDDLE") || lvl.includes("PRIMARY")) return false;
+  return true;
 }
 
 function isClass10Value(rawCls) {
@@ -948,8 +949,8 @@ async function checkSchoolStateBoardEligibility(db, udise) {
     };
   }
   const sc = await db.prepare(
-    "SELECT udise, school_name_en, school_name_ta, block_name, management, level FROM schools WHERE udise = ? LIMIT 1"
-  ).bind(u).first().catch(() => null);
+    "SELECT udise, school_name_en, school_name_ta, block_name, management, level FROM schools WHERE TRIM(udise) = ? OR TRIM(uno) = ? LIMIT 1"
+  ).bind(u, u).first().catch(() => null);
   if (!sc || !isStateBoardSchoolRow(sc)) {
     return {
       eligible: false,
