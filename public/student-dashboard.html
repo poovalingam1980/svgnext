@@ -509,7 +509,8 @@ function renderEdescList() {
 
   if (boxGrid) {
     boxGrid.innerHTML = exams.map(ex => {
-      const att = rows.find(a => a.exam_id === ex.exam_id);
+      const stRank = { PUBLISHED: 5, TEACHER_VERIFIED: 4, AI_EVALUATED: 3, SUBMITTED: 2, IN_PROGRESS: 1, PAUSED: 0 };
+      const att = rows.filter(a => a.exam_id === ex.exam_id).sort((x, y) => (stRank[y.status] || 0) - (stRank[x.status] || 0))[0] || null;
       const emisKey = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || 'stu';
       let pausedObj = null;
       try { pausedObj = JSON.parse(localStorage.getItem('cg_edesc_paused_' + emisKey) || 'null'); } catch (e) {}

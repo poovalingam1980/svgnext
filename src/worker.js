@@ -1609,25 +1609,35 @@ async function handleStudentDashboard(request, env) {
 
   let edescAttempts = [];
   let edescApprovals = [];
-  if (emisKey) {
+  if (emisKey || rawEmis) {
     try {
       await ensureEdescSchema(env.DB);
-      edescAttempts = (await env.DB.prepare(
-        `SELECT attempt_id, exam_id, student_emis, student_name, school_udise, block_name,
-                mcq_score, descriptive_ai_score, descriptive_final_score, total_score,
-                status, verified_by, submitted_at, verified_at
-         FROM edesc_attempts
-         WHERE student_emis = ?
-         ORDER BY COALESCE(submitted_at, started_at) DESC LIMIT 50`
-      ).bind(emisKey).all()).results || [];
+      const k1 = String(emisKey || rawEmis || "").trim();
+      const k2 = String((stuRow && stuRow.mobile) || k1).trim();
+      const k3 = String(rawEmis || k1).trim();
+      const allAtts = (await env.DB.prepare(
+        `SELECT * FROM edesc_attempts
+         WHERE TRIM(student_emis) = ? OR TRIM(student_emis) = ? OR TRIM(student_emis) = ?
+         ORDER BY rowid DESC LIMIT 50`
+      ).bind(k1, k2, k3).all()).results || [];
+      const rankStatus = { PUBLISHED: 5, TEACHER_VERIFIED: 4, AI_EVALUATED: 3, SUBMITTED: 2, IN_PROGRESS: 1, PAUSED: 0 };
+      const byExam = new Map();
+      for (const a of allAtts) {
+        const ex = a.exam_id || "SVG_10_MATH_PILOT_01";
+        const cur = byExam.get(ex);
+        if (!cur || (rankStatus[a.status] ?? 0) > (rankStatus[cur.status] ?? 0)) {
+          byExam.set(ex, a);
+        }
+      }
+      edescAttempts = Array.from(byExam.values()).filter((a) => !["IN_PROGRESS", "PAUSED"].includes(a.status));
 
       const pubAttempt = edescAttempts.find((a) => a.status === "PUBLISHED" || a.status === "TEACHER_VERIFIED");
       if (pubAttempt) {
-        edescApprovals = (await env.DB.prepare(
-          `SELECT question_id, final_marks, teacher_remarks, approved_at
-           FROM edesc_teacher_approvals
-           WHERE attempt_id = ? ORDER BY question_id ASC`
-        ).bind(pubAttempt.attempt_id).all()).results || [];
+        try {
+          edescApprovals = (await env.DB.prepare(
+            `SELECT * FROM edesc_teacher_approvals WHERE attempt_id = ? ORDER BY question_id ASC`
+          ).bind(pubAttempt.attempt_id).all()).results || [];
+        } catch (e2) {}
       }
     } catch (e) {}
   }
@@ -4575,7 +4585,8 @@ async function ensureEdescSchema(db) {
   for (const colSql of [
     "ALTER TABLE edesc_attempts ADD COLUMN school_name TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE edesc_attempts ADD COLUMN published_at TEXT DEFAULT ''",
-    "ALTER TABLE edesc_attempts ADD COLUMN verified_at TEXT DEFAULT ''"
+    "ALTER TABLE edesc_attempts ADD COLUMN verified_at TEXT DEFAULT ''",
+    "ALTER TABLE edesc_attempts ADD COLUMN time_taken_sec INTEGER NOT NULL DEFAULT 0"
   ]) {
     try { await db.prepare(colSql).run(); } catch (e) {}
   }
