@@ -697,7 +697,7 @@ function showEdescIneligibleNotice(msg) {
   alert(msg || fallback);
 }
 
-async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01') {
+async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01', resumeReviewAttemptId = '') {
   const elig = DASH_DATA && DASH_DATA.edesc_eligibility;
   if (elig && elig.eligible === false) {
     showEdescIneligibleNotice(elig.message_ta);
@@ -724,14 +724,15 @@ async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01') {
       enterFullScreenMode();
       const ov = document.getElementById('examFrameOverlay');
       const fr = document.getElementById('examOverlayFrame');
+      const resumeQs = resumeReviewAttemptId ? ('&resume_review_attempt=' + encodeURIComponent(resumeReviewAttemptId)) : '';
       if (ov && fr) {
-        fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PILOT_01');
+        fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PILOT_01') + resumeQs;
         _examActiveLock = true;
         _examSwitchCount = 0;
         ov.style.display = 'flex';
         return;
       }
-      window.location.href = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso);
+      window.location.href = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PILOT_01') + resumeQs;
       return;
     }
   } catch (e) {}
@@ -811,7 +812,7 @@ async function loadStudentDashboard() {
 
     const stats = d.stats || {};
     document.getElementById('kEdCount').textContent = String(stats.edesc_count || 0);
-    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? stats.edesc_latest_score : '—') + ' / 25';
+    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? Math.round(Number(stats.edesc_latest_score)) : '—') + ' / 25';
     document.getElementById('kMcqCount').textContent = String(stats.mcq_count || 0);
     document.getElementById('kMcqBest').textContent = (stats.mcq_best_pct || 0) + '%';
 
@@ -871,8 +872,8 @@ function renderEdescList() {
       let actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}')">▶️ தேர்வைத் தொடங்கு (Start Exam)</button>`;
 
       if (att2) {
-        const s1 = Number(att1.total_score || 0);
-        const s2 = Number(att2.total_score || 0);
+        const s1 = Math.round(Number(att1.total_score || 0));
+        const s2 = Math.round(Number(att2.total_score || 0));
         const p1 = Math.round((s1 / ex.marks) * 1000) / 10;
         const p2 = Math.round((s2 / ex.marks) * 1000) / 10;
         scoreSummaryHtml = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:0.82rem;">
@@ -893,7 +894,7 @@ function renderEdescList() {
           </div>`;
         }
       } else if (att1 && att1.status === 'PUBLISHED') {
-        const tot = Number(att1.total_score || 0);
+        const tot = Math.round(Number(att1.total_score || 0));
         const pct = Math.round((tot / ex.marks) * 1000) / 10;
         badgeHtml = `<span class="badge b-green">✅ மதிப்பெண்: ${tot} / ${ex.marks} (${pct}%)</span>`;
         actionHtml = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
@@ -903,8 +904,13 @@ function renderEdescList() {
       } else if (att1 && att1.status === 'ESCALATED_TO_TEACHER') {
         badgeHtml = '<span class="badge b-amber">🔔 கணித ஆசிரியர் மறுஆய்விற்கு அனுப்பப்பட்டது</span>';
         actionHtml = `<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px;" disabled>⏳ ஆசிரியர் மறுஆய்வு முடிந்தவுடன் Review திறக்கும்</button>`;
-      } else if (att1 && ['SUBMITTED', 'AI_EVALUATED', 'TEACHER_VERIFIED'].includes(att1.status)) {
-        badgeHtml = '<span class="badge b-amber">⏳ AI திருத்தம் / ஆசிரியர் சரிபார்ப்பில்</span>';
+      } else if (att1 && ['SUBMITTED', 'AI_EVALUATED'].includes(att1.status)) {
+        badgeHtml = att1.status === 'AI_EVALUATED'
+          ? '<span class="badge b-amber">🤖 AI மதிப்பீடு தயார் — முடிவு நிலுவையில்</span>'
+          : '<span class="badge b-amber">⏳ சமர்ப்பிக்கப்பட்டது — AI மதிப்பீடு நிலுவையில்</span>';
+        actionHtml = `<button type="button" class="btn btn-teal" style="width:100%;margin-top:12px;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}', '${esc(att1.attempt_id)}')">🤖 AI மதிப்பீட்டைத் திற / முடிவு செய்</button>`;
+      } else if (att1 && att1.status === 'TEACHER_VERIFIED') {
+        badgeHtml = '<span class="badge b-amber">⏳ ஆசிரியர் சரிபார்ப்பில்</span>';
         actionHtml = `<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px;" disabled>🔒 ஆசிரியர் ஒப்புதலுக்குப் பின் Review திறக்கும்</button>`;
       } else if (pausedObj && pausedObj.exam_id === ex.exam_id) {
         badgeHtml = '<span class="badge b-amber">⏸️ இடைநிறுத்தப்பட்டது (Paused)</span>';
@@ -943,7 +949,7 @@ function renderEdescList() {
     const maxM = catEx.marks || 25;
     const exTitle = `${catEx.exam_no} • ${catEx.subject_ta}`;
     const mcq = Number(r.mcq_score || 0);
-    const tot = Number(r.total_score || mcq);
+    const tot = Math.round(Number(r.total_score || mcq));
     const pct = Math.round((tot / maxM) * 1000) / 10;
     const isPub = r.status === 'PUBLISHED';
     return `<tr>
@@ -955,7 +961,7 @@ function renderEdescList() {
       <td style="font-weight:900;color:#1e3a8a;font-size:0.95rem;">${tot} / ${maxM}</td>
       <td style="font-weight:900;color:${pct >= 60 ? '#059669' : '#d97706'};">${pct}%</td>
       <td>${stBadge[r.status] || esc(r.status || 'IN_PROGRESS')}</td>
-      <td>${isPub ? `<button type="button" class="btn btn-primary btn-sm" onclick="openStuReviewModal('${esc(r.attempt_id)}')">👁️ Review</button>` : '<span style="font-size:0.75rem;color:#94a3b8;">பூட்டப்பட்டுள்ளது</span>'}</td>
+      <td>${isPub ? `<button type="button" class="btn btn-primary btn-sm" onclick="openStuReviewModal('${esc(r.attempt_id)}')">👁️ Review</button>` : (['SUBMITTED', 'AI_EVALUATED'].includes(r.status) ? `<button type="button" class="btn btn-teal btn-sm" onclick="launchStudentExam('${esc(r.exam_id)}', '${esc(r.attempt_id)}')">🤖 AI திற</button>` : '<span style="font-size:0.75rem;color:#94a3b8;">பூட்டப்பட்டுள்ளது</span>')}</td>
     </tr>`;
   }).join('');
 
@@ -1252,7 +1258,7 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
     const cappedDash = computeCappedDescriptiveDash(a.exam_id, rawDescMarks);
     const mcqScore = Number(a.mcq_score || 0);
     const descScore = Object.keys(rawDescMarks).length ? cappedDash.total : Number(a.descriptive_final_score ?? a.descriptive_ai_score ?? 0);
-    const tot = Math.min(maxM, Math.round((mcqScore + descScore) * 10) / 10);
+    const tot = Math.min(maxM, Math.round(mcqScore + descScore));
     const pct = Math.round((tot / maxM) * 1000) / 10;
 
     const W = 1240, H = 1754, M = 60, CW = W - M * 2;
@@ -1465,7 +1471,7 @@ async function openStuReviewModal(attemptId) {
     const maxM = isEx2 ? 100 : 25;
     const maxDesc = isEx2 ? 86 : 11;
     const attNo = Number(a.attempt_no || 1);
-    const tot = Number(a.total_score || 0);
+    const tot = Math.round(Number(a.total_score || 0));
     const pct = Math.round((tot / maxM) * 1000) / 10;
     const files = d.files || [];
     const responses = d.responses || [];
