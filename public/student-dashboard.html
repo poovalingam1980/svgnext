@@ -612,9 +612,28 @@ function returnToCgHome() {
   window.location.replace('./index.html');
 }
 
+function purgeAllPausedExamKeys(keepEmis) {
+  try {
+    const keep = String(keepEmis || '').trim();
+    const rm = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('cg_edesc_paused_') || k.startsWith('edesc_paused_'))) {
+        if (!keep || !k.endsWith('_' + keep)) rm.push(k);
+      }
+    }
+    rm.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
+
 function studentLogout() {
   saveSession(null);
-  ['edesc_role','edesc_user_name','edesc_token','edesc_school_udise','edesc_emis','edesc_block_name'].forEach(k => localStorage.removeItem(k));
+  DASH_DATA = null;
+  purgeAllPausedExamKeys('');
+  ['edesc_role','edesc_user_name','edesc_token','edesc_school_udise','edesc_emis','edesc_block_name','edesc_mobile','cg_last_student_emis'].forEach(k => localStorage.removeItem(k));
+  try { sessionStorage.clear(); } catch (e) {}
+  const fr = document.getElementById('examOverlayFrame');
+  if (fr) fr.src = 'about:blank';
   returnToCgHome();
 }
 
@@ -638,8 +657,8 @@ window.addEventListener('message', (ev) => {
   const act = ev.data.action;
   if (act === 'pause') {
     try {
-      const emis = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || 'stu';
-      localStorage.setItem('cg_edesc_paused_' + emis, JSON.stringify({ exam_id: 'SVG_10_MATH_PILOT_01', remSecs: ev.data.remSecs || 0, at: Date.now() }));
+      const emis = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || '';
+      if (emis) localStorage.setItem('cg_edesc_paused_' + emis, JSON.stringify({ exam_id: ev.data.exam_id || 'SVG_10_MATH_PILOT_01', remSecs: ev.data.remSecs || 0, at: Date.now() }));
     } catch (e) {}
     closeExamOverlay(true);
     showToast('⏸️ தேர்வு இடைநிறுத்தப்பட்டது. மீண்டும் தேர்வுப் பெட்டியை கிளிக் செய்து தொடரலாம்.');
