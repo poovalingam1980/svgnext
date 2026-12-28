@@ -57,7 +57,7 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="./images/tn_logo.png" alt="TN Logo" />
+      <img src="./images/tn_logo.png" alt="" onerror="this.style.display='none'" />
       <div>
         <h1>👩‍🏫 ஆசிரியர் முகப்பு — Teacher Hub</h1>
         <div class="sub" id="topSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் • ஒருங்கிணைந்த தேர்வு &amp; பயிற்சிப் பகுப்பாய்வு</div>
@@ -131,8 +131,8 @@
                 <th>மாணவர் &amp; EMIS</th>
                 <th>முயற்சி</th>
                 <th>MCQ (/14)</th>
-                <th>AI (/17)</th>
-                <th>ஆசிரியர் இறுதி (/17)</th>
+                <th>AI (/11)</th>
+                <th>ஆசிரியர் இறுதி (/11)</th>
                 <th>மொத்தம் &amp; %</th>
                 <th>நிலை (Status)</th>
                 <th>செயல்</th>
@@ -323,6 +323,7 @@
       const stMap = {
         PUBLISHED: '<span class="badge b-green">✅ வெளியிடப்பட்டது</span>',
         TEACHER_VERIFIED: '<span class="badge b-blue">👩‍🏫 சரிபார்க்கப்பட்டது</span>',
+        ESCALATED_TO_TEACHER: '<span class="badge b-red">🔔 மாணவர் மேல்முறையீடு</span>',
         AI_EVALUATED: '<span class="badge b-amber">🤖 AI முடிந்தது • ஒப்புதல் நிலுவை</span>',
         SUBMITTED: '<span class="badge b-red">📤 சமர்ப்பிக்கப்பட்டது</span>'
       };
@@ -333,7 +334,7 @@
         const ai = Number(r.descriptive_ai_score || 0);
         const fin = Number(r.descriptive_final_score || 0);
         const tot = Number(r.total_score || mcq);
-        const maxM = a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25;
+        const maxM = r.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25;
         const pct = Math.round((tot / maxM) * 1000) / 10;
         const rSt = String(r.retake_status || '');
         const has2 = hasAtt2Set.has(String(r.student_emis || '').trim());
