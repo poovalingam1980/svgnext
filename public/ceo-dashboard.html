@@ -567,8 +567,17 @@ function closeCeoEmbeddedExam() {
   loadCeoEdescData();
 }
 window.addEventListener('message', (ev) => {
-  if (ev && ev.data && ev.data.type === 'EDESC_EMBED_ACTION' && (ev.data.action === 'close' || ev.data.action === 'back')) {
+  if (!ev || !ev.data || ev.data.type !== 'EDESC_EMBED_ACTION') return;
+  if (ev.data.action === 'close' || ev.data.action === 'back') {
     closeCeoEmbeddedExam();
+  } else if (ev.data.action === 'logout') {
+    closeCeoEmbeddedExam();
+    try {
+      localStorage.removeItem('ceosvg_student_session_v1');
+      ['edesc_role','edesc_user_name','edesc_token','edesc_school_udise','edesc_emis','edesc_block_name','edesc_mobile'].forEach(k => localStorage.removeItem(k));
+      sessionStorage.clear();
+    } catch (e) {}
+    window.location.replace('./index.html');
   }
 });
 
