@@ -1139,6 +1139,82 @@ function _dashRoundRect(ctx, x, y, w, h, r, fillStyle, strokeStyle) {
   if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = 1.5; ctx.stroke(); }
 }
 
+function _normDashQId(rawId) {
+  const s = String(rawId || '').trim().toUpperCase();
+  const m = s.match(/(\d{1,2})/);
+  if (!m) return s;
+  const n = Number(m[1]);
+  return 'Q' + (n < 10 ? '0' + n : String(n));
+}
+
+function _extractDashPageNo(ocrTxt) {
+  const m = String(ocrTxt || '').match(/\[Page\s+(\d+)\]/i);
+  return m ? Number(m[1]) : 9999;
+}
+
+function computeCappedDescriptiveDash(examId, marksByQ) {
+  // v5.39: Keep FIRST-WRITTEN answers by Page -> Script Order; LAST-WRITTEN extra answers get 0 marks
+  const e = String(examId || '').toUpperCase();
+  const byQ = {};
+  Object.keys(marksByQ || {}).forEach((k, idx) => {
+    const nk = _normDashQId(k);
+    const raw = marksByQ[k];
+    const isObj = raw && typeof raw === 'object';
+    const v = Math.max(0, Number(isObj ? (raw.marks ?? 0) : (raw || 0)));
+    const pg = isObj ? _extractDashPageNo(raw.ocr) : 9999;
+    const seq = isObj && raw.seq != null ? Number(raw.seq) : idx;
+    if (!byQ[nk]) byQ[nk] = { m: v, pg, seq };
+    else byQ[nk] = { m: Math.max(byQ[nk].m, v), pg: Math.min(byQ[nk].pg, pg), seq: Math.min(byQ[nk].seq, seq) };
+  });
+  const is100 = e.includes('TEST_02') || e.includes('MODEL_02') || Object.keys(byQ).some(k => Number(k.replace(/^Q/, '')) >= 20);
+  const countedIds = new Set();
+  const extraIds = new Set();
+  let sec2 = 0, sec5 = 0, sec8 = 0;
+
+  if (is100) {
+    const secBOpt = [];
+    for (let n = 15; n <= 27; n++) {
+      const k = 'Q' + n;
+      if (byQ[k]) secBOpt.push({ id: k, m: Math.min(2, byQ[k].m), pg: byQ[k].pg, seq: byQ[k].seq });
+    }
+    secBOpt.sort((a, b) => (a.pg !== b.pg ? a.pg - b.pg : a.seq - b.seq));
+    secBOpt.forEach((it, idx) => {
+      if (idx < 9) { countedIds.add(it.id); sec2 += it.m; }
+      else extraIds.add(it.id);
+    });
+    if (byQ['Q28']) { countedIds.add('Q28'); sec2 += Math.min(2, byQ['Q28'].m); }
+    sec2 = Math.min(20, Math.round(sec2 * 10) / 10);
+
+    const secCOpt = [];
+    for (let n = 29; n <= 41; n++) {
+      const k = 'Q' + n;
+      if (byQ[k]) secCOpt.push({ id: k, m: Math.min(5, byQ[k].m), pg: byQ[k].pg, seq: byQ[k].seq });
+    }
+    secCOpt.sort((a, b) => (a.pg !== b.pg ? a.pg - b.pg : a.seq - b.seq));
+    secCOpt.forEach((it, idx) => {
+      if (idx < 9) { countedIds.add(it.id); sec5 += it.m; }
+      else extraIds.add(it.id);
+    });
+    if (byQ['Q42']) { countedIds.add('Q42'); sec5 += Math.min(5, byQ['Q42'].m); }
+    sec5 = Math.min(50, Math.round(sec5 * 10) / 10);
+
+    for (const k of ['Q43', 'Q44']) {
+      if (byQ[k]) { countedIds.add(k); sec8 += Math.min(8, byQ[k].m); }
+    }
+    sec8 = Math.min(16, Math.round(sec8 * 10) / 10);
+    return { total: Math.min(86, Math.round((sec2 + sec5 + sec8) * 10) / 10), sec2, sec5, sec8, countedIds, extraIds, is100: true };
+  }
+
+  let total = 0;
+  Object.keys(byQ).forEach(k => {
+    const n = Number(k.replace(/^Q/, ''));
+    if (n >= 15 && n <= 17) { const mv = Math.min(2, byQ[k].m); sec2 += mv; total += mv; countedIds.add(k); }
+    else if (n === 18) { const mv = Math.min(5, byQ[k].m); sec5 += mv; total += mv; countedIds.add(k); }
+    else if (n >= 19) extraIds.add(k);
+  });
+  return { total: Math.min(11, Math.round(total * 10) / 10), sec2: Math.round(sec2 * 10) / 10, sec5: Math.round(sec5 * 10) / 10, sec8: 0, countedIds, extraIds, is100: false };
+}
+
 async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
   const origTxt = btnEl ? btnEl.textContent : '';
   if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ PDF தயாரிப்பு...'; }
@@ -1154,18 +1230,30 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
     const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
     const maxM = isEx2 ? 100 : 25;
     const maxDesc = isEx2 ? 86 : 11;
-    const mcqScore = Number(a.mcq_score || 0);
-    const descScore = Number(a.descriptive_final_score ?? a.descriptive_ai_score ?? 0);
-    const tot = Math.min(maxM, Number(a.total_score || (mcqScore + descScore)));
-    const pct = Math.round((tot / maxM) * 1000) / 10;
     const dateStr = a.submitted_at ? String(a.submitted_at).slice(0, 10) : new Date().toLocaleDateString('en-IN');
-
     const responses = d.responses || [];
     const evals = d.evaluations || d.ai_evaluations || d.evals || [];
     const apps = d.approvals || d.teacher_approvals || [];
     const respMap = {}; responses.forEach(x => { respMap[x.question_id] = x; });
-    const evalMap = {}; evals.forEach(x => { evalMap[x.question_id] = x; });
-    const appMap = {}; apps.forEach(x => { appMap[x.question_id] = x; });
+    const evalMap = {}; evals.forEach(x => { evalMap[_normDashQId(x.question_id)] = x; });
+    const appMap = {}; apps.forEach(x => { appMap[_normDashQId(x.question_id)] = x; });
+
+    // v5.38 Choice-Cap: strictly exclude extra questions beyond section limit from descriptive & grand total
+    const rawDescMarks = {};
+    evals.forEach((ev, idx) => {
+      const k = _normDashQId(ev.question_id);
+      rawDescMarks[k] = { marks: Number(ev.ai_suggested_marks || 0), ocr: ev.ocr_extracted_text || '', seq: idx };
+    });
+    apps.forEach((ap, idx) => {
+      const k = _normDashQId(ap.question_id);
+      const prev = rawDescMarks[k];
+      rawDescMarks[k] = { marks: Number(ap.final_marks || 0), ocr: (prev && prev.ocr) || '', seq: prev ? prev.seq : (1000 + idx) };
+    });
+    const cappedDash = computeCappedDescriptiveDash(a.exam_id, rawDescMarks);
+    const mcqScore = Number(a.mcq_score || 0);
+    const descScore = Object.keys(rawDescMarks).length ? cappedDash.total : Number(a.descriptive_final_score ?? a.descriptive_ai_score ?? 0);
+    const tot = Math.min(maxM, Math.round((mcqScore + descScore) * 10) / 10);
+    const pct = Math.round((tot / maxM) * 1000) / 10;
 
     const W = 1240, H = 1754, M = 60, CW = W - M * 2;
     const FONT = '"Noto Sans Tamil", "Latha", system-ui, -apple-system, sans-serif';
@@ -1207,16 +1295,19 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
     ctx.fillText(`மாணவர்: ${a.student_name || 'மாணவர்'}`, M + 24, y + 36);
     ctx.fillStyle = '#334155'; ctx.font = '18px ' + FONT;
     ctx.fillText(`EMIS ID: ${a.student_emis || '—'}   |   சரிபார்த்தவர்: ${a.verified_by || 'AI மதிப்பீடு'}`, M + 24, y + 68);
-    ctx.fillStyle = '#0f766e'; ctx.font = 'bold 20px ' + FONT;
-    ctx.fillText(`MCQ: ${mcqScore} / 14   •   விரிவுரை: ${descScore} / ${maxDesc}`, M + 24, y + 104);
+    ctx.fillStyle = '#0f766e'; ctx.font = 'bold 19px ' + FONT;
+    const brkTxt = cappedDash.is100
+      ? `MCQ: ${mcqScore}/14  •  2m: ${cappedDash.sec2}/20  •  5m: ${cappedDash.sec5}/50  •  8m: ${cappedDash.sec8}/16`
+      : `MCQ: ${mcqScore} / 14   •   விரிவுரை: ${descScore} / ${maxDesc}`;
+    ctx.fillText(brkTxt, M + 24, y + 104);
 
-    _dashRoundRect(ctx, W - M - 260, y + 14, 236, 98, 12, '#dbeafe', '#3b82f6');
-    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 18px ' + FONT;
-    ctx.fillText('மொத்த மதிப்பெண்', W - M - 238, y + 44);
-    ctx.font = 'bold 34px ' + FONT;
-    ctx.fillText(`${tot} / ${maxM}`, W - M - 238, y + 84);
+    _dashRoundRect(ctx, W - M - 260, y + 10, 236, 106, 12, '#dbeafe', '#3b82f6');
+    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 17px ' + FONT;
+    ctx.fillText('மொத்த மதிப்பெண்', W - M - 240, y + 36);
+    ctx.font = 'bold 30px ' + FONT;
+    ctx.fillText(`${tot} / ${maxM}`, W - M - 240, y + 72);
     ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 17px ' + FONT;
-    ctx.fillText(`${pct}%`, W - M - 88, y + 84);
+    ctx.fillText(`சதவீதம்: ${pct}%`, W - M - 240, y + 100);
     y += 148;
 
     // MCQ Grid
@@ -1253,15 +1344,17 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
     for (const q of listToDraw) {
       const ev = evalMap[q.id] || null;
       const ap = appMap[q.id] || null;
-      const awardedM = ap ? Number(ap.final_marks ?? 0) : (ev ? Number(ev.ai_suggested_marks ?? 0) : 0);
+      const isExtra = cappedDash.extraIds.has(q.id);
+      const awardedM = isExtra ? 0 : (ap ? Number(ap.final_marks ?? 0) : (ev ? Number(ev.ai_suggested_marks ?? 0) : 0));
       let steps = [];
       if (ev && ev.step_breakdown_json) {
         try { steps = JSON.parse(ev.step_breakdown_json || '[]'); } catch (e) { steps = []; }
       }
       ctx.font = '16px ' + FONT;
       const ocrLines = ev && ev.ocr_extracted_text ? _dashWrapLines(ctx, 'மாணவர் விடை (OCR): ' + ev.ocr_extracted_text, CW - 44).slice(0, 5) : [];
+      const extraNote = isExtra ? '⚠️ நிபந்தனைக்கு மேல் கூடுதலாக எழுதப்பட்ட வினா — மதிப்பெண் வழங்கப்படவில்லை (மொத்த மதிப்பெண்ணில் தவிர்க்கப்பட்டது).' : '';
       const fbText = (ap && ap.teacher_remark) || (ev && (ev.feedback_ta || ev.feedback_en)) || '';
-      const fbLines = fbText ? _dashWrapLines(ctx, 'பின்னூட்டம்: ' + fbText, CW - 44).slice(0, 4) : [];
+      const fbLines = _dashWrapLines(ctx, [extraNote, fbText ? ('பின்னூட்டம்: ' + fbText) : ''].filter(Boolean).join('\n'), CW - 44).slice(0, 5);
       let stepH = 0;
       const rSteps = (Array.isArray(steps) ? steps : []).map(s => {
         const nl = _dashWrapLines(ctx, String(s.note || ''), CW - 260).slice(0, 3);
@@ -1269,7 +1362,7 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
         stepH += rh;
         return { step: s.step, awarded: s.awarded, max: s.max, noteLines: nl, rowH: rh };
       });
-      const titleLines = _dashWrapLines(ctx, `Q.${q.qNo} (${q.marks} மதிப்பெண்): ${(q.ta || q.en || '').slice(0, 140)}`, CW - 280).slice(0, 2);
+      const titleLines = _dashWrapLines(ctx, `Q.${q.qNo} (${q.marks} மதிப்பெண்): ${(q.ta || q.en || '').slice(0, 140)}`, CW - 320).slice(0, 2);
       const cardH = 38 + titleLines.length * 24
         + (ocrLines.length ? ocrLines.length * 22 + 12 : 0)
         + (rSteps.length ? 32 + stepH + 10 : 28)
@@ -1277,15 +1370,15 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
 
       ensureSpace(cardH + 14);
       const cardY = y;
-      _dashRoundRect(ctx, M, cardY, CW, cardH, 12, '#ffffff', '#cbd5e1');
+      _dashRoundRect(ctx, M, cardY, CW, cardH, 12, isExtra ? '#fffbeb' : '#ffffff', isExtra ? '#f59e0b' : '#cbd5e1');
       const hdrH = 18 + titleLines.length * 24;
-      _dashRoundRect(ctx, M, cardY, CW, hdrH, 12, '#eff6ff', null);
+      _dashRoundRect(ctx, M, cardY, CW, hdrH, 12, isExtra ? '#fef3c7' : '#eff6ff', null);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px ' + FONT;
       titleLines.forEach((ln, li) => ctx.fillText(ln, M + 18, cardY + 26 + li * 24));
 
-      _dashRoundRect(ctx, W - M - 235, cardY + 8, 218, 34, 10, '#dbeafe', '#3b82f6');
-      ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 17px ' + FONT;
-      ctx.fillText(`மதிப்பெண்: ${awardedM} / ${q.marks}`, W - M - 222, cardY + 31);
+      _dashRoundRect(ctx, W - M - 245, cardY + 8, 228, 34, 10, isExtra ? '#fde68a' : '#dbeafe', isExtra ? '#d97706' : '#3b82f6');
+      ctx.fillStyle = isExtra ? '#92400e' : '#1e3a8a'; ctx.font = 'bold 17px ' + FONT;
+      ctx.fillText(isExtra ? 'கூடுதல் வினா (0)' : `மதிப்பெண்: ${awardedM} / ${q.marks}`, W - M - 232, cardY + 31);
 
       let cy = cardY + hdrH + 14;
       if (ocrLines.length) {
