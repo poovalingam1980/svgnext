@@ -1334,7 +1334,50 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
         ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px ' + FONT;
         ctx.fillText(`Q.${q.qNo}: ${sel || '—'} ${!sel ? '—' : (ok ? '✓' : '✗')}`, cx + 10, cy + 28);
       });
-      y += Math.ceil(mcqs.length / cols) * (cellH + 6) + 18;
+      y += Math.ceil(mcqs.length / cols) * (cellH + 6) + 14;
+
+      // Detailed Wrong / Unanswered MCQ List (0-mark MCQs)
+      const wrongMcqs = mcqs.filter(q => {
+        const res = respMap[q.id];
+        const sel = res ? String(res.selected_option || '').trim().toUpperCase() : '';
+        return !sel || sel !== String(q.ans || '').trim().toUpperCase();
+      });
+      if (wrongMcqs.length) {
+        ensureSpace(46);
+        ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 19px ' + FONT;
+        ctx.fillText(`❌ மதிப்பெண் கிடைக்கப்பெறாத ஒரு மதிப்பெண் வினாக்கள் (${wrongMcqs.length} தவறான / விடையளிக்காதவை)`, M, y + 20);
+        y += 32;
+        for (const wq of wrongMcqs) {
+          const res = respMap[wq.id];
+          const sel = res ? String(res.selected_option || '').trim().toUpperCase() : '';
+          const cor = String(wq.ans || '').trim().toUpperCase();
+          const getOptTxt = (k) => {
+            if (!k) return 'விடையளிக்கப்படவில்லை';
+            const o = (wq.opts || []).find(x => String(x.k).toUpperCase() === k);
+            return o ? `(${k}) ${o.ta || o.en || ''}` : `(${k})`;
+          };
+          ctx.font = 'bold 16px ' + FONT;
+          const qLns = _dashWrapLines(ctx, `Q.${wq.qNo}. ${(wq.ta || wq.en || '').slice(0, 170)}`, CW - 36).slice(0, 2);
+          ctx.font = '15px ' + FONT;
+          const ansLn = _dashWrapLines(ctx, `மாணவர் விடை: ${getOptTxt(sel)}   |   சரியான விடை: ${getOptTxt(cor)}`, CW - 36).slice(0, 2);
+          const expTxt = (wq.exp_ta || wq.exp || '').trim();
+          const expLns = expTxt ? _dashWrapLines(ctx, 'விளக்கம்: ' + expTxt.slice(0, 180), CW - 36).slice(0, 2) : [];
+          const boxH = 18 + qLns.length * 22 + ansLn.length * 21 + (expLns.length ? expLns.length * 20 + 4 : 0) + 10;
+          ensureSpace(boxH + 8);
+          _dashRoundRect(ctx, M, y, CW, boxH, 10, '#fef2f2', '#fca5a5');
+          let wy = y + 22;
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px ' + FONT;
+          qLns.forEach(ln => { ctx.fillText(ln, M + 16, wy); wy += 22; });
+          ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 15px ' + FONT;
+          ansLn.forEach(ln => { ctx.fillText(ln, M + 16, wy); wy += 21; });
+          if (expLns.length) {
+            ctx.fillStyle = '#065f46'; ctx.font = '15px ' + FONT;
+            expLns.forEach(ln => { ctx.fillText(ln, M + 16, wy); wy += 20; });
+          }
+          y += boxH + 8;
+        }
+        y += 8;
+      }
     }
 
     // Descriptive Questions Step-Wise Cards
@@ -1376,15 +1419,16 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
 
       ensureSpace(cardH + 14);
       const cardY = y;
-      _dashRoundRect(ctx, M, cardY, CW, cardH, 12, isExtra ? '#fffbeb' : '#ffffff', isExtra ? '#f59e0b' : '#cbd5e1');
+      const isZeroWrong = !isExtra && Number(awardedM || 0) <= 0;
+      _dashRoundRect(ctx, M, cardY, CW, cardH, 12, isExtra ? '#fffbeb' : (isZeroWrong ? '#fef2f2' : '#ffffff'), isExtra ? '#f59e0b' : (isZeroWrong ? '#ef4444' : '#cbd5e1'));
       const hdrH = 18 + titleLines.length * 24;
-      _dashRoundRect(ctx, M, cardY, CW, hdrH, 12, isExtra ? '#fef3c7' : '#eff6ff', null);
+      _dashRoundRect(ctx, M, cardY, CW, hdrH, 12, isExtra ? '#fef3c7' : (isZeroWrong ? '#fee2e2' : '#eff6ff'), null);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px ' + FONT;
       titleLines.forEach((ln, li) => ctx.fillText(ln, M + 18, cardY + 26 + li * 24));
 
-      _dashRoundRect(ctx, W - M - 245, cardY + 8, 228, 34, 10, isExtra ? '#fde68a' : '#dbeafe', isExtra ? '#d97706' : '#3b82f6');
-      ctx.fillStyle = isExtra ? '#92400e' : '#1e3a8a'; ctx.font = 'bold 17px ' + FONT;
-      ctx.fillText(isExtra ? 'கூடுதல் வினா (0)' : `மதிப்பெண்: ${awardedM} / ${q.marks}`, W - M - 232, cardY + 31);
+      _dashRoundRect(ctx, W - M - 245, cardY + 8, 228, 34, 10, isExtra ? '#fde68a' : (isZeroWrong ? '#fecaca' : '#dbeafe'), isExtra ? '#d97706' : (isZeroWrong ? '#dc2626' : '#3b82f6'));
+      ctx.fillStyle = isExtra ? '#92400e' : (isZeroWrong ? '#991b1b' : '#1e3a8a'); ctx.font = 'bold 17px ' + FONT;
+      ctx.fillText(isExtra ? 'கூடுதல் வினா (0)' : (isZeroWrong ? `தவறு: 0 / ${q.marks}` : `மதிப்பெண்: ${awardedM} / ${q.marks}`), W - M - 232, cardY + 31);
 
       let cy = cardY + hdrH + 14;
       if (ocrLines.length) {

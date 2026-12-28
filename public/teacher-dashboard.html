@@ -131,8 +131,8 @@
                 <th>மாணவர் &amp; EMIS</th>
                 <th>முயற்சி</th>
                 <th>MCQ (/14)</th>
-                <th>AI (/11)</th>
-                <th>ஆசிரியர் இறுதி (/11)</th>
+                <th>AI விரிவுரை</th>
+                <th>இறுதி விரிவுரை</th>
                 <th>மொத்தம் &amp; %</th>
                 <th>நிலை (Status)</th>
                 <th>செயல்</th>
@@ -333,13 +333,13 @@
         const mcq = Number(r.mcq_score || 0);
         const ai = Number(r.descriptive_ai_score || 0);
         const fin = Number(r.descriptive_final_score || 0);
-        const tot = Number(r.total_score || mcq);
+        const tot = Math.round(Number(r.total_score || mcq));
         const maxM = r.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25;
         const pct = Math.round((tot / maxM) * 1000) / 10;
         const rSt = String(r.retake_status || '');
         const has2 = hasAtt2Set.has(String(r.student_emis || '').trim());
         let retakeHtml = '';
-        let actBtns = `<button type="button" class="btn btn-primary btn-sm" onclick="openTeacherGradingPortal()">🚀 திருத்து</button>`;
+        let actBtns = `<button type="button" class="btn btn-primary btn-sm" onclick="openTeacherGradingPortal('${esc(r.attempt_id)}')">🚀 திருத்து</button>`;
         if (attNo === 1 && r.status === 'PUBLISHED' && !has2) {
           if (rSt === 'REQUESTED') {
             retakeHtml = `<div style="margin-top:4px;font-size:0.72rem;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:6px;font-weight:800;">📩 2-ஆம் முயற்சி விண்ணப்பம்${r.retake_reason ? ': ' + esc(r.retake_reason) : ''}</div>`;
