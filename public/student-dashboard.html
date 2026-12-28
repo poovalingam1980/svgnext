@@ -882,8 +882,8 @@ function renderEdescList() {
         if (att2.status === 'PUBLISHED') {
           badgeHtml = `<span class="badge b-green">✅ 2 முயற்சிகளும் நிறைவு (அதிகபட்சம் 2)</span>`;
           actionHtml = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-            <button type="button" class="btn btn-primary" style="flex:1;" onclick="event.stopPropagation();openStuReviewModal('${esc(att1.attempt_id)}')">👁️ முயற்சி 1 Review</button>
-            <button type="button" class="btn btn-teal" style="flex:1;" onclick="event.stopPropagation();openStuReviewModal('${esc(att2.attempt_id)}')">👁️ முயற்சி 2 Review</button>
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="event.stopPropagation();openStuReviewModal('${esc(att2.attempt_id)}')">👁️ தெளிவுரை / Review</button>
+            <button type="button" class="btn btn-teal" style="flex:1;" onclick="event.stopPropagation();downloadStudentAttemptStepPdf('${esc(att2.attempt_id)}', this)">📥 PDF பதிவிறக்கு</button>
           </div>`;
         } else {
           badgeHtml = '<span class="badge b-amber">⏳ முயற்சி 2 — ஆசிரியர் சரிபார்ப்பில்</span>';
@@ -895,22 +895,10 @@ function renderEdescList() {
       } else if (att1 && att1.status === 'PUBLISHED') {
         const tot = Number(att1.total_score || 0);
         const pct = Math.round((tot / ex.marks) * 1000) / 10;
-        const rSt = String(att1.retake_status || '');
-        badgeHtml = `<span class="badge b-green">✅ முயற்சி 1: ${tot} / ${ex.marks} (${pct}%)</span>`;
-        let retakeBtn = '';
-        if (rSt === 'APPROVED') {
-          retakeBtn = `<button type="button" class="btn btn-teal" style="flex:1;" onclick="event.stopPropagation();launchStudentExam('${ex.exam_id}')">▶️ 2-ஆம் முயற்சி தொடங்கு (Start Attempt 2)</button>`;
-          scoreSummaryHtml = `<div style="margin-top:8px;font-size:0.8rem;color:#065f46;background:#d1fae5;padding:6px 10px;border-radius:8px;font-weight:800;">🎉 ஆசிரியர் 2-ஆம் முயற்சி எழுத அனுமதி அளித்துள்ளார்!</div>`;
-        } else if (rSt === 'REQUESTED') {
-          retakeBtn = `<button type="button" class="btn btn-soft" style="flex:1;" disabled>⏳ 2-ஆம் முயற்சி அனுமதி பரிசீலனையில்</button>`;
-        } else if (rSt === 'REJECTED') {
-          retakeBtn = `<button type="button" class="btn btn-soft" style="flex:1;color:#b91c1c;" disabled>❌ 2-ஆம் முயற்சி நிராகரிக்கப்பட்டது</button>`;
-        } else {
-          retakeBtn = `<button type="button" class="btn btn-soft" style="flex:1;border:1.5px solid #0f766e;color:#0f766e;background:#fff;" onclick="event.stopPropagation();requestSecondAttempt('${esc(att1.attempt_id)}')">🔁 2-ஆம் முயற்சிக்கு விண்ணப்பி</button>`;
-        }
+        badgeHtml = `<span class="badge b-green">✅ மதிப்பெண்: ${tot} / ${ex.marks} (${pct}%)</span>`;
         actionHtml = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-          <button type="button" class="btn btn-primary" style="flex:1;" onclick="event.stopPropagation();openStuReviewModal('${esc(att1.attempt_id)}')">👁️ முழு வினா-விடை &amp; தெளிவுரை Review</button>
-          ${retakeBtn}
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="event.stopPropagation();openStuReviewModal('${esc(att1.attempt_id)}')">👁️ தெளிவுரை / Review</button>
+          <button type="button" class="btn btn-teal" style="flex:1;" onclick="event.stopPropagation();downloadStudentAttemptStepPdf('${esc(att1.attempt_id)}', this)">📥 PDF பதிவிறக்கு</button>
         </div>`;
       } else if (att1 && att1.status === 'ESCALATED_TO_TEACHER') {
         badgeHtml = '<span class="badge b-amber">🔔 கணித ஆசிரியர் மறுஆய்விற்கு அனுப்பப்பட்டது</span>';
@@ -928,7 +916,7 @@ function renderEdescList() {
           ${badgeHtml}
         </div>
         <div style="font-size:1rem;font-weight:900;color:#0f172a;margin-bottom:4px;">${ex.icon || '📘'} ${ex.subject_ta}</div>
-        <div style="font-size:0.8rem;color:#475569;">மொத்த மதிப்பெண்: <strong>${ex.marks}</strong> • கால அளவு: <strong>${ex.mins} நிமிடங்கள்</strong> • அதிகபட்சம் 2 முயற்சிகள்</div>
+        <div style="font-size:0.8rem;color:#475569;">மொத்த மதிப்பெண்: <strong>${ex.marks}</strong> • கால அளவு: <strong>${ex.mins} நிமிடங்கள்</strong></div>
         ${scoreSummaryHtml}
         ${actionHtml}
       </div>`;
@@ -1065,6 +1053,307 @@ async function requestSecondAttempt(attemptId) {
   }
 }
 
+
+// ==================== DIRECT STEP-WISE MARK PDF DOWNLOAD (ZERO PRINT DIALOG, FULL TAMIL UNICODE) ====================
+function _buildDashPdfFromJpegs(pages) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const offsets = [0];
+  const pushStr = (s) => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBytes = (u8) => { chunks.push(u8); offset += u8.length; };
+  const b64ToU8 = (b64) => {
+    const bin = atob(b64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  };
+  pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const n = pages.length;
+  const pageObjIds = [];
+  for (let i = 0; i < n; i++) pageObjIds.push(5 + 3 * i);
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => id + ' 0 R').join(' ')}] /Count ${n} >>\nendobj\n`);
+  const pageW = 595.28, pageH = 841.89, margin = 18;
+  for (let i = 0; i < n; i++) {
+    const p = pages[i];
+    const b64 = (p.dataUrl || '').split(',')[1] || '';
+    const jpegBytes = b64ToU8(b64);
+    const imgW = p.width || 1240, imgH = p.height || 1754;
+    const availW = pageW - margin * 2, availH = pageH - margin * 2;
+    const ratio = Math.min(availW / imgW, availH / imgH);
+    const drawW = (imgW * ratio).toFixed(2), drawH = (imgH * ratio).toFixed(2);
+    const dx = ((pageW - Number(drawW)) / 2).toFixed(2), dy = ((pageH - Number(drawH)) / 2).toFixed(2);
+    const imgId = 3 + 3 * i, contId = 4 + 3 * i, pgId = 5 + 3 * i;
+    offsets[imgId] = offset;
+    pushStr(`${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+    pushBytes(jpegBytes);
+    pushStr('\nendstream\nendobj\n');
+    const contentStream = `q\n${drawW} 0 0 ${drawH} ${dx} ${dy} cm\n/Im${i} Do\nQ\n`;
+    offsets[contId] = offset;
+    pushStr(`${contId} 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+    offsets[pgId] = offset;
+    pushStr(`${pgId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\nendobj\n`);
+  }
+  const xrefOffset = offset;
+  const totalObjs = 3 + 3 * n;
+  pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+  for (let i = 1; i < totalObjs; i++) {
+    pushStr(String(offsets[i] || 0).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+  const out = new Uint8Array(offset);
+  let pos = 0;
+  for (const ch of chunks) { out.set(ch, pos); pos += ch.length; }
+  return out;
+}
+
+function _dashWrapLines(ctx, text, maxW) {
+  const raw = String(text || '').replace(/\r/g, '');
+  const lines = [];
+  for (const para of raw.split('\n')) {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (!words.length) { lines.push(''); continue; }
+    let line = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = line + ' ' + words[i];
+      if (ctx.measureText(test).width <= maxW) line = test;
+      else { lines.push(line); line = words[i]; }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+function _dashRoundRect(ctx, x, y, w, h, r, fillStyle, strokeStyle) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+  if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+
+async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
+  const origTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ PDF தயாரிப்பு...'; }
+  try {
+    const r = await fetch('/api/edesc/attempt-detail?attempt_id=' + encodeURIComponent(attemptId));
+    const d = await r.json();
+    if (!r.ok || !d || !d.ok || !d.attempt) {
+      showToast('⚠️ விடைத்தாள் விவரம் கிடைக்கவில்லை.');
+      return;
+    }
+    const a = d.attempt;
+    const qs = await getPilotQuestions(a.exam_id);
+    const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
+    const maxM = isEx2 ? 100 : 25;
+    const maxDesc = isEx2 ? 86 : 11;
+    const mcqScore = Number(a.mcq_score || 0);
+    const descScore = Number(a.descriptive_final_score ?? a.descriptive_ai_score ?? 0);
+    const tot = Math.min(maxM, Number(a.total_score || (mcqScore + descScore)));
+    const pct = Math.round((tot / maxM) * 1000) / 10;
+    const dateStr = a.submitted_at ? String(a.submitted_at).slice(0, 10) : new Date().toLocaleDateString('en-IN');
+
+    const responses = d.responses || [];
+    const evals = d.evaluations || d.ai_evaluations || d.evals || [];
+    const apps = d.approvals || d.teacher_approvals || [];
+    const respMap = {}; responses.forEach(x => { respMap[x.question_id] = x; });
+    const evalMap = {}; evals.forEach(x => { evalMap[x.question_id] = x; });
+    const appMap = {}; apps.forEach(x => { appMap[x.question_id] = x; });
+
+    const W = 1240, H = 1754, M = 60, CW = W - M * 2;
+    const FONT = '"Noto Sans Tamil", "Latha", system-ui, -apple-system, sans-serif';
+    const canvases = [];
+    let canvas, ctx, y = M;
+
+    const newPage = (isFirst) => {
+      canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      canvases.push(canvas);
+      if (isFirst) {
+        const grad = ctx.createLinearGradient(M, M, W - M, M + 124);
+        grad.addColorStop(0, '#1e3a8a'); grad.addColorStop(1, '#0f766e');
+        _dashRoundRect(ctx, M, M, CW, 124, 16, grad, null);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px ' + FONT;
+        ctx.fillText('சிவகங்கை மாவட்டம் — முதன்மைக் கல்வி அலுவலகம்', M + 28, M + 46);
+        ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 21px ' + FONT;
+        ctx.fillText('மின்-விரிவுரைத் தேர்வு (E-Descriptive) • படிநிலை மதிப்பெண் அறிக்கை', M + 28, M + 82);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '18px ' + FONT;
+        ctx.fillText(`தேர்வு: ${a.exam_id}   |   தேதி: ${dateStr}`, M + 28, M + 110);
+        y = M + 144;
+      } else {
+        ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 18px ' + FONT;
+        ctx.fillText(`படிநிலை மதிப்பெண் அறிக்கை — ${a.student_name || 'மாணவர்'} (${a.student_emis || ''})`, M, M + 22);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, M + 34); ctx.lineTo(W - M, M + 34); ctx.stroke();
+        y = M + 54;
+      }
+    };
+    const ensureSpace = (needed) => { if (y + needed > H - 86) newPage(false); };
+    newPage(true);
+
+    // Summary Box
+    _dashRoundRect(ctx, M, y, CW, 126, 14, '#f8fafc', '#cbd5e1');
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px ' + FONT;
+    ctx.fillText(`மாணவர்: ${a.student_name || 'மாணவர்'}`, M + 24, y + 36);
+    ctx.fillStyle = '#334155'; ctx.font = '18px ' + FONT;
+    ctx.fillText(`EMIS ID: ${a.student_emis || '—'}   |   சரிபார்த்தவர்: ${a.verified_by || 'AI மதிப்பீடு'}`, M + 24, y + 68);
+    ctx.fillStyle = '#0f766e'; ctx.font = 'bold 20px ' + FONT;
+    ctx.fillText(`MCQ: ${mcqScore} / 14   •   விரிவுரை: ${descScore} / ${maxDesc}`, M + 24, y + 104);
+
+    _dashRoundRect(ctx, W - M - 260, y + 14, 236, 98, 12, '#dbeafe', '#3b82f6');
+    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 18px ' + FONT;
+    ctx.fillText('மொத்த மதிப்பெண்', W - M - 238, y + 44);
+    ctx.font = 'bold 34px ' + FONT;
+    ctx.fillText(`${tot} / ${maxM}`, W - M - 238, y + 84);
+    ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 17px ' + FONT;
+    ctx.fillText(`${pct}%`, W - M - 88, y + 84);
+    y += 148;
+
+    // MCQ Grid
+    const mcqs = qs.filter(q => q.type === 'MCQ');
+    if (mcqs.length) {
+      ensureSpace(136);
+      ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 21px ' + FONT;
+      ctx.fillText(`பகுதி I — ஒரு மதிப்பெண் வினாக்கள் (MCQ: ${mcqScore} / ${mcqs.length})`, M, y + 22);
+      y += 34;
+      const cols = 7, cellW = Math.floor(CW / cols), cellH = 44;
+      mcqs.forEach((q, idx) => {
+        const cx = M + (idx % cols) * cellW;
+        const cy = y + Math.floor(idx / cols) * (cellH + 6);
+        const res = respMap[q.id];
+        const sel = res ? String(res.selected_option || '').trim().toUpperCase() : '';
+        const ok = sel && sel === String(q.ans || '').trim().toUpperCase();
+        _dashRoundRect(ctx, cx + 2, cy, cellW - 6, cellH, 8, !sel ? '#f1f5f9' : (ok ? '#dcfce7' : '#fee2e2'), !sel ? '#cbd5e1' : (ok ? '#86efac' : '#fca5a5'));
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px ' + FONT;
+        ctx.fillText(`Q.${q.qNo}: ${sel || '—'} ${!sel ? '—' : (ok ? '✓' : '✗')}`, cx + 10, cy + 28);
+      });
+      y += Math.ceil(mcqs.length / cols) * (cellH + 6) + 18;
+    }
+
+    // Descriptive Questions Step-Wise Cards
+    ensureSpace(50);
+    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 22px ' + FONT;
+    ctx.fillText(`விரிவான வினாக்கள் — படிநிலை மதிப்பெண் விவரம் (${descScore} / ${maxDesc})`, M, y + 24);
+    y += 40;
+
+    const descQs = qs.filter(q => q.type !== 'MCQ');
+    const gradedQs = descQs.filter(q => evalMap[q.id] || appMap[q.id]);
+    const listToDraw = gradedQs.length ? gradedQs : descQs;
+
+    for (const q of listToDraw) {
+      const ev = evalMap[q.id] || null;
+      const ap = appMap[q.id] || null;
+      const awardedM = ap ? Number(ap.final_marks ?? 0) : (ev ? Number(ev.ai_suggested_marks ?? 0) : 0);
+      let steps = [];
+      if (ev && ev.step_breakdown_json) {
+        try { steps = JSON.parse(ev.step_breakdown_json || '[]'); } catch (e) { steps = []; }
+      }
+      ctx.font = '16px ' + FONT;
+      const ocrLines = ev && ev.ocr_extracted_text ? _dashWrapLines(ctx, 'மாணவர் விடை (OCR): ' + ev.ocr_extracted_text, CW - 44).slice(0, 5) : [];
+      const fbText = (ap && ap.teacher_remark) || (ev && (ev.feedback_ta || ev.feedback_en)) || '';
+      const fbLines = fbText ? _dashWrapLines(ctx, 'பின்னூட்டம்: ' + fbText, CW - 44).slice(0, 4) : [];
+      let stepH = 0;
+      const rSteps = (Array.isArray(steps) ? steps : []).map(s => {
+        const nl = _dashWrapLines(ctx, String(s.note || ''), CW - 260).slice(0, 3);
+        const rh = Math.max(30, nl.length * 22 + 10);
+        stepH += rh;
+        return { step: s.step, awarded: s.awarded, max: s.max, noteLines: nl, rowH: rh };
+      });
+      const titleLines = _dashWrapLines(ctx, `Q.${q.qNo} (${q.marks} மதிப்பெண்): ${(q.ta || q.en || '').slice(0, 140)}`, CW - 280).slice(0, 2);
+      const cardH = 38 + titleLines.length * 24
+        + (ocrLines.length ? ocrLines.length * 22 + 12 : 0)
+        + (rSteps.length ? 32 + stepH + 10 : 28)
+        + (fbLines.length ? fbLines.length * 22 + 14 : 0) + 14;
+
+      ensureSpace(cardH + 14);
+      const cardY = y;
+      _dashRoundRect(ctx, M, cardY, CW, cardH, 12, '#ffffff', '#cbd5e1');
+      const hdrH = 18 + titleLines.length * 24;
+      _dashRoundRect(ctx, M, cardY, CW, hdrH, 12, '#eff6ff', null);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px ' + FONT;
+      titleLines.forEach((ln, li) => ctx.fillText(ln, M + 18, cardY + 26 + li * 24));
+
+      _dashRoundRect(ctx, W - M - 235, cardY + 8, 218, 34, 10, '#dbeafe', '#3b82f6');
+      ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 17px ' + FONT;
+      ctx.fillText(`மதிப்பெண்: ${awardedM} / ${q.marks}`, W - M - 222, cardY + 31);
+
+      let cy = cardY + hdrH + 14;
+      if (ocrLines.length) {
+        ctx.fillStyle = '#334155'; ctx.font = '16px ' + FONT;
+        ocrLines.forEach(ln => { ctx.fillText(ln, M + 20, cy + 16); cy += 22; });
+        cy += 8;
+      }
+      if (rSteps.length) {
+        ctx.fillStyle = '#f1f5f9'; ctx.fillRect(M + 18, cy, CW - 36, 28);
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 16px ' + FONT;
+        ctx.fillText('படிநிலை', M + 28, cy + 20);
+        ctx.fillText('மதிப்பெண்', M + 135, cy + 20);
+        ctx.fillText('மதிப்பீட்டுக் குறிப்பு', M + 250, cy + 20);
+        cy += 30;
+        for (const st of rSteps) {
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(M + 18, cy + st.rowH); ctx.lineTo(W - M - 18, cy + st.rowH); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px ' + FONT;
+          ctx.fillText(`Step ${st.step}`, M + 28, cy + 20);
+          ctx.fillStyle = Number(st.awarded) > 0 ? '#047857' : '#b91c1c';
+          ctx.fillText(`${st.awarded} / ${st.max}`, M + 135, cy + 20);
+          ctx.fillStyle = '#334155'; ctx.font = '16px ' + FONT;
+          st.noteLines.forEach((nl, nli) => ctx.fillText(nl, M + 250, cy + 20 + nli * 22));
+          cy += st.rowH;
+        }
+        cy += 8;
+      } else {
+        ctx.fillStyle = '#64748b'; ctx.font = '16px ' + FONT;
+        ctx.fillText('படிநிலை மதிப்பீட்டு விவரம் இல்லை.', M + 20, cy + 16);
+        cy += 26;
+      }
+      if (fbLines.length) {
+        ctx.fillStyle = '#0f766e'; ctx.font = 'bold 16px ' + FONT;
+        fbLines.forEach(ln => { ctx.fillText(ln, M + 20, cy + 16); cy += 22; });
+      }
+      y = cardY + cardH + 14;
+    }
+
+    const totalP = canvases.length;
+    const pdfPages = canvases.map((c, idx) => {
+      const fctx = c.getContext('2d');
+      fctx.strokeStyle = '#e2e8f0'; fctx.lineWidth = 1.5;
+      fctx.beginPath(); fctx.moveTo(M, H - 56); fctx.lineTo(W - M, H - 56); fctx.stroke();
+      fctx.fillStyle = '#64748b'; fctx.font = '16px ' + FONT;
+      fctx.fillText('cg.ceosvg.in • முதன்மைக் கல்வி அலுவலகம், சிவகங்கை (Step-Wise Mark Report)', M, H - 30);
+      fctx.fillText(`பக்கம் ${idx + 1} / ${totalP}`, W - M - 120, H - 30);
+      return { dataUrl: c.toDataURL('image/jpeg', 0.9), width: W, height: H };
+    });
+
+    const pdfBytes = _buildDashPdfFromJpegs(pdfPages);
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const safeEmis = String(a.student_emis || 'Student').replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeEx = String(a.exam_id || 'Exam').replace(/[^a-zA-Z0-9_-]/g, '');
+    const fn = `${safeEmis}_${safeEx}_StepMarks.pdf`;
+    const link = document.createElement('a');
+    link.href = url; link.download = fn;
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => { try { document.body.removeChild(link); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    showToast(`✅ ${fn} (${totalP} பக்கங்கள்) PDF பதிவிறக்கப்பட்டது!`);
+  } catch (e) {
+    showToast('⚠️ PDF உருவாக்குவதில் பிழை: ' + (e && e.message || e));
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || '📥 PDF பதிவிறக்கு'; }
+  }
+}
+
 async function openStuReviewModal(attemptId) {
   const mod = document.getElementById('stuRevModal');
   const body = document.getElementById('stuRevBody');
@@ -1081,7 +1370,7 @@ async function openStuReviewModal(attemptId) {
     const qs = await getPilotQuestions(a.exam_id);
     const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
     const maxM = isEx2 ? 100 : 25;
-    const maxDesc = isEx2 ? 86 : 17;
+    const maxDesc = isEx2 ? 86 : 11;
     const attNo = Number(a.attempt_no || 1);
     const tot = Number(a.total_score || 0);
     const pct = Math.round((tot / maxM) * 1000) / 10;
@@ -1097,9 +1386,11 @@ async function openStuReviewModal(attemptId) {
     const pdfFiles = files.filter(f => f.mime_type === 'application/pdf' || String(f.r2_key || '').endsWith('.pdf') || String(f.question_id || '').startsWith('BOOKLET_PDF'));
     const imgFiles = files.filter(f => !pdfFiles.includes(f));
 
-    let html = `<div style="background:linear-gradient(135deg,#f0fdfa 0%,#eff6ff 100%);border:1.5px solid #99f6e4;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:0.86rem;line-height:1.6;">
-      <span style="background:${attNo>=2?'#7c3aed':'#1e3a8a'};color:#fff;padding:2px 9px;border-radius:999px;font-size:0.74rem;font-weight:900;margin-right:6px;">முயற்சி ${attNo}</span>
-      <strong>மொத்த மதிப்பெண்: ${tot} / ${maxM} (${pct}%)</strong> • MCQ: <strong>${a.mcq_score || 0}/14</strong> • ஆசிரியர் இறுதி விரிவுரை: <strong>${a.descriptive_final_score || 0}/17</strong> • சரிபார்த்தவர்: <strong>${esc(a.verified_by || '—')}</strong>
+    let html = `<div style="background:linear-gradient(135deg,#f0fdfa 0%,#eff6ff 100%);border:1.5px solid #99f6e4;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:0.86rem;line-height:1.6;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div>
+        <strong>மொத்த மதிப்பெண்: ${tot} / ${maxM} (${pct}%)</strong> • MCQ: <strong>${a.mcq_score || 0}/14</strong> • விரிவுரை: <strong>${a.descriptive_final_score ?? a.descriptive_ai_score ?? 0}/${maxDesc}</strong> • சரிபார்த்தவர்: <strong>${esc(a.verified_by || 'AI மதிப்பீடு')}</strong>
+      </div>
+      <button type="button" class="btn btn-teal btn-sm" onclick="downloadStudentAttemptStepPdf('${esc(attemptId)}', this)">📥 PDF பதிவிறக்கு</button>
     </div>`;
 
     // 1) Section A — ALL 14 MCQs with Student Answer, Correct Answer & Explanation
