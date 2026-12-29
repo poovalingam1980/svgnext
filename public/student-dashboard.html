@@ -695,7 +695,19 @@ window.addEventListener('message', (ev) => {
       else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
     } catch (e) {}
   } else if (act === 'logout') {
-    exitLockedExamToCg();
+    _examActiveLock = false;
+    _uploadGraceActive = false;
+    _uploadGraceUntil = 0;
+    _softExitedForUpload = false;
+    hideFsSoftRestoreBanner();
+    const g = document.getElementById('fsLockGuard');
+    if (g) g.style.display = 'none';
+    closeExamOverlay(true);
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+    } catch (e) {}
+    showToast('✅ தேர்வுத் தளத்திலிருந்து வெளியேறினீர்கள். உங்கள் மாணவர் முகப்பில் தொடர்ந்து உள்ளீர்கள்.');
   }
 });
 
