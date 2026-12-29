@@ -990,20 +990,7 @@ function renderEdescList() {
     </tr>`;
   }).join('');
 
-  const approvals = (DASH_DATA && DASH_DATA.edesc_approvals) || [];
-  if (approvals.length) {
-    bw.innerHTML = `<div class="detail-box">
-      <strong style="color:#0f766e;">📋 ஆசிரியர் ஒப்புதல் பெற்ற வினா வாரியான மதிப்பெண்கள் &amp; குறிப்புகள்:</strong>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;">
-        ${approvals.map(a => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;">
-          <div style="font-weight:800;color:#1e3a8a;">${esc(a.question_id)} • இறுதி மதிப்பெண்: <span style="color:#059669;">${Number(a.final_marks || 0)}</span></div>
-          ${a.teacher_remarks ? `<div style="color:#475569;margin-top:3px;">💬 ${esc(a.teacher_remarks)}</div>` : ''}
-        </div>`).join('')}
-      </div>
-    </div>`;
-  } else {
-    bw.innerHTML = '';
-  }
+  if (bw) bw.innerHTML = '';
 }
 
 function renderMcqList() {
