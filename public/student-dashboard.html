@@ -140,7 +140,7 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-teal" onclick="switchTab('edesc', document.querySelector('.tab-btn'))">📋 தேர்வுப் பெட்டிகள் பார்</button>
+        <button type="button" class="btn btn-teal" onclick="switchTab('edesc', document.querySelector('.tab-btn'))">📋 தேர்வுகள் பார்</button>
         <button type="button" class="btn btn-soft" onclick="loadStudentDashboard()">🔄 புதுப்பி</button>
       </div>
     </div>
@@ -175,7 +175,7 @@
     <div id="panel_edesc" class="panel active">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <h3 style="margin:0;color:var(--pri);font-size:1rem;">📋 தேர்வுப் பெட்டிகள் — பாடம் மற்றும் தேர்வைத் தேர்ந்தெடுக்கவும்</h3>
+          <h3 style="margin:0;color:var(--pri);font-size:1rem;">📋 தேர்வுகள் — பாடம் மற்றும் தேர்வைத் தேர்ந்தெடுக்கவும்</h3>
           <div id="stuSubjectFilterBar" style="display:flex;flex-wrap:wrap;gap:6px;">
             <button type="button" class="btn btn-primary btn-sm" data-subj="ALL" onclick="setStudentSubjectFilter('ALL', this)">📚 அனைத்தும்</button>
             <button type="button" class="btn btn-soft btn-sm" data-subj="MAT" onclick="setStudentSubjectFilter('MAT', this)">📐 கணிதம்</button>
@@ -661,7 +661,7 @@ window.addEventListener('message', (ev) => {
       if (emis) localStorage.setItem('cg_edesc_paused_' + emis, JSON.stringify({ exam_id: ev.data.exam_id || 'SVG_10_MATH_PILOT_01', remSecs: ev.data.remSecs || 0, at: Date.now() }));
     } catch (e) {}
     closeExamOverlay(true);
-    showToast('⏸️ தேர்வு இடைநிறுத்தப்பட்டது. மீண்டும் தேர்வுப் பெட்டியை கிளிக் செய்து தொடரலாம்.');
+    showToast('⏸️ தேர்வு இடைநிறுத்தப்பட்டது. மீண்டும் தேர்வை கிளிக் செய்து தொடரலாம்.');
   } else if (act === 'back' || act === 'submitted') {
     if (act === 'submitted') {
       try {
@@ -845,7 +845,7 @@ function setStudentSubjectFilter(code, btn) {
 }
 
 const STU_EXAM_CATALOG = [
-  { exam_id: 'SVG_10_MATH_PRE_HY_01', exam_no: 'Pre-HY', subject_code: 'MAT', hidden: false, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — முன் அரையாண்டுத் தேர்வு (Pre Half Yearly)', marks: 100, mins: 180 },
+  { exam_id: 'SVG_10_MATH_PRE_HY_01', exam_no: 'மாதிரி-1', subject_code: 'MAT', hidden: false, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — மாதிரித் தேர்வு - 1 (Model Test - 1)', marks: 100, mins: 180 },
   { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_code: 'MAT', hidden: true, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 25, mins: 45 },
   { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_code: 'MAT', hidden: true, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 },
   { exam_id: 'SVG_10_SCI_PILOT_01', exam_no: '#03', subject_code: 'SCI', hidden: true, icon: '🔬', accent: '#0f766e', bg: 'linear-gradient(135deg,#fff 0%,#f0fdfa 100%)', border: '#5eead4', subject_ta: '10-ஆம் வகுப்பு அறிவியல் — மாதிரித் தேர்வு 1 (Science)', marks: 25, mins: 45 },
@@ -945,7 +945,7 @@ function renderEdescList() {
   const tb = document.getElementById('edBody');
   const bw = document.getElementById('edBreakdownWrap');
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:24px;">நீங்கள் இன்னும் E-Descriptive தேர்வு எழுதவில்லை. மேலுள்ள <strong>தேர்வுப் பெட்டியை (#01)</strong> கிளிக் செய்து தொடங்கலாம்!</td></tr>';
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:24px;">நீங்கள் இன்னும் E-Descriptive தேர்வு எழுதவில்லை. மேலுள்ள <strong>தேர்வை</strong> கிளிக் செய்து தொடங்கலாம்!</td></tr>';
     bw.innerHTML = '';
     return;
   }
