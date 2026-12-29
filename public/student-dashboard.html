@@ -683,6 +683,17 @@ window.addEventListener('message', (ev) => {
     if (!isFs && isExamOverlayOpen()) {
       showFsSoftRestoreBanner('✅ கோப்பு இணைக்கப்பட்டது — தொடர்ந்து எழுதலாம் அல்லது முழுத்திரைக்குத் திரும்பலாம்.');
     }
+  } else if (act === 'exit_fullscreen') {
+    _examActiveLock = false;
+    _uploadGraceActive = false;
+    const g = document.getElementById('fsLockGuard');
+    if (g) g.style.display = 'none';
+    const b = document.getElementById('fsSoftRestoreBar');
+    if (b) b.style.display = 'none';
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+    } catch (e) {}
   } else if (act === 'logout') {
     exitLockedExamToCg();
   }
@@ -721,13 +732,13 @@ async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01', resumeReviewAt
       return;
     }
     if (r.ok && d && d.ok && d.exam_sso) {
-      enterFullScreenMode();
+      if (!resumeReviewAttemptId) enterFullScreenMode();
       const ov = document.getElementById('examFrameOverlay');
       const fr = document.getElementById('examOverlayFrame');
       const resumeQs = resumeReviewAttemptId ? ('&resume_review_attempt=' + encodeURIComponent(resumeReviewAttemptId)) : '';
       if (ov && fr) {
-        fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PILOT_01') + resumeQs;
-        _examActiveLock = true;
+        fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PRE_HY_01') + resumeQs;
+        _examActiveLock = !resumeReviewAttemptId;
         _examSwitchCount = 0;
         ov.style.display = 'flex';
         return;
@@ -834,18 +845,20 @@ function setStudentSubjectFilter(code, btn) {
 }
 
 const STU_EXAM_CATALOG = [
-  { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_code: 'MAT', icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 25, mins: 45 },
-  { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_code: 'MAT', icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 },
-  { exam_id: 'SVG_10_SCI_PILOT_01', exam_no: '#03', subject_code: 'SCI', icon: '🔬', accent: '#0f766e', bg: 'linear-gradient(135deg,#fff 0%,#f0fdfa 100%)', border: '#5eead4', subject_ta: '10-ஆம் வகுப்பு அறிவியல் — மாதிரித் தேர்வு 1 (Science)', marks: 25, mins: 45 },
-  { exam_id: 'SVG_10_SOC_PILOT_01', exam_no: '#04', subject_code: 'SOC', icon: '🌍', accent: '#b45309', bg: 'linear-gradient(135deg,#fff 0%,#fffbeb 100%)', border: '#fcd34d', subject_ta: '10-ஆம் வகுப்பு சமூக அறிவியல் — மாதிரித் தேர்வு 1 (Social Science)', marks: 25, mins: 45 }
+  { exam_id: 'SVG_10_MATH_PRE_HY_01', exam_no: 'Pre-HY', subject_code: 'MAT', hidden: false, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — முன் அரையாண்டுத் தேர்வு (Pre Half Yearly)', marks: 100, mins: 180 },
+  { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_code: 'MAT', hidden: true, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 25, mins: 45 },
+  { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_code: 'MAT', hidden: true, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 },
+  { exam_id: 'SVG_10_SCI_PILOT_01', exam_no: '#03', subject_code: 'SCI', hidden: true, icon: '🔬', accent: '#0f766e', bg: 'linear-gradient(135deg,#fff 0%,#f0fdfa 100%)', border: '#5eead4', subject_ta: '10-ஆம் வகுப்பு அறிவியல் — மாதிரித் தேர்வு 1 (Science)', marks: 25, mins: 45 },
+  { exam_id: 'SVG_10_SOC_PILOT_01', exam_no: '#04', subject_code: 'SOC', hidden: true, icon: '🌍', accent: '#b45309', bg: 'linear-gradient(135deg,#fff 0%,#fffbeb 100%)', border: '#fcd34d', subject_ta: '10-ஆம் வகுப்பு சமூக அறிவியல் — மாதிரித் தேர்வு 1 (Social Science)', marks: 25, mins: 45 }
 ];
 
 function renderEdescList() {
   const rows = (DASH_DATA && DASH_DATA.edesc_attempts) || [];
   const boxGrid = document.getElementById('stuExamBoxGrid');
+  const visibleCatalog = STU_EXAM_CATALOG.filter(e => !e.hidden);
   const exams = _stuSubjectFilter === 'ALL'
-    ? STU_EXAM_CATALOG
-    : STU_EXAM_CATALOG.filter(e => e.subject_code === _stuSubjectFilter);
+    ? visibleCatalog
+    : visibleCatalog.filter(e => e.subject_code === _stuSubjectFilter);
 
   const elig = DASH_DATA && DASH_DATA.edesc_eligibility;
   if (boxGrid && elig && elig.eligible === false) {
@@ -1018,7 +1031,8 @@ const _stuExamBankCache = {};
 async function getPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
   const eid = examId || 'SVG_10_MATH_PILOT_01';
   if (_stuExamBankCache[eid]) return _stuExamBankCache[eid];
-  const url = eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21'
+  const url = eid === 'SVG_10_MATH_PRE_HY_01' ? '/class10_maths_pre_hy.json?v=5.42'
+    : eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21'
     : eid === 'SVG_10_SCI_PILOT_01' ? '/class10_science_pilot.json?v=5.33'
     : eid === 'SVG_10_SOC_PILOT_01' ? '/class10_social_pilot.json?v=5.33'
     : '/class10_maths_pilot.json?v=5.23';
@@ -1172,7 +1186,7 @@ function computeCappedDescriptiveDash(examId, marksByQ) {
     if (!byQ[nk]) byQ[nk] = { m: v, pg, seq };
     else byQ[nk] = { m: Math.max(byQ[nk].m, v), pg: Math.min(byQ[nk].pg, pg), seq: Math.min(byQ[nk].seq, seq) };
   });
-  const is100 = e.includes('TEST_02') || e.includes('MODEL_02') || Object.keys(byQ).some(k => Number(k.replace(/^Q/, '')) >= 20);
+  const is100 = e.includes('TEST_02') || e.includes('PRE_HY') || e.includes('MODEL_02') || Object.keys(byQ).some(k => Number(k.replace(/^Q/, '')) >= 20);
   const countedIds = new Set();
   const extraIds = new Set();
   let sec2 = 0, sec5 = 0, sec8 = 0;
@@ -1233,7 +1247,7 @@ async function downloadStudentAttemptStepPdf(attemptId, btnEl) {
     }
     const a = d.attempt;
     const qs = await getPilotQuestions(a.exam_id);
-    const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
+    const isEx2 = ['SVG_10_MATH_TEST_02', 'SVG_10_MATH_PRE_HY_01'].includes(a.exam_id);
     const maxM = isEx2 ? 100 : 25;
     const maxDesc = isEx2 ? 86 : 11;
     const dateStr = a.submitted_at ? String(a.submitted_at).slice(0, 10) : new Date().toLocaleDateString('en-IN');
@@ -1511,7 +1525,7 @@ async function openStuReviewModal(attemptId) {
     }
     const a = d.attempt;
     const qs = await getPilotQuestions(a.exam_id);
-    const isEx2 = a.exam_id === 'SVG_10_MATH_TEST_02';
+    const isEx2 = ['SVG_10_MATH_TEST_02', 'SVG_10_MATH_PRE_HY_01'].includes(a.exam_id);
     const maxM = isEx2 ? 100 : 25;
     const maxDesc = isEx2 ? 86 : 11;
     const attNo = Number(a.attempt_no || 1);

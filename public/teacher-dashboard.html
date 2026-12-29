@@ -108,12 +108,12 @@
         <div class="kpi" style="border-top-color:#1e3a8a;"><div class="v" id="kStu">0</div><div class="l">👨‍🎓 பள்ளி மாணவர்கள்</div></div>
         <div class="kpi" style="border-top-color:#0f766e;"><div class="v" id="kEdSub">0</div><div class="l">✍️ E-Descriptive சமர்ப்பிப்பு</div></div>
         <div class="kpi" style="border-top-color:#d97706;"><div class="v" id="kEdPend">0</div><div class="l">⏳ ஆசிரியர் ஒப்புதல் நிலுவை</div></div>
-        <div class="kpi" style="border-top-color:#7c3aed;"><div class="v" id="kRetake">0</div><div class="l">📩 2-ஆம் முயற்சி விண்ணப்பம்</div></div>
+        
         <div class="kpi" style="border-top-color:#0284c7;"><div class="v" id="kMcq">0</div><div class="l">📝 MCQ பயிற்சி முயற்சிகள்</div></div>
       </section>
 
       <div class="tabs">
-        <button type="button" class="tab-btn active" onclick="switchTab('edesc', this)">✍️ E-Descriptive முன்னேற்றம் &amp; 2-ஆம் முயற்சி</button>
+        <button type="button" class="tab-btn active" onclick="switchTab('edesc', this)">✍️ E-Descriptive முன்னேற்றம்</button>
         <button type="button" class="tab-btn" onclick="switchTab('mcq', this)">📝 வகுப்பு மாணவர் MCQ பயிற்சி</button>
         <button type="button" class="tab-btn" onclick="switchTab('students', this)">👨‍🎓 என் மாணவர்கள் பட்டியல்</button>
       </div>
@@ -121,7 +121,7 @@
       <!-- TAB 1: E-DESCRIPTIVE & RETAKE REQUESTS -->
       <section id="panel_edesc" class="card panel active">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <h3 style="margin:0;font-size:0.98rem;color:#1e3a8a;">✍️ E-Descriptive விடைத்தாள்கள் &amp; 2-ஆம் முயற்சி விண்ணப்பங்கள்</h3>
+          <h3 style="margin:0;font-size:0.98rem;color:#1e3a8a;">✍️ E-Descriptive விடைத்தாள்கள்</h3>
           <input type="search" id="edSearch" class="inp" placeholder="🔍 மாணவர் பெயர் / EMIS / நிலை தேடு..." oninput="renderEdescTable()" />
         </div>
         <div class="tbl-wrap">
@@ -334,24 +334,13 @@
         const ai = Number(r.descriptive_ai_score || 0);
         const fin = Number(r.descriptive_final_score || 0);
         const tot = Math.round(Number(r.total_score || mcq));
-        const maxM = r.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25;
+        const maxM = ['SVG_10_MATH_TEST_02','SVG_10_MATH_PRE_HY_01'].includes(r.exam_id) ? 100 : 25;
         const pct = Math.round((tot / maxM) * 1000) / 10;
         const rSt = String(r.retake_status || '');
         const has2 = hasAtt2Set.has(String(r.student_emis || '').trim());
         let retakeHtml = '';
         let actBtns = `<button type="button" class="btn btn-primary btn-sm" onclick="openTeacherGradingPortal('${esc(r.attempt_id)}')">🚀 திருத்து</button>`;
-        if (attNo === 1 && r.status === 'PUBLISHED' && !has2) {
-          if (rSt === 'REQUESTED') {
-            retakeHtml = `<div style="margin-top:4px;font-size:0.72rem;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:6px;font-weight:800;">📩 2-ஆம் முயற்சி விண்ணப்பம்${r.retake_reason ? ': ' + esc(r.retake_reason) : ''}</div>`;
-            actBtns += ` <button type="button" class="btn btn-teal btn-sm" onclick="decideRetakeFromHub('${esc(r.attempt_id)}','APPROVED','${esc((r.student_name||'').replace(/'/g,''))}')">✅ அனுமதி</button> <button type="button" class="btn btn-soft btn-sm" style="color:#b91c1c;" onclick="decideRetakeFromHub('${esc(r.attempt_id)}','REJECTED','${esc((r.student_name||'').replace(/'/g,''))}')">❌ நிராகரி</button>`;
-          } else if (rSt === 'APPROVED') {
-            retakeHtml = `<div style="margin-top:4px;font-size:0.72rem;color:#166534;font-weight:800;">🟢 2-ஆம் முயற்சி அனுமதிக்கப்பட்டது</div>`;
-          } else if (rSt === 'REJECTED') {
-            retakeHtml = `<div style="margin-top:4px;font-size:0.72rem;color:#991b1b;font-weight:800;">❌ நிராகரிக்கப்பட்டது</div>`;
-          } else {
-            actBtns += ` <button type="button" class="btn btn-soft btn-sm" style="color:#0f766e;" onclick="decideRetakeFromHub('${esc(r.attempt_id)}','APPROVED','${esc((r.student_name||'').replace(/'/g,''))}')">🔁 2-ஆம் முயற்சி</button>`;
-          }
-        }
+        // v5.42: 2nd Attempt option removed
         return `<tr>
           <td><strong>${esc(r.student_name || '—')}</strong><div style="font-size:0.74rem;color:#64748b;font-family:monospace;">${esc(r.student_emis || '')}</div>${retakeHtml}</td>
           <td><span class="badge ${attNo>=2?'b-purple':'b-blue'}">முயற்சி ${attNo}</span></td>
@@ -404,7 +393,7 @@
         const stuAtts = (byEmis[String(s.emis_id || '').trim()] || []).sort((x, y) => Number(x.attempt_no || 1) - Number(y.attempt_no || 1));
         const a1 = stuAtts[0];
         const a2 = stuAtts[1];
-        const fmtAtt = (a) => a ? `<strong>${Number(a.total_score||0)}/${a.exam_id === 'SVG_10_MATH_TEST_02' ? 100 : 25}</strong> <span style="font-size:0.73rem;color:#64748b;">(${a.status==='PUBLISHED'?'✅':'⏳'})</span>` : '<span style="color:#94a3b8;">—</span>';
+        const fmtAtt = (a) => a ? `<strong>${Number(a.total_score||0)}/${['SVG_10_MATH_TEST_02','SVG_10_MATH_PRE_HY_01'].includes(a.exam_id) ? 100 : 25}</strong> <span style="font-size:0.73rem;color:#64748b;">(${a.status==='PUBLISHED'?'✅':'⏳'})</span>` : '<span style="color:#94a3b8;">—</span>';
         return `<tr>
           <td>${i + 1}</td>
           <td><strong>${esc(s.name)}</strong><div style="font-size:0.73rem;color:#64748b;font-family:monospace;">${esc(s.emis_id)}</div></td>
@@ -448,7 +437,7 @@
         document.getElementById('kStu').textContent = String(st.total_students || 0);
         document.getElementById('kEdSub').textContent = String(st.edesc_submitted || 0);
         document.getElementById('kEdPend').textContent = String(st.edesc_pending_approval || 0);
-        document.getElementById('kRetake').textContent = String(st.retake_requests || 0);
+        if (document.getElementById('kRetake')) document.getElementById('kRetake').textContent = '0';
         document.getElementById('kMcq').textContent = String(st.mcq_attempts || 0);
         renderEdescTable();
         renderMcqTable();
