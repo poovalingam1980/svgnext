@@ -165,7 +165,8 @@
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" onclick="switchTab('edesc', this)">✍️ E-Descriptive தேர்வு முடிவுகள்</button>
+      <button type="button" class="tab-btn active" onclick="switchTab('edesc', this)">📋 தேர்வுகள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('completed', this)">🏆 எழுதி முடித்த தேர்வுகள்</button>
       <button type="button" class="tab-btn" onclick="switchTab('profile', this)">👤 Student Profile &amp; தேர்வு முன்னேற்றம்</button>
       <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 MCQ பயிற்சி வரலாறு</button>
       <button type="button" class="tab-btn" onclick="switchTab('links', this)">📚 உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</button>
@@ -185,24 +186,27 @@
         </div>
         <div id="stuExamBoxGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;"></div>
       </div>
+    </div>
 
+    <!-- TAB 2: COMPLETED EXAMS & SCORES -->
+    <div id="panel_completed" class="panel">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-          <h3 style="margin:0;color:var(--pri);font-size:1rem;">🏆 தேர்வு வாரியான மதிப்பெண்கள் &amp; சதவீதம் (Score &amp; %)</h3>
+          <h3 style="margin:0;color:var(--pri);font-size:1rem;">🏆 எழுதி முடித்த தேர்வுகள் — மதிப்பெண்கள் &amp; சதவீதம்</h3>
         </div>
         <div class="tbl-wrap">
-          <table>
+          <table style="min-width:860px;">
             <thead>
               <tr>
-                <th>தேர்வு எண்</th>
-                <th>பாடம் (Subject)</th>
-                <th>MCQ (/14)</th>
-                <th>AI (/11)</th>
-                <th>ஆசிரியர் இறுதி (/11)</th>
-                <th>மொத்தம்</th>
-                <th>சதவீதம் (%)</th>
-                <th>நிலை (Status)</th>
-                <th>வினா-விடை Review</th>
+                <th style="width:90px;white-space:nowrap;">தேர்வு எண்</th>
+                <th style="min-width:250px;width:28%;">பாடம் (Subject)</th>
+                <th style="white-space:nowrap;">MCQ</th>
+                <th style="white-space:nowrap;">AI விரிவுரை</th>
+                <th style="white-space:nowrap;">இறுதி விரிவுரை</th>
+                <th style="white-space:nowrap;">மொத்தம்</th>
+                <th style="white-space:nowrap;">சதவீதம் (%)</th>
+                <th style="white-space:nowrap;">நிலை</th>
+                <th style="white-space:nowrap;">Review</th>
               </tr>
             </thead>
             <tbody id="edBody"></tbody>
@@ -835,7 +839,7 @@ async function loadStudentDashboard() {
 
     const stats = d.stats || {};
     document.getElementById('kEdCount').textContent = String(stats.edesc_count || 0);
-    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? Math.round(Number(stats.edesc_latest_score)) : '—') + ' / 25';
+    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? Math.round(Number(stats.edesc_latest_score)) : '—') + ' / ' + ((((DASH_DATA && DASH_DATA.edesc_scores && DASH_DATA.edesc_scores[0]) ? Number(DASH_DATA.edesc_scores[0].max_marks || ((String(DASH_DATA.edesc_scores[0].exam_id || '').includes('TEST_02') || String(DASH_DATA.edesc_scores[0].exam_id || '').includes('PRE_HY')) ? 100 : 25)) : (Number(stats.edesc_latest_score) > 25 ? 100 : 25))));
     document.getElementById('kMcqCount').textContent = String(stats.mcq_count || 0);
     document.getElementById('kMcqBest').textContent = (stats.mcq_best_pct || 0) + '%';
 
