@@ -841,7 +841,7 @@ async function loadStudentDashboard() {
 
     const stats = d.stats || {};
     document.getElementById('kEdCount').textContent = String(stats.edesc_count || 0);
-    document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? Math.round(Number(stats.edesc_latest_score)) : '—') + ' / ' + ((((DASH_DATA && DASH_DATA.edesc_scores && DASH_DATA.edesc_scores[0]) ? Number(DASH_DATA.edesc_scores[0].max_marks || ((String(DASH_DATA.edesc_scores[0].exam_id || '').includes('TEST_02') || String(DASH_DATA.edesc_scores[0].exam_id || '').includes('PRE_HY')) ? 100 : 25)) : (Number(stats.edesc_latest_score) > 25 ? 100 : 25))));
+    const _latestAtt = ((d.edesc_scores && d.edesc_scores[0]) || (d.edesc_attempts && d.edesc_attempts[0]) || null); const _latestMax = _latestAtt ? Number(_latestAtt.max_marks || _latestAtt.total_marks || ((String(_latestAtt.exam_id || '').includes('TEST_02') || String(_latestAtt.exam_id || '').includes('PRE_HY')) ? 100 : 25)) : (Number(stats.edesc_latest_score) > 25 ? 100 : 25); document.getElementById('kEdLatest').textContent = (stats.edesc_latest_score != null ? Math.round(Number(stats.edesc_latest_score)) : '—') + ' / ' + _latestMax;
     document.getElementById('kMcqCount').textContent = String(stats.mcq_count || 0);
     document.getElementById('kMcqBest').textContent = (stats.mcq_best_pct || 0) + '%';
 
