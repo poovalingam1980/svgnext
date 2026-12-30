@@ -7255,6 +7255,86 @@ function withCeosvgCors(resp, corsHdrs) {
   return out;
 }
 
+
+async function handleAdminCleanupR2Duplicates(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!verifyAdmin(request, env)) return jsonResponse({ ok: false, error: "Unauthorized admin." }, 401);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database not bound." }, 503);
+
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const dryRun = body.dry_run !== false;
+  const limit = Math.min(60, Math.max(10, Number(body.limit || 40)));
+
+  const dupWhere = `
+    LOWER(COALESCE(f.mime_type, '')) NOT LIKE '%pdf%'
+    AND UPPER(COALESCE(f.question_id, '')) NOT LIKE 'BOOKLET_PDF%'
+    AND EXISTS (
+      SELECT 1 FROM edesc_answer_files p
+      WHERE p.attempt_id = f.attempt_id
+        AND (LOWER(COALESCE(p.mime_type, '')) LIKE '%pdf%' OR UPPER(COALESCE(p.question_id, '')) LIKE 'BOOKLET_PDF%')
+    )
+  `;
+
+  try {
+    const totals = await env.DB.prepare(`
+      SELECT
+        COUNT(*) AS total_files,
+        SUM(CASE WHEN LOWER(COALESCE(mime_type,'')) LIKE '%pdf%' OR UPPER(COALESCE(question_id,'')) LIKE 'BOOKLET_PDF%' THEN 1 ELSE 0 END) AS pdf_files
+      FROM edesc_answer_files
+    `).first().catch(() => ({ total_files: 0, pdf_files: 0 }));
+
+    const dupAgg = await env.DB.prepare(`
+      SELECT COUNT(*) AS dup_count, COALESCE(SUM(f.size_bytes), 0) AS dup_bytes, COUNT(DISTINCT f.attempt_id) AS affected_attempts
+      FROM edesc_answer_files f
+      WHERE ${dupWhere}
+    `).first().catch(() => ({ dup_count: 0, dup_bytes: 0, affected_attempts: 0 }));
+
+    if (dryRun) {
+      return jsonResponse({
+        ok: true,
+        dry_run: true,
+        total_files: Number(totals.total_files || 0),
+        safe_pdf_files: Number(totals.pdf_files || 0),
+        duplicate_image_files: Number(dupAgg.dup_count || 0),
+        duplicate_bytes: Number(dupAgg.dup_bytes || 0),
+        affected_attempts: Number(dupAgg.affected_attempts || 0)
+      });
+    }
+
+    const batch = (await env.DB.prepare(`
+      SELECT f.file_id, f.r2_key, f.size_bytes
+      FROM edesc_answer_files f
+      WHERE ${dupWhere}
+      LIMIT ?
+    `).bind(limit).all().catch(() => ({ results: [] }))).results || [];
+
+    let deleted = 0;
+    let freedBytes = 0;
+    for (const row of batch) {
+      if (env.EDESC_R2 && row.r2_key) {
+        try { await env.EDESC_R2.delete(row.r2_key); } catch {}
+      }
+      await env.DB.prepare(`DELETE FROM edesc_answer_files WHERE file_id = ?`).bind(row.file_id).run().catch(() => {});
+      deleted++;
+      freedBytes += Number(row.size_bytes || 0);
+    }
+
+    const remRow = await env.DB.prepare(`SELECT COUNT(*) AS c FROM edesc_answer_files f WHERE ${dupWhere}`).first().catch(() => ({ c: 0 }));
+    const remaining = Number((remRow && remRow.c) || 0);
+    return jsonResponse({
+      ok: true,
+      dry_run: false,
+      batch_deleted: deleted,
+      batch_freed_bytes: freedBytes,
+      remaining,
+      done: remaining === 0 || deleted === 0
+    });
+  } catch (e) {
+    return jsonResponse({ ok: false, error: "R2 சுத்திகரிப்புப் பிழை: " + (e.message || e) }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -7289,6 +7369,7 @@ export default {
         if (p === "/api/school/sync-portal-teachers") return await handleSchoolSyncPortalTeachers(request, env);
         if (p === "/api/ceo/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "ceo");
         if (p === "/api/admin/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "admin");
+        if (p === "/api/admin/cleanup-r2-duplicates") return await handleAdminCleanupR2Duplicates(request, env);
         if (p === "/api/admin/edesc-daily-report") return await handleAdminEdescDailyReport(request, env);
         if (p === "/api/ceo/teachers-directory") return await handleCeoTeachersDirectory(request, env);
         if (p === "/api/admin/impersonate-teacher") return await handleAdminImpersonateTeacher(request, env);

@@ -435,6 +435,20 @@
         <div id="portalSyncMsg" class="msg" style="color:#1e3a8a;"></div>
       </div>
 
+      <div class="upload-card" style="background:#fff7ed;border-color:#fdba74;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <h3 style="margin:0;color:#9a3412;">🧹 R2 இரட்டைப் படக் கோப்புகள் சுத்திகரிப்பு (PDF கோப்புகள் பாதுகாக்கப்படும்)</h3>
+        </div>
+        <p style="margin:0 0 10px;font-size:12.5px;color:#9a3412;line-height:1.5;">
+          ஏற்கனவே முழு <b>PDF விடைத்தாள்</b> சேமிக்கப்பட்ட மாணவர் பதிவுகளில், கூடுதலாக R2-இல் சேமிக்கப்பட்ட பழைய தனித்தனி JPEG பக்கப் படங்களை மட்டும் பாதுகாப்பாக நீக்கலாம். (PDF இல்லாத எந்தப் பதிவின் படங்களும் நீக்கப்படாது.)
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" class="btn btn-soft" id="btnPreviewR2Dup" onclick="previewR2DuplicateImages()">🔍 இரட்டைப் படங்களை ஆய்வு செய் (Preview)</button>
+          <button type="button" class="btn btn-red" id="btnCleanR2Dup" onclick="runR2DuplicateCleanup()">🧹 PDF தவிர்த்து இரட்டைப் படங்களை R2-இலிருந்து நீக்கு</button>
+        </div>
+        <div id="r2CleanupBox" style="display:none;background:#fff;border:1.5px solid #fb923c;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12.5px;color:#7c2d12;font-weight:700;"></div>
+      </div>
+
       <div class="upload-card" style="background:#ecfdf5;border-color:#6ee7b7;">
         <h3 style="margin:0 0 6px;color:#065f46;">📥 Bulk Upload Unique No, HM Name, WhatsApp &amp; School Email (.xlsx / .csv)</h3>
         <p style="margin:0 0 10px;font-size:12.5px;color:#047857;line-height:1.5;">
@@ -2383,6 +2397,61 @@ async function runAdminClass10PortalSync() {
     if (titleEl) titleEl.textContent = '❌ இறக்குமதியில் பிழை: ' + (err.message || err);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி'; }
+  }
+}
+
+async function previewR2DuplicateImages() {
+  const btn = document.getElementById('btnPreviewR2Dup');
+  const box = document.getElementById('r2CleanupBox');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ ஆய்வு நடைபெறுகிறது...'; }
+  if (box) { box.style.display = 'block'; box.textContent = '⏳ R2 மற்றும் D1 பதிவுகள் ஆய்வு செய்யப்படுகின்றன...'; }
+  try {
+    const r = await fetch('/api/admin/cleanup-r2-duplicates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ dry_run: true })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Preview failed');
+    const mb = (Number(d.duplicate_bytes || 0) / (1024 * 1024)).toFixed(2);
+    if (box) {
+      box.innerHTML = `📊 மொத்த R2 கோப்புகள்: <strong>${d.total_files}</strong> • 📄 பாதுகாப்பான PDF கோப்புகள்: <strong style="color:#047857;">${d.safe_pdf_files}</strong> • 🖼️ நீக்கக்கூடிய இரட்டைப் படங்கள்: <strong style="color:#dc2626;">${d.duplicate_image_files}</strong> (${mb} MB, ${d.affected_attempts} மாணவர் முயற்சிகள்)`;
+    }
+  } catch (e) {
+    if (box) box.textContent = '❌ ஆய்வு பிழை: ' + (e.message || e);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔍 இரட்டைப் படங்களை ஆய்வு செய் (Preview)'; }
+  }
+}
+
+async function runR2DuplicateCleanup() {
+  if (!confirm('PDF கோப்பு உள்ள மாணவர் பதிவுகளில் உள்ள பழைய தனித்தனி JPEG படங்களை மட்டும் R2-இலிருந்து நிரந்தரமாக நீக்கவா? (PDF கோப்புகள் எதுவும் நீக்கப்படாது.)')) return;
+  const btn = document.getElementById('btnCleanR2Dup');
+  const box = document.getElementById('r2CleanupBox');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ R2 சுத்திகரிப்பு...'; }
+  if (box) { box.style.display = 'block'; box.textContent = '⏳ இரட்டைப் படங்கள் R2-இலிருந்து நீக்கப்படுகின்றன...'; }
+  let totalDel = 0, totalBytes = 0, done = false;
+  try {
+    while (!done) {
+      const r = await fetch('/api/admin/cleanup-r2-duplicates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+        body: JSON.stringify({ dry_run: false, limit: 40 })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Cleanup failed');
+      totalDel += Number(d.batch_deleted || 0);
+      totalBytes += Number(d.batch_freed_bytes || 0);
+      done = !!d.done;
+      const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+      if (box) box.innerHTML = `⏳ நீக்கப்பட்டது: <strong>${totalDel}</strong> படங்கள் (${mb} MB) • மீதமுள்ளவை: <strong>${d.remaining}</strong>`;
+    }
+    const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+    if (box) box.innerHTML = `✅ R2 சுத்திகரிப்பு முடிந்தது! மொத்தம் <strong>${totalDel}</strong> இரட்டைப் படக் கோப்புகள் (${mb} MB) நீக்கப்பட்டன. அனைத்து PDF விடைத்தாள்களும் பாதுகாப்பாக உள்ளன.`;
+  } catch (e) {
+    if (box) box.textContent = '❌ சுத்திகரிப்புப் பிழை: ' + (e.message || e);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🧹 PDF தவிர்த்து இரட்டைப் படங்களை R2-இலிருந்து நீக்கு'; }
   }
 }
 
