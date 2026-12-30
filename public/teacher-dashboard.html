@@ -64,7 +64,6 @@
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="btn btn-teal" id="btnTopExam" onclick="openTeacherGradingPortal()" style="display:none;">🚀 விடைத்தாள் திருத்து (AI Grading)</button>
       <a href="./index.html" class="btn btn-ghost">🏠 cg.ceosvg.in</a>
       <button type="button" class="btn btn-danger" id="btnTopLogout" onclick="logoutTeacher()" style="display:none;">🚪 வெளியேறு</button>
     </div>
@@ -74,14 +73,14 @@
     <!-- LOGIN VIEW -->
     <div id="loginView" class="login-box" style="display:none;">
       <h2 style="margin:0 0 6px;color:#1e3a8a;font-size:1.15rem;">👩‍🏫 ஆசிரியர் உள்நுழைவு (Teacher Login)</h2>
-      <p style="margin:0 0 16px;font-size:0.82rem;color:#64748b;">பள்ளியில் பதிவு செய்யப்பட்ட 10-இலக்க அலைபேசி எண் மற்றும் 4-இலக்க PIN கொண்டு உள்நுழையவும்.</p>
+      <p style="margin:0 0 16px;font-size:0.82rem;color:#64748b;">10-இலக்க அலைபேசி எண் + 4-இலக்க PIN <strong>அல்லது</strong> portal.ceosvg.in ஆசிரியர் EMIS எண் + கடவுச்சொல் (எ.கா: 9626@1980) கொண்டு உள்நுழையலாம்.</p>
       <div style="margin-bottom:10px;">
-        <label style="display:block;font-size:0.78rem;font-weight:800;margin-bottom:4px;">அலைபேசி எண் (10-Digit Mobile)</label>
-        <input id="lMob" type="tel" maxlength="10" class="inp" style="max-width:100%;" placeholder="எ.கா: 98421XXXXX" />
+        <label style="display:block;font-size:0.78rem;font-weight:800;margin-bottom:4px;">அலைபேசி எண் / ஆசிரியர் EMIS ID</label>
+        <input id="lMob" type="text" maxlength="20" class="inp" style="max-width:100%;" placeholder="எ.கா: 98421XXXXX அல்லது EMIS ID" />
       </div>
       <div style="margin-bottom:14px;">
-        <label style="display:block;font-size:0.78rem;font-weight:800;margin-bottom:4px;">4-இலக்க PIN</label>
-        <input id="lPin" type="password" maxlength="6" class="inp" style="max-width:100%;" placeholder="••••" onkeydown="if(event.key==='Enter')doTeacherLogin()" />
+        <label style="display:block;font-size:0.78rem;font-weight:800;margin-bottom:4px;">4-இலக்க PIN அல்லது portal.ceosvg.in கடவுச்சொல்</label>
+        <input id="lPin" type="password" maxlength="16" class="inp" style="max-width:100%;" placeholder="•••• அல்லது 9626@1980" onkeydown="if(event.key==='Enter')doTeacherLogin()" />
       </div>
       <div id="lErr" style="color:#dc2626;font-size:0.8rem;font-weight:700;margin-bottom:10px;"></div>
       <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="doTeacherLogin()">🔐 உள்நுழைக (Login)</button>
@@ -99,7 +98,6 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-teal" onclick="openTeacherGradingPortal()" style="padding:10px 16px;">🚀 விடைத்தாள் திருத்து &amp; AI மதிப்பீடு திற</button>
           <button type="button" class="btn btn-soft" onclick="loadTeacherDashboard()">🔄 புதுப்பி</button>
         </div>
       </section>
@@ -107,7 +105,7 @@
       <section class="kpi-grid">
         <div class="kpi" style="border-top-color:#1e3a8a;"><div class="v" id="kStu">0</div><div class="l">👨‍🎓 பள்ளி மாணவர்கள்</div></div>
         <div class="kpi" style="border-top-color:#0f766e;"><div class="v" id="kEdSub">0</div><div class="l">✍️ E-Descriptive சமர்ப்பிப்பு</div></div>
-        <div class="kpi" style="border-top-color:#d97706;"><div class="v" id="kEdPend">0</div><div class="l">⏳ ஆசிரியர் ஒப்புதல் நிலுவை</div></div>
+        <div class="kpi" style="border-top-color:#d97706;"><div class="v" id="kEdPend">0</div><div class="l">🔔 மாணவர் மேல்முறையீடு (திருத்த வேண்டியவை)</div></div>
         
         <div class="kpi" style="border-top-color:#0284c7;"><div class="v" id="kMcq">0</div><div class="l">📝 MCQ பயிற்சி முயற்சிகள்</div></div>
       </section>
@@ -131,14 +129,13 @@
                 <th>மாணவர் &amp; EMIS</th>
                 <th>முயற்சி</th>
                 <th>MCQ (/14)</th>
-                <th>AI விரிவுரை</th>
                 <th>இறுதி விரிவுரை</th>
                 <th>மொத்தம் &amp; %</th>
                 <th>நிலை (Status)</th>
                 <th>செயல்</th>
               </tr>
             </thead>
-            <tbody id="edBody"><tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px;">ஏற்றப்படுகிறது...</td></tr></tbody>
+            <tbody id="edBody"><tr><td colspan="7" style="text-align:center;color:#64748b;padding:22px;">ஏற்றப்படுகிறது...</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -317,7 +314,7 @@
       const filtered = rows.filter(r => !q || [r.student_name, r.student_emis, r.status, r.retake_status].some(v => String(v || '').toLowerCase().includes(q)));
       const tb = document.getElementById('edBody');
       if (!filtered.length) {
-        tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px;">இதுவரை E-Descriptive தேர்வு பதிவுகள் இல்லை.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:22px;">இதுவரை E-Descriptive தேர்வு பதிவுகள் இல்லை.</td></tr>';
         return;
       }
       const stMap = {
@@ -331,21 +328,17 @@
       tb.innerHTML = filtered.map(r => {
         const attNo = Number(r.attempt_no || 1);
         const mcq = Number(r.mcq_score || 0);
-        const ai = Number(r.descriptive_ai_score || 0);
-        const fin = Number(r.descriptive_final_score || 0);
-        const tot = Math.round(Number(r.total_score || mcq));
+        const fin = Math.round(Number(r.descriptive_final_score || r.descriptive_ai_score || 0) * 10) / 10;
+        const tot = Math.round(Number(r.total_score || mcq) * 10) / 10;
         const maxM = ['SVG_10_MATH_TEST_02','SVG_10_MATH_PRE_HY_01','SVG_10_SOC_PRE_HY_01'].includes(r.exam_id) ? 100 : 25;
         const pct = Math.round((tot / maxM) * 1000) / 10;
-        const rSt = String(r.retake_status || '');
-        const has2 = hasAtt2Set.has(String(r.student_emis || '').trim());
-        let retakeHtml = '';
-        let actBtns = `<button type="button" class="btn btn-primary btn-sm" onclick="openTeacherGradingPortal('${esc(r.attempt_id)}')">🚀 திருத்து</button>`;
-        // v5.42: 2nd Attempt option removed
+        let actBtns = r.status === 'ESCALATED_TO_TEACHER'
+          ? `<button type="button" class="btn btn-primary btn-sm" onclick="openTeacherGradingPortal('${esc(r.attempt_id)}')">🚀 திருத்து</button>`
+          : `<span style="font-size:0.76rem;color:#059669;font-weight:800;">✅ முடிந்தது</span>`;
         return `<tr>
-          <td><strong>${esc(r.student_name || '—')}</strong><div style="font-size:0.74rem;color:#64748b;font-family:monospace;">${esc(r.student_emis || '')}</div>${retakeHtml}</td>
+          <td><strong>${esc(r.student_name || '—')}</strong><div style="font-size:0.74rem;color:#64748b;font-family:monospace;">${esc(r.student_emis || '')}</div></td>
           <td><span class="badge ${attNo>=2?'b-purple':'b-blue'}">முயற்சி ${attNo}</span></td>
           <td style="font-weight:800;">${mcq}</td>
-          <td>${ai}</td>
           <td style="font-weight:800;color:#0f766e;">${fin}</td>
           <td style="font-weight:900;color:#1e3a8a;">${tot} / ${maxM} <span style="font-size:0.74rem;color:${pct>=60?'#059669':'#d97706'};">(${pct}%)</span></td>
           <td>${stMap[r.status] || esc(r.status)}</td>
@@ -410,7 +403,7 @@
       if (!sess || !sess.token || String(sess.role || '').toLowerCase() !== 'teacher') {
         document.getElementById('loginView').style.display = 'block';
         document.getElementById('dashView').style.display = 'none';
-        document.getElementById('btnTopExam').style.display = 'none';
+        (document.getElementById('btnTopExam')||{style:{}}).style.display = 'none';
         document.getElementById('btnTopLogout').style.display = 'none';
         return;
       }
@@ -425,7 +418,7 @@
         TDATA = d;
         document.getElementById('loginView').style.display = 'none';
         document.getElementById('dashView').style.display = 'block';
-        document.getElementById('btnTopExam').style.display = 'inline-flex';
+        (document.getElementById('btnTopExam')||{style:{}}).style.display = 'inline-flex';
         document.getElementById('btnTopLogout').style.display = 'inline-flex';
         const t = d.teacher || {};
         document.getElementById('tName').textContent = '👩‍🏫 ' + (t.name || 'ஆசிரியர்');

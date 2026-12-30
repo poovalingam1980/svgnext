@@ -1222,6 +1222,33 @@ async function handleExamSsoHandoff(request, env) {
       }
     } catch (e) {}
   }
+  let subjVal = String(sess.subject || "");
+  if (roleUp === "TEACHER" && env.DB) {
+    try {
+      const tId = sess.user_id || 0;
+      const tMob = String(sess.username || sess.mobile || "").trim();
+      const tRow = tId
+        ? await env.DB.prepare(
+            `SELECT u.display_name, u.username, u.school_udise, u.subject,
+                    COALESCE(sc.school_name_en, u.school_name, '') AS school_name,
+                    COALESCE(sc.block_name, u.block_name, '') AS block_name
+             FROM portal_users u LEFT JOIN schools sc ON sc.udise = u.school_udise WHERE u.id = ? LIMIT 1`
+          ).bind(tId).first()
+        : (tMob ? await env.DB.prepare(
+            `SELECT u.display_name, u.username, u.school_udise, u.subject,
+                    COALESCE(sc.school_name_en, u.school_name, '') AS school_name,
+                    COALESCE(sc.block_name, u.block_name, '') AS block_name
+             FROM portal_users u LEFT JOIN schools sc ON sc.udise = u.school_udise WHERE u.username = ? AND u.role = 'teacher' LIMIT 1`
+          ).bind(tMob).first() : null);
+      if (tRow) {
+        if (tRow.display_name) dispName = String(tRow.display_name);
+        if (tRow.school_udise) udiseVal = String(tRow.school_udise);
+        if (tRow.school_name) schNameVal = String(tRow.school_name);
+        if (tRow.block_name) blkVal = String(tRow.block_name);
+        if (tRow.subject) subjVal = String(tRow.subject);
+      }
+    } catch (e) {}
+  }
 
   // v5.28: Enforce State Board HS/HSS + Class 10 eligibility gate for E-Descriptive
   if (env.DB) {
@@ -1261,7 +1288,7 @@ async function handleExamSsoHandoff(request, env) {
     school_name: schNameVal,
     block_name: blkVal,
     class_group: clsVal,
-    subject: String(sess.subject || "")
+    subject: subjVal
   };
   const handoffToken = await createSessionToken(payload, secret);
   return jsonResponse({ ok: true, exam_sso: handoffToken, role: payload.role, display_name: payload.display_name });
@@ -1310,12 +1337,32 @@ async function handleTeacherAuth(request, env) {
 
   if (request.method === "GET") {
     const session = await verifySessionToken(getBearerToken(request), secret);
-    if (!session || session.role !== "teacher" || !session.user_id) {
+    if (!session || String(session.role || "").toLowerCase() !== "teacher") {
       return jsonResponse({ ok: false, error: "Invalid or expired session." }, 401);
     }
-    const user = await env.DB.prepare(
-      "SELECT id, username AS mobile, display_name AS name, district, school_udise, school_name, block_name, subject, login_count FROM portal_users WHERE id = ? AND role = 'teacher' AND active = 1"
-    ).bind(session.user_id).first();
+    let user = null;
+    if (session.user_id) {
+      user = await env.DB.prepare(
+        "SELECT id, username AS mobile, display_name AS name, district, school_udise, school_name, block_name, subject, login_count FROM portal_users WHERE id = ? AND role = 'teacher' AND active = 1"
+      ).bind(session.user_id).first();
+    } else if (session.username) {
+      user = await env.DB.prepare(
+        "SELECT id, username AS mobile, display_name AS name, district, school_udise, school_name, block_name, subject, login_count FROM portal_users WHERE username = ? AND role = 'teacher' AND active = 1 LIMIT 1"
+      ).bind(String(session.username)).first();
+    }
+    if (!user && session.display_name) {
+      user = {
+        id: 0,
+        mobile: String(session.username || session.emis_id || ""),
+        name: String(session.display_name || "Teacher"),
+        district: "Sivagangai",
+        school_udise: String(session.udise || ""),
+        school_name: String(session.school_name || ""),
+        block_name: String(session.block_name || ""),
+        subject: String(session.subject || "Teacher"),
+        login_count: 1
+      };
+    }
     if (!user) return jsonResponse({ ok: false, error: "Teacher account not found." }, 404);
     const bm = await env.DB.prepare(
       "SELECT page_url, course_title, category, saved_at FROM public_bookmarks WHERE user_id = ? ORDER BY saved_at DESC"
@@ -1335,10 +1382,33 @@ async function handleTeacherAuth(request, env) {
       // First try portal.ceosvg.in Class Teacher / Subject Teacher Auth (EMIS ID + WA4@YOB, e.g. 9626@1980)
       const portalRes = await verifyPortalTeacherCredentials(env, rawId, pin);
       if (portalRes && portalRes.ok) {
+        const pUserKey = clean10Digits(portalRes.mobile || "") || String(portalRes.emis_id || "").trim();
+        let syncedUid = 0;
+        if (pUserKey && env.DB) {
+          try {
+            const exU = await env.DB.prepare("SELECT id, subject FROM portal_users WHERE role = 'teacher' AND username = ? LIMIT 1").bind(pUserKey).first();
+            if (exU) {
+              syncedUid = exU.id;
+              await env.DB.prepare(
+                "UPDATE portal_users SET display_name = ?, school_udise = COALESCE(NULLIF(?,''), school_udise), school_name = COALESCE(NULLIF(?,''), school_name), block_name = COALESCE(NULLIF(?,''), block_name), subject = CASE WHEN COALESCE(subject,'')='' OR subject='Teacher' THEN ? ELSE subject END, last_login_at = datetime('now'), login_count = login_count + 1 WHERE id = ?"
+              ).bind(portalRes.name, portalRes.school_udise || "", portalRes.school_name || "", portalRes.block_name || "", portalRes.subject || "Teacher", exU.id).run();
+            } else {
+              const sSalt = generateSaltHex(16);
+              const defPin = pUserKey.length >= 4 ? pUserKey.slice(-4) : "1234";
+              const sHash = await hashPin(defPin, sSalt);
+              const insU = await env.DB.prepare(
+                `INSERT INTO portal_users (role, username, display_name, email, school_udise, block_name, district, school_name, subject, pin_hash, pin_salt, must_change_password, active, login_count, last_login_at)
+                 VALUES ('teacher', ?, ?, '', ?, ?, 'Sivagangai', ?, ?, ?, ?, 0, 1, 1, datetime('now'))`
+              ).bind(pUserKey, portalRes.name, portalRes.school_udise || "", portalRes.block_name || "", portalRes.school_name || "", portalRes.subject || "Teacher", sHash, sSalt).run();
+              syncedUid = insU.meta.last_row_id || 0;
+            }
+          } catch {}
+        }
         const token = await createSessionToken({
           role: "teacher",
+          user_id: syncedUid,
           emis_id: portalRes.emis_id,
-          username: portalRes.mobile || portalRes.emis_id,
+          username: pUserKey || portalRes.emis_id,
           display_name: portalRes.name,
           udise: portalRes.school_udise || "",
           school_name: portalRes.school_name || "",
@@ -1400,7 +1470,7 @@ async function handleTeacherAuth(request, env) {
          VALUES ('teacher', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, 1)`
       ).bind(mobile, name, email, schoolUdise, blockName, district, schoolName, subject, pinHash, salt).run();
       const userId = res.meta.last_row_id;
-      const token = await createSessionToken({ role: "teacher", user_id: userId, username: mobile, display_name: name }, secret);
+      const token = await createSessionToken({ role: "teacher", user_id: userId, username: mobile, display_name: name, udise: schoolUdise, school_name: schoolName, block_name: blockName, subject }, secret);
       return jsonResponse({
         ok: true,
         role: "teacher",
@@ -1425,7 +1495,7 @@ async function handleTeacherAuth(request, env) {
       const bm = await env.DB.prepare(
         "SELECT page_url, course_title, category, saved_at FROM public_bookmarks WHERE user_id = ? ORDER BY saved_at DESC"
       ).bind(user.id).all();
-      const token = await createSessionToken({ role: "teacher", user_id: user.id, username: user.username, display_name: user.display_name }, secret);
+      const token = await createSessionToken({ role: "teacher", user_id: user.id, username: user.username, display_name: user.display_name, udise: user.school_udise || "", school_name: user.school_name || "", block_name: user.block_name || "", subject: user.subject || "" }, secret);
       return jsonResponse({
         ok: true,
         role: "teacher",
@@ -2130,7 +2200,7 @@ async function handleTeacherDashboard(request, env) {
        FROM edesc_attempts a
        LEFT JOIN students s ON (s.emis_id = a.student_emis OR s.mobile = a.student_emis)
        WHERE (a.school_udise = ? OR a.student_emis IN (SELECT COALESCE(NULLIF(emis_id,''), mobile) FROM students WHERE school_udise = ?))
-         AND a.status NOT IN ('IN_PROGRESS', 'PAUSED')
+         AND a.status IN ('PUBLISHED', 'TEACHER_VERIFIED', 'ESCALATED_TO_TEACHER')
        ORDER BY CASE WHEN a.status = 'ESCALATED_TO_TEACHER' THEN 0 ELSE 1 END, a.rowid DESC LIMIT 300`
     ).bind(udise, udise).all().catch(() => ({ results: [] }))).results || [];
     edescAttempts = rawEdesc.filter(a => {
@@ -2152,7 +2222,7 @@ async function handleTeacherDashboard(request, env) {
     total_students: students.length,
     mcq_attempts: mcqScores.length,
     edesc_submitted: edescAttempts.length,
-    edesc_pending_approval: edescAttempts.filter(x => ['SUBMITTED', 'AI_EVALUATED', 'ESCALATED_TO_TEACHER', 'TEACHER_VERIFIED'].includes(x.status)).length,
+    edesc_pending_approval: edescAttempts.filter(x => x.status === 'ESCALATED_TO_TEACHER').length,
     edesc_escalated: edescAttempts.filter(x => x.status === 'ESCALATED_TO_TEACHER').length,
     edesc_published: edescAttempts.filter(x => x.status === 'PUBLISHED').length,
     retake_requests: edescAttempts.filter(x => x.retake_status === 'REQUESTED').length
@@ -4276,6 +4346,212 @@ async function syncClass10StudentsForSchool(env, schoolRow, overwriteTeacher = t
     no_teacher: noTeacher,
     cm10_sections_mapped: cm10Maps.mathsBySec.size
   };
+}
+
+
+// v5.52: Bulk Import ALL Subject Teachers (MAT, SCI, SOC, TAM, ENG, etc.) from portal.ceosvg.in into portal_users
+async function syncAllPortalTeachersForSchool(env, schoolRow) {
+  const uno = String((schoolRow && schoolRow.uno) || "").trim();
+  const udise = String((schoolRow && schoolRow.udise) || "").trim();
+  const schoolName = String((schoolRow && (schoolRow.school_name_en || schoolRow.school_name)) || "").trim();
+  const blockName = String((schoolRow && schoolRow.block_name) || "").trim();
+  if (!env.PORTAL_DB || !uno || !udise) {
+    return { uno, udise, school_name: schoolName, found: 0, created: 0, updated: 0, skipped: 0 };
+  }
+  const portalTeachers = await extractTeachersFromPortalDb(env.PORTAL_DB, uno).catch(() => []);
+  if (!portalTeachers.length) {
+    return { uno, udise, school_name: schoolName, found: 0, created: 0, updated: 0, skipped: 0 };
+  }
+  const existingRows = (await env.DB.prepare(
+    "SELECT id, username, subject, school_udise FROM portal_users WHERE role = 'teacher' AND school_udise = ?"
+  ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
+  const exByMob = new Map(existingRows.map(r => [String(r.username || "").trim(), r]));
+
+  let created = 0, updated = 0, skipped = 0;
+  const stmts = [];
+  const seenKeys = new Set();
+  for (const pt of portalTeachers) {
+    const mob = clean10Digits(pt.whatsapp || pt.mobile || "");
+    const staffId = String(pt.staff_id || "").trim();
+    const userKey = mob || (/^\d{5,15}$/.test(staffId) ? staffId : "");
+    const name = String(pt.name || "").trim().slice(0, 80);
+    if (!userKey || name.length < 2 || seenKeys.has(userKey)) { skipped++; continue; }
+    seenKeys.add(userKey);
+    const subj = String(pt.subject || pt.desig || "Subject Teacher").trim().slice(0, 80) || "Subject Teacher";
+    const ex = exByMob.get(userKey);
+    if (ex) {
+      if (!ex.subject || ex.subject === "Teacher" || ex.subject === "Subject Teacher" || ex.subject === "General") {
+        stmts.push(env.DB.prepare("UPDATE portal_users SET subject = ?, display_name = ? WHERE id = ?").bind(subj, name, ex.id));
+        updated++;
+      } else {
+        skipped++;
+      }
+    } else {
+      const salt = generateSaltHex(16);
+      const defPin = userKey.length >= 4 ? userKey.slice(-4) : "1234";
+      const pinHash = await hashPin(defPin, salt);
+      stmts.push(
+        env.DB.prepare(
+          `INSERT OR IGNORE INTO portal_users (role, username, display_name, email, school_udise, block_name, district, school_name, subject, pin_hash, pin_salt, must_change_password, active)
+           VALUES ('teacher', ?, ?, '', ?, ?, 'Sivagangai', ?, ?, ?, ?, 0, 1)`
+        ).bind(userKey, name, udise, blockName, schoolName, subj, pinHash, salt)
+      );
+      created++;
+    }
+  }
+  for (let i = 0; i < stmts.length; i += 35) {
+    await env.DB.batch(stmts.slice(i, i + 35));
+  }
+  return { uno, udise, school_name: schoolName, found: portalTeachers.length, created, updated, skipped };
+}
+
+async function handleSchoolSyncPortalTeachers(request, env) {
+  if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
+  const session = await verifySessionToken(getBearerToken(request), getAuthSecret(env));
+  if (!session || session.role !== "school" || !session.udise) {
+    return jsonResponse({ ok: false, error: "School login required." }, 401);
+  }
+  await ensureExtendedSchema(env.DB);
+  const scRow = await env.DB.prepare(
+    "SELECT udise, uno, school_name_en, block_name, level FROM schools WHERE udise = ? LIMIT 1"
+  ).bind(session.udise).first();
+  if (!scRow || !scRow.uno) return jsonResponse({ ok: false, error: "இந்தப் பள்ளிக்கு portal.ceosvg.in UNO குறியீடு இல்லை." }, 404);
+  const res = await syncAllPortalTeachersForSchool(env, scRow);
+  return jsonResponse({ ok: true, ...res });
+}
+
+async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
+  if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
+  if (mode === "admin") {
+    const adminKey = getAdminKey(env);
+    const reqKey = request.headers.get("x-admin-key") || new URL(request.url).searchParams.get("key") || "";
+    if (!adminKey || !safeEqual(reqKey, adminKey)) return jsonResponse({ ok: false, error: "Unauthorized admin key." }, 401);
+  } else {
+    const session = await verifySessionToken(getBearerToken(request), getAuthSecret(env));
+    if (!session || session.role !== "ceo") return jsonResponse({ ok: false, error: "CEO login required." }, 401);
+  }
+  await ensureExtendedSchema(env.DB);
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const offset = Math.max(0, Number(body.offset || 0));
+  const limit = Math.min(25, Math.max(1, Number(body.limit || 12)));
+  const allSchools = (await env.DB.prepare(
+    `SELECT udise, uno, school_name_en, block_name, level, management FROM schools
+     WHERE uno IS NOT NULL AND TRIM(uno) != '' ORDER BY block_name ASC, school_name_en ASC`
+  ).all().catch(() => ({ results: [] }))).results || [];
+  const eligible = allSchools.filter(isStateBoardSchoolRow);
+  const slice = eligible.slice(offset, offset + limit);
+  let found = 0, created = 0, updated = 0;
+  for (const sc of slice) {
+    try {
+      const r = await syncAllPortalTeachersForSchool(env, sc);
+      found += r.found || 0;
+      created += r.created || 0;
+      updated += r.updated || 0;
+    } catch {}
+  }
+  const nextOffset = offset + slice.length;
+  return jsonResponse({
+    ok: true,
+    total_schools: eligible.length,
+    processed_in_batch: slice.length,
+    next_offset: nextOffset,
+    done: nextOffset >= eligible.length,
+    found, created, updated
+  });
+}
+
+async function handleAdminEdescDailyReport(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 DB not bound." }, 503);
+  const adminKey = getAdminKey(env);
+  const url = new URL(request.url);
+  const reqKey = request.headers.get("x-admin-key") || url.searchParams.get("key") || "";
+  if (!adminKey || !safeEqual(reqKey, adminKey)) {
+    return jsonResponse({ ok: false, error: "Unauthorized admin key." }, 401);
+  }
+  await ensureEdescSchema(env.DB);
+  const nowIst = new Date(Date.now() + 330 * 60000);
+  const todayStr = nowIst.toISOString().slice(0, 10);
+  const fromDate = String(url.searchParams.get("from") || todayStr).trim().slice(0, 10);
+  const toDate = String(url.searchParams.get("to") || fromDate).trim().slice(0, 10);
+  const format = String(url.searchParams.get("format") || "json").toLowerCase();
+
+  const rows = (await env.DB.prepare(
+    `SELECT a.attempt_id, a.exam_id, a.student_emis, a.student_name, a.school_udise,
+            COALESCE(sc.school_name_en, s.school_name, '') AS school_name,
+            COALESCE(NULLIF(a.block_name,''), sc.block_name, s.block_name, '') AS block_name,
+            COALESCE(s.class_group, '10') AS class_group,
+            a.attempt_no, a.mcq_score, a.descriptive_ai_score, a.descriptive_final_score, a.total_score,
+            a.status, COALESCE(a.verified_by, '') AS verified_by,
+            datetime(COALESCE(a.submitted_at, a.started_at), '+330 minutes') AS ist_ts,
+            substr(datetime(COALESCE(a.submitted_at, a.started_at), '+330 minutes'), 1, 10) AS ist_date
+     FROM edesc_attempts a
+     LEFT JOIN students s ON (s.emis_id = a.student_emis OR s.mobile = a.student_emis)
+     LEFT JOIN schools sc ON sc.udise = COALESCE(NULLIF(a.school_udise,''), s.school_udise)
+     WHERE substr(datetime(COALESCE(a.submitted_at, a.started_at), '+330 minutes'), 1, 10) >= ?
+       AND substr(datetime(COALESCE(a.submitted_at, a.started_at), '+330 minutes'), 1, 10) <= ?
+     ORDER BY ist_ts DESC LIMIT 5000`
+  ).bind(fromDate, toDate).all().catch(() => ({ results: [] }))).results || [];
+
+  const subjName = (eid) => {
+    const c = detectExamSubjectCode(eid);
+    if (c === "SOC") return "Social Science";
+    if (c === "SCI") return "Science";
+    if (c === "TAM") return "Tamil";
+    if (c === "ENG") return "English";
+    return "Mathematics";
+  };
+  const maxForExam = (eid) => ['SVG_10_MATH_TEST_02','SVG_10_MATH_PRE_HY_01','SVG_10_SOC_PRE_HY_01'].includes(eid) ? 100 : 25;
+
+  const byDate = new Map();
+  const detailed = rows.map(r => {
+    const dt = r.ist_date || fromDate;
+    const maxM = maxForExam(r.exam_id);
+    const tot = Math.round(Number(r.total_score || r.mcq_score || 0) * 10) / 10;
+    const pct = Math.round((tot / maxM) * 1000) / 10;
+    const subj = subjName(r.exam_id);
+    if (!byDate.has(dt)) {
+      byDate.set(dt, { date: dt, total: 0, published: 0, escalated: 0, in_progress: 0, maths: 0, social: 0, science: 0, pct_sum: 0, scored_cnt: 0 });
+    }
+    const d = byDate.get(dt);
+    d.total++;
+    if (r.status === 'PUBLISHED' || r.status === 'TEACHER_VERIFIED') d.published++;
+    else if (r.status === 'ESCALATED_TO_TEACHER') d.escalated++;
+    else if (r.status === 'IN_PROGRESS' || r.status === 'PAUSED') d.in_progress++;
+    if (subj === "Mathematics") d.maths++;
+    else if (subj === "Social Science") d.social++;
+    else if (subj === "Science") d.science++;
+    if (!['IN_PROGRESS', 'PAUSED'].includes(r.status)) { d.pct_sum += pct; d.scored_cnt++; }
+    return { ...r, subject: subj, max_marks: maxM, total_score: tot, pct };
+  });
+
+  const dailySummary = Array.from(byDate.values())
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(d => ({ ...d, avg_pct: d.scored_cnt ? Math.round((d.pct_sum / d.scored_cnt) * 10) / 10 : 0 }));
+
+  if (format === "csv") {
+    const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["Date (IST)", "Time (IST)", "Block", "School UDISE", "School Name", "Student Name", "EMIS ID", "Class", "Subject", "Exam ID", "Attempt", "MCQ", "Descriptive", "Total", "Max Marks", "Percentage %", "Status", "Verified By"];
+    const lines = [header.map(escCsv).join(",")];
+    for (const r of detailed) {
+      const desc = Number(r.descriptive_final_score || r.descriptive_ai_score || 0);
+      lines.push([
+        r.ist_date, (r.ist_ts || "").slice(11, 19), r.block_name, r.school_udise, r.school_name,
+        r.student_name, r.student_emis, r.class_group, r.subject, r.exam_id, r.attempt_no || 1,
+        r.mcq_score || 0, desc, r.total_score, r.max_marks, r.pct, r.status, r.verified_by
+      ].map(escCsv).join(","));
+    }
+    return new Response("\uFEFF" + lines.join("\r\n"), {
+      status: 200,
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="sivagangai_edesc_daily_report_${fromDate}_to_${toDate}.csv"`,
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+
+  return jsonResponse({ ok: true, from: fromDate, to: toDate, total_rows: detailed.length, daily_summary: dailySummary, rows: detailed.slice(0, 500) });
 }
 
 async function handleSchoolSyncClass10Students(request, env) {
@@ -6887,6 +7163,10 @@ export default {
         if (p === "/api/school/create-teacher") return await handleSchoolCreateTeacher(request, env);
         if (p === "/api/school/map-student-teacher") return await handleSchoolMapStudentTeacher(request, env);
         if (p === "/api/school/sync-class10-students") return await handleSchoolSyncClass10Students(request, env);
+        if (p === "/api/school/sync-portal-teachers") return await handleSchoolSyncPortalTeachers(request, env);
+        if (p === "/api/ceo/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "ceo");
+        if (p === "/api/admin/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "admin");
+        if (p === "/api/admin/edesc-daily-report") return await handleAdminEdescDailyReport(request, env);
         if (p === "/api/ceo/sync-class10-portal-students") return await handleCeoSyncClass10PortalStudents(request, env);
         if (p === "/api/ceo/sync-class12-portal-students") return await handleCeoSyncClass12PortalStudents(request, env);    
     if (p === "/api/ceo-auth") return await handleCeoAuth(request, env);    

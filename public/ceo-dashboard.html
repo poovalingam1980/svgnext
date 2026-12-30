@@ -244,6 +244,7 @@
         <h3 style="margin:0;color:#1e3a8a;">📝 சிவகங்கை E-Descriptive (10-ஆம் வகுப்பு கணிதம் — அனைத்து State Board உயர்நிலை &amp; மேல்நிலைப்பள்ளிகள்)</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="btnCeoSyncClass10" class="btn btn-green no-print" style="background:#0f766e;color:#fff;font-weight:800;" onclick="runCeoClass10PortalSync()">🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி (portal.ceosvg.in)</button>
+          <button type="button" id="btnCeoSyncAllTeachers" class="btn btn-primary no-print" style="font-weight:800;" onclick="runCeoAllTeachersPortalSync()">👩‍🏫 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoEdescData()">🔄 புதுப்பி (Refresh)</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="openCeoEmbeddedExam()">🚀 E-Descriptive திற</button>
         </div>
@@ -931,6 +932,32 @@ async function runCeoClass12PortalSync() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🔄 12-ஆம் வகுப்பு மாணவர்கள் மொத்த இறக்குமதி (portal.ceosvg.in)'; }
   }
+}
+
+
+async function runCeoAllTeachersPortalSync() {
+  const sess = getCeoSession();
+  if (!sess || !sess.token) return;
+  const btn = document.getElementById('btnCeoSyncAllTeachers');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி...'; }
+  let offset = 0, totalCreated = 0, totalUpdated = 0, totalFound = 0;
+  try {
+    while (true) {
+      const r = await fetch('/api/ceo/sync-portal-teachers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+        body: JSON.stringify({ offset, limit: 15 })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) { alert('பிழை: ' + (d.error || 'Sync failed')); break; }
+      totalFound += d.found || 0; totalCreated += d.created || 0; totalUpdated += d.updated || 0;
+      if (btn) btn.textContent = `⏳ ${d.next_offset}/${d.total_schools} பள்ளிகள் (+${totalCreated})`;
+      if (d.done) break;
+      offset = d.next_offset;
+    }
+    alert(`✅ அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி நிறைவடைந்தது!\nகண்டறியப்பட்டோர்: ${totalFound} • புதிதாகச் சேர்க்கப்பட்டோர்: ${totalCreated} • புதுப்பிக்கப்பட்டோர்: ${totalUpdated}`);
+  } catch (e) { alert('⚠️ இணையப் பிழை.'); }
+  if (btn) { btn.disabled = false; btn.textContent = '👩‍🏫 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)'; }
 }
 
 </script>

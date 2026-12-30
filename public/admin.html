@@ -159,6 +159,23 @@
         <div id="edCleanStatusMsg" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#0f766e;display:none;"></div>
       </div>
 
+            <!-- v5.52: DATE-WISE EXAM TAKERS REPORT & CSV DOWNLOAD -->
+      <div style="background:linear-gradient(135deg,#eff6ff,#f0fdfa);border:1.5px solid #93c5fd;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:900;color:#1e3a8a;font-size:15px;">📅 நாள் வாரியான தேர்வு எழுதியவர்கள் அறிக்கை (Date-Wise Exam Takers Report)</div>
+            <div style="font-size:12.5px;color:#334155;margin-top:2px;">குறிப்பிட்ட தேதி அல்லது தேதி வரம்பில் E-Descriptive தேர்வு எழுதிய மாணவர்களின் எண்ணிக்கை மற்றும் முழுப் பட்டியலை Excel/CSV கோப்பாகப் பதிவிறக்கலாம்.</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <label style="font-size:12px;font-weight:800;color:#1e3a8a;">முதல்: <input type="date" id="edRepFrom" class="inp" style="padding:5px 8px;font-size:12.5px;width:auto;"/></label>
+            <label style="font-size:12px;font-weight:800;color:#1e3a8a;">வரை: <input type="date" id="edRepTo" class="inp" style="padding:5px 8px;font-size:12.5px;width:auto;"/></label>
+            <button type="button" class="btn btn-primary" onclick="loadDailyEdescReport()">📊 அறிக்கை பார்</button>
+            <button type="button" class="btn btn-green" onclick="downloadDailyEdescCsv()">📥 நாள் வாரியான CSV பதிவிறக்கம்</button>
+          </div>
+        </div>
+        <div id="edDailySummaryBox" style="margin-top:10px;display:none;"></div>
+      </div>
+
       <div class="filter-bar">
         <div class="filter-group">
           <input type="search" id="edAdmSearch" class="inp" placeholder="🔍 மாணவர் / EMIS / பள்ளி / வட்டாரம் / ஆசிரியர்..." oninput="renderAdminEdesc()"/>
@@ -289,7 +306,7 @@
           </select>
           <input type="search" id="tcSearch" class="inp" placeholder="🔍 ஆசிரியர் பெயர் / அலைபேசி / Email / பள்ளி / பாடம்..." oninput="renderTeachers()"/>
         </div>
-        <button type="button" class="btn btn-green" onclick="downloadCsv('teachers')">📥 ஆசிரியர்கள் CSV</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="btnAdminSyncPortalTeachers" class="btn btn-primary" onclick="runAdminSyncPortalTeachers()">🔄 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)</button><button type="button" class="btn btn-green" onclick="downloadCsv('teachers')">📥 ஆசிரியர்கள் CSV</button></div>
       </div>
       <div class="tbl-wrap">
         <table>
@@ -2228,6 +2245,91 @@ function renderAdminEdesc() {
     </tr>`;
   }).join('');
 }
+
+// v5.52: Date-Wise Exam Takers Report & Bulk Portal Teachers Sync
+(function initDailyReportDates() {
+  const istToday = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const f = document.getElementById('edRepFrom');
+  const t = document.getElementById('edRepTo');
+  if (f && !f.value) f.value = istToday;
+  if (t && !t.value) t.value = istToday;
+})();
+
+async function loadDailyEdescReport() {
+  const f = document.getElementById('edRepFrom')?.value || '';
+  const t = document.getElementById('edRepTo')?.value || f;
+  const box = document.getElementById('edDailySummaryBox');
+  if (!box) return;
+  box.style.display = 'block';
+  box.innerHTML = '<div style="font-size:12.5px;color:#475569;font-weight:700;">⏳ நாள் வாரியான அறிக்கை ஏற்றப்படுகிறது...</div>';
+  try {
+    const r = await fetch(`/api/admin/edesc-daily-report?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}`, {
+      headers: { 'x-admin-key': getKey() }
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { box.innerHTML = `<div style="color:#dc2626;font-weight:700;">⚠️ ${d.error || 'பிழை'}</div>`; return; }
+    if (!d.daily_summary || !d.daily_summary.length) {
+      box.innerHTML = `<div style="font-size:12.5px;color:#64748b;font-weight:700;">தேர்ந்தெடுக்கப்பட்ட தேதிகளில் (${d.from} – ${d.to}) தேர்வுப் பதிவுகள் இல்லை.</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="tbl-wrap"><table style="background:#fff;"><thead><tr><th>தேதி (IST)</th><th>மொத்த மாணவர்கள்</th><th>வெளியிடப்பட்டவை</th><th>மேல்முறையீடு</th><th>நடைபெற்றுக்கொண்டிருப்பவை</th><th>கணிதம்</th><th>சமூக அறிவியல்</th><th>சராசரி %</th></tr></thead><tbody>` +
+      d.daily_summary.map(x => `<tr><td><strong>${x.date}</strong></td><td style="font-weight:900;color:#1e3a8a;">${x.total}</td><td style="color:#059669;font-weight:800;">${x.published}</td><td style="color:#dc2626;font-weight:800;">${x.escalated}</td><td>${x.in_progress}</td><td>${x.maths}</td><td>${x.social}</td><td style="font-weight:800;">${x.avg_pct}%</td></tr>`).join('') +
+      `</tbody></table></div>`;
+  } catch (e) {
+    box.innerHTML = '<div style="color:#dc2626;font-weight:700;">⚠️ இணையப் பிழை.</div>';
+  }
+}
+
+async function downloadDailyEdescCsv() {
+  const f = document.getElementById('edRepFrom')?.value || '';
+  const t = document.getElementById('edRepTo')?.value || f;
+  try {
+    const res = await fetch(`/api/admin/edesc-daily-report?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}&format=csv`, {
+      headers: { 'x-admin-key': getKey() }
+    });
+    if (!res.ok) { alert('பதிவிறக்க இயலவில்லை.'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sivagangai_edesc_daily_${f || 'today'}_to_${t || f || 'today'}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert('இணையப் பிழை.');
+  }
+}
+
+async function runAdminSyncPortalTeachers() {
+  const btn = document.getElementById('btnAdminSyncPortalTeachers');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ இறக்குமதி நடைபெறுகிறது...'; }
+  let offset = 0, totalCreated = 0, totalUpdated = 0, totalFound = 0;
+  try {
+    while (true) {
+      const r = await fetch('/api/admin/sync-portal-teachers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+        body: JSON.stringify({ offset, limit: 15 })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) { alert('பிழை: ' + (d.error || 'Sync failed')); break; }
+      totalFound += d.found || 0;
+      totalCreated += d.created || 0;
+      totalUpdated += d.updated || 0;
+      if (btn) btn.textContent = `⏳ ${d.next_offset}/${d.total_schools} பள்ளிகள் (+${totalCreated} புதியவர்)`;
+      if (d.done) break;
+      offset = d.next_offset;
+    }
+    alert(`✅ portal.ceosvg.in அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி முடிந்தது!\nகண்டறியப்பட்டோர்: ${totalFound}\nபுதிதாகச் சேர்க்கப்பட்டோர்: ${totalCreated}\nபாடம் புதுப்பிக்கப்பட்டோர்: ${totalUpdated}`);
+    if (typeof loadDashboard === 'function') loadDashboard();
+  } catch (e) {
+    alert('⚠️ இணையப் பிழை.');
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '🔄 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)'; }
+}
+
 </script>
 </body>
 </html>

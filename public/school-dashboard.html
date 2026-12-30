@@ -205,6 +205,7 @@
           <strong style="color:#1e3a8a;font-size:0.95rem;">👩‍🏫 Subject Teachers &amp; WhatsApp Directory (portal.ceosvg.in &amp; E-Descriptive)</strong>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span id="portalTchCountBadge" style="font-size:0.76rem;color:#1e40af;background:#dbeafe;padding:3px 9px;border-radius:999px;font-weight:800;">Loading teachers...</span>
+            <button type="button" id="btnSchSyncAllTeachers" class="btn btn-primary btn-sm" onclick="syncAllSchoolPortalTeachers()">🔄 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி</button>
             <button type="button" class="btn btn-green btn-sm" onclick="exportCsv('teachers')" title="ஆசிரியர் பட்டியல் + WhatsApp எண்கள் பதிவிறக்கம்">📥 Export Teachers CSV (WhatsApp)</button>
           </div>
         </div>
@@ -1410,6 +1411,28 @@ async function syncSchoolClass10Maths() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி'; }
   }
+}
+
+
+async function syncAllSchoolPortalTeachers() {
+  const sess = getSchoolSession();
+  if (!sess || !sess.token) return;
+  const btn = document.getElementById('btnSchSyncAllTeachers');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ இறக்குமதி...'; }
+  try {
+    const r = await fetch('/api/school/sync-portal-teachers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token }
+    });
+    const d = await r.json();
+    if (r.ok && d.ok) {
+      alert(`✅ portal.ceosvg.in அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி முடிந்தது!\nமொத்தம்: ${d.found} • புதிதாகச் சேர்க்கப்பட்டோர்: ${d.created} • புதுப்பிக்கப்பட்டோர்: ${d.updated}`);
+      if (typeof loadPortalTeachers === 'function') loadPortalTeachers();
+    } else {
+      alert('⚠️ ' + ((d && d.error) || 'இறக்குமதி தோல்வி.'));
+    }
+  } catch (e) { alert('⚠️ இணையப் பிழை.'); }
+  if (btn) { btn.disabled = false; btn.textContent = '🔄 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி'; }
 }
 
 </script>
