@@ -200,8 +200,24 @@
       clearTimeout(window._tt);
       window._tt = setTimeout(() => { el.style.display = 'none'; }, 5500);
     }
+    (function consumeAdminTeacherSsoHash() {
+      try {
+        if (location.hash && location.hash.startsWith('#admin_teacher_sso=')) {
+          const raw = decodeURIComponent(location.hash.slice('#admin_teacher_sso='.length));
+          const obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
+          if (obj && obj.token) {
+            sessionStorage.setItem('ceosvg_admin_teacher_view_v1', JSON.stringify(obj));
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+        }
+      } catch (e) {}
+    })();
     function getSess() {
-      try { return JSON.parse(localStorage.getItem('ceosvg_student_session_v1') || 'null'); } catch (e) { return null; }
+      try {
+        const av = sessionStorage.getItem('ceosvg_admin_teacher_view_v1');
+        if (av) return JSON.parse(av);
+        return JSON.parse(localStorage.getItem('ceosvg_student_session_v1') || 'null');
+      } catch (e) { return null; }
     }
     function switchTab(name, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -212,23 +228,24 @@
     }
 
     async function doTeacherLogin() {
-      const mob = (document.getElementById('lMob').value || '').replace(/\D/g, '').slice(-10);
+      const rawId = (document.getElementById('lMob').value || '').trim();
       const pin = (document.getElementById('lPin').value || '').trim();
       const err = document.getElementById('lErr');
       err.textContent = '';
-      if (mob.length !== 10 || pin.length < 4) { err.textContent = '10-இலக்க அலைபேசி எண் மற்றும் 4-இலக்க PIN உள்ளிடவும்.'; return; }
+      if (rawId.length < 5 || pin.length < 4) { err.textContent = 'சரியான அலைபேசி எண் / EMIS ID மற்றும் PIN / கடவுச்சொல் உள்ளிடவும்.'; return; }
       try {
-        const r = await fetch('/api/auth', {
+        const r = await fetch('/api/teacher-auth', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'login', role: 'teacher', mobile: mob, pin })
+          body: JSON.stringify({ action: 'login', login_id: rawId, mobile: rawId, password: pin, pin })
         });
         const d = await r.json();
         if (!r.ok || !d || !d.ok || !d.token) {
           err.textContent = (d && d.error) || 'உள்நுழைவு தோல்வி. அலைபேசி எண் / PIN சரிபார்க்கவும்.';
           return;
         }
-        localStorage.setItem('ceosvg_student_session_v1', JSON.stringify({ token: d.token, role: 'teacher', user: d.user || { name: d.name, mobile: mob } }));
+        sessionStorage.removeItem('ceosvg_admin_teacher_view_v1');
+        localStorage.setItem('ceosvg_student_session_v1', JSON.stringify({ token: d.token, role: 'teacher', user: d.user || { name: d.name, mobile: rawId } }));
         await loadTeacherDashboard();
       } catch (e) {
         err.textContent = 'இணையப் பிழை. மீண்டும் முயற்சிக்கவும்.';
@@ -236,6 +253,7 @@
     }
 
     function logoutTeacher() {
+      if (sessionStorage.getItem('ceosvg_admin_teacher_view_v1')) { sessionStorage.removeItem('ceosvg_admin_teacher_view_v1'); window.close(); window.location.href = './admin.html'; return; }
       localStorage.removeItem('ceosvg_student_session_v1');
       window.location.href = './index.html';
     }

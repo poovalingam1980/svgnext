@@ -163,6 +163,7 @@ async function ensureExtendedSchema(db) {
       "district TEXT DEFAULT 'Sivagangai'",
       "school_name TEXT DEFAULT ''",
       "subject TEXT DEFAULT ''",
+      "plain_pin TEXT DEFAULT ''",
       "email TEXT DEFAULT ''"
     ]) {
       try { await db.prepare(`ALTER TABLE portal_users ADD COLUMN ${col}`).run(); } catch {}
@@ -894,8 +895,8 @@ async function verifyPortalTeacherCredentials(env, rawLoginId, rawPassword) {
             } catch {}
           }
           const phones = [
-            prof && prof.whatsapp, prof && prof.whatsappNo, prof && prof.whatsappNumber, prof && prof.mobile, prof && prof.phone, prof && prof.altMobile,
-            hit[17], hit[18]
+            prof && prof.verifiedMobile, prof && prof.whatsapp, prof && prof.whatsappNo, prof && prof.whatsappNumber, prof && prof.mobile, prof && prof.phone, prof && prof.altMobile,
+            hit[17], hit[18], hit[11], hit[10]
           ].map(clean10Digits).filter(Boolean);
           const yob = extractBirthYear4((prof && prof.dob) || hit[5] || "");
           const waOk = phones.some(ph => ph.slice(0, 4) === wa4Input);
@@ -3556,7 +3557,7 @@ async function extractTeachersFromPortalDb(portalDb, uNo) {
 
     const pickProfilePhone = (p) => {
       if (!p || typeof p !== "object") return "";
-      return clean10Digits(p.whatsapp || p.whatsappNo || p.whatsappNumber || p.wa || p.mobile || p.mobileNo || p.phone || p.contact || p.altMobile || "");
+      return clean10Digits(p.verifiedMobile || p.whatsapp || p.whatsappNo || p.whatsappNumber || p.wa || p.mobile || p.mobileNo || p.phone || p.contact || p.altMobile || "");
     };
 
     const parseCompactRows = (rawV, keyName) => {
@@ -3577,7 +3578,7 @@ async function extractTeachersFromPortalDb(portalDb, uNo) {
         if (!teachLike) continue;
         const prof = (sid && staffProfiles[sid]) ? staffProfiles[sid] : null;
         const profMob = pickProfilePhone(prof);
-        const baseMob = clean10Digits(r[17] || r[18] || "");
+        const baseMob = clean10Digits(r[17] || r[18] || r[11] || r[10] || "");
         const stdHint = /11|12|higher|pg/i.test(classTaught + " " + desig) ? "11/12" : (/10|9|high|bt/i.test(classTaught + " " + desig) ? "10" : "10/12");
         upsertTeacher({
           staff_id: sid,
@@ -3845,8 +3846,8 @@ async function handleSchoolCreateTeacher(request, env) {
 
   if (existing) {
     await env.DB.prepare(
-      "UPDATE portal_users SET display_name = ?, school_udise = ?, school_name = ?, block_name = ?, subject = ?, pin_hash = ?, pin_salt = ?, active = 1 WHERE id = ?"
-    ).bind(name, session.udise, schoolName, blockName, subject, pinHash, salt, existing.id).run();
+      "UPDATE portal_users SET display_name = ?, school_udise = ?, school_name = ?, block_name = ?, subject = ?, pin_hash = ?, pin_salt = ?, plain_pin = ?, active = 1 WHERE id = ?"
+    ).bind(name, session.udise, schoolName, blockName, subject, pinHash, salt, pin, existing.id).run();
     return jsonResponse({ ok: true, updated: true, teacher: { id: existing.id, name, mobile, subject, school_udise: session.udise } });
   }
 
@@ -4349,12 +4350,13 @@ async function syncClass10StudentsForSchool(env, schoolRow, overwriteTeacher = t
 }
 
 
-// v5.52: Bulk Import ALL Subject Teachers (MAT, SCI, SOC, TAM, ENG, etc.) from portal.ceosvg.in into portal_users
-async function syncAllPortalTeachersForSchool(env, schoolRow) {
+// v5.53: Subject-Wise & Bulk Portal Teacher Import (portal.ceosvg.in -> portal_users + plain_pin)
+async function syncAllPortalTeachersForSchool(env, schoolRow, subjectFilter = "ALL") {
   const uno = String((schoolRow && schoolRow.uno) || "").trim();
   const udise = String((schoolRow && schoolRow.udise) || "").trim();
   const schoolName = String((schoolRow && (schoolRow.school_name_en || schoolRow.school_name)) || "").trim();
   const blockName = String((schoolRow && schoolRow.block_name) || "").trim();
+  const subjUp = String(subjectFilter || "ALL").trim().toUpperCase();
   if (!env.PORTAL_DB || !uno || !udise) {
     return { uno, udise, school_name: schoolName, found: 0, created: 0, updated: 0, skipped: 0 };
   }
@@ -4363,21 +4365,27 @@ async function syncAllPortalTeachersForSchool(env, schoolRow) {
     return { uno, udise, school_name: schoolName, found: 0, created: 0, updated: 0, skipped: 0 };
   }
   const existingRows = (await env.DB.prepare(
-    "SELECT id, username, subject, school_udise FROM portal_users WHERE role = 'teacher' AND school_udise = ?"
+    "SELECT id, username, subject, plain_pin, school_udise FROM portal_users WHERE role = 'teacher' AND school_udise = ?"
   ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
   const exByMob = new Map(existingRows.map(r => [String(r.username || "").trim(), r]));
 
-  let created = 0, updated = 0, skipped = 0;
+  let matchedFound = 0, created = 0, updated = 0, skipped = 0;
   const stmts = [];
   const seenKeys = new Set();
   for (const pt of portalTeachers) {
+    const subjRaw = String(pt.subject || pt.desig || "Subject Teacher").trim().slice(0, 80) || "Subject Teacher";
+    const ptCode = detectSubjectCodeFromKey((pt.subject || "") + " " + (pt.desig || ""));
+    if (subjUp !== "ALL" && ptCode !== subjUp) continue;
+    matchedFound++;
     const mob = clean10Digits(pt.whatsapp || pt.mobile || "");
     const staffId = String(pt.staff_id || "").trim();
     const userKey = mob || (/^\d{5,15}$/.test(staffId) ? staffId : "");
     const name = String(pt.name || "").trim().slice(0, 80);
     if (!userKey || name.length < 2 || seenKeys.has(userKey)) { skipped++; continue; }
     seenKeys.add(userKey);
-    const subj = String(pt.subject || pt.desig || "Subject Teacher").trim().slice(0, 80) || "Subject Teacher";
+    const subjMap = { MAT: "Mathematics", SCI: "Science", SOC: "Social Science", TAM: "Tamil", ENG: "English" };
+    const subj = (subjUp !== "ALL" && subjMap[subjUp]) ? subjMap[subjUp] : (subjMap[ptCode] || subjRaw);
+    const defPin = userKey.length >= 4 ? userKey.slice(-4) : "1234";
     const ex = exByMob.get(userKey);
     if (ex) {
       if (!ex.subject || ex.subject === "Teacher" || ex.subject === "Subject Teacher" || ex.subject === "General") {
@@ -4388,13 +4396,12 @@ async function syncAllPortalTeachersForSchool(env, schoolRow) {
       }
     } else {
       const salt = generateSaltHex(16);
-      const defPin = userKey.length >= 4 ? userKey.slice(-4) : "1234";
       const pinHash = await hashPin(defPin, salt);
       stmts.push(
         env.DB.prepare(
-          `INSERT OR IGNORE INTO portal_users (role, username, display_name, email, school_udise, block_name, district, school_name, subject, pin_hash, pin_salt, must_change_password, active)
-           VALUES ('teacher', ?, ?, '', ?, ?, 'Sivagangai', ?, ?, ?, ?, 0, 1)`
-        ).bind(userKey, name, udise, blockName, schoolName, subj, pinHash, salt)
+          `INSERT OR IGNORE INTO portal_users (role, username, display_name, email, school_udise, block_name, district, school_name, subject, pin_hash, pin_salt, plain_pin, must_change_password, active)
+           VALUES ('teacher', ?, ?, '', ?, ?, 'Sivagangai', ?, ?, ?, ?, ?, 0, 1)`
+        ).bind(userKey, name, udise, blockName, schoolName, subj, pinHash, salt, defPin)
       );
       created++;
     }
@@ -4402,7 +4409,7 @@ async function syncAllPortalTeachersForSchool(env, schoolRow) {
   for (let i = 0; i < stmts.length; i += 35) {
     await env.DB.batch(stmts.slice(i, i + 35));
   }
-  return { uno, udise, school_name: schoolName, found: portalTeachers.length, created, updated, skipped };
+  return { uno, udise, school_name: schoolName, found: matchedFound, created, updated, skipped };
 }
 
 async function handleSchoolSyncPortalTeachers(request, env) {
@@ -4412,12 +4419,15 @@ async function handleSchoolSyncPortalTeachers(request, env) {
     return jsonResponse({ ok: false, error: "School login required." }, 401);
   }
   await ensureExtendedSchema(env.DB);
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const subjectFilter = String(body.subject || "ALL").trim().toUpperCase();
   const scRow = await env.DB.prepare(
     "SELECT udise, uno, school_name_en, block_name, level FROM schools WHERE udise = ? LIMIT 1"
   ).bind(session.udise).first();
   if (!scRow || !scRow.uno) return jsonResponse({ ok: false, error: "இந்தப் பள்ளிக்கு portal.ceosvg.in UNO குறியீடு இல்லை." }, 404);
-  const res = await syncAllPortalTeachersForSchool(env, scRow);
-  return jsonResponse({ ok: true, ...res });
+  const res = await syncAllPortalTeachersForSchool(env, scRow, subjectFilter);
+  return jsonResponse({ ok: true, subject: subjectFilter, ...res });
 }
 
 async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
@@ -4433,6 +4443,7 @@ async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
   await ensureExtendedSchema(env.DB);
   let body = {};
   try { body = await request.json(); } catch {}
+  const subjectFilter = String(body.subject || "ALL").trim().toUpperCase();
   const offset = Math.max(0, Number(body.offset || 0));
   const limit = Math.min(25, Math.max(1, Number(body.limit || 12)));
   const allSchools = (await env.DB.prepare(
@@ -4444,7 +4455,7 @@ async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
   let found = 0, created = 0, updated = 0;
   for (const sc of slice) {
     try {
-      const r = await syncAllPortalTeachersForSchool(env, sc);
+      const r = await syncAllPortalTeachersForSchool(env, sc, subjectFilter);
       found += r.found || 0;
       created += r.created || 0;
       updated += r.updated || 0;
@@ -4453,11 +4464,117 @@ async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
   const nextOffset = offset + slice.length;
   return jsonResponse({
     ok: true,
+    subject: subjectFilter,
     total_schools: eligible.length,
     processed_in_batch: slice.length,
     next_offset: nextOffset,
     done: nextOffset >= eligible.length,
     found, created, updated
+  });
+}
+
+// v5.53: CEO Teachers Directory (ID & PIN) + CSV Export
+async function handleCeoTeachersDirectory(request, env) {
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 DB not bound." }, 503);
+  const url = new URL(request.url);
+  const tok = getBearerToken(request) || url.searchParams.get("token") || "";
+  const session = await verifySessionToken(tok, getAuthSecret(env));
+  if (!session || session.role !== "ceo") {
+    return jsonResponse({ ok: false, error: "CEO login required." }, 401);
+  }
+  await ensureExtendedSchema(env.DB);
+  const subjF = String(url.searchParams.get("subject") || "ALL").trim().toUpperCase();
+  const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
+  const format = String(url.searchParams.get("format") || "json").toLowerCase();
+  const rows = (await env.DB.prepare(
+    `SELECT u.id, u.display_name AS name, u.username AS mobile,
+            COALESCE(NULLIF(u.plain_pin,''), CASE WHEN length(u.username)>=4 THEN substr(u.username,-4) ELSE '1234' END) AS login_pin,
+            COALESCE(u.subject,'') AS subject,
+            COALESCE(u.school_udise,'') AS school_udise,
+            COALESCE(sc.school_name_en, u.school_name, '') AS school_name,
+            COALESCE(sc.block_name, u.block_name, '') AS block_name,
+            u.login_count, u.last_login_at
+     FROM portal_users u LEFT JOIN schools sc ON sc.udise = u.school_udise
+     WHERE u.role = 'teacher' AND u.active = 1
+     ORDER BY block_name ASC, school_name ASC, u.display_name ASC LIMIT 3000`
+  ).all().catch(() => ({ results: [] }))).results || [];
+
+  const filtered = rows.filter(r => {
+    if (subjF && subjF !== "ALL") {
+      if (detectSubjectCodeFromKey(r.subject || "") !== subjF) return false;
+    }
+    if (q) {
+      const hay = [r.name, r.mobile, r.school_name, r.school_udise, r.block_name, r.subject].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (format === "csv") {
+    const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["S.No", "Teacher Name", "Subject", "Login ID (Mobile)", "PIN / Password", "Block", "School UDISE", "School Name", "Logins", "Last Login"];
+    const lines = [header.map(escCsv).join(",")];
+    filtered.forEach((r, i) => {
+      lines.push([i + 1, r.name, r.subject, r.mobile, r.login_pin, r.block_name, r.school_udise, r.school_name, r.login_count || 0, r.last_login_at || ""].map(escCsv).join(","));
+    });
+    return new Response("\uFEFF" + lines.join("\r\n"), {
+      status: 200,
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="cg_ceosvg_teachers_${subjF.toLowerCase()}_credentials.csv"`,
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+  return jsonResponse({ ok: true, total: filtered.length, teachers: filtered });
+}
+
+// v5.53: Admin Impersonate Teacher (View Teacher Dashboard directly from Admin Panel)
+async function handleAdminImpersonateTeacher(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 DB not bound." }, 503);
+  const adminKey = getAdminKey(env);
+  const reqKey = request.headers.get("x-admin-key") || "";
+  if (!adminKey || !safeEqual(reqKey, adminKey)) {
+    return jsonResponse({ ok: false, error: "Unauthorized admin key." }, 401);
+  }
+  await ensureExtendedSchema(env.DB);
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const teacherId = Number(body.teacher_id || 0);
+  if (!teacherId) return jsonResponse({ ok: false, error: "teacher_id required." }, 400);
+  const t = await env.DB.prepare(
+    `SELECT u.id, u.username, u.display_name, u.school_udise, u.subject,
+            COALESCE(sc.school_name_en, u.school_name, '') AS school_name,
+            COALESCE(sc.block_name, u.block_name, '') AS block_name
+     FROM portal_users u LEFT JOIN schools sc ON sc.udise = u.school_udise
+     WHERE u.id = ? AND u.role = 'teacher' LIMIT 1`
+  ).bind(teacherId).first();
+  if (!t) return jsonResponse({ ok: false, error: "ஆசிரியர் கணக்கு கிடைக்கவில்லை." }, 404);
+  const token = await createSessionToken({
+    role: "teacher",
+    user_id: t.id,
+    username: t.username,
+    display_name: t.display_name,
+    udise: t.school_udise || "",
+    school_name: t.school_name || "",
+    block_name: t.block_name || "",
+    subject: t.subject || "",
+    admin_view: true
+  }, getAuthSecret(env), 60 * 60 * 4);
+  return jsonResponse({
+    ok: true,
+    token,
+    user: {
+      id: t.id,
+      mobile: t.username,
+      name: t.display_name,
+      school_udise: t.school_udise || "",
+      school_name: t.school_name || "",
+      block_name: t.block_name || "",
+      subject: t.subject || "",
+      admin_view: true
+    }
   });
 }
 
@@ -5867,7 +5984,9 @@ async function handleAdminExport(request, env) {
   const type = (url.searchParams.get("type") || "students").toLowerCase();
   let query, filename;
   if (type === "teachers") {
-    query = `SELECT id, display_name AS name, username AS mobile, COALESCE(email,'') AS email,
+    query = `SELECT id, display_name AS name, username AS mobile,
+                    COALESCE(NULLIF(plain_pin,''), CASE WHEN length(username)>=4 THEN substr(username,-4) ELSE '1234' END) AS login_pin,
+                    COALESCE(email,'') AS email,
                     COALESCE(NULLIF(district,''),'Sivagangai') AS district, COALESCE(school_name,'') AS school_name,
                     COALESCE(block_name,'') AS block_name, COALESCE(subject,'') AS subject,
                     login_count, created_at, last_login_at
@@ -5957,11 +6076,13 @@ async function handleAdminData(request, env) {
                     FROM mcq_scores m JOIN students s ON m.student_id = s.id
                     ORDER BY m.submitted_at DESC LIMIT 1000`).all(),
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM portal_users WHERE role = 'public' AND active = 1").first(),
-    env.DB.prepare(`SELECT id, username AS mobile, display_name AS name, COALESCE(email,'') AS email,
+    env.DB.prepare(`SELECT id, username AS mobile, display_name AS name,
+                           COALESCE(NULLIF(plain_pin,''), CASE WHEN length(username)>=4 THEN substr(username,-4) ELSE '1234' END) AS login_pin,
+                           COALESCE(email,'') AS email,
                            COALESCE(NULLIF(district,''),'Sivagangai') AS district, COALESCE(school_name,'') AS school_name,
                            COALESCE(block_name,'') AS block_name, COALESCE(subject,'') AS subject,
                            active, login_count, created_at, last_login_at
-                    FROM portal_users WHERE role = 'teacher' ORDER BY id DESC LIMIT 1000`).all()
+                    FROM portal_users WHERE role = 'teacher' ORDER BY id DESC LIMIT 3000`).all()
   ]);
 
   const schools = schoolsRes.results || [];
@@ -7167,6 +7288,8 @@ export default {
         if (p === "/api/ceo/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "ceo");
         if (p === "/api/admin/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "admin");
         if (p === "/api/admin/edesc-daily-report") return await handleAdminEdescDailyReport(request, env);
+        if (p === "/api/ceo/teachers-directory") return await handleCeoTeachersDirectory(request, env);
+        if (p === "/api/admin/impersonate-teacher") return await handleAdminImpersonateTeacher(request, env);
         if (p === "/api/ceo/sync-class10-portal-students") return await handleCeoSyncClass10PortalStudents(request, env);
         if (p === "/api/ceo/sync-class12-portal-students") return await handleCeoSyncClass12PortalStudents(request, env);    
     if (p === "/api/ceo-auth") return await handleCeoAuth(request, env);    

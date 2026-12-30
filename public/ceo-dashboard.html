@@ -143,6 +143,7 @@
       <button type="button" class="tab-btn" onclick="switchTab('subjects', this)">📊 Subject-wise MCQs • பாடம் வாரியாக</button>
       <button type="button" class="tab-btn" onclick="switchTab('blocks', this)">📍 Block &amp; Assembly • ஒன்றியம் &amp; தொகுதி</button>
       <button type="button" class="tab-btn" onclick="switchTab('edesc', this); loadCeoEdescData();">📝 E-Descriptive (10th Maths) • ஆசிரியர் ஒப்புதல் மதிப்பெண்கள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('teachers', this); loadCeoTeachersDirectory();">👩‍🏫 ஆசிரியர்கள் &amp; ID/PIN (Teachers)</button>
     </div>
 
     <!-- TAB 3: BLOCKS & ASSEMBLIES -->
@@ -244,7 +245,7 @@
         <h3 style="margin:0;color:#1e3a8a;">📝 சிவகங்கை E-Descriptive (10-ஆம் வகுப்பு கணிதம் — அனைத்து State Board உயர்நிலை &amp; மேல்நிலைப்பள்ளிகள்)</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="btnCeoSyncClass10" class="btn btn-green no-print" style="background:#0f766e;color:#fff;font-weight:800;" onclick="runCeoClass10PortalSync()">🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி (portal.ceosvg.in)</button>
-          <button type="button" id="btnCeoSyncAllTeachers" class="btn btn-primary no-print" style="font-weight:800;" onclick="runCeoAllTeachersPortalSync()">👩‍🏫 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)</button>
+          <select id="ceoTchSubjSel" class="inp no-print" style="padding:6px 10px;font-size:0.8rem;font-weight:800;width:auto;"><option value="SOC">🌍 சமூக அறிவியல் (Social)</option><option value="SCI">🔬 அறிவியல் (Science)</option><option value="MAT">📐 கணிதம் (Maths)</option><option value="TAM">📖 தமிழ் (Tamil)</option><option value="ENG">🔤 ஆங்கிலம் (English)</option><option value="ALL">📚 அனைத்துப் பாடங்களும்</option></select><button type="button" id="btnCeoSyncAllTeachers" class="btn btn-primary no-print" style="font-weight:800;" onclick="runCeoAllTeachersPortalSync()">👩‍🏫 பாட ஆசிரியர் இறக்குமதி</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoEdescData()">🔄 புதுப்பி (Refresh)</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="openCeoEmbeddedExam()">🚀 E-Descriptive திற</button>
         </div>
@@ -304,6 +305,45 @@
       </div>
     </div>
   </section>
+
+    <!-- TAB 5: TEACHERS DIRECTORY (ID & PIN) & SUBJECT-WISE IMPORT (v5.53) -->
+    <div id="panel_teachers" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;color:#1e3a8a;">👩‍🏫 பாட ஆசிரியர்கள் பட்டியல் &amp; உள்நுழைவு விவரங்கள் (Login ID &amp; PIN)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="ceoDirSubjFilter" class="inp" style="width:auto;font-weight:800;" onchange="loadCeoTeachersDirectory()">
+            <option value="ALL">அனைத்துப் பாடங்களும்</option>
+            <option value="MAT">📐 கணிதம் (Mathematics)</option>
+            <option value="SOC">🌍 சமூக அறிவியல் (Social Science)</option>
+            <option value="SCI">🔬 அறிவியல் (Science)</option>
+            <option value="TAM">📖 தமிழ் (Tamil)</option>
+            <option value="ENG">🔤 ஆங்கிலம் (English)</option>
+          </select>
+          <input type="search" id="ceoDirSearch" class="inp" placeholder="🔍 பெயர் / அலைபேசி / பள்ளி / ஒன்றியம்..." oninput="renderCeoTeachersTable()" style="width:220px;"/>
+          <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoTeachersDirectory()">🔄 புதுப்பி</button>
+          <button type="button" class="btn btn-green btn-sm" onclick="downloadCeoTeachersCsv()">📥 ID &amp; PIN CSV பதிவிறக்கம்</button>
+        </div>
+      </div>
+      <div id="ceoDirMeta" style="font-size:0.82rem;font-weight:800;color:#0f766e;margin-bottom:8px;"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>வ.எண்</th>
+              <th>ஆசிரியர் பெயர்</th>
+              <th>பாடம் (Subject)</th>
+              <th>Login ID (Mobile)</th>
+              <th>PIN / கடவுச்சொல்</th>
+              <th>பள்ளி &amp; UDISE</th>
+              <th>ஒன்றியம்</th>
+              <th>உள்நுழைவுகள்</th>
+            </tr>
+          </thead>
+          <tbody id="ceoDirBody"><tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">ஏற்றப்படுகிறது...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
 </div>
 
 <script>
@@ -935,29 +975,96 @@ async function runCeoClass12PortalSync() {
 }
 
 
+let CEO_TEACHERS_CACHE = [];
 async function runCeoAllTeachersPortalSync() {
-  const sess = getCeoSession();
-  if (!sess || !sess.token) return;
+  const sess = (typeof getSess === 'function') ? getSess() : null;
+  if (!sess || !sess.token) { alert('முதலில் CEO உள்நுழைவு செய்யவும்.'); return; }
+  const subjSel = document.getElementById('ceoTchSubjSel');
+  const subj = (subjSel && subjSel.value) || 'ALL';
+  const subjLbl = subjSel ? subjSel.options[subjSel.selectedIndex].text : subj;
+  if (!confirm(`portal.ceosvg.in தளத்திலிருந்து "${subjLbl}" ஆசிரியர்களை மட்டும் இறக்குமதி செய்யவா?`)) return;
   const btn = document.getElementById('btnCeoSyncAllTeachers');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி...'; }
+  const box = document.getElementById('ceoSync10Box');
+  const titleEl = document.getElementById('ceoSync10Title');
+  const pctEl = document.getElementById('ceoSync10Pct');
+  const barEl = document.getElementById('ceoSync10Bar');
+  const statsEl = document.getElementById('ceoSync10Stats');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ இறக்குமதி...'; }
+  if (box) box.style.display = 'block';
+  if (titleEl) titleEl.textContent = `⏳ ${subjLbl} — portal.ceosvg.in ஆசிரியர்கள் இறக்குமதி...`;
   let offset = 0, totalCreated = 0, totalUpdated = 0, totalFound = 0;
   try {
     while (true) {
       const r = await fetch('/api/ceo/sync-portal-teachers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
-        body: JSON.stringify({ offset, limit: 15 })
+        body: JSON.stringify({ offset, limit: 15, subject: subj })
       });
       const d = await r.json();
       if (!r.ok || !d.ok) { alert('பிழை: ' + (d.error || 'Sync failed')); break; }
       totalFound += d.found || 0; totalCreated += d.created || 0; totalUpdated += d.updated || 0;
-      if (btn) btn.textContent = `⏳ ${d.next_offset}/${d.total_schools} பள்ளிகள் (+${totalCreated})`;
+      const pct = d.total_schools > 0 ? Math.min(100, Math.round((d.next_offset / d.total_schools) * 100)) : 100;
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
+      if (statsEl) statsEl.textContent = `பள்ளிகள்: ${Math.min(d.next_offset, d.total_schools)} / ${d.total_schools} • கண்டறியப்பட்டோர்: ${totalFound} • புதிய கணக்குகள்: ${totalCreated} • புதுப்பிப்பு: ${totalUpdated}`;
+      if (btn) btn.textContent = `⏳ ${pct}% (+${totalCreated})`;
       if (d.done) break;
       offset = d.next_offset;
     }
-    alert(`✅ அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி நிறைவடைந்தது!\nகண்டறியப்பட்டோர்: ${totalFound} • புதிதாகச் சேர்க்கப்பட்டோர்: ${totalCreated} • புதுப்பிக்கப்பட்டோர்: ${totalUpdated}`);
-  } catch (e) { alert('⚠️ இணையப் பிழை.'); }
-  if (btn) { btn.disabled = false; btn.textContent = '👩‍🏫 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)'; }
+    if (titleEl) titleEl.textContent = `✅ ${subjLbl} ஆசிரியர்கள் இறக்குமதி நிறைவடைந்தது!`;
+    alert(`✅ ${subjLbl} இறக்குமதி முடிந்தது!\nகண்டறியப்பட்டோர்: ${totalFound} • புதிதாகச் சேர்க்கப்பட்டோர்: ${totalCreated} • புதுப்பிக்கப்பட்டோர்: ${totalUpdated}`);
+    loadCeoTeachersDirectory();
+  } catch (e) { alert('⚠️ இணையப் பிழை: ' + (e.message || e)); }
+  if (btn) { btn.disabled = false; btn.textContent = '👩‍🏫 பாட ஆசிரியர் இறக்குமதி'; }
+}
+
+async function loadCeoTeachersDirectory() {
+  const sess = (typeof getSess === 'function') ? getSess() : null;
+  if (!sess || !sess.token) return;
+  const subj = document.getElementById('ceoDirSubjFilter')?.value || 'ALL';
+  const tb = document.getElementById('ceoDirBody');
+  if (tb) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">⏳ ஆசிரியர் பட்டியல் ஏற்றப்படுகிறது...</td></tr>';
+  try {
+    const r = await fetch('/api/ceo/teachers-directory?subject=' + encodeURIComponent(subj), {
+      headers: { 'Authorization': 'Bearer ' + sess.token }
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { if (tb) tb.innerHTML = `<tr><td colspan="8" style="color:#dc2626;text-align:center;">${esc(d.error || 'Error')}</td></tr>`; return; }
+    CEO_TEACHERS_CACHE = d.teachers || [];
+    renderCeoTeachersTable();
+  } catch (e) {
+    if (tb) tb.innerHTML = '<tr><td colspan="8" style="color:#dc2626;text-align:center;">⚠️ இணையப் பிழை.</td></tr>';
+  }
+}
+
+function renderCeoTeachersTable() {
+  const q = (document.getElementById('ceoDirSearch')?.value || '').trim().toLowerCase();
+  const rows = CEO_TEACHERS_CACHE.filter(t => !q || [t.name, t.mobile, t.school_name, t.school_udise, t.block_name, t.subject].join(' ').toLowerCase().includes(q));
+  const meta = document.getElementById('ceoDirMeta');
+  if (meta) meta.textContent = `மொத்தம் காட்டப்படும் ஆசிரியர்கள்: ${rows.length} / ${CEO_TEACHERS_CACHE.length}`;
+  const tb = document.getElementById('ceoDirBody');
+  if (!tb) return;
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">ஆசிரியர் பதிவுகள் இல்லை.</td></tr>';
+    return;
+  }
+  tb.innerHTML = rows.map((t, i) => `<tr>
+    <td><strong>${i + 1}</strong></td>
+    <td><strong>${esc(t.name)}</strong></td>
+    <td><span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;">${esc(t.subject || '-')}</span></td>
+    <td><code style="font-weight:800;color:#0f172a;">${esc(t.mobile)}</code></td>
+    <td><code style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:6px;font-weight:900;">${esc(t.login_pin || '-')}</code></td>
+    <td><strong>${esc(t.school_name || '-')}</strong><div style="font-size:0.72rem;color:#64748b;">${esc(t.school_udise || '')}</div></td>
+    <td>${esc(t.block_name || '-')}</td>
+    <td>${t.login_count || 0}</td>
+  </tr>`).join('');
+}
+
+function downloadCeoTeachersCsv() {
+  const sess = (typeof getSess === 'function') ? getSess() : null;
+  if (!sess || !sess.token) return;
+  const subj = document.getElementById('ceoDirSubjFilter')?.value || 'ALL';
+  window.location.href = `/api/ceo/teachers-directory?subject=${encodeURIComponent(subj)}&format=csv&token=${encodeURIComponent(sess.token)}`;
 }
 
 </script>

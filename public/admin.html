@@ -306,7 +306,7 @@
           </select>
           <input type="search" id="tcSearch" class="inp" placeholder="🔍 ஆசிரியர் பெயர் / அலைபேசி / Email / பள்ளி / பாடம்..." oninput="renderTeachers()"/>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="btnAdminSyncPortalTeachers" class="btn btn-primary" onclick="runAdminSyncPortalTeachers()">🔄 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)</button><button type="button" class="btn btn-green" onclick="downloadCsv('teachers')">📥 ஆசிரியர்கள் CSV</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><select id="admTchSubjSel" class="inp" style="padding:6px 10px;font-size:12.5px;font-weight:800;width:auto;"><option value="SOC">🌍 சமூக அறிவியல் (Social)</option><option value="SCI">🔬 அறிவியல் (Science)</option><option value="MAT">📐 கணிதம் (Maths)</option><option value="TAM">📖 தமிழ் (Tamil)</option><option value="ENG">🔤 ஆங்கிலம் (English)</option><option value="ALL">📚 அனைத்துப் பாடங்களும்</option></select><button type="button" id="btnAdminSyncPortalTeachers" class="btn btn-primary" onclick="runAdminSyncPortalTeachers()">🔄 பாட ஆசிரியர் இறக்குமதி (portal.ceosvg.in)</button><button type="button" class="btn btn-green" onclick="downloadCsv('teachers')">📥 ஆசிரியர்கள் CSV</button></div>
       </div>
       <div class="tbl-wrap">
         <table>
@@ -314,7 +314,8 @@
             <tr>
               <th>S.No</th>
               <th>Teacher Name • ஆசிரியர் பெயர்</th>
-              <th>Mobile</th>
+              <th>Login ID (Mobile)</th>
+              <th>PIN / கடவுச்சொல்</th>
               <th>Email</th>
               <th>District</th>
               <th>School Name</th>
@@ -1101,20 +1102,21 @@ function renderTeachers() {
   const tb = document.getElementById('tcBody');
   if (!tb) return;
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">பதிவு செய்த ஆசிரியர்கள் இல்லை (No teachers registered yet).</td></tr>';
+    tb.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:18px;">பதிவு செய்த ஆசிரியர்கள் இல்லை (No teachers registered yet).</td></tr>';
     return;
   }
   tb.innerHTML = rows.map((t, idx) => `<tr>
     <td><strong>${idx + 1}</strong></td>
     <td><strong>${esc(t.name)}</strong></td>
     <td><code>${esc(t.mobile)}</code></td>
+    <td><code style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:5px;font-weight:900;">${esc(t.login_pin || '-')}</code></td>
     <td style="font-size:12px;">${esc(t.email || '-')}</td>
     <td><span class="pill ${((t.district || 'Sivagangai') === 'Sivagangai') ? 'pill-blue' : 'pill-amber'}">${esc(t.district || 'Sivagangai')}</span></td>
     <td>${esc(t.school_name || '-')}</td>
     <td>${esc(t.subject || '-')}</td>
     <td>${t.login_count || 0}</td>
     <td style="font-size:12px;color:#64748b;">${esc((t.last_login_at || '').slice(0, 16))}</td>
-    <td><button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px;" onclick="deleteTeacher(${t.id}, '${esc(t.name).replace(/'/g, "\\'")}')">🗑️</button></td>
+    <td style="white-space:nowrap;display:flex;gap:5px;"><button type="button" class="btn btn-primary" style="padding:4px 8px;font-size:11px;" onclick="viewTeacherDashboardAsAdmin(${t.id})">👁️ முகப்பு பார்</button><button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px;" onclick="deleteTeacher(${t.id}, '${esc(t.name).replace(/'/g, "\\'")}')">🗑️</button></td>
   </tr>`).join('');
 }
 
@@ -2311,7 +2313,7 @@ async function runAdminSyncPortalTeachers() {
       const r = await fetch('/api/admin/sync-portal-teachers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
-        body: JSON.stringify({ offset, limit: 15 })
+        body: JSON.stringify({ offset, limit: 15, subject: document.getElementById('admTchSubjSel')?.value || 'ALL' })
       });
       const d = await r.json();
       if (!r.ok || !d.ok) { alert('பிழை: ' + (d.error || 'Sync failed')); break; }
@@ -2328,6 +2330,26 @@ async function runAdminSyncPortalTeachers() {
     alert('⚠️ இணையப் பிழை.');
   }
   if (btn) { btn.disabled = false; btn.textContent = '🔄 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)'; }
+}
+
+
+async function viewTeacherDashboardAsAdmin(teacherId) {
+  try {
+    const r = await fetch('/api/admin/impersonate-teacher', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ teacher_id: teacherId })
+    });
+    const d = await r.json();
+    if (!r.ok || !d || !d.ok || !d.token) {
+      alert('⚠️ ' + ((d && d.error) || 'ஆசிரியர் முகப்பைத் திறக்க இயலவில்லை.'));
+      return;
+    }
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ token: d.token, role: 'teacher', user: d.user, admin_view: true }))));
+    window.open('./teacher-dashboard.html#admin_teacher_sso=' + encodeURIComponent(payload), '_blank');
+  } catch (e) {
+    alert('⚠️ இணையப் பிழை.');
+  }
 }
 
 </script>
