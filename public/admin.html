@@ -419,6 +419,18 @@
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
           <button type="button" class="btn btn-primary" id="btnSyncPortalDb" onclick="syncFromPortalDb()">🔄 Sync Schools from portal.ceosvg.in (Direct D1)</button>
+          <button type="button" class="btn btn-green" id="btnAdmSyncClass10" style="background:#0f766e;" onclick="runAdminClass10PortalSync()">🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி</button>
+          <button type="button" class="btn btn-primary" id="btnAdmSyncClass12" style="background:#1d4ed8;" onclick="runAdminClass12PortalSync()">🔄 12-ஆம் வகுப்பு மாணவர்கள் மொத்த இறக்குமதி</button>
+        </div>
+        <div id="admPortalBatchBox" style="display:none;background:#fff;border:1.5px solid #2563eb;border-radius:10px;padding:10px 12px;margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+            <strong id="admPortalBatchTitle" style="color:#1e3a8a;font-size:12.5px;">⏳ இறக்குமதி நடைபெறுகிறது...</strong>
+            <span id="admPortalBatchPct" style="font-size:12px;font-weight:900;color:#1e3a8a;">0%</span>
+          </div>
+          <div style="width:100%;height:8px;background:#dbeafe;border-radius:999px;overflow:hidden;margin-bottom:5px;">
+            <div id="admPortalBatchBar" style="width:0%;height:100%;background:linear-gradient(90deg,#0d9488,#2563eb);transition:width 0.25s;"></div>
+          </div>
+          <div id="admPortalBatchStats" style="font-size:12px;color:#334155;font-weight:700;">தொடங்குகிறது...</div>
         </div>
         <div id="portalSyncMsg" class="msg" style="color:#1e3a8a;"></div>
       </div>
@@ -2329,7 +2341,90 @@ async function runAdminSyncPortalTeachers() {
   } catch (e) {
     alert('⚠️ இணையப் பிழை.');
   }
-  if (btn) { btn.disabled = false; btn.textContent = '🔄 அனைத்துப் பாட ஆசிரியர்கள் இறக்குமதி (portal.ceosvg.in)'; }
+  if (btn) { btn.disabled = false; btn.textContent = '🔄 பாட ஆசிரியர் இறக்குமதி (portal.ceosvg.in)'; }
+}
+
+async function runAdminClass10PortalSync() {
+  if (!confirm('மாவட்டத்தின் அனைத்து State Board உயர்நிலை & மேல்நிலைப்பள்ளிகளின் 10-ஆம் வகுப்பு மாணவர்கள் மற்றும் கணித ஆசிரியர்களை portal.ceosvg.in தளத்திலிருந்து இறக்குமதி செய்யவா?')) return;
+  const btn = document.getElementById('btnAdmSyncClass10');
+  const box = document.getElementById('admPortalBatchBox');
+  const titleEl = document.getElementById('admPortalBatchTitle');
+  const pctEl = document.getElementById('admPortalBatchPct');
+  const barEl = document.getElementById('admPortalBatchBar');
+  const statsEl = document.getElementById('admPortalBatchStats');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 10-ஆம் வகுப்பு இறக்குமதி...'; }
+  if (box) box.style.display = 'block';
+  if (titleEl) titleEl.textContent = '⏳ portal.ceosvg.in 10-ஆம் வகுப்பு மாணவர்கள் & கணித ஆசிரியர்கள் இறக்குமதி...';
+  let offset = 0, done = false, totFound = 0, totIns = 0, totUpd = 0, totMaths = 0, totalSchools = 0;
+  try {
+    while (!done) {
+      const r = await fetch('/api/ceo/sync-class10-portal-students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+        body: JSON.stringify({ offset, limit: 8, overwrite_teacher: true })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Sync failed');
+      totalSchools = d.total_schools || totalSchools;
+      totFound += Number(d.batch_found || 0);
+      totIns += Number(d.batch_inserted || 0);
+      totUpd += Number(d.batch_updated || 0);
+      totMaths += Number(d.batch_maths_linked || 0);
+      offset = d.next_offset || (offset + 8);
+      done = !!d.done;
+      const pct = totalSchools > 0 ? Math.min(100, Math.round((d.processed_so_far / totalSchools) * 100)) : 100;
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
+      if (statsEl) statsEl.textContent = `🏫 பள்ளிகள்: ${d.processed_so_far} / ${totalSchools} • 👨‍🎓 10-ஆம் வகுப்பு மாணவர்கள்: ${totFound} (புதியவை: ${totIns}, புதுப்பிப்பு: ${totUpd}) • 👩‍🏫 கணித ஆசிரியர் இணைப்பு: ${totMaths}`;
+    }
+    if (titleEl) titleEl.textContent = '✅ 10-ஆம் வகுப்பு மாணவர்கள் & கணித ஆசிரியர்கள் இறக்குமதி நிறைவடைந்தது!';
+    if (typeof loadDashboard === 'function') loadDashboard();
+  } catch (err) {
+    if (titleEl) titleEl.textContent = '❌ இறக்குமதியில் பிழை: ' + (err.message || err);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி'; }
+  }
+}
+
+async function runAdminClass12PortalSync() {
+  if (!confirm('மாவட்டத்தின் அனைத்து State Board மேல்நிலைப்பள்ளிகளின் 12-ஆம் வகுப்பு மாணவர்களை மட்டும் portal.ceosvg.in தளத்திலிருந்து இறக்குமதி செய்யவா?')) return;
+  const btn = document.getElementById('btnAdmSyncClass12');
+  const box = document.getElementById('admPortalBatchBox');
+  const titleEl = document.getElementById('admPortalBatchTitle');
+  const pctEl = document.getElementById('admPortalBatchPct');
+  const barEl = document.getElementById('admPortalBatchBar');
+  const statsEl = document.getElementById('admPortalBatchStats');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 12-ஆம் வகுப்பு இறக்குமதி...'; }
+  if (box) box.style.display = 'block';
+  if (titleEl) titleEl.textContent = '⏳ portal.ceosvg.in 12-ஆம் வகுப்பு மாணவர்கள் மொத்த இறக்குமதி...';
+  let offset = 0, done = false, totFound = 0, totIns = 0, totUpd = 0, totalSchools = 0;
+  try {
+    while (!done) {
+      const r = await fetch('/api/ceo/sync-class12-portal-students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+        body: JSON.stringify({ offset, limit: 8 })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Sync failed');
+      totalSchools = d.total_schools || totalSchools;
+      totFound += Number(d.batch_found || 0);
+      totIns += Number(d.batch_inserted || 0);
+      totUpd += Number(d.batch_updated || 0);
+      offset = d.next_offset || (offset + 8);
+      done = !!d.done;
+      const pct = totalSchools > 0 ? Math.min(100, Math.round((d.processed_so_far / totalSchools) * 100)) : 100;
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
+      if (statsEl) statsEl.textContent = `🏫 மேல்நிலைப்பள்ளிகள்: ${d.processed_so_far} / ${totalSchools} • 🎓 12-ஆம் வகுப்பு மாணவர்கள்: ${totFound} (புதிய பதிவு: ${totIns}, புதுப்பிப்பு: ${totUpd})`;
+    }
+    if (titleEl) titleEl.textContent = '✅ 12-ஆம் வகுப்பு மாணவர்கள் இறக்குமதி நிறைவடைந்தது!';
+    if (typeof loadDashboard === 'function') loadDashboard();
+  } catch (err) {
+    if (titleEl) titleEl.textContent = '❌ இறக்குமதியில் பிழை: ' + (err.message || err);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 12-ஆம் வகுப்பு மாணவர்கள் மொத்த இறக்குமதி'; }
+  }
 }
 
 

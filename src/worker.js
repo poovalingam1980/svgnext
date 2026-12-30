@@ -4693,9 +4693,10 @@ async function handleCeoSyncClass10PortalStudents(request, env) {
   if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
   await ensureExtendedSchema(env.DB);
   const secret = getAuthSecret(env);
-  const session = await verifySessionToken(getBearerToken(request), secret);
+  const isAdmKey = verifyAdmin(request, env);
+  const session = isAdmKey ? { role: "admin" } : await verifySessionToken(getBearerToken(request), secret);
   const rRole = String((session && session.role) || "").toLowerCase();
-  if (!session || (rRole !== "ceo" && rRole !== "admin")) {
+  if (!isAdmKey && (!session || (rRole !== "ceo" && rRole !== "admin"))) {
     return jsonResponse({ ok: false, error: "Unauthorized CEO/Admin session." }, 401);
   }
 
@@ -4837,9 +4838,10 @@ async function handleCeoSyncClass12PortalStudents(request, env) {
   if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
   await ensureExtendedSchema(env.DB);
   const secret = getAuthSecret(env);
-  const session = await verifySessionToken(getBearerToken(request), secret);
+  const isAdmKey = verifyAdmin(request, env);
+  const session = isAdmKey ? { role: "admin" } : await verifySessionToken(getBearerToken(request), secret);
   const rRole = String((session && session.role) || "").toLowerCase();
-  if (!session || (rRole !== "ceo" && rRole !== "admin")) {
+  if (!isAdmKey && (!session || (rRole !== "ceo" && rRole !== "admin"))) {
     return jsonResponse({ ok: false, error: "Unauthorized CEO/Admin session." }, 401);
   }
 
