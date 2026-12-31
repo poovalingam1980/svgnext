@@ -7396,6 +7396,11 @@ async function handlePyqCbtImageRequest(request, env, ctx) {
   const url = new URL(request.url);
   const relKey = decodeURIComponent(url.pathname.replace(/^\/pyq-cbt\//, ""));
   if (!relKey || relKey.includes("..")) return new Response("Invalid path", { status: 400 });
+  // Pass HTML/JSON/non-image files straight to static ASSETS
+  if (!/\.(webp|png|jpe?g|gif|svg)$/i.test(relKey)) {
+    if (env.ASSETS) return await env.ASSETS.fetch(request);
+    return new Response("Not Found", { status: 404 });
+  }
 
   // 1. Check Cloudflare Edge Cache first
   const cache = caches.default;
