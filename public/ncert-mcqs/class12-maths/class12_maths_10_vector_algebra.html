@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 12 Maths — Vector Algebra | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#312e81"/>
+<meta name="cg-ncert-id" content="c12_m_10"/>
+<meta name="cg-ncert-class" content="12"/>
+<meta name="cg-ncert-subj" content="maths"/>
+<meta name="cg-ncert-ch" content="10"/>
+<meta name="cg-ncert-en" content="Vector Algebra"/>
+<meta name="cg-ncert-ta" content="வெக்டர் இயற்கணிதம்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 12 NCERT Maths (Part-2) • Chapter 10 • JEE / TN +2 Bilingual</span>
+    <h1>Vector Algebra</h1>
+    <div class="ta-sub">வெக்டர் இயற்கணிதம் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#312e81;">🧪 2D Vector Dot Product, Cross Product &amp; Angle Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">வெக்டர்கள் <code>a = (aₓ, aᵧ)</code> மற்றும் <code>b = (bₓ, bᵧ)</code> கூறுகளை மாற்றி புள்ளிப் பெருக்கல் (a·b), குறுக்குப் பெருக்கல் பரப்பு (|a×b|) மற்றும் கோணம் θ ஆகியவற்றைக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>aₓ: <span id="s10Axv">3</span> | aᵧ: <span id="s10Ayv">2</span></label>
+    <input type="range" id="s10Ax" min="-5" max="5" step="1" value="3" oninput="updateSim()"/>
+    <input type="range" id="s10Ay" min="-5" max="5" step="1" value="2" oninput="updateSim()"/>
+    <label>bₓ: <span id="s10Bxv">1</span> | bᵧ: <span id="s10Byv">4</span></label>
+    <input type="range" id="s10Bx" min="-5" max="5" step="1" value="1" oninput="updateSim()"/>
+    <input type="range" id="s10By" min="-5" max="5" step="1" value="4" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s10Dot">11</div><div class="l">Dot (a · b)</div></div>
+      <div class="sim-kpi"><div class="v" id="s10Area">10</div><div class="l">Area |a × b|</div></div>
+      <div class="sim-kpi"><div class="v" id="s10Ang">42.3°</div><div class="l">Angle θ</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s10Svg" viewBox="0 0 320 220" style="width:100%;max-width:340px;background:#0f172a;border-radius:12px;">
+      <line x1="20" y1="110" x2="300" y2="110" stroke="#334155" stroke-width="1"/>
+      <line x1="160" y1="15" x2="160" y2="205" stroke="#334155" stroke-width="1"/>
+      <polygon id="s10Poly" points="160,110 220,70 240,-10 180,30" fill="rgba(99,102,241,0.3)" stroke="none"/>
+      <line id="s10Va" x1="160" y1="110" x2="220" y2="70" stroke="#38bdf8" stroke-width="3"/>
+      <line id="s10Vb" x1="160" y1="110" x2="180" y2="30" stroke="#34d399" stroke-width="3"/>
+      <text x="160" y="20" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700" id="s10Lbl">Blue: a | Green: b</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Vector Algebra (வெக்டர் இயற்கணிதம்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • Dot Product: <code>a · b = |a||b|cos θ</code> (Perpendicular ⇔ <code>a · b = 0</code>)<br/>
+  • Projection of <code>a</code> on <code>b</code> = <code>(a · b) / |b|</code><br/>
+  • Cross Product: <code>|a × b| = |a||b|sin θ</code> = Area of parallelogram (Triangle = <code>(1/2)|a × b|</code>)<br/>
+  • Lagrange's Identity: <code>|a × b|² + (a · b)² = |a|²|b|²</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "The magnitude of the vector a = 2i - 3j + 6k is:", "ta": "a = 2i - 3j + 6k என்ற வெக்டரின் எண்மதிப்பு (Magnitude):", "o": ["5", "7", "11", "√11"], "a": 1, "e": "|a| = √(2² + (-3)² + 6²) = √(4 + 9 + 36) = √49 = 7."}, {"q": "A unit vector in the direction of a = 3i + 4j is:", "ta": "a = 3i + 4j திசையில் உள்ள ஓரலகு வெக்டர்:", "o": ["(3i + 4j)/5", "(3i + 4j)/7", "(3i + 4j)/25", "3i + 4j"], "a": 0, "e": "â = a / |a| = (3i + 4j) / √(9+16) = (3i + 4j)/5."}, {"q": "If a = i + 2j + 3k and b = 2i - j + k, then a · b equals:", "ta": "a = i + 2j + 3k மற்றும் b = 2i - j + k எனில், a · b =", "o": ["3", "5", "7", "1"], "a": 0, "e": "a·b = (1)(2) + (2)(-1) + (3)(1) = 2 - 2 + 3 = 3."}, {"q": "Two non-zero vectors a and b are perpendicular (orthogonal) if and only if:", "ta": "பூச்சியமற்ற இரு வெக்டர்கள் a மற்றும் b செங்குத்தாக இருக்கத் தேவையானதும் போதுமானதுமான நிபந்தனை:", "o": ["a × b = 0", "a · b = 0", "|a| = |b|", "a + b = 0"], "a": 1, "e": "a · b = |a||b|cos 90° = 0."}, {"q": "Two non-zero vectors a and b are parallel (collinear) if and only if:", "ta": "பூச்சியமற்ற இரு வெக்டர்கள் a மற்றும் b இணையாக இருக்க நிபந்தனை:", "o": ["a · b = 0", "a × b = 0", "a + b = 0", "|a| = |b|"], "a": 1, "e": "a × b = |a||b|sin 0° n̂ = 0."}, {"q": "If vectors 2i + λj + k and i - 2j + 3k are perpendicular, then λ equals:", "ta": "2i + λj + k மற்றும் i - 2j + 3k ஆகியவை செங்குத்தெனில், λ மதிப்பு:", "o": ["5/2", "2/5", "-5/2", "3"], "a": 0, "e": "Dot product = 2 - 2λ + 3 = 0 ⇒ 2λ = 5 ⇒ λ = 5/2."}, {"q": "The projection of vector a on vector b is:", "ta": "b வெக்டரின் மீது a வெக்டரின் வீழல் (Projection):", "o": ["(a · b) / |a|", "(a · b) / |b|", "|a × b| / |b|", "a · b"], "a": 1, "e": "Scalar projection of a on b = a · b̂ = (a · b) / |b|."}, {"q": "Projection of i + 3j + 7k on 7i - j + 8k is:", "ta": "7i - j + 8k வெக்டரின் மீது i + 3j + 7k-இன் வீழல்:", "o": ["60 / √114", "60 / √59", "56 / √114", "64 / √114"], "a": 0, "e": "a·b = 7 - 3 + 56 = 60; |b| = √(49 + 1 + 64) = √114 ⇒ 60/√114."}, {"q": "For standard unit vectors i, j, k, the value of i · (j × k) + j · (i × k) + k · (i × j) is:", "ta": "i · (j × k) + j · (i × k) + k · (i × j) என்பதன் மதிப்பு:", "o": ["3", "1", "-1", "0"], "a": 1, "e": "i·i + j·(-j) + k·k = 1 - 1 + 1 = 1."}, {"q": "The angle θ between two unit vectors â and b̂ satisfies:", "ta": "இரு ஓரலகு வெக்டர்கள் â மற்றும் b̂ இடையேயான கோணம் θ:", "o": ["cos θ = â · b̂", "sin θ = â · b̂", "tan θ = â · b̂", "cos θ = |â × b̂|"], "a": 0, "e": "â · b̂ = (1)(1)cos θ = cos θ."}, {"q": "If |a × b| = |a · b|, then the angle between non-zero vectors a and b is:", "ta": "|a × b| = |a · b| எனில், பூச்சியமற்ற வெக்டர்கள் a மற்றும் b இடையிலான கோணம்:", "o": ["0", "π/6", "π/4", "π/2"], "a": 2, "e": "|a||b|sin θ = |a||b|cos θ ⇒ tan θ = 1 ⇒ θ = π/4 (45°)."}, {"q": "The area of a parallelogram with adjacent sides a and b is:", "ta": "a மற்றும் b ஆகியவை அடுத்தடுத்த பக்கங்களாகக் கொண்ட இணைகரத்தின் பரப்பு:", "o": ["a · b", "|a × b|", "(1/2)|a × b|", "|a| |b|"], "a": 1, "e": "Area of parallelogram = |a × b|."}, {"q": "The area of a triangle with adjacent sides a and b is:", "ta": "a மற்றும் b பக்கங்களாகக் கொண்ட முக்கோணத்தின் பரப்பு:", "o": ["|a × b|", "(1/2)|a × b|", "(1/2)(a · b)", "2|a × b|"], "a": 1, "e": "Area of triangle = (1/2) |a × b|."}, {"q": "The area of a parallelogram whose diagonals are d₁ and d₂ is:", "ta": "d₁ மற்றும் d₂ மூலைவிட்டங்களாகக் கொண்ட இணைகரத்தின் பரப்பு:", "o": ["|d₁ × d₂|", "(1/2)|d₁ × d₂|", "d₁ · d₂", "2|d₁ × d₂|"], "a": 1, "e": "When diagonals are given, Area = (1/2) |d₁ × d₂|."}, {"q": "If a = 2i + j + 3k and b = 3i + 5j - 2k, then |a × b| equals:", "ta": "a = 2i + j + 3k மற்றும் b = 3i + 5j - 2k எனில், |a × b| =", "o": ["√507", "√509", "√407", "15"], "a": 0, "e": "a×b = -17i + 13j + 7k ⇒ |a×b| = √(289 + 169 + 49) = √507."}, {"q": "For any two vectors a and b, |a × b|² + (a · b)² equals:", "ta": "எந்த இரு வெக்டர்கள் a, b-க்கும் |a × b|² + (a · b)² =", "o": ["|a|² + |b|²", "|a|² |b|²", "(|a| + |b|)²", "0"], "a": 1, "e": "Lagrange's identity: |a|²|b|²(sin²θ + cos²θ) = |a|²|b|²."}, {"q": "If |a| = 3, |b| = 4 and |a × b| = 6, then |a · b| equals:", "ta": "|a| = 3, |b| = 4 மற்றும் |a × b| = 6 எனில், |a · b| =", "o": ["6", "6√3", "12", "8"], "a": 1, "e": "|a·b| = √(12² - 6²) = √(144 - 36) = √108 = 6√3."}, {"q": "If a + b + c = 0 with |a| = 3, |b| = 4, |c| = 5, then a·b + b·c + c·a equals:", "ta": "a + b + c = 0 மற்றும் |a|=3, |b|=4, |c|=5 எனில், a·b + b·c + c·a =", "o": ["25", "-25", "50", "-50"], "a": 1, "e": "|a+b+c|² = 0 ⇒ 9 + 16 + 25 + 2(a·b+b·c+c·a) = 0 ⇒ -25."}, {"q": "If |a + b| = |a - b|, then the angle between non-zero vectors a and b is:", "ta": "|a + b| = |a - b| எனில், பூச்சியமற்ற வெக்டர்கள் a மற்றும் b இடையிலான கோணம்:", "o": ["0", "π/4", "π/2", "π"], "a": 2, "e": "Squaring gives 4(a·b) = 0 ⇒ a ⊥ b ⇒ θ = π/2."}, {"q": "If â and b̂ are unit vectors such that â + b̂ is also a unit vector, the angle between â and b̂ is:", "ta": "â, b̂ மற்றும் â + b̂ மூன்றும் ஓரலகு வெக்டர்கள் எனில், â மற்றும் b̂ இடையிலான கோணம்:", "o": ["60°", "90°", "120°", "180°"], "a": 2, "e": "1 = 1 + 1 + 2 cos θ ⇒ cos θ = -1/2 ⇒ θ = 120° (2π/3)."}, {"q": "If θ is the angle between unit vectors â and b̂, then |â - b̂| equals:", "ta": "இரு ஓரலகு வெக்டர்கள் â, b̂ இடையே கோணம் θ எனில், |â - b̂| =", "o": ["2 sin(θ/2)", "2 cos(θ/2)", "sin(θ/2)", "cos(θ/2)"], "a": 0, "e": "|â - b̂|² = 2(1 - cos θ) = 4 sin²(θ/2) ⇒ |â - b̂| = 2 sin(θ/2)."}, {"q": "For any vector a, (a · i)i + (a · j)j + (a · k)k equals:", "ta": "எந்த வெக்டர் a-க்கும் (a · i)i + (a · j)j + (a · k)k =", "o": ["0", "a", "3a", "|a|"], "a": 1, "e": "a·i = a₁, a·j = a₂, a·k = a₃ ⇒ a₁i + a₂j + a₃k = a."}, {"q": "If a × b = b × a, then a and b are:", "ta": "a × b = b × a எனில், a மற்றும் b ஆகியவை:", "o": ["Perpendicular", "Parallel (or one is zero)", "Unit vectors", "Equal always"], "a": 1, "e": "Since b × a = -(a × b), we get 2(a × b) = 0 ⇒ a × b = 0 (parallel)."}, {"q": "The direction cosines of the vector i + 2j + 3k are:", "ta": "i + 2j + 3k வெக்டரின் திசைக் கொசைன்கள் (Direction cosines):", "o": ["1, 2, 3", "1/√14, 2/√14, 3/√14", "1/6, 2/6, 3/6", "1/14, 2/14, 3/14"], "a": 1, "e": "Magnitude = √(1+4+9) = √14 ⇒ DCs are (1/√14, 2/√14, 3/√14)."}, {"q": "If l, m, n are direction cosines of a vector, then l² + m² + n² equals:", "ta": "l, m, n திசைக் கொசைன்கள் எனில், l² + m² + n² =", "o": ["0", "1", "2", "3"], "a": 1, "e": "Fundamental identity: cos²α + cos²β + cos²γ = 1."}, {"q": "If a vector makes equal angles with the three coordinate axes, its direction cosines are:", "ta": "ஒரு வெக்டர் மூன்று அச்சுகளுடனும் சம கோணங்களை ஏற்படுத்தினால், அதன் திசைக் கொசைன்கள்:", "o": ["±(1/3, 1/3, 1/3)", "±(1/√3, 1/√3, 1/√3)", "±(1/√2, 1/√2, 1/√2)", "(1, 1, 1)"], "a": 1, "e": "3l² = 1 ⇒ l = m = n = ±1/√3."}, {"q": "Position vector of the midpoint of the line segment joining A(2, 3, 4) and B(4, 1, -2) is:", "ta": "A(2, 3, 4) மற்றும் B(4, 1, -2) இணைக்கும் கோட்டுத்துண்டின் நடுப்புள்ளியின் நிலை வெக்டர்:", "o": ["3i + 2j + k", "6i + 4j + 2k", "i - j - 3k", "3i + 2j - k"], "a": 0, "e": "Midpoint = ((2+4)/2, (3+1)/2, (4-2)/2) = (3, 2, 1) ⇒ 3i + 2j + k."}, {"q": "Position vector of point dividing AB internally in ratio m : n is:", "ta": "A(a), B(b) புள்ளிகளை m : n விகிதத்தில் உட்புறமாகப் பிரிக்கும் புள்ளியின் நிலை வெக்டர்:", "o": ["(mb + na)/(m + n)", "(ma + nb)/(m + n)", "(mb - na)/(m - n)", "(a + b)/(m + n)"], "a": 0, "e": "Section formula (internal): r = (mb + na)/(m + n)."}, {"q": "If a is a non-zero vector of magnitude |a| and λ is a non-zero scalar, then λa is a unit vector if:", "ta": "λa ஒரு ஓரலகு வெக்டராக இருக்க நிபந்தனை:", "o": ["λ = 1", "λ = -1", "|a| = |λ|", "|a| = 1/|λ|"], "a": 3, "e": "|λa| = |λ||a| = 1 ⇒ |a| = 1/|λ|."}, {"q": "Value of (i × j) · k + i · j is:", "ta": "(i × j) · k + i · j என்பதன் மதிப்பு:", "o": ["0", "1", "2", "-1"], "a": 1, "e": "k · k + 0 = 1 + 0 = 1."}, {"q": "Vector from point P(2, 3, 0) to Q(-1, -2, -4) is:", "ta": "P(2, 3, 0)-இலிருந்து Q(-1, -2, -4)-க்கு செல்லும் வெக்டர் PQ:", "o": ["-3i - 5j - 4k", "3i + 5j + 4k", "i + j - 4k", "-3i + 5j - 4k"], "a": 0, "e": "PQ = Q - P = (-1-2)i + (-2-3)j + (-4-0)k = -3i - 5j - 4k."}, {"q": "If a = 2i - 3j + 4k and b = -4i + 6j - 8k, then a and b are:", "ta": "a = 2i - 3j + 4k மற்றும் b = -4i + 6j - 8k ஆகியவை:", "o": ["Perpendicular", "Collinear (antiparallel)", "Equal", "Unit vectors"], "a": 1, "e": "b = -2a, so they are collinear (antiparallel)."}, {"q": "For any vector a, a × a equals:", "ta": "எந்த வெக்டர் a-க்கும் a × a =", "o": ["|a|²", "0 (zero vector)", "1", "2a"], "a": 1, "e": "Angle with itself is 0°, so sin 0° = 0 ⇒ a × a = 0."}, {"q": "If (a - b) · (a + b) = 0, then:", "ta": "(a - b) · (a + b) = 0 எனில்:", "o": ["a ⊥ b", "|a| = |b|", "a = b", "a ∥ b"], "a": 1, "e": "|a|² - |b|² = 0 ⇒ |a| = |b|."}, {"q": "If |a| = 10, |b| = 2 and a · b = 12, then |a × b| is:", "ta": "|a| = 10, |b| = 2 மற்றும் a · b = 12 எனில், |a × b| =", "o": ["5", "10", "14", "16"], "a": 3, "e": "|a×b| = √(20² - 12²) = √(400 - 144) = √256 = 16."}, {"q": "Number of unit vectors perpendicular to BOTH a = i + j and b = j + k is:", "ta": "a = i + j மற்றும் b = j + k ஆகிய இரண்டிற்கும் செங்குத்தான ஓரலகு வெக்டர்களின் எண்ணிக்கை:", "o": ["1", "2", "Infinite", "0"], "a": 1, "e": "±(a × b) / |a × b| gives exactly 2 opposite unit vectors."}, {"q": "The vector a × b is perpendicular to:", "ta": "a × b என்ற வெக்டர் எதற்குச் செங்குத்தாக இருக்கும்?", "o": ["Only a", "Only b", "Both a and b", "Neither a nor b"], "a": 2, "e": "Cross product is perpendicular to the plane containing both a and b."}, {"q": "Scalar triple product [a b c] = a · (b × c) geometrically represents:", "ta": "திசையிலி முப்பெருக்கல் [a b c] = a · (b × c) வடிவியலாக எதைக் குறிக்கிறது?", "o": ["Area of triangle", "Volume of parallelepiped", "Perimeter", "Length of diagonal"], "a": 1, "e": "|[a b c]| is the volume of the parallelepiped formed by coterminous edges a, b, c."}, {"q": "Three vectors a, b, c are coplanar if and only if [a b c] equals:", "ta": "மூன்று வெக்டர்கள் a, b, c ஒரே தளத்தில் (Coplanar) அமைய நிபந்தனை [a b c] =", "o": ["1", "0", "-1", "|a||b||c|"], "a": 1, "e": "Zero parallelepiped volume means all three vectors lie in the same plane."}, {"q": "Work done by a constant force F producing displacement d is:", "ta": "மாறா விசை F உருவாக்கும் இடப்பெயர்ச்சி d-இல் செய்யப்படும் வேலை:", "o": ["F × d", "F · d", "|F| + |d|", "F / d"], "a": 1, "e": "Work W = F · d (scalar product)."}, {"q": "Torque (moment of force) about origin due to force F acting at position vector r is:", "ta": "r நிலை வெக்டரில் செயல்படும் F விசையால் ஆதிப்புள்ளியைப் பொறுத்த திருப்புவிசை (Torque):", "o": ["r · F", "r × F", "F × r", "|r| F"], "a": 1, "e": "τ = r × F."}, {"q": "If a · b < 0 for non-zero vectors a and b, the angle θ between them is:", "ta": "பூச்சியமற்ற வெக்டர்கள் a, b-க்கு a · b < 0 எனில், கோணம் θ:", "o": ["Acute (0 < θ < π/2)", "Right (θ = π/2)", "Obtuse (π/2 < θ ≤ π)", "Zero"], "a": 2, "e": "cos θ < 0 means θ is obtuse."}, {"q": "Value of |i × a|² + |j × a|² + |k × a|² for any vector a is:", "ta": "எந்த வெக்டர் a-க்கும் |i × a|² + |j × a|² + |k × a|² =", "o": ["|a|²", "2|a|²", "3|a|²", "0"], "a": 1, "e": "(a₂²+a₃²) + (a₁²+a₃²) + (a₁²+a₂²) = 2(a₁²+a₂²+a₃²) = 2|a|²."}, {"q": "If a = i + j + k, then the angle a makes with the x-axis is:", "ta": "a = i + j + k வெக்டர் x-அச்சுடன் ஏற்படுத்தும் கோணம்:", "o": ["cos⁻¹(1/3)", "cos⁻¹(1/√3)", "45°", "60°"], "a": 1, "e": "cos α = 1 / √(1+1+1) = 1/√3 ⇒ α = cos⁻¹(1/√3)."}, {"q": "Vector of magnitude 8 in the direction of 5i - j + 2k is:", "ta": "5i - j + 2k திசையில் 8 எண்மதிப்பு கொண்ட வெக்டர்:", "o": ["8(5i - j + 2k)/√30", "8(5i - j + 2k)/30", "(5i - j + 2k)/8", "8(5i - j + 2k)"], "a": 0, "e": "|5i - j + 2k| = √(25+1+4) = √30 ⇒ 8 × (5i - j + 2k)/√30."}, {"q": "If a = 3i + 2j + 9k and b = i + pj + 3k are parallel, then p equals:", "ta": "a = 3i + 2j + 9k மற்றும் b = i + pj + 3k இணையானவை எனில், p =", "o": ["2/3", "3/2", "6", "1/3"], "a": 0, "e": "3/1 = 2/p = 9/3 ⇒ p = 2/3."}, {"q": "Area of parallelogram with sides a = i - j + 3k and b = 2i - 7j + k is:", "ta": "a = i - j + 3k மற்றும் b = 2i - 7j + k பக்கங்களாகக் கொண்ட இணைகரத்தின் பரப்பு:", "o": ["15√2", "15", "30", "√225"], "a": 0, "e": "a×b = 20i + 5j - 5k ⇒ |a×b| = √(400+25+25) = √450 = 15√2."}, {"q": "For any two vectors a and b, Cauchy-Schwarz inequality states:", "ta": "எந்த இரு வெக்டர்கள் a, b-க்கும் கோஷி-ஸ்வார்ட்ஸ் சமனிலி:", "o": ["|a · b| ≥ |a||b|", "|a · b| ≤ |a||b|", "|a + b| ≥ |a| + |b|", "|a × b| ≥ |a||b|"], "a": 1, "e": "Since |cos θ| ≤ 1, |a · b| ≤ |a||b|."}, {"q": "Triangle inequality for vectors states:", "ta": "வெக்டர்களுக்கான முக்கோண சமனிலி:", "o": ["|a + b| ≤ |a| + |b|", "|a + b| ≥ |a| + |b|", "|a + b| = |a| + |b|", "|a - b| ≥ |a| + |b|"], "a": 0, "e": "Sum of two sides of a triangle is ≥ third side: |a + b| ≤ |a| + |b|."}, {"q": "If a · b = 0 and a × b = 0, then we can conclude:", "ta": "a · b = 0 மற்றும் a × b = 0 எனில் நாம் அறியும் முடிவு:", "o": ["a ⊥ b", "a ∥ b", "At least one of a or b is the zero vector", "Both are unit vectors"], "a": 2, "e": "cos θ = 0 and sin θ = 0 simultaneously is impossible, so |a|=0 or |b|=0."}, {"q": "If a, b, c are unit vectors with a + b + c = 0, then a·b + b·c + c·a equals:", "ta": "a, b, c ஓரலகு வெக்டர்கள் மற்றும் a + b + c = 0 எனில், a·b + b·c + c·a =", "o": ["-3/2", "3/2", "-3", "0"], "a": 0, "e": "1 + 1 + 1 + 2(a·b + b·c + c·a) = 0 ⇒ -3/2."}, {"q": "If |a| = 2, |b| = 3 and angle between them is 60°, then a · b equals:", "ta": "|a| = 2, |b| = 3 மற்றும் கோணம் 60° எனில், a · b =", "o": ["3", "3√3", "6", "1.5"], "a": 0, "e": "a·b = 2 × 3 × cos 60° = 6 × (1/2) = 3."}, {"q": "If |a| = 2, |b| = 3 and angle between them is 30°, then |a × b| equals:", "ta": "|a| = 2, |b| = 3 மற்றும் கோணம் 30° எனில், |a × b| =", "o": ["3", "3√3", "6", "1"], "a": 0, "e": "|a×b| = 2 × 3 × sin 30° = 6 × (1/2) = 3."}, {"q": "The vector component of a along b is:", "ta": "b வெக்டரின் திசையில் a வெக்டரின் வெக்டர் கூறு (Vector projection):", "o": ["[(a·b)/|b|²] b", "[(a·b)/|b|] b", "(a·b) b", "(a × b)/|b|"], "a": 0, "e": "(a · b̂) b̂ = [(a · b)/|b|²] b."}, {"q": "For any three vectors, [a b a] equals:", "ta": "எந்த வெக்டர்களுக்கும் திசையிலி முப்பெருக்கல் [a b a] =", "o": ["|a|²|b|", "0", "1", "2[a b c]"], "a": 1, "e": "If any two vectors in a scalar triple product are equal/parallel, [a b a] = 0."}, {"q": "If vertices of triangle ABC have position vectors a, b, c, then its centroid has position vector:", "ta": "A(a), B(b), C(c) முக்கோணத்தின் நடுக்கோட்டு மையத்தின் (Centroid) நிலை வெக்டர்:", "o": ["(a + b + c)/2", "(a + b + c)/3", "a + b + c", "(a + b - c)/3"], "a": 1, "e": "Centroid G = (a + b + c)/3."}, {"q": "Value of k × j is:", "ta": "k × j என்பதன் மதிப்பு:", "o": ["i", "-i", "j", "-k"], "a": 1, "e": "Cyclic order is i → j → k → i; reverse order k × j = -i."}, {"q": "If a = 2i + 3j - k, then |2a| equals:", "ta": "a = 2i + 3j - k எனில், |2a| =", "o": ["√14", "2√14", "4√14", "28"], "a": 1, "e": "|a| = √(4+9+1) = √14 ⇒ |2a| = 2√14."}, {"q": "The angle between vectors i - j and j - k is:", "ta": "i - j மற்றும் j - k வெக்டர்களுக்கு இடையிலான கோணம்:", "o": ["60°", "90°", "120°", "45°"], "a": 2, "e": "cos θ = (-1) / (√2 × √2) = -1/2 ⇒ θ = 120°."}, {"q": "If |a + b|² = |a|² + |b|², then vectors a and b are:", "ta": "|a + b|² = |a|² + |b|² எனில், வெக்டர்கள் a மற்றும் b:", "o": ["Parallel", "Perpendicular", "Equal", "Opposite"], "a": 1, "e": "2(a·b) = 0 ⇒ a ⊥ b."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const ax = parseInt(document.getElementById('s10Ax').value, 10);
+  const ay = parseInt(document.getElementById('s10Ay').value, 10);
+  const bx = parseInt(document.getElementById('s10Bx').value, 10);
+  const by = parseInt(document.getElementById('s10By').value, 10);
+  document.getElementById('s10Axv').textContent = ax;
+  document.getElementById('s10Ayv').textContent = ay;
+  document.getElementById('s10Bxv').textContent = bx;
+  document.getElementById('s10Byv').textContent = by;
+  const dot = ax * bx + ay * by;
+  const cross = Math.abs(ax * by - ay * bx);
+  const ma = Math.hypot(ax, ay), mb = Math.hypot(bx, by);
+  const ang = (ma > 0 && mb > 0) ? (Math.acos(Math.max(-1, Math.min(1, dot / (ma * mb)))) * 180 / Math.PI) : 0;
+  document.getElementById('s10Dot').textContent = dot;
+  document.getElementById('s10Area').textContent = cross;
+  document.getElementById('s10Ang').textContent = ang.toFixed(1) + '°';
+  const sc = 16;
+  const x1 = 160 + ax * sc, y1 = 110 - ay * sc;
+  const x2 = 160 + bx * sc, y2 = 110 - by * sc;
+  const x3 = 160 + (ax + bx) * sc, y3 = 110 - (ay + by) * sc;
+  document.getElementById('s10Va').setAttribute('x2', x1);
+  document.getElementById('s10Va').setAttribute('y2', y1);
+  document.getElementById('s10Vb').setAttribute('x2', x2);
+  document.getElementById('s10Vb').setAttribute('y2', y2);
+  document.getElementById('s10Poly').setAttribute('points', `160,110 ${x1},${y1} ${x3},${y3} ${x2},${y2}`);
+  document.getElementById('s10Lbl').textContent = `a=(${ax},${ay}) • b=(${bx},${by}) | Parallelogram Area = ${cross}`;
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

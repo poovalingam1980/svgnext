@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 12 Maths — Integrals | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#312e81"/>
+<meta name="cg-ncert-id" content="c12_m_07"/>
+<meta name="cg-ncert-class" content="12"/>
+<meta name="cg-ncert-subj" content="maths"/>
+<meta name="cg-ncert-ch" content="7"/>
+<meta name="cg-ncert-en" content="Integrals"/>
+<meta name="cg-ncert-ta" content="தொகையீடுகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 12 NCERT Maths (Part-2) • Chapter 7 • JEE / TN +2 Bilingual</span>
+    <h1>Integrals</h1>
+    <div class="ta-sub">தொகையீடுகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#312e81;">🧪 Definite Integral ∫ₐᵇ xⁿ dx Visualizer</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">அடுக்கு (n) மற்றும் எல்லைகள் (a, b) ஆகியவற்றை மாற்றி வளைகோட்டின் கீழ் உள்ள துல்லியமான பரப்பை (Definite Integral) நேரடியாகக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Power n in f(x) = xⁿ: <span id="s7Nv">2</span></label>
+    <input type="range" id="s7N" min="0" max="4" step="1" value="2" oninput="updateSim()"/>
+    <label>Lower Limit a: <span id="s7Av">0.0</span></label>
+    <input type="range" id="s7A" min="0" max="2" step="0.2" value="0" oninput="updateSim()"/>
+    <label>Upper Limit b: <span id="s7Bv">2.0</span></label>
+    <input type="range" id="s7B" min="0.4" max="3" step="0.2" value="2" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s7Area">2.67</div><div class="l">Exact ∫ₐᵇ xⁿ dx</div></div>
+      <div class="sim-kpi"><div class="v" id="s7Ant">x³/3</div><div class="l">Antiderivative F(x)</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s7Svg" viewBox="0 0 360 220" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;">
+      <line x1="35" y1="190" x2="340" y2="190" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="35" y1="20" x2="35" y2="190" stroke="#64748b" stroke-width="1.5"/>
+      <path id="s7Fill" d="" fill="rgba(99,102,241,0.45)" stroke="none"/>
+      <path id="s7Curve" d="" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+      <text x="185" y="24" text-anchor="middle" fill="#c7d2fe" font-size="12" font-weight="700" id="s7Lbl">∫₀² x² dx = 2.667</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Standard Integrals &amp; Definite Integral Properties (தொகையீடுகள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • <code>∫ e^x [f(x) + f'(x)] dx = e^x f(x) + C</code><br/>
+  • <code>∫ dx/(x²+a²) = (1/a)tan⁻¹(x/a) + C</code> &nbsp;|&nbsp; <code>∫ dx/√(a²-x²) = sin⁻¹(x/a) + C</code><br/>
+  • <code>∫ √(a²-x²) dx = (x/2)√(a²-x²) + (a²/2)sin⁻¹(x/a) + C</code><br/>
+  • <strong>King's Property:</strong> <code>∫ₐᵇ f(x)dx = ∫ₐᵇ f(a+b-x)dx</code><br/>
+  • <strong>Odd/Even Property:</strong> <code>∫₋ₐᵃ f(x)dx = 0</code> (odd) or <code>2∫₀ᵃ f(x)dx</code> (even)
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "∫ x^n dx (for n ≠ -1) is equal to:", "ta": "∫ x^n dx (n ≠ -1) என்பதன் மதிப்பு:", "o": ["n x^(n-1) + C", "x^(n+1)/(n+1) + C", "x^(n-1)/(n-1) + C", "(n+1) x^(n+1) + C"], "a": 1, "e": "Power rule of integration: ∫ x^n dx = x^(n+1)/(n+1) + C."}, {"q": "∫ (1/x) dx is equal to:", "ta": "∫ (1/x) dx என்பதன் மதிப்பு:", "o": ["log|x| + C", "-1/x² + C", "e^x + C", "x log x + C"], "a": 0, "e": "Since d/dx(ln|x|) = 1/x, ∫(1/x)dx = ln|x| + C."}, {"q": "∫ e^x dx is equal to:", "ta": "∫ e^x dx என்பதன் மதிப்பு:", "o": ["x e^(x-1) + C", "e^x + C", "e^(x+1)/(x+1) + C", "log(e^x) + C"], "a": 1, "e": "Exponential function e^x is its own antiderivative: ∫e^x dx = e^x + C."}, {"q": "∫ a^x dx (a > 0, a ≠ 1) is equal to:", "ta": "∫ a^x dx (a > 0, a ≠ 1) என்பதன் மதிப்பு:", "o": ["a^x log a + C", "a^x / log a + C", "x a^(x-1) + C", "a^(x+1)/(x+1) + C"], "a": 1, "e": "∫ a^x dx = a^x / ln(a) + C."}, {"q": "∫ sin x dx is equal to:", "ta": "∫ sin x dx என்பதன் மதிப்பு:", "o": ["cos x + C", "-cos x + C", "tan x + C", "-sin x + C"], "a": 1, "e": "d/dx(-cos x) = sin x, so ∫ sin x dx = -cos x + C."}, {"q": "∫ cos x dx is equal to:", "ta": "∫ cos x dx என்பதன் மதிப்பு:", "o": ["-sin x + C", "sin x + C", "sec x + C", "-cos x + C"], "a": 1, "e": "d/dx(sin x) = cos x, so ∫ cos x dx = sin x + C."}, {"q": "∫ sec²x dx is equal to:", "ta": "∫ sec²x dx என்பதன் மதிப்பு:", "o": ["cot x + C", "tan x + C", "sec x + C", "-tan x + C"], "a": 1, "e": "d/dx(tan x) = sec²x ⇒ ∫ sec²x dx = tan x + C."}, {"q": "∫ cosec²x dx is equal to:", "ta": "∫ cosec²x dx என்பதன் மதிப்பு:", "o": ["cot x + C", "-cot x + C", "cosec x + C", "-cosec x + C"], "a": 1, "e": "d/dx(-cot x) = cosec²x ⇒ ∫ cosec²x dx = -cot x + C."}, {"q": "∫ sec x tan x dx is equal to:", "ta": "∫ sec x tan x dx என்பதன் மதிப்பு:", "o": ["tan x + C", "sec x + C", "-sec x + C", "cos x + C"], "a": 1, "e": "d/dx(sec x) = sec x tan x."}, {"q": "∫ cosec x cot x dx is equal to:", "ta": "∫ cosec x cot x dx என்பதன் மதிப்பு:", "o": ["cosec x + C", "-cosec x + C", "cot x + C", "-cot x + C"], "a": 1, "e": "d/dx(-cosec x) = cosec x cot x."}, {"q": "∫ tan x dx is equal to:", "ta": "∫ tan x dx என்பதன் மதிப்பு:", "o": ["log|sin x| + C", "log|sec x| + C", "sec²x + C", "log|cosec x| + C"], "a": 1, "e": "∫ (sin x / cos x) dx = -ln|cos x| + C = ln|sec x| + C."}, {"q": "∫ cot x dx is equal to:", "ta": "∫ cot x dx என்பதன் மதிப்பு:", "o": ["log|sin x| + C", "log|cos x| + C", "-log|sin x| + C", "log|sec x| + C"], "a": 0, "e": "∫ (cos x / sin x) dx = ln|sin x| + C."}, {"q": "∫ sec x dx is equal to:", "ta": "∫ sec x dx என்பதன் மதிப்பு:", "o": ["log|sec x + tan x| + C", "log|sec x - tan x| + C", "tan x + C", "log|cos x| + C"], "a": 0, "e": "Standard formula: ∫ sec x dx = ln|sec x + tan x| + C."}, {"q": "∫ cosec x dx is equal to:", "ta": "∫ cosec x dx என்பதன் மதிப்பு:", "o": ["log|cosec x + cot x| + C", "log|cosec x - cot x| + C", "-cot x + C", "log|sin x| + C"], "a": 1, "e": "Standard formula: ∫ cosec x dx = ln|cosec x - cot x| + C = ln|tan(x/2)| + C."}, {"q": "∫ dx / √(1 - x²) is equal to:", "ta": "∫ dx / √(1 - x²) என்பதன் மதிப்பு:", "o": ["tan⁻¹x + C", "sin⁻¹x + C", "sec⁻¹x + C", "cos⁻¹x + C"], "a": 1, "e": "d/dx(sin⁻¹x) = 1/√(1 - x²)."}, {"q": "∫ dx / (1 + x²) is equal to:", "ta": "∫ dx / (1 + x²) என்பதன் மதிப்பு:", "o": ["sin⁻¹x + C", "tan⁻¹x + C", "log(1 + x²) + C", "sec⁻¹x + C"], "a": 1, "e": "d/dx(tan⁻¹x) = 1/(1 + x²)."}, {"q": "∫ dx / (x² + a²) is equal to:", "ta": "∫ dx / (x² + a²) என்பதன் மதிப்பு:", "o": ["(1/a) tan⁻¹(x/a) + C", "tan⁻¹(x/a) + C", "(1/2a) log|(x-a)/(x+a)| + C", "sin⁻¹(x/a) + C"], "a": 0, "e": "Standard integral: ∫ dx/(x² + a²) = (1/a) tan⁻¹(x/a) + C."}, {"q": "∫ dx / (x² - a²) is equal to:", "ta": "∫ dx / (x² - a²) என்பதன் மதிப்பு:", "o": ["(1/2a) log|(x-a)/(x+a)| + C", "(1/2a) log|(a+x)/(a-x)| + C", "(1/a) tan⁻¹(x/a) + C", "log|x² - a²| + C"], "a": 0, "e": "Using partial fractions: (1/2a) ln|(x-a)/(x+a)| + C."}, {"q": "∫ dx / (a² - x²) is equal to:", "ta": "∫ dx / (a² - x²) என்பதன் மதிப்பு:", "o": ["(1/2a) log|(x-a)/(x+a)| + C", "(1/2a) log|(a+x)/(a-x)| + C", "sin⁻¹(x/a) + C", "(1/a) tan⁻¹(x/a) + C"], "a": 1, "e": "Standard integral: (1/2a) ln|(a+x)/(a-x)| + C."}, {"q": "∫ dx / √(a² - x²) is equal to:", "ta": "∫ dx / √(a² - x²) என்பதன் மதிப்பு:", "o": ["(1/a) sin⁻¹(x/a) + C", "sin⁻¹(x/a) + C", "tan⁻¹(x/a) + C", "log|x + √(a²-x²)| + C"], "a": 1, "e": "Notice there is NO 1/a factor outside sin⁻¹(x/a)!"}, {"q": "∫ dx / √(x² + a²) is equal to:", "ta": "∫ dx / √(x² + a²) என்பதன் மதிப்பு:", "o": ["log|x + √(x² + a²)| + C", "sin⁻¹(x/a) + C", "(1/a) tan⁻¹(x/a) + C", "√(x² + a²) + C"], "a": 0, "e": "Standard hyperbolic/log integral: ln|x + √(x² + a²)| + C."}, {"q": "∫ dx / √(x² - a²) is equal to:", "ta": "∫ dx / √(x² - a²) என்பதன் மதிப்பு:", "o": ["log|x + √(x² - a²)| + C", "sin⁻¹(x/a) + C", "(1/2a) log|(x-a)/(x+a)| + C", "sec⁻¹(x/a) + C"], "a": 0, "e": "Standard integral: ln|x + √(x² - a²)| + C."}, {"q": "∫ e^x [f(x) + f'(x)] dx is equal to:", "ta": "∫ e^x [f(x) + f'(x)] dx என்பதன் மதிப்பு:", "o": ["e^x f'(x) + C", "e^x f(x) + C", "e^x [f(x) - f'(x)] + C", "f(x) + C"], "a": 1, "e": "By integration by parts, d/dx(e^x f(x)) = e^x(f(x) + f'(x))."}, {"q": "∫ e^x (sin x + cos x) dx equals:", "ta": "∫ e^x (sin x + cos x) dx என்பதன் மதிப்பு:", "o": ["e^x cos x + C", "e^x sin x + C", "-e^x sin x + C", "e^x (sin x - cos x) + C"], "a": 1, "e": "Here f(x) = sin x, f'(x) = cos x ⇒ answer is e^x sin x + C."}, {"q": "∫ e^x (tan x + sec²x) dx equals:", "ta": "∫ e^x (tan x + sec²x) dx என்பதன் மதிப்பு:", "o": ["e^x sec x + C", "e^x tan x + C", "e^x sec²x + C", "e^x cot x + C"], "a": 1, "e": "f(x) = tan x, f'(x) = sec²x ⇒ e^x tan x + C."}, {"q": "∫ e^x (1/x - 1/x²) dx equals:", "ta": "∫ e^x (1/x - 1/x²) dx என்பதன் மதிப்பு:", "o": ["e^x / x + C", "-e^x / x² + C", "e^x log x + C", "x e^x + C"], "a": 0, "e": "f(x) = 1/x, f'(x) = -1/x² ⇒ e^x / x + C."}, {"q": "∫ log x dx is equal to:", "ta": "∫ log x dx என்பதன் மதிப்பு:", "o": ["1/x + C", "x log x - x + C", "x log x + x + C", "(log x)²/2 + C"], "a": 1, "e": "Integrating by parts with u = log x, dv = 1·dx gives x(log x - 1) + C."}, {"q": "∫ x e^x dx is equal to:", "ta": "∫ x e^x dx என்பதன் மதிப்பு:", "o": ["e^x(x + 1) + C", "e^x(x - 1) + C", "x² e^x / 2 + C", "e^x + C"], "a": 1, "e": "Integration by parts: x e^x - ∫e^x dx = e^x(x - 1) + C."}, {"q": "In ILATE rule for integration by parts, which function is chosen FIRST as u?", "ta": "பகுதித் தொகையிடலின் ILATE விதியில் முதலில் u ஆகத் தேர்ந்தெடுக்கப்படுவது:", "o": ["Exponential", "Algebraic", "Inverse trigonometric", "Trigonometric"], "a": 2, "e": "ILATE order: Inverse trig > Logarithmic > Algebraic > Trigonometric > Exponential."}, {"q": "∫ [f'(x) / f(x)] dx is equal to:", "ta": "∫ [f'(x) / f(x)] dx என்பதன் மதிப்பு:", "o": ["log|f(x)| + C", "1/f(x) + C", "[f(x)]²/2 + C", "f'(x) + C"], "a": 0, "e": "Substitute t = f(x) ⇒ dt = f'(x)dx ⇒ ∫dt/t = ln|f(x)| + C."}, {"q": "∫ (2x / (1 + x²)) dx is equal to:", "ta": "∫ (2x / (1 + x²)) dx என்பதன் மதிப்பு:", "o": ["tan⁻¹x + C", "log(1 + x²) + C", "2 tan⁻¹x + C", "1/(1+x²) + C"], "a": 1, "e": "Numerator 2x is derivative of denominator 1 + x² ⇒ ln(1 + x²) + C."}, {"q": "∫ sin(2x) dx is equal to:", "ta": "∫ sin(2x) dx என்பதன் மதிப்பு:", "o": ["-cos(2x) + C", "-(1/2) cos(2x) + C", "(1/2) cos(2x) + C", "-2 cos(2x) + C"], "a": 1, "e": "∫ sin(ax)dx = -(1/a)cos(ax) + C."}, {"q": "∫ cos²x dx is equal to:", "ta": "∫ cos²x dx என்பதன் மதிப்பு:", "o": ["x/2 + (sin 2x)/4 + C", "x/2 - (sin 2x)/4 + C", "(cos³x)/3 + C", "sin²x + C"], "a": 0, "e": "cos²x = (1 + cos 2x)/2 ⇒ ∫ = x/2 + (sin 2x)/4 + C."}, {"q": "∫ sin²x dx is equal to:", "ta": "∫ sin²x dx என்பதன் மதிப்பு:", "o": ["x/2 + (sin 2x)/4 + C", "x/2 - (sin 2x)/4 + C", "(sin³x)/3 + C", "-cos²x + C"], "a": 1, "e": "sin²x = (1 - cos 2x)/2 ⇒ ∫ = x/2 - (sin 2x)/4 + C."}, {"q": "∫₀¹ x² dx equals:", "ta": "∫₀¹ x² dx என்பதன் மதிப்பு:", "o": ["1", "1/2", "1/3", "1/4"], "a": 2, "e": "[x³/3]₀¹ = 1/3."}, {"q": "∫₀^(π/2) sin x dx equals:", "ta": "∫₀^(π/2) sin x dx என்பதன் மதிப்பு:", "o": ["0", "1", "2", "π/2"], "a": 1, "e": "[-cos x]₀^(π/2) = -0 - (-1) = 1."}, {"q": "∫₀^π sin x dx equals:", "ta": "∫₀^π sin x dx என்பதன் மதிப்பு:", "o": ["0", "1", "2", "-2"], "a": 2, "e": "[-cos x]₀^π = -(-1) - (-1) = 2."}, {"q": "∫₋ₐᵃ f(x) dx = 0 whenever f(x) is:", "ta": "f(x) எவ்வகைச் சார்பாக இருக்கும்போது ∫₋ₐᵃ f(x) dx = 0 ஆகும்?", "o": ["An even function", "An odd function", "A constant function", "Any continuous function"], "a": 1, "e": "For odd functions f(-x) = -f(x), the symmetric definite integral over [-a, a] is 0."}, {"q": "∫₋₁¹ x³ cos²x dx equals:", "ta": "∫₋₁¹ x³ cos²x dx என்பதன் மதிப்பு:", "o": ["2", "1/2", "0", "1"], "a": 2, "e": "f(x) = x³ cos²x is an odd function (odd × even = odd), so integral over [-1, 1] is 0."}, {"q": "∫₋_(π/2)^(π/2) sin⁷x dx equals:", "ta": "∫₋_(π/2)^(π/2) sin⁷x dx என்பதன் மதிப்பு:", "o": ["1", "2", "0", "π/2"], "a": 2, "e": "sin⁷x is an odd function ⇒ integral over [-π/2, π/2] = 0."}, {"q": "∫₀^(π/2) [√sin x / (√sin x + √cos x)] dx equals:", "ta": "∫₀^(π/2) [√sin x / (√sin x + √cos x)] dx என்பதன் மதிப்பு:", "o": ["π/2", "π/4", "π", "1"], "a": 1, "e": "By King's property ∫₀ᵃ f(x)dx = ∫₀ᵃ f(a-x)dx: 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4."}, {"q": "∫₀^(π/2) [sinⁿx / (sinⁿx + cosⁿx)] dx for any real n equals:", "ta": "எந்த மெய் எண் n-க்கும் ∫₀^(π/2) [sinⁿx / (sinⁿx + cosⁿx)] dx மதிப்பு:", "o": ["π/2", "π/4", "nπ/4", "0"], "a": 1, "e": "By King's property, I + I = π/2 ⇒ I = π/4 (independent of n!)."}, {"q": "∫₀^(π/2) log(tan x) dx equals:", "ta": "∫₀^(π/2) log(tan x) dx என்பதன் மதிப்பு:", "o": ["π/4", "1", "0", "log 2"], "a": 2, "e": "King's property turns log(tan x) into log(cot x) = -log(tan x) ⇒ 2I = 0 ⇒ I = 0."}, {"q": "∫₀^(π/2) log(sin x) dx is a famous standard result equal to:", "ta": "∫₀^(π/2) log(sin x) dx என்பதன் புகழ்பெற்ற மதிப்பு:", "o": ["-(π/2) log 2", "(π/2) log 2", "-π log 2", "0"], "a": 0, "e": "Standard NCERT/JEE result: ∫₀^(π/2) ln(sin x) dx = ∫₀^(π/2) ln(cos x) dx = -(π/2) ln 2."}, {"q": "∫₀¹ dx / (1 + x²) equals:", "ta": "∫₀¹ dx / (1 + x²) என்பதன் மதிப்பு:", "o": ["π/2", "π/4", "π", "log 2"], "a": 1, "e": "[tan⁻¹x]₀¹ = tan⁻¹(1) - tan⁻¹(0) = π/4."}, {"q": "∫₁² (1/x) dx equals:", "ta": "∫₁² (1/x) dx என்பதன் மதிப்பு:", "o": ["log 2", "1", "2", "log 3"], "a": 0, "e": "[ln x]₁² = ln 2 - ln 1 = ln 2."}, {"q": "∫₀¹ e^x dx equals:", "ta": "∫₀¹ e^x dx என்பதன் மதிப்பு:", "o": ["e", "e - 1", "e + 1", "1"], "a": 1, "e": "[e^x]₀¹ = e¹ - e⁰ = e - 1."}, {"q": "∫₋₂² |x| dx equals:", "ta": "∫₋₂² |x| dx என்பதன் மதிப்பு:", "o": ["0", "2", "4", "8"], "a": 2, "e": "|x| is even ⇒ 2 ∫₀² x dx = 2[x²/2]₀² = 4."}, {"q": "∫₀² |x - 1| dx equals:", "ta": "∫₀² |x - 1| dx என்பதன் மதிப்பு:", "o": ["0", "1", "2", "4"], "a": 1, "e": "Split at x=1: ∫₀¹(1-x)dx + ∫₁²(x-1)dx = 1/2 + 1/2 = 1."}, {"q": "∫ (1 / (x log x)) dx is equal to:", "ta": "∫ (1 / (x log x)) dx என்பதன் மதிப்பு:", "o": ["log|log x| + C", "(log x)²/2 + C", "1/log x + C", "x log x + C"], "a": 0, "e": "Put t = log x ⇒ dt = dx/x ⇒ ∫dt/t = ln|ln x| + C."}, {"q": "∫ (cos(log x) / x) dx equals:", "ta": "∫ (cos(log x) / x) dx என்பதன் மதிப்பு:", "o": ["sin(log x) + C", "-sin(log x) + C", "cos(log x) + C", "log(sin x) + C"], "a": 0, "e": "Put t = log x ⇒ dt = dx/x ⇒ ∫cos t dt = sin(log x) + C."}, {"q": "∫ (e^(tan⁻¹x) / (1 + x²)) dx equals:", "ta": "∫ (e^(tan⁻¹x) / (1 + x²)) dx என்பதன் மதிப்பு:", "o": ["e^(tan⁻¹x) + C", "tan⁻¹(e^x) + C", "e^x / (1+x²) + C", "log(1+x²) + C"], "a": 0, "e": "Put t = tan⁻¹x ⇒ dt = dx/(1+x²) ⇒ ∫e^t dt = e^(tan⁻¹x) + C."}, {"q": "If d/dx[F(x)] = f(x), then by Fundamental Theorem of Calculus, ∫ₐᵇ f(x) dx =", "ta": "d/dx[F(x)] = f(x) எனில், நுண்கணிதத்தின் அடிப்படைத் தேற்றப்படி ∫ₐᵇ f(x) dx =", "o": ["F(a) - F(b)", "F(b) - F(a)", "F(b) + F(a)", "f(b) - f(a)"], "a": 1, "e": "Second Fundamental Theorem of Calculus: ∫ₐᵇ f(x)dx = F(b) - F(a)."}, {"q": "If limits of a definite integral are interchanged, ∫ᵇₐ f(x) dx =", "ta": "வரையறுத்த தொகையீட்டின் எல்லைகளை இடமாற்றினால் ∫ᵇₐ f(x) dx =", "o": ["∫ₐᵇ f(x) dx", "-∫ₐᵇ f(x) dx", "0", "1 / ∫ₐᵇ f(x) dx"], "a": 1, "e": "Swapping upper and lower limits negates the integral."}, {"q": "∫ₐᵃ f(x) dx is always equal to:", "ta": "∫ₐᵃ f(x) dx என்பதன் மதிப்பு எப்போதும்:", "o": ["1", "a", "0", "f(a)"], "a": 2, "e": "F(a) - F(a) = 0."}, {"q": "∫ √(a² - x²) dx equals:", "ta": "∫ √(a² - x²) dx என்பதன் மதிப்பு:", "o": ["(x/2)√(a²-x²) + (a²/2)sin⁻¹(x/a) + C", "(x/2)√(a²-x²) - (a²/2)sin⁻¹(x/a) + C", "sin⁻¹(x/a) + C", "x√(a²-x²) + C"], "a": 0, "e": "Key NCERT formula used directly in finding areas of circles/ellipses!"}, {"q": "∫₀^(π/2) cos²x dx equals:", "ta": "∫₀^(π/2) cos²x dx என்பதன் மதிப்பு:", "o": ["π/2", "π/4", "π/8", "1"], "a": 1, "e": "By King's property, ∫₀^(π/2) cos²x dx = ∫₀^(π/2) sin²x dx = (1/2)∫₀^(π/2) 1 dx = π/4."}, {"q": "∫ (1 / (sin²x cos²x)) dx equals:", "ta": "∫ (1 / (sin²x cos²x)) dx என்பதன் மதிப்பு:", "o": ["tan x - cot x + C", "tan x + cot x + C", "sec x + cosec x + C", "sin x cos x + C"], "a": 0, "e": "Replace 1 = sin²x + cos²x ⇒ ∫(sec²x + cosec²x)dx = tan x - cot x + C."}, {"q": "∫₀^(2π) cos⁵x dx equals:", "ta": "∫₀^(2π) cos⁵x dx என்பதன் மதிப்பு:", "o": ["1", "2π", "0", "π"], "a": 2, "e": "Using ∫₀^(2a) f(x)dx = 0 when f(2a-x) = -f(x), split at π: cos⁵(π-x) = -cos⁵x ⇒ 0."}, {"q": "∫ (dx / (e^x + e^(-x))) equals:", "ta": "∫ (dx / (e^x + e^(-x))) என்பதன் மதிப்பு:", "o": ["tan⁻¹(e^x) + C", "log(e^x + e^(-x)) + C", "e^x + C", "sin⁻¹(e^x) + C"], "a": 0, "e": "Multiply numerator & denominator by e^x: ∫ e^x dx / (e^(2x) + 1) = tan⁻¹(e^x) + C."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const n = parseInt(document.getElementById('s7N').value, 10);
+  let a = parseFloat(document.getElementById('s7A').value);
+  let b = parseFloat(document.getElementById('s7B').value);
+  if (b <= a) { b = +(a + 0.2).toFixed(1); document.getElementById('s7B').value = b; }
+  const val = (Math.pow(b, n + 1) - Math.pow(a, n + 1)) / (n + 1);
+  document.getElementById('s7Nv').textContent = n;
+  document.getElementById('s7Av').textContent = a.toFixed(1);
+  document.getElementById('s7Bv').textContent = b.toFixed(1);
+  document.getElementById('s7Area').textContent = val.toFixed(3);
+  document.getElementById('s7Ant').textContent = 'x^' + (n + 1) + ' / ' + (n + 1);
+  const maxY = Math.max(1, Math.pow(3, n));
+  const mapX = x => 35 + (x / 3) * 295;
+  const mapY = y => 190 - (y / maxY) * 150;
+  let cPts = [], fPts = [`M${mapX(a).toFixed(1)},190`];
+  for (let i = 0; i <= 60; i++) {
+    const x = (i / 60) * 3;
+    const y = Math.pow(x, n);
+    cPts.push((i === 0 ? 'M' : 'L') + mapX(x).toFixed(1) + ',' + mapY(y).toFixed(1));
+  }
+  for (let i = 0; i <= 40; i++) {
+    const x = a + (i / 40) * (b - a);
+    fPts.push('L' + mapX(x).toFixed(1) + ',' + mapY(Math.pow(x, n)).toFixed(1));
+  }
+  fPts.push(`L${mapX(b).toFixed(1)},190 Z`);
+  document.getElementById('s7Curve').setAttribute('d', cPts.join(' '));
+  document.getElementById('s7Fill').setAttribute('d', fPts.join(' '));
+  document.getElementById('s7Lbl').textContent = '∫ from ' + a.toFixed(1) + ' to ' + b.toFixed(1) + ' of x^' + n + ' dx = ' + val.toFixed(3);
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

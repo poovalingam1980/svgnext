@@ -561,6 +561,92 @@
       document.getElementById('cgGlossSearch').addEventListener('input', renderGloss);
       document.getElementById('cgGlossSubj').addEventListener('change', renderGloss);
 
+      // Offline Inline Tamil Word-Assist Toggle (100% offline, preserves math formulas)
+      const assistBtn = document.createElement('button');
+      assistBtn.type = 'button';
+      assistBtn.id = 'cgTaAssistBtn';
+      assistBtn.className = 'notranslate';
+      assistBtn.textContent = '🏷️ தமிழ் சொல் உதவி';
+      assistBtn.title = 'ஆங்கில அறிவியல்/கணிதச் சொற்களுக்குப் பக்கத்திலேயே தமிழ் அர்த்தத்தைக் காட்டு (100% Offline)';
+      assistBtn.style.cssText = 'background:#0f766e;color:#fff;border:1px solid #5eead4;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;';
+      if (glossBtn && glossBtn.parentNode) glossBtn.parentNode.insertBefore(assistBtn, glossBtn);
+
+      let taAssistActive = false;
+      function clearInlineTamilHints() {
+        document.querySelectorAll('.cg-ta-hint').forEach(el => el.remove());
+        taAssistActive = false;
+        assistBtn.style.background = '#0f766e';
+        assistBtn.textContent = '🏷️ தமிழ் சொல் உதவி';
+      }
+      function applyInlineTamilHints(terms) {
+        clearInlineTamilHints();
+        const subjMap = { maths: 'Maths', physics: 'Physics', chemistry: 'Chemistry' };
+        const prefSubj = subjMap[CH.subj] || '';
+        const filtered = terms.filter(t => t[0] && t[1] && t[0].length >= 4 && (!prefSubj || t[2] === prefSubj || t[0].length >= 6));
+        filtered.sort((a, b) => b[0].length - a[0].length);
+        const topTerms = filtered.slice(0, 180);
+        if (!topTerms.length) return;
+        const map = new Map();
+        const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        topTerms.forEach(t => map.set(t[0].toLowerCase(), t[1]));
+        const re = new RegExp('\\b(' + topTerms.map(t => escRe(t[0])).join('|') + ')\\b', 'gi');
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const p = node.parentElement;
+            if (!p) return NodeFilter.FILTER_REJECT;
+            if (p.closest('#cgNcertTopBar, #cgNcertModalBg, #cgGlossBg, script, style, code, pre, svg, input, textarea, select, .cg-ta-hint, .q-ta')) return NodeFilter.FILTER_REJECT;
+            if (!node.nodeValue || node.nodeValue.trim().length < 4) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        let hits = 0;
+        nodes.forEach(node => {
+          const text = node.nodeValue;
+          if (!re.test(text)) return;
+          re.lastIndex = 0;
+          const frag = document.createDocumentFragment();
+          let last = 0, m;
+          const seenInNode = new Set();
+          while ((m = re.exec(text)) !== null) {
+            const key = m[1].toLowerCase();
+            if (seenInNode.has(key)) continue;
+            seenInNode.add(key);
+            const ta = map.get(key);
+            if (!ta) continue;
+            if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            frag.appendChild(document.createTextNode(m[0]));
+            const sp = document.createElement('span');
+            sp.className = 'cg-ta-hint notranslate';
+            sp.textContent = ' (' + ta + ')';
+            sp.style.cssText = 'color:#0f766e;font-weight:700;font-size:0.88em;';
+            frag.appendChild(sp);
+            last = m.index + m[0].length;
+            hits++;
+          }
+          if (last > 0) {
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+          }
+        });
+        taAssistActive = true;
+        assistBtn.style.background = '#059669';
+        assistBtn.textContent = '✅ தமிழ் உதவி (' + hits + ')';
+      }
+      assistBtn.addEventListener('click', () => {
+        if (taAssistActive) { clearInlineTamilHints(); return; }
+        if (glossCache) { applyInlineTamilHints(glossCache); return; }
+        assistBtn.textContent = '⏳ ஏற்றுகிறது...';
+        fetch('../glossary_ta_en.json').then(r => r.json()).then(d => {
+          glossCache = d;
+          applyInlineTamilHints(glossCache);
+        }).catch(() => {
+          assistBtn.textContent = '🏷️ தமிழ் சொல் உதவி';
+        });
+      });
+
       glossBtn.addEventListener('click', () => {
         document.getElementById('cgGlossSubj').value = CH.subj === 'maths' ? 'Maths' : (CH.subj === 'chemistry' ? 'Chemistry' : 'Physics');
         glossBg.style.display = 'flex';

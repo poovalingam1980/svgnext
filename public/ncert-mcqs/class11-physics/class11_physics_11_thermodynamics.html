@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Physics — Thermodynamics | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#0c4a6e"/>
+<meta name="cg-ncert-id" content="c11_p_11"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="physics"/>
+<meta name="cg-ncert-ch" content="11"/>
+<meta name="cg-ncert-en" content="Thermodynamics"/>
+<meta name="cg-ncert-ta" content="வெப்ப இயக்கவியல்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 58%, #4f46e5 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Physics • Chapter 11 • NEET / JEE Bilingual</span>
+    <h1>Thermodynamics</h1>
+    <div class="ta-sub">வெப்ப இயக்கவியல் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#0c4a6e;">🧪 Carnot Heat Engine &amp; Thermodynamic Efficiency Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">மூல வெப்பநிலை (T₁), ஏற்பி வெப்பநிலை (T₂) மற்றும் உறிஞ்சப்படும் வெப்பம் (Q₁) ஆகியவற்றை மாற்றி, கார்னோ இயந்திரத்தின் பயனுறுதிறன் (η), வேலை (W) மற்றும் குளிர்பதனி COP (α) மதிப்புகளை உடனடியாகக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Source Temp T₁ (மூல வெப்பநிலை): <span id="s11T1v">600 K</span></label>
+    <input type="range" id="s11T1" min="350" max="1200" step="10" value="600" oninput="updateSim()"/>
+    <label>Sink Temp T₂ (ஏற்பி வெப்பநிலை): <span id="s11T2v">300 K</span></label>
+    <input type="range" id="s11T2" min="150" max="600" step="10" value="300" oninput="updateSim()"/>
+    <label>Heat Absorbed Q₁ (உறிஞ்சிய வெப்பம்): <span id="s11Q1v">1000 J</span></label>
+    <input type="range" id="s11Q1" min="200" max="5000" step="100" value="1000" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s11Eta">50.0%</div><div class="l">Efficiency (η)</div></div>
+      <div class="sim-kpi"><div class="v" id="s11W">500 J</div><div class="l">Work Output (W)</div></div>
+      <div class="sim-kpi"><div class="v" id="s11Q2">500 J</div><div class="l">Heat Rejected (Q₂)</div></div>
+      <div class="sim-kpi"><div class="v" id="s11Cop">1.00</div><div class="l">Refrig. COP (α)</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s11Svg" viewBox="0 0 360 240" style="width:100%;max-width:380px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;">
+      <rect x="110" y="14" width="140" height="38" rx="8" fill="#dc2626"/>
+      <text x="180" y="38" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" id="svgT1">Source T₁ = 600 K</text>
+      <circle cx="180" cy="120" r="34" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+      <text x="180" y="117" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">CARNOT</text>
+      <text x="180" y="132" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700" id="svgEta">η = 50%</text>
+      <rect x="110" y="188" width="140" height="38" rx="8" fill="#2563eb"/>
+      <text x="180" y="212" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" id="svgT2">Sink T₂ = 300 K</text>
+      <line x1="180" y1="52" x2="180" y2="84" stroke="#dc2626" stroke-width="4"/>
+      <text x="190" y="72" fill="#991b1b" font-size="11.5" font-weight="700" id="svgQ1">Q₁ = 1000 J</text>
+      <line x1="180" y1="154" x2="180" y2="186" stroke="#2563eb" stroke-width="4"/>
+      <text x="190" y="175" fill="#1e40af" font-size="11.5" font-weight="700" id="svgQ2">Q₂ = 500 J</text>
+      <line x1="214" y1="120" x2="295" y2="120" stroke="#059669" stroke-width="4"/>
+      <text x="298" y="124" fill="#065f46" font-size="11.5" font-weight="800" id="svgW">W=500J</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Laws of Thermodynamics (வெப்ப இயக்கவியல் விதிகள்)</h3>
+<ul class="note-ul">
+  <li><strong>Zeroth Law (சுழி விதி):</strong> Defines <em>Temperature</em> and thermal equilibrium.</li>
+  <li><strong>First Law (முதல் விதி):</strong> Energy conservation — <code>ΔQ = ΔU + ΔW</code>, where <code>ΔU = n C_v ΔT</code> (state function) and <code>ΔW = ∫ P dV</code> (path function).</li>
+  <li><strong>Second Law (இரண்டாம் விதி):</strong> <em>Kelvin-Planck</em> (no 100% efficient heat engine) &amp; <em>Clausius</em> (heat cannot flow spontaneously from cold to hot).</li>
+</ul>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள் (Master Formulas):</strong><br/>
+  • Mayer's Relation: <code>C_p − C_v = R</code> &nbsp;|&nbsp; <code>γ = C_p / C_v</code><br/>
+  • Isothermal (T const): <code>PV = const</code>, <code>ΔU = 0</code>, <code>W = nRT ln(V₂/V₁)</code><br/>
+  • Adiabatic (ΔQ = 0): <code>PV^γ = const</code>, <code>TV^(γ−1) = const</code>, <code>W = (P₁V₁ − P₂V₂)/(γ − 1)</code><br/>
+  • Polytropic (<code>PV^n = const</code>): <code>C = C_v + R/(1 − n)</code><br/>
+  • Carnot Engine: <code>η = 1 − T₂/T₁ = W/Q₁</code> &nbsp;|&nbsp; Refrigerator COP: <code>α = T₂/(T₁ − T₂) = (1 − η)/η</code>
+</div>
+<div class="note-callout box-alert">
+  <strong>⚠️ NEET / JEE Exam Traps:</strong> Always convert temperatures to <strong>Kelvin (K = °C + 273)</strong> before using Carnot formulas! On a P-V graph, the adiabatic curve is always steeper than the isothermal curve by a factor of <code>γ</code>.
+</div>
+<div class="note-callout box-example">
+  <strong>💡 Solved Example:</strong> A Carnot engine works between 227°C (500 K) and 27°C (300 K) absorbing 1000 J.<br/>
+  <code>η = 1 − 300/500 = 0.40 (40%)</code> ⇒ Work output <code>W = 0.40 × 1000 = 400 J</code>, Heat rejected <code>Q₂ = 600 J</code>.
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Zeroth law of thermodynamics defines which physical quantity?", "ta": "வெப்ப இயக்கவியலின் சுழி விதி எந்த இயற்பியல் அளவை வரையறுக்கிறது?", "o": ["Internal energy", "Temperature", "Entropy", "Enthalpy"], "a": 1, "e": "Zeroth law establishes thermal equilibrium and defines Temperature (வெப்பநிலை)."}, {"q": "The first law of thermodynamics is a statement of conservation of:", "ta": "வெப்ப இயக்கவியலின் முதல் விதி எதன் அழிவின்மை விதியாகும்?", "o": ["Momentum", "Mass", "Energy", "Charge"], "a": 2, "e": "ΔQ = ΔU + ΔW expresses conservation of energy (ஆற்றல் அழிவின்மை)."}, {"q": "In an isothermal process for an ideal gas, the change in internal energy ΔU is:", "ta": "நல்லியல்பு வாயுவின் சமவெப்ப நிகழ்வில் அக ஆற்றல் மாற்றம் ΔU என்பது:", "o": ["Positive", "Negative", "Zero", "Infinite"], "a": 2, "e": "Internal energy U of an ideal gas depends only on T. At constant T, ΔU = 0."}, {"q": "In an adiabatic process, which quantity remains zero?", "ta": "வெப்பமாறா (அடியாபாடிக்) நிகழ்வில் சுழியாக இருக்கும் அளவு எது?", "o": ["ΔU", "ΔW", "ΔQ", "ΔT"], "a": 2, "e": "No heat enters or leaves the system in an adiabatic process: ΔQ = 0."}, {"q": "For an adiabatic process of an ideal gas, the correct relation between P and V is:", "ta": "நல்லியல்பு வாயுவின் வெப்பமாறா நிகழ்விற்கு P மற்றும் V இடையேயான சரியான தொடர்பு:", "o": ["PV = constant", "PV^γ = constant", "P/V = constant", "P^γ V = constant"], "a": 1, "e": "Adiabatic equation of state: P V^γ = constant, where γ = Cp/Cv."}, {"q": "Mayer's relation between molar specific heats Cp and Cv of an ideal gas is:", "ta": "நல்லியல்பு வாயுவின் மோலார் தன்வெப்ப ஏற்புத்திறன்கள் Cp மற்றும் Cv-க்கு இடையிலான மேயர் தொடர்பு:", "o": ["Cp + Cv = R", "Cp - Cv = R", "Cp / Cv = R", "Cv - Cp = R"], "a": 1, "e": "Mayer's relation: Cp - Cv = R (for 1 mole of an ideal gas)."}, {"q": "Work done in an isochoric (constant volume) process is always:", "ta": "சமபரும நிகழ்வில் (மாறாப் பருமன்) செய்யப்படும் வேலை எப்போதும்:", "o": ["PΔV", "nRT ln(V2/V1)", "Zero", "nCvΔT"], "a": 2, "e": "Since ΔV = 0, work done W = ∫P dV = 0."}, {"q": "Work done by n moles of an ideal gas during isothermal expansion from V1 to V2 at temperature T is:", "ta": "T வெப்பநிலையில் V1-இலிருந்து V2-க்கு சமவெப்ப விரிவடையும் n மோல் நல்லியல்பு வாயு செய்யும் வேலை:", "o": ["nRT(V2 - V1)", "nRT ln(V2/V1)", "P(V2 - V1)", "nRΔT/(γ-1)"], "a": 1, "e": "W_iso = nRT ln(V2/V1) = 2.303 nRT log10(V2/V1)."}, {"q": "Which thermodynamic variable is a state function?", "ta": "கீழ்க்கண்டவற்றுள் நிலைச் சார்பு (State function) எது?", "o": ["Heat (Q)", "Work (W)", "Internal energy (U)", "Both Q and W"], "a": 2, "e": "U depends only on initial and final states, whereas Q and W are path functions."}, {"q": "In an isobaric expansion of an ideal gas, work done W equals:", "ta": "நல்லியல்பு வாயுவின் சமஅழுத்த விரிவில் செய்யப்படும் வேலை W எதற்குச் சமம்?", "o": ["Zero", "P(V2 - V1)", "nCvΔT", "nRT ln(P1/P2)"], "a": 1, "e": "At constant pressure P, W = P(V2 - V1) = nRΔT."}, {"q": "The slope of an adiabatic curve compared to an isothermal curve on a P-V diagram is:", "ta": "P-V வரைபடத்தில் சமவெப்ப வளைகோட்டை விட வெப்பமாறா வளைகோட்டின் சாய்வு:", "o": ["Smaller by factor γ", "Steeper by factor γ", "Equal", "Zero"], "a": 1, "e": "(dP/dV)_ad = -γ(P/V) = γ × (dP/dV)_iso; since γ > 1, adiabatic curve is steeper."}, {"q": "Efficiency η of a Carnot engine operating between source T1 and sink T2 (in Kelvin) is:", "ta": "T1 மூலம் மற்றும் T2 ஏற்பி (கெல்வின்) இடையே இயங்கும் கார்னோ இயந்திரத்தின் பயனுறுதிறன் η:", "o": ["1 - T1/T2", "1 - T2/T1", "T2/T1", "(T1+T2)/T1"], "a": 1, "e": "η = 1 - T2/T1 = (T1 - T2)/T1, where T1 > T2 in Kelvin."}, {"q": "A Carnot engine operates between 600 K and 300 K. Its efficiency is:", "ta": "600 K மற்றும் 300 K வெப்பநிலைகளுக்கு இடையே இயங்கும் கார்னோ இயந்திரத்தின் பயனுறுதிறன்:", "o": ["25%", "50%", "75%", "100%"], "a": 1, "e": "η = 1 - 300/600 = 0.5 = 50%."}, {"q": "A Carnot engine works between 227°C and 27°C. Its efficiency is:", "ta": "227°C மற்றும் 27°C இடையே இயங்கும் கார்னோ இயந்திரத்தின் பயனுறுதிறன்:", "o": ["40%", "50%", "60%", "88%"], "a": 0, "e": "T1 = 500 K, T2 = 300 K ⇒ η = 1 - 300/500 = 0.4 = 40%."}, {"q": "The efficiency of a Carnot engine can be 100% only if the sink temperature T2 is:", "ta": "கார்னோ இயந்திரத்தின் பயனுறுதிறன் 100% ஆக இருக்க, ஏற்பியின் வெப்பநிலை T2 இருக்க வேண்டிய மதிப்பு:", "o": ["0°C", "0 K", "273 K", "Equal to T1"], "a": 1, "e": "η = 1 - T2/T1 = 1 requires T2 = 0 K (absolute zero), which is unattainable."}, {"q": "Coefficient of performance (COP, α) of a Carnot refrigerator working between T2 (cold) and T1 (hot) is:", "ta": "T2 (குளிர்) மற்றும் T1 (வெப்பம்) இடையே இயங்கும் கார்னோ குளிர்பதனியின் செயல்திறன் குணகம் (α):", "o": ["T1/(T1 - T2)", "T2/(T1 - T2)", "(T1 - T2)/T1", "(T1 - T2)/T2"], "a": 1, "e": "α = Q2/W = T2/(T1 - T2)."}, {"q": "Relation between COP (α) of a refrigerator and efficiency (η) of a Carnot engine between the same temperatures is:", "ta": "ஒரே வெப்பநிலைகளுக்கு இடையே இயங்கும் குளிர்பதனியின் α மற்றும் வெப்ப இயந்திரத்தின் η இடையிலான தொடர்பு:", "o": ["α = (1 - η)/η", "α = η/(1 - η)", "α = 1/η", "α = 1 - η"], "a": 0, "e": "Since η = (T1-T2)/T1, (1-η)/η = T2/(T1-T2) = α."}, {"q": "If a system undergoes a cyclic process, the net change in internal energy ΔU is:", "ta": "ஒரு அமைப்பு சுழற்சி நிகழ்விற்கு உட்படும்போது, நிகர அக ஆற்றல் மாற்றம் ΔU:", "o": ["Positive", "Negative", "Zero", "Equal to work done"], "a": 2, "e": "In a cyclic process, initial and final states are identical, so ΔU = 0 and ΔQ = ΔW."}, {"q": "Area enclosed by a closed loop on a P-V diagram represents:", "ta": "P-V வரைபடத்தில் ஒரு மூடிய சுழற்சி அடைக்கும் பரப்பு எதைக் குறிக்கிறது?", "o": ["Change in internal energy", "Net work done in one cycle", "Entropy change", "Temperature change"], "a": 1, "e": "Net work W = ∮ P dV = area enclosed by the loop (positive if clockwise)."}, {"q": "In a P-V diagram, if a cyclic process proceeds anticlockwise, the net work done by the gas is:", "ta": "P-V வரைபடத்தில் சுழற்சி நிகழ்வு இடஞ்சுழியாக (Anticlockwise) நடந்தால், வாயு செய்யும் நிகர வேலை:", "o": ["Positive", "Negative", "Zero", "Infinite"], "a": 1, "e": "Anticlockwise cycle means net work is done ON the gas, so work BY the gas is negative."}, {"q": "Which process is used in a Carnot cycle?", "ta": "கார்னோ சுழற்சியில் பயன்படுத்தப்படும் நிகழ்வுகள் எவை?", "o": ["2 isobaric + 2 isochoric", "2 isothermal + 2 adiabatic", "2 isothermal + 2 isobaric", "4 adiabatic"], "a": 1, "e": "Carnot cycle consists of 2 reversible isothermal and 2 reversible adiabatic processes."}, {"q": "During free expansion of an ideal gas into vacuum, which of the following is true?", "ta": "வெற்றிடத்தில் நல்லியல்பு வாயு தடையின்றி விரிவடையும்போது (Free expansion) கீழ்க்கண்டவற்றுள் எது சரி?", "o": ["Q = 0, W = 0, ΔU = 0", "Q > 0, W > 0", "ΔT < 0", "ΔU > 0"], "a": 0, "e": "In free expansion into vacuum, external pressure is 0 (W=0), insulated (Q=0), hence ΔU=0 and ΔT=0."}, {"q": "Kelvin-Planck statement of the second law of thermodynamics denies the existence of:", "ta": "வெப்ப இயக்கவியலின் இரண்டாம் விதியின் கெல்வின்-பிளாங்க் கூற்று எதை மறுக்கிறது?", "o": ["A refrigerator", "A heat engine with 100% efficiency", "An adiabatic process", "Thermal equilibrium"], "a": 1, "e": "No heat engine can convert 100% of absorbed heat into work without rejecting some heat to a sink."}, {"q": "Clausius statement of the second law states that heat cannot spontaneously flow from:", "ta": "கிளாசியஸ் கூற்றின்படி வெப்பம் தானாகவே எங்கிருந்து எங்கு பாய முடியாது?", "o": ["Hot body to cold body", "Cold body to hot body", "Solid to liquid", "Gas to solid"], "a": 1, "e": "Heat cannot flow spontaneously from a colder body to a hotter body without external work."}, {"q": "In an adiabatic expansion of an ideal gas, its temperature:", "ta": "நல்லியல்பு வாயுவின் வெப்பமாறா விரிவின்போது அதன் வெப்பநிலை:", "o": ["Increases", "Decreases", "Remains constant", "Becomes zero"], "a": 1, "e": "Since ΔQ = 0 and W > 0, ΔU = -W < 0, so temperature decreases (cooling)."}, {"q": "In an adiabatic compression of an ideal gas, its internal energy:", "ta": "நல்லியல்பு வாயுவின் வெப்பமாறா அமுக்கத்தின்போது அதன் அக ஆற்றல்:", "o": ["Increases", "Decreases", "Remains constant", "Becomes zero"], "a": 0, "e": "W < 0 and ΔQ = 0 ⇒ ΔU = -W > 0, so internal energy and temperature increase."}, {"q": "Work done during an adiabatic process from (P1,V1) to (P2,V2) is:", "ta": "(P1,V1)-இலிருந்து (P2,V2)-க்கு வெப்பமாறா நிகழ்வில் செய்யப்படும் வேலை:", "o": ["(P1V1 - P2V2)/(γ - 1)", "(P2V2 - P1V1)/(γ - 1)", "P1V1 ln(V2/V1)", "nR(T2 - T1)"], "a": 0, "e": "W_ad = (P1V1 - P2V2)/(γ - 1) = nR(T1 - T2)/(γ - 1)."}, {"q": "For an ideal gas, if 100 J of heat is supplied and the gas performs 40 J of work, ΔU is:", "ta": "ஒரு நல்லியல்பு வாயுவிற்கு 100 J வெப்பம் அளிக்கப்பட்டு 40 J வேலை செய்யப்பட்டால், ΔU மதிப்பு:", "o": ["140 J", "60 J", "-60 J", "40 J"], "a": 1, "e": "ΔU = ΔQ - ΔW = 100 - 40 = 60 J."}, {"q": "If 50 J of work is done ON a gas adiabatically, the change in internal energy ΔU is:", "ta": "வெப்பமாறா நிகழ்வில் வாயுவின் மீது 50 J வேலை செய்யப்பட்டால், அக ஆற்றல் மாற்றம் ΔU:", "o": ["-50 J", "+50 J", "0 J", "100 J"], "a": 1, "e": "ΔQ = 0, W = -50 J ⇒ ΔU = 0 - (-50) = +50 J."}, {"q": "The relation between T and V in a reversible adiabatic process is:", "ta": "மீள்தகு வெப்பமாறா நிகழ்வில் T மற்றும் V இடையிலான தொடர்பு:", "o": ["TV^γ = constant", "TV^(γ-1) = constant", "T^γ V = constant", "T/V = constant"], "a": 1, "e": "Substituting P = nRT/V into PV^γ = const gives T V^(γ-1) = constant."}, {"q": "The relation between T and P in a reversible adiabatic process is:", "ta": "மீள்தகு வெப்பமாறா நிகழ்வில் T மற்றும் P இடையிலான தொடர்பு:", "o": ["T^γ P^(1-γ) = constant", "TP^γ = constant", "T/P = constant", "T^(1-γ) P^γ = constant"], "a": 0, "e": "Eliminating V gives T^γ P^(1-γ) = constant."}, {"q": "Bulk modulus of an ideal gas in an isothermal process is equal to:", "ta": "சமவெப்ப நிகழ்வில் நல்லியல்பு வாயுவின் பருமக் குணகம் (Bulk modulus) எதற்குச் சமம்?", "o": ["γP", "P", "P/γ", "Zero"], "a": 1, "e": "B_iso = -V(dP/dV)_T = P."}, {"q": "Bulk modulus of an ideal gas in an adiabatic process is equal to:", "ta": "வெப்பமாறா நிகழ்வில் நல்லியல்பு வாயுவின் பருமக் குணகம் எதற்குச் சமம்?", "o": ["P", "γP", "P/γ", "γ^2 P"], "a": 1, "e": "B_ad = -V(dP/dV)_ad = γP."}, {"q": "Specific heat capacity of a gas in an isothermal process is:", "ta": "சமவெப்ப நிகழ்வில் வாயுவின் தன்வெப்ப ஏற்புத்திறன்:", "o": ["Zero", "Infinite", "R", "Cv"], "a": 1, "e": "C = ΔQ/(nΔT); since ΔT = 0 and ΔQ ≠ 0, C_iso = ∞."}, {"q": "Specific heat capacity of a gas in an adiabatic process is:", "ta": "வெப்பமாறா நிகழ்வில் வாயுவின் தன்வெப்ப ஏற்புத்திறன்:", "o": ["Zero", "Infinite", "R", "Cp"], "a": 0, "e": "Since ΔQ = 0 and ΔT ≠ 0, C_ad = ΔQ/(nΔT) = 0."}, {"q": "Which of the following is an intensive thermodynamic property?", "ta": "கீழ்க்கண்டவற்றுள் எது பொருண்மை சாராப் பண்பு (Intensive property)?", "o": ["Volume", "Mass", "Internal energy", "Temperature"], "a": 3, "e": "Temperature (and pressure, density) does not depend on the size/mass of the system."}, {"q": "Which of the following is an extensive thermodynamic property?", "ta": "கீழ்க்கண்டவற்றுள் எது பொருண்மை சார்ந்த பண்பு (Extensive property)?", "o": ["Pressure", "Temperature", "Density", "Internal energy"], "a": 3, "e": "Internal energy, volume, mass, and entropy are proportional to system size (extensive)."}, {"q": "A diatomic gas (γ = 1.4) is heated at constant pressure. The fraction of heat used to increase internal energy is:", "ta": "ஈரணு வாயு (γ = 1.4) மாறா அழுத்தத்தில் வெப்பப்படுத்தப்படும்போது, அக ஆற்றலை அதிகரிக்கப் பயன்படும் வெப்பப் பின்னம்:", "o": ["2/7", "5/7", "3/5", "2/5"], "a": 1, "e": "ΔU/ΔQ = Cv/Cp = 1/γ = 1/(7/5) = 5/7."}, {"q": "A monoatomic gas (γ = 5/3) is heated at constant pressure. The fraction of heat converted into work is:", "ta": "ஓரணு வாயு (γ = 5/3) மாறா அழுத்தத்தில் வெப்பப்படுத்தப்படும்போது, வேலையாக மாறும் வெப்பப் பின்னம்:", "o": ["2/5", "3/5", "2/7", "5/7"], "a": 0, "e": "ΔW/ΔQ = 1 - 1/γ = 1 - 3/5 = 2/5."}, {"q": "For a reversible process, the change in entropy of the universe is:", "ta": "ஒரு மீள்தகு (Reversible) நிகழ்விற்கு பிரபஞ்சத்தின் என்ட்ரோபி மாற்றம்:", "o": ["Positive", "Negative", "Zero", "Infinite"], "a": 2, "e": "For any reversible process, ΔS_universe = 0; for irreversible processes, ΔS_universe > 0."}, {"q": "A Carnot engine absorbs 1000 J from a source at 500 K and rejects heat to a sink at 300 K. Work done per cycle is:", "ta": "500 K மூலத்திலிருந்து 1000 J வெப்பத்தை உறிஞ்சி 300 K ஏற்பிக்கு வெளியிடும் கார்னோ இயந்திரம் செய்யும் வேலை:", "o": ["600 J", "400 J", "300 J", "500 J"], "a": 1, "e": "η = 1 - 300/500 = 0.4 ⇒ W = η Q1 = 0.4 × 1000 = 400 J."}, {"q": "In the above Carnot engine (Q1 = 1000 J, T1 = 500 K, T2 = 300 K), heat rejected Q2 to the sink is:", "ta": "மேற்கண்ட கார்னோ இயந்திரத்தில் ஏற்பிக்கு வெளியிடப்படும் வெப்பம் Q2:", "o": ["400 J", "600 J", "500 J", "200 J"], "a": 1, "e": "Q2 = Q1 - W = 1000 - 400 = 600 J (also Q2/Q1 = T2/T1 = 3/5)."}, {"q": "According to Carnot's theorem, no engine working between two given temperatures can be more efficient than:", "ta": "கார்னோ தேற்றத்தின்படி, கொடுக்கப்பட்ட இரு வெப்பநிலைகளுக்கு இடையே எதை விட அதிக பயனுறுதிறன் கொண்ட இயந்திரம் இருக்க முடியாது?", "o": ["Diesel engine", "Petrol engine", "A reversible Carnot engine", "Steam engine"], "a": 2, "e": "All reversible engines between T1 and T2 have the same maximum efficiency η = 1 - T2/T1."}, {"q": "The efficiency of a Carnot engine depends ONLY on:", "ta": "கார்னோ இயந்திரத்தின் பயனுறுதிறன் எதை மட்டுமே சார்ந்துள்ளது?", "o": ["Nature of working substance", "Temperatures of source and sink", "Volume of cylinder", "Pressure of gas"], "a": 1, "e": "η = 1 - T2/T1 depends solely on source and sink absolute temperatures."}, {"q": "If a refrigerator has COP = 4 and absorbs 400 J from the freezer, the work supplied to it is:", "ta": "COP = 4 கொண்ட குளிர்பதனி குளிர்ப்பகுதியிலிருந்து 400 J வெப்பத்தை எடுத்தால், அதற்கு அளிக்கப்பட வேண்டிய வேலை:", "o": ["100 J", "400 J", "1600 J", "500 J"], "a": 0, "e": "α = Q2/W ⇒ W = 400/4 = 100 J."}, {"q": "In the above refrigerator (Q2 = 400 J, W = 100 J), heat rejected to the room Q1 is:", "ta": "மேற்கண்ட குளிர்பதனியில் அறைக்கு வெளியிடப்படும் வெப்பம் Q1:", "o": ["300 J", "400 J", "500 J", "100 J"], "a": 2, "e": "Q1 = Q2 + W = 400 + 100 = 500 J."}, {"q": "If the door of a running refrigerator is left open in a closed insulated room, the room temperature will:", "ta": "மூடிய காப்பிடப்பட்ட அறையில் இயங்கும் குளிர்பதனியின் கதவைத் திறந்து வைத்தால், அறையின் வெப்பநிலை:", "o": ["Decrease", "Increase", "Remain constant", "First decrease then stay constant"], "a": 1, "e": "Heat rejected Q1 = Q2 + W > Q2, so net heat W is added to the room, warming it up."}, {"q": "A quasi-static process is one that proceeds:", "ta": "குவாசி-நிலை (Quasi-static) நிகழ்வு என்பது எவ்வாறு நடைபெறும்?", "o": ["Infinitely fast", "Infinitely slowly through equilibrium states", "At zero pressure", "Only in solids"], "a": 1, "e": "A quasi-static process is infinitely slow so the system remains in thermal & mechanical equilibrium throughout."}, {"q": "For 1 mole of an ideal gas expanding from V to 2V, in which process is the work done MAXIMUM?", "ta": "1 மோல் நல்லியல்பு வாயு V-இலிருந்து 2V-க்கு விரிவடையும்போது எந்த நிகழ்வில் வேலை அதிகபட்சமாக இருக்கும்?", "o": ["Isobaric", "Isothermal", "Adiabatic", "Isochoric"], "a": 0, "e": "On a P-V graph, the isobaric horizontal line lies above isothermal and adiabatic curves, enclosing maximum area."}, {"q": "For 1 mole of an ideal gas compressed from 2V to V, in which process is the work done ON the gas MAXIMUM?", "ta": "1 மோல் நல்லியல்பு வாயு 2V-இலிருந்து V-க்கு அமுக்கப்படும்போது எந்த நிகழ்வில் வேலை அதிகபட்சமாக இருக்கும்?", "o": ["Isobaric", "Isothermal", "Adiabatic", "Isochoric"], "a": 2, "e": "During compression, the steeper adiabatic curve rises highest on the P-V graph, giving maximum area."}, {"q": "What is the work done in melting 1 g of ice at 0°C into water at 0°C (neglecting tiny volume change)?", "ta": "0°C-இல் உள்ள 1 g பனிக்கட்டி நீராக உருகும்போது செய்யப்படும் வேலை (சிறிய பரும மாற்றத்தைப் புறக்கணித்தால்):", "o": ["336 J", "80 J", "Nearly zero", "4.2 J"], "a": 2, "e": "ΔV is negligible during melting, so W = PΔV ≈ 0; almost all latent heat increases internal energy."}, {"q": "In a polytropic process PV^n = constant, the molar heat capacity C is:", "ta": "PV^n = மாறிலி என்ற பாலிட்ரோபிக் நிகழ்வில் மோலார் வெப்ப ஏற்புத்திறன் C:", "o": ["Cv + R/(1 - n)", "Cv - R/(1 - n)", "Cp + R/(1 - n)", "R/(γ - 1)"], "a": 0, "e": "Standard NEET/JEE formula: C = Cv + R/(1 - n) = R/(γ - 1) + R/(1 - n)."}, {"q": "For a process where P ∝ V (straight line through origin on P-V graph), the molar heat capacity of a monoatomic gas is:", "ta": "P ∝ V என்ற நிகழ்வில் (n = -1), ஓரணு வாயுவின் மோலார் வெப்ப ஏற்புத்திறன்:", "o": ["3R/2", "2R", "5R/2", "3R"], "a": 1, "e": "P V^(-1) = const ⇒ n = -1. C = 3R/2 + R/(1 - (-1)) = 3R/2 + R/2 = 2R."}, {"q": "If an ideal gas is taken through a process such that T ∝ V^2, the value of polytropic index n in PV^n = const is:", "ta": "T ∝ V^2 என்ற நிகழ்விற்கு PV^n = மாறிலி எனில் n-இன் மதிப்பு:", "o": ["-1", "-2", "2", "1"], "a": 0, "e": "Since PV ∝ T ∝ V^2 ⇒ P ∝ V ⇒ PV^(-1) = const, so n = -1."}, {"q": "Which of the following is NOT an irreversible process?", "ta": "கீழ்க்கண்டவற்றுள் எது மீளா நிகழ்வு (Irreversible process) அல்ல?", "o": ["Diffusion of gases", "Joule heating in a resistor", "Quasi-static frictionless isothermal expansion", "Free expansion into vacuum"], "a": 2, "e": "Quasi-static frictionless isothermal expansion is an idealized reversible process."}, {"q": "When a tyre bursts suddenly, the air escaping becomes cool because the process is:", "ta": "டயர் திடீரென வெடிக்கும்போது வெளியேறும் காற்று குளிர்ச்சியடைவதற்குக் காரணம் அது:", "o": ["Isothermal", "Adiabatic expansion", "Isobaric", "Isochoric"], "a": 1, "e": "Sudden expansion allows no time for heat exchange (adiabatic), so internal energy drops and air cools."}, {"q": "The internal energy of an ideal gas increases in:", "ta": "நல்லியல்பு வாயுவின் அக ஆற்றல் எப்போது அதிகரிக்கும்?", "o": ["Adiabatic expansion", "Isothermal compression", "Adiabatic compression", "Isothermal expansion"], "a": 2, "e": "In adiabatic compression, temperature rises, so ΔU = nCvΔT > 0."}, {"q": "To increase the efficiency of a Carnot engine most effectively (by the same ΔT), one should:", "ta": "கார்னோ இயந்திரத்தின் பயனுறுதிறனை அதிகமாக உயர்த்த (சம ΔT மாற்றத்தில்) என்ன செய்ய வேண்டும்?", "o": ["Increase source temp T1 by ΔT", "Decrease sink temp T2 by ΔT", "Both give equal increase", "Use a heavier gas"], "a": 1, "e": "η = 1 - T2/T1; decreasing T2 by ΔT increases η by ΔT/T1, which is larger than increasing T1 by ΔT."}, {"q": "A heat engine has efficiency 25% and performs 200 J of work per cycle. Heat absorbed from source is:", "ta": "25% பயனுறுதிறன் கொண்ட வெப்ப இயந்திரம் ஒரு சுழற்சியில் 200 J வேலை செய்தால், மூலத்திலிருந்து உறிஞ்சிய வெப்பம்:", "o": ["50 J", "400 J", "800 J", "1000 J"], "a": 2, "e": "η = W/Q1 ⇒ Q1 = W/η = 200/0.25 = 800 J."}, {"q": "SI unit of entropy (ΔS = ΔQ/T) is:", "ta": "என்ட்ரோபியின் (ΔS = ΔQ/T) SI அலகு எது?", "o": ["J K", "J K⁻¹", "J mol⁻¹", "W K⁻¹"], "a": 1, "e": "Entropy change ΔS = ΔQ/T has SI unit joule per kelvin (J K⁻¹)."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  let t1 = parseInt(document.getElementById('s11T1').value, 10);
+  let t2 = parseInt(document.getElementById('s11T2').value, 10);
+  if (t2 >= t1) { t2 = t1 - 10; document.getElementById('s11T2').value = t2; }
+  const q1 = parseInt(document.getElementById('s11Q1').value, 10);
+  const eta = (1 - t2 / t1);
+  const w = Math.round(eta * q1);
+  const q2 = q1 - w;
+  const cop = t2 / (t1 - t2);
+  document.getElementById('s11T1v').textContent = t1 + ' K';
+  document.getElementById('s11T2v').textContent = t2 + ' K';
+  document.getElementById('s11Q1v').textContent = q1 + ' J';
+  document.getElementById('s11Eta').textContent = (eta * 100).toFixed(1) + '%';
+  document.getElementById('s11W').textContent = w + ' J';
+  document.getElementById('s11Q2').textContent = q2 + ' J';
+  document.getElementById('s11Cop').textContent = cop.toFixed(2);
+  document.getElementById('svgT1').textContent = 'Source T₁ = ' + t1 + ' K';
+  document.getElementById('svgT2').textContent = 'Sink T₂ = ' + t2 + ' K';
+  document.getElementById('svgEta').textContent = 'η = ' + (eta * 100).toFixed(0) + '%';
+  document.getElementById('svgQ1').textContent = 'Q₁ = ' + q1 + ' J';
+  document.getElementById('svgQ2').textContent = 'Q₂ = ' + q2 + ' J';
+  document.getElementById('svgW').textContent = 'W=' + w + 'J';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

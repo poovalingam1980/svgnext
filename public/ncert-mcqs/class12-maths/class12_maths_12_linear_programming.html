@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 12 Maths — Linear Programming | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#312e81"/>
+<meta name="cg-ncert-id" content="c12_m_12"/>
+<meta name="cg-ncert-class" content="12"/>
+<meta name="cg-ncert-subj" content="maths"/>
+<meta name="cg-ncert-ch" content="12"/>
+<meta name="cg-ncert-en" content="Linear Programming"/>
+<meta name="cg-ncert-ta" content="நேரியல் திட்டமிடல்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 12 NCERT Maths (Part-2) • Chapter 12 • JEE / TN +2 Bilingual</span>
+    <h1>Linear Programming</h1>
+    <div class="ta-sub">நேரியல் திட்டமிடல் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#312e81;">🧪 Linear Programming Corner-Point Optimizer (Z = ax + by)</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">கட்டுப்பாடுகள் <code>x + 2y ≤ 10, 3x + y ≤ 15, x ≥ 0, y ≥ 0</code> (முனைகள்: (0,0), (5,0), (4,3), (0,5)) ஆகியவற்றிற்கு Z = ax + by-இன் a, b குணகங்களை மாற்றி உகந்த முனைப்புள்ளியைக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Coefficient a in Z = ax + by: <span id="s12Av">3</span></label>
+    <input type="range" id="s12A" min="1" max="10" step="1" value="3" oninput="updateSim()"/>
+    <label>Coefficient b in Z = ax + by: <span id="s12Bv">2</span></label>
+    <input type="range" id="s12B" min="1" max="10" step="1" value="2" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s12Max">18</div><div class="l">Max Z</div></div>
+      <div class="sim-kpi"><div class="v" id="s12Pt">(4, 3)</div><div class="l">Optimal Vertex</div></div>
+    </div>
+  </div>
+  <div style="background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px;font-size:13px;line-height:1.8;">
+    <div style="color:#93c5fd;font-weight:800;margin-bottom:6px;">Corner Point Evaluation Table</div>
+    <div id="s12Tbl"></div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Linear Programming (நேரியல் திட்டமிடல் — LPP)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய விதிகள்:</strong><br/>
+  • <strong>Corner Point Method:</strong> Plot constraints → shade convex feasible region → find all corner points → evaluate <code>Z = ax + by</code> at each corner point.<br/>
+  • If Max/Min occurs at two adjacent vertices <code>A</code> and <code>B</code>, it occurs at <strong>every point on segment AB</strong>.<br/>
+  • For <strong>Unbounded</strong> regions, verify that <code>ax + by &gt; M</code> (for max) or <code>ax + by &lt; m</code> (for min) has NO overlap with the feasible region.
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "In a Linear Programming Problem (LPP), the linear function Z = ax + by to be maximized or minimized is called:", "ta": "நேரியல் திட்டமிடல் கணக்கில் (LPP) பெருமம் அல்லது சிறுமம் ஆக்கப்படும் Z = ax + by என்பது:", "o": ["Constraint", "Objective function", "Feasible region", "Corner point"], "a": 1, "e": "Z = ax + by is the Objective Function (நோக்கச் சார்பு)."}, {"q": "The common region determined by all the constraints including non-negative constraints (x ≥ 0, y ≥ 0) is called:", "ta": "அனைத்துக் கட்டுப்பாடுகளையும் (x ≥ 0, y ≥ 0 உட்பட) நிறைவு செய்யும் பொதுப் பகுதி:", "o": ["Optimal region", "Feasible region", "Infeasible region", "Unbounded line"], "a": 1, "e": "Every point inside or on the boundary of the feasible region satisfies all constraints."}, {"q": "According to the Corner Point Theorem, the optimal value of Z = ax + by on a BOUNDED feasible region always occurs at:", "ta": "முனைப்புள்ளித் தேற்றப்படி, வரம்புள்ள ஏற்புடைய பகுதியில் Z = ax + by-இன் உகந்த மதிப்பு எங்கு அமையும்?", "o": ["Center of the region", "A corner point (vertex) of the feasible region", "Origin always", "Outside the region"], "a": 1, "e": "Optimal value (max and min) on a bounded convex polygon always occurs at a vertex (corner point)."}, {"q": "A feasible region of an LPP is ALWAYS a:", "ta": "LPP-இன் ஏற்புடைய பகுதி எப்போதும் ஒரு:", "o": ["Concave polygon", "Convex polygon / convex set", "Circle", "Parabola"], "a": 1, "e": "Intersection of linear half-planes is always a convex set."}, {"q": "If the maximum value of Z occurs at TWO adjacent corner points A and B of a feasible region, then maximum occurs at:", "ta": "ஏற்புடைய பகுதியின் அடுத்தடுத்த இரு முனைப்புள்ளிகள் A மற்றும் B-இல் Z பெருமமடைந்தால், பெரும மதிப்பு:", "o": ["Only at A and B", "Only at the midpoint of AB", "Every point on the line segment AB", "No point"], "a": 2, "e": "Any convex combination of A and B gives the exact same maximum Z (infinitely many optimal solutions)."}, {"q": "The constraints x ≥ 0, y ≥ 0 restrict the feasible region to which quadrant?", "ta": "x ≥ 0, y ≥ 0 என்ற குறையற்ற கட்டுப்பாடுகள் ஏற்புடைய பகுதியை எந்தக் காற்பகுதியில் கட்டுப்படுத்துகின்றன?", "o": ["First quadrant", "Second quadrant", "Third quadrant", "Fourth quadrant"], "a": 0, "e": "x ≥ 0, y ≥ 0 is the first quadrant (including positive axes)."}, {"q": "Maximize Z = 3x + 4y subject to x + y ≤ 4, x ≥ 0, y ≥ 0. The maximum value of Z is:", "ta": "x + y ≤ 4, x ≥ 0, y ≥ 0 கட்டுப்பாடுகளுக்குட்பட்டு Z = 3x + 4y-இன் பெரும மதிப்பு:", "o": ["12", "16", "0", "14"], "a": 1, "e": "Vertices: (0,0)→0, (4,0)→12, (0,4)→16 ⇒ Max Z = 16 at (0, 4)."}, {"q": "Minimize Z = -3x + 4y subject to x + 2y ≤ 8, 3x + 2y ≤ 12, x ≥ 0, y ≥ 0. Minimum Z is:", "ta": "x + 2y ≤ 8, 3x + 2y ≤ 12, x ≥ 0, y ≥ 0-க்கு Z = -3x + 4y-இன் சிறும மதிப்பு:", "o": ["0", "-12", "16", "-24"], "a": 1, "e": "Vertices: (0,0)→0, (4,0)→-12, (2,3)→6, (0,4)→16 ⇒ Min Z = -12 at (4, 0)."}, {"q": "Corner points of a bounded feasible region are (0,0), (3,0), (2,3), (0,4). Maximum of Z = 5x + 3y is:", "ta": "(0,0), (3,0), (2,3), (0,4) முனைப்புள்ளிகள் கொண்ட பகுதியில் Z = 5x + 3y-இன் பெரும மதிப்பு:", "o": ["15", "19", "12", "20"], "a": 1, "e": "Z(0,0)=0, Z(3,0)=15, Z(2,3)=10+9=19, Z(0,4)=12 ⇒ Max = 19."}, {"q": "For the same corner points (0,0), (3,0), (2,3), (0,4), maximum of Z = 2x + 5y is:", "ta": "அதே (0,0), (3,0), (2,3), (0,4) முனைப்புள்ளிகளில் Z = 2x + 5y-இன் பெரும மதிப்பு:", "o": ["6", "19", "20", "15"], "a": 2, "e": "Z(0,4) = 20 is maximum."}, {"q": "For an UNBOUNDED feasible region, a corner point giving largest value M of Z = ax + by is the true maximum ONLY IF:", "ta": "வரம்பற்ற (Unbounded) ஏற்புடைய பகுதியில், Z-இன் பெரும மதிப்பு M எப்போது உண்மையான பெருமமாகும்?", "o": ["Always true", "The open half-plane ax + by > M has NO point in common with the feasible region", "The open half-plane ax + by < M is empty", "M > 0"], "a": 1, "e": "If ax + by > M overlaps the feasible region, Z has no maximum value."}, {"q": "For an UNBOUNDED feasible region, a corner point giving smallest value m of Z = ax + by is the true minimum ONLY IF:", "ta": "வரம்பற்ற பகுதியில் Z-இன் சிறும மதிப்பு m எப்போது உண்மையான சிறுமமாகும்?", "o": ["ax + by < m has NO point in common with the feasible region", "ax + by > m has NO point in common", "m = 0", "Always true"], "a": 0, "e": "No point in feasible region may give a value smaller than m."}, {"q": "Which point does NOT satisfy the constraint 2x + 3y ≤ 12?", "ta": "கீழ்க்கண்டவற்றுள் எந்தப் புள்ளி 2x + 3y ≤ 12 கட்டுப்பாட்டை நிறைவு செய்யாது?", "o": ["(0, 4)", "(3, 2)", "(4, 2)", "(6, 0)"], "a": 2, "e": "At (4, 2): 2(4) + 3(2) = 14 > 12 (violates constraint)."}, {"q": "The region represented by x ≥ 0, y ≥ 0, x + y ≥ 5 is:", "ta": "x ≥ 0, y ≥ 0, x + y ≥ 5 குறிக்கும் பகுதி:", "o": ["Bounded", "Unbounded", "Empty", "A single point"], "a": 1, "e": "x + y ≥ 5 extends infinitely in the first quadrant (unbounded)."}, {"q": "The region represented by x + y ≤ 2 and x + y ≥ 5 (with x, y ≥ 0) is:", "ta": "x + y ≤ 2 மற்றும் x + y ≥ 5 (x, y ≥ 0) குறிக்கும் பகுதி:", "o": ["Bounded", "Unbounded", "Empty (Infeasible)", "A triangle"], "a": 2, "e": "No point can have x+y simultaneously ≤ 2 and ≥ 5 ⇒ no feasible solution."}, {"q": "Corner points of feasible region are (0, 2), (3, 0), (6, 0), (6, 8), (0, 5). Minimum of Z = 4x + 6y occurs at:", "ta": "(0,2), (3,0), (6,0), (6,8), (0,5) முனைகளில் Z = 4x + 6y எங்கு சிறுமமடையும்?", "o": ["Only (0, 2)", "Only (3, 0)", "Every point on line segment joining (0, 2) and (3, 0)", "(6, 0)"], "a": 2, "e": "Z(0,2) = 12 and Z(3,0) = 12 (both minimum) ⇒ every point on segment joining (0,2) and (3,0)."}, {"q": "In Z = px + qy (p, q > 0), if maximum occurs at both (3, 4) and (0, 5), then the relation between p and q is:", "ta": "Z = px + qy (p, q > 0) என்பது (3, 4) மற்றும் (0, 5) இரண்டிலும் பெருமமடைந்தால், p மற்றும் q தொடர்பு:", "o": ["p = q", "3p = q", "p = 3q", "p = 2q"], "a": 1, "e": "3p + 4q = 0 + 5q ⇒ 3p = q."}, {"q": "In Z = px + qy, if maximum occurs at (4, 2) and (6, 0), then:", "ta": "Z = px + qy என்பது (4, 2) மற்றும் (6, 0) இரண்டிலும் பெருமமடைந்தால்:", "o": ["p = q", "p = 2q", "2p = q", "p = 3q"], "a": 0, "e": "4p + 2q = 6p ⇒ 2q = 2p ⇒ p = q."}, {"q": "The point of intersection of lines x + y = 5 and 2x + y = 8 is:", "ta": "x + y = 5 மற்றும் 2x + y = 8 கோடுகள் வெட்டும் புள்ளி:", "o": ["(3, 2)", "(2, 3)", "(4, 1)", "(1, 4)"], "a": 0, "e": "Subtracting gives x = 3, y = 2."}, {"q": "The half-plane 2x + y ≥ 6 contains which of the following points?", "ta": "2x + y ≥ 6 என்ற அரைத்தளத்தில் உள்ள புள்ளி எது?", "o": ["(0, 0)", "(1, 2)", "(2, 1)", "(2, 3)"], "a": 3, "e": "At (2, 3): 2(2) + 3 = 7 ≥ 6."}, {"q": "Maximize Z = x + y subject to x - y ≤ -1, -x + y ≤ 0, x ≥ 0, y ≥ 0:", "ta": "x - y ≤ -1, -x + y ≤ 0, x ≥ 0, y ≥ 0-க்கு Z = x + y-இன் பெரும மதிப்பு:", "o": ["0", "1", "No feasible region exists", "Infinite"], "a": 2, "e": "First says y ≥ x + 1, second says y ≤ x — impossible simultaneously!"}, {"q": "In an LPP, the variables x and y are called:", "ta": "LPP-இல் உள்ள x மற்றும் y மாறிகள் எவ்வாறு அழைக்கப்படுகின்றன?", "o": ["Slack variables", "Decision variables", "Objective constants", "Parameters"], "a": 1, "e": "x and y are Decision Variables (முடிவு மாறிகள்)."}, {"q": "The linear inequalities in an LPP are called:", "ta": "LPP-இல் உள்ள நேரியல் சமனிலிகள் எவ்வாறு அழைக்கப்படுகின்றன?", "o": ["Objective functions", "Constraints", "Vertices", "Solutions"], "a": 1, "e": "The linear inequalities/equations restricting decision variables are Constraints (கட்டுப்பாடுகள்)."}, {"q": "Corner points of a bounded feasible region are (0,10), (5,5), (15,15), (0,20). Maximum of Z = 3x + 9y is:", "ta": "(0,10), (5,5), (15,15), (0,20) முனைகளில் Z = 3x + 9y-இன் பெரும மதிப்பு:", "o": ["90", "180", "60", "120"], "a": 1, "e": "Z(15,15) = 45 + 135 = 180 and Z(0,20) = 180 ⇒ Max = 180."}, {"q": "For the same vertices (0,10), (5,5), (15,15), (0,20), minimum of Z = 3x + 9y is:", "ta": "அதே முனைப்புள்ளிகளில் Z = 3x + 9y-இன் சிறும மதிப்பு:", "o": ["90", "60", "180", "0"], "a": 1, "e": "Z(5,5) = 15 + 45 = 60 is the minimum."}, {"q": "Maximize Z = 5x + 3y subject to 3x + 5y ≤ 15, 5x + 2y ≤ 10, x ≥ 0, y ≥ 0. Maximum Z is:", "ta": "3x + 5y ≤ 15, 5x + 2y ≤ 10, x ≥ 0, y ≥ 0-க்கு Z = 5x + 3y-இன் பெரும மதிப்பு:", "o": ["10", "9", "235/19", "15"], "a": 2, "e": "Intersection (20/19, 45/19) gives Z = (100+135)/19 = 235/19 ≈ 12.37 > 10 and 9."}, {"q": "Which of the following is NOT a linear constraint?", "ta": "கீழ்க்கண்டவற்றுள் எது நேரியல் கட்டுப்பாடு (Linear constraint) அல்ல?", "o": ["2x + 3y ≤ 10", "x - y ≥ 4", "x² + y ≤ 9", "x ≥ 0"], "a": 2, "e": "x² is quadratic (nonlinear), not linear."}, {"q": "The origin (0, 0) satisfies the inequality 3x + 4y ≤ 12 because:", "ta": "(0, 0) புள்ளி 3x + 4y ≤ 12 சமனிலியை நிறைவு செய்கிறது, ஏனெனில்:", "o": ["0 ≤ 12 is true", "0 ≥ 12 is true", "3 + 4 < 12", "x = 0 always satisfies"], "a": 0, "e": "Substituting (0,0) gives 0 ≤ 12 (True), so the half-plane contains the origin."}, {"q": "Minimize Z = 200x + 500y subject to x + 2y ≥ 10, 3x + 4y ≤ 24, x ≥ 0, y ≥ 0. Minimum Z is:", "ta": "x + 2y ≥ 10, 3x + 4y ≤ 24, x ≥ 0, y ≥ 0-க்கு Z = 200x + 500y-இன் சிறும மதிப்பு:", "o": ["2000", "2300", "2500", "3000"], "a": 1, "e": "Vertices: (0,5)→2500, (0,6)→3000, (4,3)→800+1500=2300 ⇒ Min = 2300 at (4, 3)."}, {"q": "If Z = 4x + y has corner points (0,0), (50,0), (20,30), (0,50), the maximum value of Z is:", "ta": "(0,0), (50,0), (20,30), (0,50) முனைகளில் Z = 4x + y-இன் பெரும மதிப்பு:", "o": ["50", "110", "200", "0"], "a": 2, "e": "Z(50,0) = 200."}, {"q": "Minimize Z = 3x + 2y subject to x + y ≥ 8, 3x + 5y ≤ 15, x ≥ 0, y ≥ 0:", "ta": "x + y ≥ 8, 3x + 5y ≤ 15, x ≥ 0, y ≥ 0-க்கு Z = 3x + 2y-இன் சிறும மதிப்பு:", "o": ["16", "24", "No feasible solution", "0"], "a": 2, "e": "For x,y ≥ 0, 3x+5y ≤ 15 implies x+y ≤ 5, which contradicts x+y ≥ 8."}, {"q": "Number of corner points of the feasible region x + y ≤ 5, x ≥ 0, y ≥ 0 is:", "ta": "x + y ≤ 5, x ≥ 0, y ≥ 0 ஏற்புடைய பகுதியின் முனைப்புள்ளிகளின் எண்ணிக்கை:", "o": ["2", "3", "4", "5"], "a": 1, "e": "Triangle with 3 vertices: (0,0), (5,0), (0,5)."}, {"q": "Number of corner points of the feasible region 0 ≤ x ≤ 4, 0 ≤ y ≤ 3 is:", "ta": "0 ≤ x ≤ 4, 0 ≤ y ≤ 3 ஏற்புடைய பகுதியின் முனைப்புள்ளிகளின் எண்ணிக்கை:", "o": ["2", "3", "4", "6"], "a": 2, "e": "Rectangle with 4 vertices: (0,0), (4,0), (4,3), (0,3)."}, {"q": "In a diet problem, the objective function usually represents:", "ta": "உணவுத் திட்ட (Diet) LPP கணக்கில் நோக்கச் சார்பு பொதுவாக எதைக் குறிக்கும்?", "o": ["Maximizing cost", "Minimizing total cost", "Minimizing nutrition", "Maximizing waste"], "a": 1, "e": "Diet problems minimize total cost subject to minimum nutrient requirements."}, {"q": "In a manufacturing problem, the objective function usually represents:", "ta": "உற்பத்தித் திட்ட (Manufacturing) LPP கணக்கில் நோக்கச் சார்பு பொதுவாக எதைக் குறிக்கும்?", "o": ["Minimizing profit", "Maximizing total profit", "Maximizing raw material used", "Minimizing output"], "a": 1, "e": "Manufacturing LPPs maximize profit subject to machine/labour/material limits."}, {"q": "If Z = 6x + 3y is evaluated at (0,0), (4,0), (2,3), (0,4), the maximum value is:", "ta": "(0,0), (4,0), (2,3), (0,4) முனைகளில் Z = 6x + 3y-இன் பெரும மதிப்பு:", "o": ["12", "21", "24", "18"], "a": 2, "e": "Z(4,0) = 24 > Z(2,3) = 21 > Z(0,4) = 12."}, {"q": "The line x + 2y = 8 intersects the x-axis and y-axis at:", "ta": "x + 2y = 8 என்ற கோடு x மற்றும் y அச்சுகளை வெட்டும் புள்ளிகள்:", "o": ["(8, 0) and (0, 4)", "(4, 0) and (0, 8)", "(2, 0) and (0, 4)", "(8, 0) and (0, 2)"], "a": 0, "e": "y=0 ⇒ x=8; x=0 ⇒ y=4."}, {"q": "A bounded feasible region ALWAYS has:", "ta": "வரம்புள்ள (Bounded) ஏற்புடைய பகுதி எப்போதும் கொண்டிருப்பது:", "o": ["Only a maximum", "Only a minimum", "Both a maximum and a minimum", "Neither"], "a": 2, "e": "A continuous linear function on a closed bounded polygon attains both max and min."}, {"q": "An unbounded feasible region may have:", "ta": "வரம்பற்ற (Unbounded) ஏற்புடைய பகுதி எதைக் கொண்டிருக்கலாம்?", "o": ["Always both max and min", "No maximum or no minimum (or both absent)", "Always no solution", "Zero vertices"], "a": 1, "e": "Depending on signs of a, b in Z = ax + by, max or min may not exist."}, {"q": "Maximize Z = 2x + 3y subject to x + y ≤ 1, x ≥ 0, y ≥ 0:", "ta": "x + y ≤ 1, x ≥ 0, y ≥ 0-க்கு Z = 2x + 3y-இன் பெரும மதிப்பு:", "o": ["2", "3", "5", "0"], "a": 1, "e": "Vertices: (0,0)→0, (1,0)→2, (0,1)→3 ⇒ Max = 3."}, {"q": "Minimize Z = x + 2y subject to 2x + y ≥ 3, x + 2y ≥ 6, x ≥ 0, y ≥ 0. Minimum Z is:", "ta": "2x + y ≥ 3, x + 2y ≥ 6, x ≥ 0, y ≥ 0-க்கு Z = x + 2y-இன் சிறும மதிப்பு:", "o": ["3", "6", "12", "0"], "a": 1, "e": "Notice Z = x + 2y directly matches constraint x + 2y ≥ 6 ⇒ Min Z = 6 along segment (0,3) to (6,0)!"}, {"q": "In the above LPP (Min Z = x + 2y with x + 2y ≥ 6), the minimum occurs at:", "ta": "மேற்கண்ட கணக்கில் சிறும மதிப்பு 6 எத்தனை புள்ளிகளில் கிடைக்கும்?", "o": ["Unique point (0, 3)", "Unique point (6, 0)", "Infinitely many points on segment joining (0, 3) and (6, 0)", "Origin"], "a": 2, "e": "Z = x + 2y = 6 at every point on the boundary segment joining (0,3) and (6,0)."}, {"q": "The feasible solution that maximizes or minimizes the objective function is called:", "ta": "நோக்கச் சார்பைப் பெருமம் அல்லது சிறுமம் ஆக்கும் ஏற்புடைய தீர்வு:", "o": ["Basic solution", "Optimal solution", "Trivial solution", "Boundary solution"], "a": 1, "e": "It is called an Optimal Feasible Solution (உகந்த தீர்வு)."}, {"q": "If constraint is x ≤ 5 and x ≥ 0, the boundary line x = 5 is parallel to:", "ta": "x ≤ 5 கட்டுப்பாட்டின் எல்லைக்கோடு x = 5 எந்த அச்சிற்கு இணையானது?", "o": ["x-axis", "y-axis", "y = x", "None"], "a": 1, "e": "x = 5 is a vertical line parallel to the y-axis."}, {"q": "The half-plane y ≤ 3 includes:", "ta": "y ≤ 3 என்ற அரைத்தளம் எதை உள்ளடக்கியது?", "o": ["Points above y = 3", "Points on and below y = 3", "Only y = 3", "Only origin"], "a": 1, "e": "≤ includes the boundary line y = 3 and all points below it."}, {"q": "Maximize Z = 4x + y subject to x + y ≤ 50, 3x + y ≤ 90, x ≥ 0, y ≥ 0. Maximum Z is:", "ta": "x + y ≤ 50, 3x + y ≤ 90, x ≥ 0, y ≥ 0-க்கு Z = 4x + y-இன் பெரும மதிப்பு:", "o": ["50", "110", "120", "200"], "a": 2, "e": "Vertices: (0,0)→0, (30,0)→120, (20,30)→110, (0,50)→50 ⇒ Max = 120 at (30, 0)."}, {"q": "Minimize Z = 3x + 5y subject to x + 3y ≥ 3, x + y ≥ 2, x ≥ 0, y ≥ 0. Minimum Z is:", "ta": "x + 3y ≥ 3, x + y ≥ 2, x ≥ 0, y ≥ 0-க்கு Z = 3x + 5y-இன் சிறும மதிப்பு:", "o": ["6", "7", "9", "10"], "a": 1, "e": "Vertices: (3,0)→9, (3/2, 1/2)→4.5+2.5=7, (0,2)→10 ⇒ Min = 7 at (3/2, 1/2)."}, {"q": "Corner points of bounded region are (0,0), (4,0), (2,4), (0,5). If Z = ax + by (a,b>0) is max at (2,4) and (0,5), then:", "ta": "(2,4) மற்றும் (0,5)-இல் Z = ax + by பெருமமடைந்தால்:", "o": ["2a = b", "a = 2b", "a = b", "a = 4b"], "a": 0, "e": "2a + 4b = 5b ⇒ 2a = b."}, {"q": "Point of intersection of 3x + 2y = 12 and x + 2y = 8 is:", "ta": "3x + 2y = 12 மற்றும் x + 2y = 8 கோடுகள் வெட்டும் புள்ளி:", "o": ["(2, 3)", "(3, 2)", "(4, 0)", "(0, 4)"], "a": 0, "e": "Subtracting gives 2x = 4 ⇒ x = 2, y = 3."}, {"q": "Maximize Z = 3x + 2y subject to x + 2y ≤ 10, 3x + y ≤ 15, x ≥ 0, y ≥ 0. Maximum Z is:", "ta": "x + 2y ≤ 10, 3x + y ≤ 15, x ≥ 0, y ≥ 0-க்கு Z = 3x + 2y-இன் பெரும மதிப்பு:", "o": ["15", "18", "10", "20"], "a": 1, "e": "Vertices: (0,0)→0, (5,0)→15, (4,3)→12+6=18, (0,5)→10 ⇒ Max = 18 at (4, 3)."}, {"q": "Which point lies INSIDE the region x + y < 4, x > 0, y > 0?", "ta": "x + y < 4, x > 0, y > 0 பகுதியின் உள்ளே அமையும் புள்ளி:", "o": ["(2, 2)", "(1, 2)", "(4, 0)", "(0, 4)"], "a": 1, "e": "At (1, 2): 1 + 2 = 3 < 4 and both > 0."}, {"q": "If an LPP has feasible region bounded by (0,0), (10,0), (0,10), its area is:", "ta": "(0,0), (10,0), (0,10) முனைகள் கொண்ட ஏற்புடைய பகுதியின் பரப்பு:", "o": ["50", "100", "25", "20"], "a": 0, "e": "Right triangle area = (1/2)(10)(10) = 50."}, {"q": "Graphical method of solving LPP is most convenient when the number of decision variables is:", "ta": "வரைபட முறையில் (Graphical method) LPP தீர்க்க மிகவும் ஏற்ற முடிவு மாறிகளின் எண்ணிக்கை:", "o": ["2", "4", "5", "10"], "a": 0, "e": "2 decision variables (x, y) can be plotted directly on the 2D coordinate plane."}, {"q": "The constraint 'at least 10 units of x' is written mathematically as:", "ta": "'குறைந்தபட்சம் 10 அலகுகள் x' என்பது கணித வடிவில்:", "o": ["x ≤ 10", "x ≥ 10", "x < 10", "x = 10"], "a": 1, "e": "'At least' means greater than or equal to (≥)."}, {"q": "The constraint 'at most 20 hours available' is written as:", "ta": "'அதிகபட்சம் 20 மணி நேரம் மட்டுமே உள்ளது' என்பது:", "o": ["t ≥ 20", "t ≤ 20", "t > 20", "t = 20"], "a": 1, "e": "'At most' means less than or equal to (≤)."}, {"q": "If Z = 5x + 7y is minimized over vertices (0,4), (2,2), (5,0), the minimum value is:", "ta": "(0,4), (2,2), (5,0) முனைகளில் Z = 5x + 7y-இன் சிறும மதிப்பு:", "o": ["28", "24", "25", "0"], "a": 1, "e": "Z(0,4)=28, Z(2,2)=10+14=24, Z(5,0)=25 ⇒ Min = 24."}, {"q": "Maximize Z = x + 2y subject to x + y ≤ 6, x ≥ 0, y ≥ 0:", "ta": "x + y ≤ 6, x ≥ 0, y ≥ 0-க்கு Z = x + 2y-இன் பெரும மதிப்பு:", "o": ["6", "12", "18", "0"], "a": 1, "e": "Z(0,6) = 12."}, {"q": "If a point is NOT in the feasible region, it is called an:", "ta": "ஏற்புடைய பகுதிக்கு வெளியே உள்ள புள்ளி எவ்வாறு அழைக்கப்படும்?", "o": ["Optimal solution", "Infeasible solution", "Corner point", "Vertex"], "a": 1, "e": "Any point violating at least one constraint is an infeasible solution."}, {"q": "In Z = 7x + 10y, if corner points are (0,0), (4,0), (3,2), (0,4), maximum Z is:", "ta": "(0,0), (4,0), (3,2), (0,4) முனைகளில் Z = 7x + 10y-இன் பெரும மதிப்பு:", "o": ["28", "41", "40", "35"], "a": 1, "e": "Z(3,2) = 21 + 20 = 41 > Z(0,4) = 40 > Z(4,0) = 28."}, {"q": "The non-negative constraints x ≥ 0, y ≥ 0 are included in real-world LPPs because:", "ta": "நடைமுறை LPP கணக்குகளில் x ≥ 0, y ≥ 0 சேர்க்கப்படுவதன் காரணம்:", "o": ["Production/quantity cannot be negative", "Graphs look nicer", "Z must be zero", "Lines must be parallel"], "a": 0, "e": "Physical quantities produced or consumed cannot be negative."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const a = parseInt(document.getElementById('s12A').value, 10);
+  const b = parseInt(document.getElementById('s12B').value, 10);
+  document.getElementById('s12Av').textContent = a;
+  document.getElementById('s12Bv').textContent = b;
+  const pts = [[0,0],[5,0],[4,3],[0,5]];
+  let best = -1, bestPts = [];
+  const rows = pts.map(([x,y]) => {
+    const z = a*x + b*y;
+    if (z > best) { best = z; bestPts = [`(${x},${y})`]; }
+    else if (z === best) { bestPts.push(`(${x},${y})`); }
+    return { x, y, z };
+  });
+  document.getElementById('s12Max').textContent = best;
+  document.getElementById('s12Pt').textContent = bestPts.join(' & ');
+  document.getElementById('s12Tbl').innerHTML = rows.map(r =>
+    `<div style="color:${r.z === best ? '#34d399;font-weight:800' : '#cbd5e1'}">• (${r.x}, ${r.y}) → Z = ${a}(${r.x}) + ${b}(${r.y}) = <strong>${r.z}</strong> ${r.z === best ? '★ MAX' : ''}</div>`
+  ).join('');
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

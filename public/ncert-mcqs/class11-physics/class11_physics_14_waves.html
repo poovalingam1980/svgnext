@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Physics — Waves | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#0c4a6e"/>
+<meta name="cg-ncert-id" content="c11_p_14"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="physics"/>
+<meta name="cg-ncert-ch" content="14"/>
+<meta name="cg-ncert-en" content="Waves"/>
+<meta name="cg-ncert-ta" content="அலைகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 58%, #4f46e5 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Physics • Chapter 14 • NEET / JEE Bilingual</span>
+    <h1>Waves</h1>
+    <div class="ta-sub">அலைகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#0c4a6e;">🧪 Waves, Organ Pipe Harmonics &amp; Beats Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">அலை அதிர்வெண்கள் (f₁, f₂), ஒலியின் வேகம் (v) மற்றும் குழாய் நீளம் (L) ஆகியவற்றை மாற்றி அலைநீளம் λ, விம்மல் அதிர்வெண் |f₁−f₂|, மற்றும் திறந்த/மூடிய குழாய் அடிப்படை அதிர்வெண்களைக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Wave 1 Freq f₁ (அதிர்வெண் 1): <span id="s14F1v">256 Hz</span></label>
+    <input type="range" id="s14F1" min="100" max="600" step="2" value="256" oninput="updateSim()"/>
+    <label>Wave 2 Freq f₂ (அதிர்வெண் 2): <span id="s14F2v">260 Hz</span></label>
+    <input type="range" id="s14F2" min="100" max="600" step="2" value="260" oninput="updateSim()"/>
+    <label>Pipe Length L (குழாய் நீளம்): <span id="s14Lv">0.50 m</span></label>
+    <input type="range" id="s14L" min="0.2" max="2.0" step="0.05" value="0.50" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s14Beat">4 Hz</div><div class="l">Beat Freq |f₁−f₂|</div></div>
+      <div class="sim-kpi"><div class="v" id="s14Lam">1.33 m</div><div class="l">λ₁ (v=340 m/s)</div></div>
+      <div class="sim-kpi"><div class="v" id="s14Open">340 Hz</div><div class="l">Open Pipe f₁</div></div>
+      <div class="sim-kpi"><div class="v" id="s14Closed">170 Hz</div><div class="l">Closed Pipe f₁</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s14Svg" viewBox="0 0 360 220" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;">
+      <text x="180" y="22" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Beat Superposition Waveform (y₁ + y₂)</text>
+      <line x1="20" y1="115" x2="340" y2="115" stroke="#334155" stroke-width="1"/>
+      <path id="s14Path" d="" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <text x="180" y="204" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700" id="s14Info">Beats = 4 / sec | Open : Closed = 2 : 1</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Progressive &amp; Standing Waves (முன்னேறு &amp; நின்ற அலைகள்)</h3>
+<ul class="note-ul">
+  <li><strong>Progressive Wave:</strong> <code>y = A sin(ωt − kx)</code> (+x direction), <code>v = f λ = ω/k</code>, <code>k = 2π/λ</code>.</li>
+  <li><strong>String Wave Speed:</strong> <code>v = √(T/μ)</code> &nbsp;|&nbsp; <strong>Sound in Gas (Laplace):</strong> <code>v = √(γP/ρ) = √(γRT/M)</code>.</li>
+  <li><strong>Organ Pipes:</strong> Open pipe <code>f_n = n v/(2L)</code> (all harmonics); Closed pipe <code>f_n = (2n−1) v/(4L)</code> (odd harmonics only).</li>
+</ul>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள் (Master Formulas):</strong><br/>
+  • Beats: <code>f_beat = |f₁ − f₂|</code> (Wax loading ↓ f; Filing ↑ f)<br/>
+  • Resonance Tube: <code>λ = 2(L₂ − L₁)</code> &nbsp;|&nbsp; End correction: <code>e ≈ 0.6 r</code><br/>
+  • Doppler Effect: <code>f' = f [ (v ± v_o) / (v ∓ v_s) ]</code> (Approaching ⇒ higher frequency)<br/>
+  • Intensity &amp; Interference: <code>I ∝ A² f²</code> &nbsp;|&nbsp; <code>I_max / I_min = (A₁ + A₂)² / (A₁ − A₂)²</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "A mechanical wave requires which of the following to propagate?", "ta": "இயந்திர அலை (Mechanical wave) பரவ கீழ்க்கண்டவற்றுள் எது அவசியம்?", "o": ["Vacuum only", "A material medium with elasticity and inertia", "Magnetic field", "Zero pressure"], "a": 1, "e": "Mechanical waves (sound, string waves) require an elastic material medium."}, {"q": "Sound waves in air are:", "ta": "காற்றில் பரவும் ஒலி அலைகள் என்பவை:", "o": ["Transverse waves", "Longitudinal waves", "Electromagnetic waves", "Stationary only"], "a": 1, "e": "Air cannot sustain shear stress, so sound waves in air are longitudinal (compressions & rarefactions)."}, {"q": "Transverse mechanical waves can propagate through:", "ta": "குறுக்கு இயந்திர அலைகள் எதன் வழியே பரவ முடியும்?", "o": ["Solids and liquid surfaces", "Inside gases only", "Vacuum", "Inside liquids only"], "a": 0, "e": "Transverse mechanical waves need shear modulus (solids) or surface tension (liquid surfaces)."}, {"q": "The relation between wave speed v, frequency f, and wavelength λ is:", "ta": "அலை வேகம் v, அதிர்வெண் f மற்றும் அலைநீளம் λ ஆகியவற்றுக்கு இடையிலான தொடர்பு:", "o": ["v = f / λ", "v = f λ", "v = λ / f", "v = f² λ"], "a": 1, "e": "Fundamental wave equation: v = f λ = ω / k."}, {"q": "In the progressive wave equation y = A sin(kx - ωt), the wave number k equals:", "ta": "y = A sin(kx - ωt) என்ற முன்னேறு அலைச் சமன்பாட்டில் அலை எண் k என்பது:", "o": ["2π λ", "2π / λ", "λ / 2π", "2π f"], "a": 1, "e": "Angular wave number k = 2π / λ (SI unit: rad m⁻¹)."}, {"q": "The wave y = A sin(ωt - kx) travels along:", "ta": "y = A sin(ωt - kx) என்ற அலை எந்தத் திசையில் பயணிக்கிறது?", "o": ["+x direction", "-x direction", "+y direction", "-y direction"], "a": 0, "e": "Opposite signs between ωt and kx mean propagation along the +x direction."}, {"q": "The wave y = A sin(ωt + kx) travels along:", "ta": "y = A sin(ωt + kx) என்ற அலை எந்தத் திசையில் பயணிக்கிறது?", "o": ["+x direction", "-x direction", "+z direction", "Does not move"], "a": 1, "e": "Same sign between ωt and kx means propagation along the -x direction."}, {"q": "Phase difference Δφ corresponding to a path difference Δx is:", "ta": "Δx பாதை வேறுபாட்டிற்கு இணையான கட்ட வேறுபாடு Δφ:", "o": ["(2π/λ) Δx", "(λ/2π) Δx", "2πλ Δx", "Δx / λ"], "a": 0, "e": "Δφ = k Δx = (2π / λ) Δx."}, {"q": "Speed of a transverse wave on a stretched string of tension T and linear mass density μ is:", "ta": "T இழுவிசையும் μ ஓரலகு நீள நிறையும் கொண்ட இழுக்கப்பட்ட கம்பியில் குறுக்கலையின் வேகம்:", "o": ["√(μ/T)", "√(T/μ)", "T/μ", "√(Tμ)"], "a": 1, "e": "v = √(T / μ), where μ = mass / length."}, {"q": "If the tension T in a stretched string is quadrupled, the wave speed becomes:", "ta": "இழுக்கப்பட்ட கம்பியின் இழுவிசை T நான்கு மடங்கானால், அலையின் வேகம்:", "o": ["4 times", "2 times", "Half", "Unchanged"], "a": 1, "e": "v ∝ √T ⇒ quadrupling T doubles wave speed."}, {"q": "Newton's formula for the speed of sound in a gas (assuming isothermal process) was:", "ta": "சமவெப்ப நிகழ்வு எனக் கருதி வாயுவில் ஒலியின் வேகத்திற்கு நியூட்டன் அளித்த வாய்பாடு:", "o": ["√(γP/ρ)", "√(P/ρ)", "√(ρ/P)", "√(2P/ρ)"], "a": 1, "e": "Newton assumed isothermal bulk modulus B = P ⇒ v = √(P/ρ) (~280 m/s in air, too low)."}, {"q": "Laplace corrected Newton's formula by treating sound propagation in air as:", "ta": "காற்றில் ஒலி பரவுதலை எவ்வகை நிகழ்வாகக் கருதி லாப்லாஸ் நியூட்டனின் வாய்பாட்டைத் திருத்தினார்?", "o": ["Isobaric", "Isochoric", "Adiabatic (v = √(γP/ρ))", "Isothermal"], "a": 2, "e": "Compressions/rarefactions are rapid (adiabatic), so B = γP ⇒ v = √(γP/ρ) ≈ 331 m/s at 0°C."}, {"q": "How does the speed of sound in an ideal gas depend on pressure P at constant temperature?", "ta": "மாறா வெப்பநிலையில் நல்லியல்பு வாயுவில் ஒலியின் வேகம் அழுத்தம் P-ஐ எவ்வாறு சார்ந்துள்ளது?", "o": ["v ∝ P", "v ∝ √P", "Independent of P", "v ∝ 1/P"], "a": 2, "e": "v = √(γRT/M); since P/ρ = RT/M is constant at fixed T, speed of sound is independent of pressure."}, {"q": "How does the speed of sound in air depend on absolute temperature T?", "ta": "காற்றில் ஒலியின் வேகம் கெல்வின் வெப்பநிலை T-ஐ எவ்வாறு சார்ந்துள்ளது?", "o": ["v ∝ T", "v ∝ √T", "v ∝ 1/√T", "Independent of T"], "a": 1, "e": "v = √(γRT/M) ⇒ v ∝ √T."}, {"q": "For every 1°C rise in temperature near 0°C, the speed of sound in air increases by about:", "ta": "0°C-க்கு அருகில் ஒவ்வொரு 1°C வெப்பநிலை உயர்விற்கும் காற்றில் ஒலியின் வேகம் அதிகரிக்கும் அளவு:", "o": ["0.61 m/s", "1.0 m/s", "3.3 m/s", "0.1 m/s"], "a": 0, "e": "v_t ≈ v₀ + 0.61 t (m/s)."}, {"q": "Effect of humidity on the speed of sound in air is that humid air conducts sound:", "ta": "காற்றின் ஈரப்பதம் அதிகரிக்கும்போது ஒலியின் வேகம்:", "o": ["Slower than dry air", "Faster than dry air", "Same as dry air", "Zero"], "a": 1, "e": "Water vapour (M=18) is lighter than dry air (M≈29), reducing density ρ and increasing v = √(γP/ρ)."}, {"q": "When a wave reflects from a RIGID (fixed) boundary, it undergoes a phase change of:", "ta": "திட (நிலையான) முனையிலிருந்து அலை எதிரொளிக்கப்படும்போது ஏற்படும் கட்ட மாற்றம்:", "o": ["0", "π/2", "π (180°)", "2π"], "a": 2, "e": "Reflection from a denser/rigid boundary causes a phase reversal of π rad."}, {"q": "When a wave reflects from a FREE (open) boundary, it undergoes a phase change of:", "ta": "தளர்வான (திறந்த) முனையிலிருந்து அலை எதிரொளிக்கப்படும்போது ஏற்படும் கட்ட மாற்றம்:", "o": ["0", "π/2", "π", "3π/2"], "a": 0, "e": "Reflection from a free/open boundary produces zero phase change."}, {"q": "In a standing (stationary) wave, the distance between two consecutive nodes (or two consecutive antinodes) is:", "ta": "நின்ற அலையில் (Standing wave) அடுத்தடுத்த இரு கணுக்களுக்கு (Nodes) இடையிலான தொலைவு:", "o": ["λ", "λ/2", "λ/4", "2λ"], "a": 1, "e": "Adjacent nodes (or adjacent antinodes) are separated by λ/2."}, {"q": "In a standing wave, the distance between a node and the nearest antinode is:", "ta": "நின்ற அலையில் ஒரு கணுவிற்கும் (Node) அருகிலுள்ள எதிர்கணுவிற்கும் (Antinode) இடையிலான தொலைவு:", "o": ["λ", "λ/2", "λ/4", "λ/8"], "a": 2, "e": "Node to nearest antinode distance is λ/4."}, {"q": "In a standing wave, the net energy transfer across any node is:", "ta": "நின்ற அலையில் எந்தவொரு கணுவின் வழியாகவும் கடத்தப்படும் நிகர ஆற்றல்:", "o": ["Maximum", "Zero", "Infinite", "Equal to ωA"], "a": 1, "e": "Standing waves trap energy between nodes; there is zero net energy propagation."}, {"q": "The fundamental frequency f₁ of a stretched string of length L fixed at both ends is:", "ta": "இரு முனைகளும் கட்டப்பட்ட L நீளக் கம்பியின் அடிப்படை அதிர்வெண் f₁:", "o": ["v / (4L)", "v / (2L)", "v / L", "2v / L"], "a": 1, "e": "Fundamental mode has L = λ/2 ⇒ f₁ = v / (2L)."}, {"q": "For a stretched string fixed at both ends, the ratio of harmonics is:", "ta": "இரு முனைகளும் கட்டப்பட்ட கம்பியில் தோன்றும் சீரிசைகளின் (Harmonics) விகிதம்:", "o": ["1 : 3 : 5 : ...", "1 : 2 : 3 : ...", "2 : 4 : 6 : ...", "1 : 4 : 9 : ..."], "a": 1, "e": "All integer harmonics (f₁, 2f₁, 3f₁, ...) are present in a string fixed at both ends."}, {"q": "The fundamental frequency of an OPEN organ pipe of length L (speed of sound v) is:", "ta": "L நீளமுள்ள திறந்த ஆர்கன் குழாயின் அடிப்படை அதிர்வெண்:", "o": ["v / (4L)", "v / (2L)", "v / L", "3v / (4L)"], "a": 1, "e": "Open pipe has antinodes at both ends: L = λ/2 ⇒ f₁ = v / (2L) (all harmonics 1:2:3...)."}, {"q": "The fundamental frequency of a CLOSED organ pipe (closed at one end) of length L is:", "ta": "ஒரு முனை மூடிய L நீளமுள்ள மூடிய ஆர்கன் குழாயின் அடிப்படை அதிர்வெண்:", "o": ["v / (4L)", "v / (2L)", "v / L", "3v / (4L)"], "a": 0, "e": "Closed pipe has a node at closed end and antinode at open end: L = λ/4 ⇒ f₁ = v / (4L)."}, {"q": "Which harmonics are present in a CLOSED organ pipe (closed at one end)?", "ta": "ஒரு முனை மூடிய ஆர்கன் குழாயில் எந்த சீரிசைகள் (Harmonics) மட்டுமே தோன்றும்?", "o": ["All harmonics (1, 2, 3...)", "Only odd harmonics (1, 3, 5...)", "Only even harmonics (2, 4, 6...)", "Only fundamental"], "a": 1, "e": "Closed organ pipes produce only odd harmonics: f₁, 3f₁, 5f₁, ..."}, {"q": "If an open pipe and a closed pipe have the same length L, the ratio of their fundamental frequencies (f_open : f_closed) is:", "ta": "ஒரே நீளம் L கொண்ட திறந்த மற்றும் மூடிய ஆர்கன் குழாய்களின் அடிப்படை அதிர்வெண் விகிதம்:", "o": ["1 : 2", "2 : 1", "1 : 1", "4 : 1"], "a": 1, "e": "f_open = v/(2L), f_closed = v/(4L) ⇒ ratio = 2 : 1."}, {"q": "If an open pipe is suddenly closed at one end, its fundamental frequency becomes:", "ta": "திறந்த ஆர்கன் குழாயின் ஒரு முனையை மூடினால், அதன் அடிப்படை அதிர்வெண்:", "o": ["Double", "Half", "Same", "Four times"], "a": 1, "e": "v/(2L) drops to v/(4L), which is half."}, {"q": "Beats are produced by the superposition of two sound waves of:", "ta": "விம்மல்கள் (Beats) எவ்வகை இரு ஒலி அலைகளின் மேற்பொருந்துதலால் உருவாகின்றன?", "o": ["Identical frequencies", "Slightly different frequencies", "Perpendicular directions", "Very large frequency difference"], "a": 1, "e": "Beats occur when two waves of slightly different frequencies f₁ and f₂ interfere."}, {"q": "The beat frequency f_beat produced by two tuning forks of frequencies f₁ and f₂ is:", "ta": "f₁ மற்றும் f₂ அதிர்வெண் கொண்ட இரு இசைக்கவைகள் உருவாக்கும் விம்மல் அதிர்வெண்:", "o": ["f₁ + f₂", "|f₁ - f₂|", "(f₁ + f₂)/2", "|f₁ - f₂|/2"], "a": 1, "e": "Beat frequency = |f₁ - f₂| beats per second."}, {"q": "A tuning fork of 256 Hz produces 4 beats/s with another fork B. Possible frequencies of B are:", "ta": "256 Hz இசைக்கவை மற்றொரு இசைக்கவை B உடன் விநாடிக்கு 4 விம்மல்களைத் தந்தால், B-இன் சாத்தியமான அதிர்வெண்கள்:", "o": ["252 Hz or 260 Hz", "254 Hz or 258 Hz", "256 Hz only", "248 Hz or 264 Hz"], "a": 0, "e": "f_B = 256 ± 4 = 252 Hz or 260 Hz."}, {"q": "When wax is loaded on the prongs of a tuning fork, its frequency:", "ta": "இசைக்கவையின் கரங்களில் மெழுகு பூசப்படும்போது அதன் அதிர்வெண்:", "o": ["Increases", "Decreases", "Remains unchanged", "Becomes zero"], "a": 1, "e": "Loading adds inertia (mass), lowering the vibration frequency."}, {"q": "When the prongs of a tuning fork are filed slightly, its frequency:", "ta": "இசைக்கவையின் கரங்களைச் சிறிது அராவினால் (Filing), அதன் அதிர்வெண்:", "o": ["Increases", "Decreases", "Remains unchanged", "Halves"], "a": 0, "e": "Filing reduces mass of prongs, increasing frequency."}, {"q": "The maximum beat frequency generally detectable by the human ear is about:", "ta": "மனித காதால் தெளிவாக உணரக்கூடிய அதிகபட்ச விம்மல் அதிர்வெண் தோராயமாக:", "o": ["10 Hz", "100 Hz", "1000 Hz", "20000 Hz"], "a": 0, "e": "Due to persistence of hearing (~0.1 s), human ear distinguishes up to ~10 beats/s."}, {"q": "In a progressive wave y = 0.02 sin(200t - 0.5x) (SI units), the wave speed v is:", "ta": "y = 0.02 sin(200t - 0.5x) (SI அலகு) என்ற அலையின் வேகம் v:", "o": ["100 m/s", "400 m/s", "200 m/s", "0.0025 m/s"], "a": 1, "e": "v = ω / k = 200 / 0.5 = 400 m/s."}, {"q": "In y = 0.02 sin(200t - 0.5x), the maximum particle velocity v_p,max is:", "ta": "y = 0.02 sin(200t - 0.5x) சமன்பாட்டில் துகளின் பெருமத் திசைவேகம் v_p,max:", "o": ["4 m/s", "400 m/s", "0.02 m/s", "10 m/s"], "a": 0, "e": "v_p,max = ω A = 200 × 0.02 = 4 m/s."}, {"q": "Intensity I of a wave is proportional to the square of its:", "ta": "அலையின் செறிவு (Intensity I) எதன் இருமடிக்கு நேர்த்தகவிலிருக்கும்?", "o": ["Wavelength", "Amplitude (and frequency)", "Speed only", "Time period"], "a": 1, "e": "I = 2π² f² A² ρ v ⇒ I ∝ A² and I ∝ f²."}, {"q": "Two coherent waves of amplitudes A₁ and A₂ interfere. The ratio of maximum to minimum intensity (I_max / I_min) is:", "ta": "A₁, A₂ வீச்சு கொண்ட இரு அலைகள் குறுக்கீட்டு விளைவடையும்போது I_max / I_min விகிதம்:", "o": ["(A₁ + A₂)/(A₁ - A₂)", "(A₁ + A₂)² / (A₁ - A₂)²", "A₁² / A₂²", "(A₁² + A₂²)/(A₁² - A₂²)"], "a": 1, "e": "I ∝ A² ⇒ I_max/I_min = (A₁ + A₂)² / (A₁ - A₂)²."}, {"q": "If two waves of equal amplitude A interfere constructively (phase difference 0), the resultant amplitude is:", "ta": "சம வீச்சு A கொண்ட இரு அலைகள் ஆக்கக் குறுக்கீட்டு விளைவடையும்போது தொகுபயன் வீச்சு:", "o": ["A", "2A", "√2 A", "0"], "a": 1, "e": "A_res = √(A² + A² + 2A² cos 0) = 2A (and resultant intensity is 4I₀)."}, {"q": "In Doppler effect, when a sound source moves TOWARDS a stationary observer at speed v_s, the apparent frequency is:", "ta": "டாப்ளர் விளைவில், ஒலி மூலம் v_s வேகத்தில் நிலையான கேட்போரை நோக்கி நகரும்போது தோற்ற அதிர்வெண்:", "o": ["f [v / (v - v_s)]", "f [v / (v + v_s)]", "f [(v - v_s) / v]", "f [(v + v_s) / v]"], "a": 0, "e": "Source approaching compresses wavefronts ⇒ f' = f [v / (v - v_s)] > f."}, {"q": "In Doppler effect, when an observer moves TOWARDS a stationary source at speed v_o, the apparent frequency is:", "ta": "கேட்போர் v_o வேகத்தில் நிலையான ஒலி மூலத்தை நோக்கி நகரும்போது தோற்ற அதிர்வெண்:", "o": ["f [(v + v_o) / v]", "f [(v - v_o) / v]", "f [v / (v - v_o)]", "f [v / (v + v_o)]"], "a": 0, "e": "Observer approaching intercepts more wavefronts per second ⇒ f' = f [(v + v_o) / v]."}, {"q": "Doppler shift in sound is NOT observed when:", "ta": "ஒலியில் டாப்ளர் பெயர்ச்சி எப்போது ஏற்படாது?", "o": ["Source approaches observer", "Observer recedes from source", "Both source and observer move with identical velocity", "Source moves away from stationary observer"], "a": 2, "e": "Zero relative velocity along the line joining source and observer gives zero Doppler shift."}, {"q": "End correction 'e' for a cylindrical organ pipe of inner radius r is approximately:", "ta": "உள் ஆரம் r கொண்ட ஆர்கன் குழாயின் முனைத் திருத்தம் (End correction 'e') தோராயமாக:", "o": ["0.3 r", "0.6 r", "1.2 r", "2 r"], "a": 1, "e": "Antinode forms slightly outside the open end at distance e ≈ 0.6 r (for open pipe, total correction = 2e = 1.2r)."}, {"q": "In a resonance tube experiment, if first resonance occurs at L₁ = 15 cm and second at L₂ = 47 cm, wavelength λ is:", "ta": "ஒத்ததிர்வுக் குழாய் ஆய்வில் L₁ = 15 cm, L₂ = 47 cm எனில் அலைநீளம் λ:", "o": ["32 cm", "64 cm", "62 cm", "30 cm"], "a": 1, "e": "L₂ - L₁ = λ/2 ⇒ λ = 2(47 - 15) = 64 cm (eliminates end correction!)."}, {"q": "In the standing wave y = 4 sin(0.2x) cos(50t), the maximum amplitude at an antinode is:", "ta": "y = 4 sin(0.2x) cos(50t) என்ற நின்ற அலையில் எதிர்கணுவில் (Antinode) உள்ள பெரும வீச்சு:", "o": ["2", "4", "8", "0.2"], "a": 1, "e": "2A = 4 is the antinode amplitude (each component travelling wave has amplitude A = 2)."}, {"q": "In y = 4 sin(0.2x) cos(50t), the wavelength λ of the wave is:", "ta": "y = 4 sin(0.2x) cos(50t) என்ற நின்ற அலையின் அலைநீளம் λ:", "o": ["10π", "5π", "2π", "20π"], "a": 0, "e": "k = 2π/λ = 0.2 ⇒ λ = 2π / 0.2 = 10π."}, {"q": "The audible frequency range for a healthy human ear is:", "ta": "ஆரோக்கியமான மனித காதால் கேட்கக்கூடிய ஒலி அதிர்வெண் நெடுக்கம்:", "o": ["2 Hz to 2000 Hz", "20 Hz to 20,000 Hz", "200 Hz to 20,000 Hz", "20 kHz to 200 kHz"], "a": 1, "e": "Human audible range is 20 Hz to 20 kHz (below 20 Hz = infrasonic; above 20 kHz = ultrasonic)."}, {"q": "Sound travels FASTEST in which medium?", "ta": "ஒலி எந்த ஊடகத்தில் மிக வேகமாகப் பயணிக்கும்?", "o": ["Air", "Water", "Steel (Solid)", "Vacuum"], "a": 2, "e": "Solids have the highest elasticity-to-density ratio (v_steel ≈ 5000 m/s > v_water ≈ 1500 m/s > v_air ≈ 340 m/s)."}, {"q": "The loudness of sound is measured in decibels (dB). An increase of 10 dB means intensity increases by a factor of:", "ta": "ஒலியின் உரப்பு டெசிபலில் (dB) அளக்கப்படுகிறது. 10 dB அதிகரிப்பு என்பது செறிவு எத்தனை மடங்கு அதிகரிப்பதைக் குறிக்கும்?", "o": ["2", "10", "100", "20"], "a": 1, "e": "β = 10 log₁₀(I/I₀); Δβ = 10 dB ⇒ I₂/I₁ = 10¹ = 10 times."}, {"q": "Quality (timbre) of a musical note is determined by:", "ta": "இசை ஒலியின் தரம் (Quality / Timbre) எதனால் தீர்மானிக்கப்படுகிறது?", "o": ["Amplitude only", "Fundamental frequency only", "Number and relative intensities of overtones/harmonics", "Speed of sound"], "a": 2, "e": "Waveform shape (overtones/harmonics) distinguishes a violin from a flute playing the same note."}, {"q": "Pitch of a sound depends primarily on its:", "ta": "ஒலியின் சுருதி (Pitch) முதன்மையாக எதைச் சார்ந்துள்ளது?", "o": ["Amplitude", "Frequency", "Intensity", "Wavelength in vacuum"], "a": 1, "e": "Higher frequency gives higher pitch."}, {"q": "Loudness of a sound depends primarily on its:", "ta": "ஒலியின் உரப்பு (Loudness) முதன்மையாக எதைச் சார்ந்துள்ளது?", "o": ["Frequency", "Intensity / Amplitude", "Wavelength", "Phase"], "a": 1, "e": "Loudness depends on intensity (I ∝ A²)."}, {"q": "At a node of a standing wave on a string, which quantity is always ZERO?", "ta": "கம்பியின் நின்ற அலையில் கணுவில் (Node) எப்போதும் சுழியாக இருக்கும் அளவு:", "o": ["Displacement (and velocity)", "Strain (dy/dx)", "Tension", "Frequency"], "a": 0, "e": "At a node, displacement y = 0 always, whereas strain (slope dy/dx) is maximum!"}, {"q": "In a longitudinal standing sound wave (organ pipe), a displacement NODE corresponds to a:", "ta": "ஆர்கன் குழாயின் நெட்டலை நின்ற அலையில் இடப்பெயர்ச்சி கணு (Displacement node) என்பது எதற்குச் சமம்?", "o": ["Pressure node", "Pressure antinode", "Zero pressure variation", "Zero density variation"], "a": 1, "e": "Where air displacement is zero (closed end), air piles up/stretches most ⇒ Pressure Antinode!"}, {"q": "The third harmonic of a closed organ pipe is called its:", "ta": "மூடிய ஆர்கன் குழாயின் மூன்றாம் சீரிசை (3rd harmonic) எவ்வாறு அழைக்கப்படுகிறது?", "o": ["First overtone", "Second overtone", "Third overtone", "Fundamental"], "a": 0, "e": "Closed pipe harmonics are f₁ (fundamental), 3f₁ (1st overtone), 5f₁ (2nd overtone)."}, {"q": "The third harmonic of an open organ pipe is called its:", "ta": "திறந்த ஆர்கன் குழாயின் மூன்றாம் சீரிசை (3rd harmonic) எவ்வாறு அழைக்கப்படுகிறது?", "o": ["First overtone", "Second overtone", "Third overtone", "Fourth overtone"], "a": 1, "e": "Open pipe harmonics are f₁ (fundamental), 2f₁ (1st overtone), 3f₁ (2nd overtone)."}, {"q": "If the speed of sound in H₂ is v_H and in O₂ is v_O at the same temperature, then v_H / v_O is:", "ta": "ஒரே வெப்பநிலையில் H₂ மற்றும் O₂ வாயுக்களில் ஒலியின் வேகங்களின் விகிதம் v_H / v_O:", "o": ["1 : 4", "4 : 1", "1 : 16", "16 : 1"], "a": 1, "e": "Both are diatomic (same γ = 1.4), so v ∝ 1/√M ⇒ v_H / v_O = √(32/2) = 4 : 1."}, {"q": "A string of length 1 m and mass 10 g is under tension 100 N. The wave speed on it is:", "ta": "1 m நீளமும் 10 g நிறையும் கொண்ட கம்பியில் 100 N இழுவிசை இருந்தால், அலையின் வேகம்:", "o": ["10 m/s", "100 m/s", "1000 m/s", "31.6 m/s"], "a": 1, "e": "μ = 0.01 kg/m ⇒ v = √(100 / 0.01) = √10000 = 100 m/s."}, {"q": "In the above string (L = 1 m, v = 100 m/s), the fundamental frequency f₁ is:", "ta": "மேற்கண்ட கம்பியின் (L = 1 m, v = 100 m/s) அடிப்படை அதிர்வெண் f₁:", "o": ["25 Hz", "50 Hz", "100 Hz", "200 Hz"], "a": 1, "e": "f₁ = v / (2L) = 100 / 2 = 50 Hz."}, {"q": "When a wave travels from one medium to another (e.g., air to water), which property remains UNCHANGED?", "ta": "ஒரு அலை ஒரு ஊடகத்திலிருந்து மற்றொரு ஊடகத்திற்குச் செல்லும்போது மாறாமல் இருக்கும் பண்பு:", "o": ["Speed", "Wavelength", "Frequency", "Amplitude"], "a": 2, "e": "Frequency depends only on the source, so it remains constant across media."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const f1 = parseFloat(document.getElementById('s14F1').value);
+  const f2 = parseFloat(document.getElementById('s14F2').value);
+  const L = parseFloat(document.getElementById('s14L').value);
+  const v = 340;
+  const beat = Math.abs(f1 - f2);
+  const lam = v / f1;
+  const fOpen = v / (2 * L);
+  const fClosed = v / (4 * L);
+  document.getElementById('s14F1v').textContent = f1 + ' Hz';
+  document.getElementById('s14F2v').textContent = f2 + ' Hz';
+  document.getElementById('s14Lv').textContent = L.toFixed(2) + ' m';
+  document.getElementById('s14Beat').textContent = beat + ' Hz';
+  document.getElementById('s14Lam').textContent = lam.toFixed(2) + ' m';
+  document.getElementById('s14Open').textContent = Math.round(fOpen) + ' Hz';
+  document.getElementById('s14Closed').textContent = Math.round(fClosed) + ' Hz';
+  const pts = [];
+  const beatCycles = Math.max(1, Math.min(8, beat / 2));
+  for (let x = 20; x <= 340; x += 2) {
+    const t = (x - 20) / 320;
+    const env = Math.cos(Math.PI * beatCycles * t);
+    const car = Math.sin(2 * Math.PI * 18 * t);
+    const y = 115 - 65 * env * car;
+    pts.push((x === 20 ? 'M' : 'L') + x + ',' + y.toFixed(1));
+  }
+  document.getElementById('s14Path').setAttribute('d', pts.join(' '));
+  document.getElementById('s14Info').textContent = 'Beat Freq = ' + beat + ' Hz | Open: ' + Math.round(fOpen) + ' Hz, Closed: ' + Math.round(fClosed) + ' Hz';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

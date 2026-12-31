@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 12 Maths — Application of Integrals | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#312e81"/>
+<meta name="cg-ncert-id" content="c12_m_08"/>
+<meta name="cg-ncert-class" content="12"/>
+<meta name="cg-ncert-subj" content="maths"/>
+<meta name="cg-ncert-ch" content="8"/>
+<meta name="cg-ncert-en" content="Application of Integrals"/>
+<meta name="cg-ncert-ta" content="தொகையீடுகளின் பயன்பாடுகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 12 NCERT Maths (Part-2) • Chapter 8 • JEE / TN +2 Bilingual</span>
+    <h1>Application of Integrals</h1>
+    <div class="ta-sub">தொகையீடுகளின் பயன்பாடுகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#312e81;">🧪 Area of Ellipse &amp; Circle Integrator (x²/a² + y²/b² = 1)</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">அரை-அச்சுகள் a மற்றும் b-ஐ மாற்றி நீள்வட்டம் / வட்டத்தின் மொத்தப் பரப்பு (πab) மற்றும் முதல் காற்பகுதிப் பரப்பு (πab/4) ஆகியவற்றைக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Semi-axis a: <span id="s8Av">4.0</span></label>
+    <input type="range" id="s8A" min="1" max="8" step="0.5" value="4" oninput="updateSim()"/>
+    <label>Semi-axis b: <span id="s8Bv">3.0</span></label>
+    <input type="range" id="s8B" min="1" max="8" step="0.5" value="3" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s8Full">37.70</div><div class="l">Full Area (πab)</div></div>
+      <div class="sim-kpi"><div class="v" id="s8Q1">9.42</div><div class="l">1st Quadrant (πab/4)</div></div>
+      <div class="sim-kpi"><div class="v" id="s8Pi">12π</div><div class="l">Exact Form</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s8Svg" viewBox="0 0 360 220" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;">
+      <line x1="20" y1="110" x2="340" y2="110" stroke="#475569" stroke-width="1.5"/>
+      <line x1="180" y1="15" x2="180" y2="205" stroke="#475569" stroke-width="1.5"/>
+      <ellipse id="s8El" cx="180" cy="110" rx="80" ry="60" fill="rgba(99,102,241,0.35)" stroke="#38bdf8" stroke-width="2.5"/>
+      <text x="180" y="20" text-anchor="middle" fill="#c7d2fe" font-size="11.5" font-weight="700" id="s8Lbl">Area = π(4)(3) = 12π</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Area Bounded by Curves (தொகையீடுகளின் பயன்பாடுகள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • Under <code>y = f(x)</code>: <code>A = ∫ₐᵇ |y| dx</code> &nbsp;|&nbsp; Between two curves: <code>A = ∫ₐᵇ |f(x) − g(x)| dx</code><br/>
+  • Circle <code>x² + y² = a²</code>: <code>Area = πa²</code> &nbsp;|&nbsp; Ellipse <code>x²/a² + y²/b² = 1</code>: <code>Area = πab</code><br/>
+  • Parabolas <code>y² = 4ax</code> &amp; <code>x² = 4ay</code>: <code>Area = (16/3) a²</code><br/>
+  • Parabola <code>y² = 4ax</code> &amp; Latus Rectum <code>x = a</code>: <code>Area = (8/3) a²</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "The area bounded by y = f(x) ≥ 0, the x-axis, and lines x = a, x = b (b > a) is:", "ta": "y = f(x) ≥ 0, x-அச்சு மற்றும் x = a, x = b (b > a) கோடுகளால் அடைபடும் பரப்பு:", "o": ["∫ₐᵇ y dx", "∫ₐᵇ x dy", "f(b) - f(a)", "(b - a) f(b)"], "a": 0, "e": "Area under a non-negative curve above x-axis is ∫ₐᵇ y dx."}, {"q": "If y = f(x) lies BELOW the x-axis on [a, b], the geometric area is:", "ta": "[a, b] இடைவெளியில் y = f(x) x-அச்சிற்குக் கீழே இருந்தால், பரப்பு:", "o": ["∫ₐᵇ f(x) dx", "|∫ₐᵇ f(x) dx| = -∫ₐᵇ f(x) dx", "Zero", "Always negative"], "a": 1, "e": "Geometric area is always non-negative, so we take absolute value |∫ₐᵇ f(x)dx|."}, {"q": "Area enclosed by the circle x² + y² = a² is:", "ta": "x² + y² = a² என்ற வட்டத்தால் அடைபடும் பரப்பு:", "o": ["2πa", "πa²", "πa²/2", "4πa²"], "a": 1, "e": "4 ∫₀ᵃ √(a² - x²) dx = 4 × (πa²/4) = πa²."}, {"q": "Area enclosed by the ellipse x²/a² + y²/b² = 1 is:", "ta": "x²/a² + y²/b² = 1 என்ற நீள்வட்டத்தால் அடைபடும் பரப்பு:", "o": ["π(a + b)", "πab", "2πab", "πa²b²"], "a": 1, "e": "4(b/a) ∫₀ᵃ √(a² - x²) dx = 4(b/a)(πa²/4) = πab."}, {"q": "Area of the circle x² + y² = 16 in the FIRST quadrant is:", "ta": "முதல் காற்பகுதியில் x² + y² = 16 வட்டத்தின் பரப்பு:", "o": ["16π", "8π", "4π", "2π"], "a": 2, "e": "Radius a = 4 ⇒ Total area = 16π ⇒ First quadrant area = 16π / 4 = 4π."}, {"q": "Area of the ellipse x²/16 + y²/9 = 1 is:", "ta": "x²/16 + y²/9 = 1 நீள்வட்டத்தின் பரப்பு:", "o": ["144π", "12π", "7π", "25π"], "a": 1, "e": "a = 4, b = 3 ⇒ Area = πab = 12π sq. units."}, {"q": "Area bounded by parabola y² = 4ax and its latus rectum x = a is:", "ta": "y² = 4ax பரவளையம் மற்றும் அதன் செவ்வகலம் x = a ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["(4/3) a²", "(8/3) a²", "(16/3) a²", "2 a²"], "a": 1, "e": "2 ∫₀ᵃ 2√(ax) dx = 4√a × (2/3)a^(3/2) = (8/3)a²."}, {"q": "Area bounded by y = x², x-axis, x = 0 and x = 3 is:", "ta": "y = x², x-அச்சு, x = 0 மற்றும் x = 3 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["3", "6", "9", "27"], "a": 2, "e": "∫₀³ x² dx = [x³/3]₀³ = 27/3 = 9 sq. units."}, {"q": "Area bounded by y = sin x and x-axis from x = 0 to x = π is:", "ta": "x = 0 முதல் x = π வரை y = sin x மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["0", "1", "2", "π"], "a": 2, "e": "∫₀^π sin x dx = 2 sq. units."}, {"q": "Total geometric area bounded by y = sin x and x-axis from x = 0 to x = 2π is:", "ta": "x = 0 முதல் x = 2π வரை y = sin x மற்றும் x-அச்சால் அடைபடும் மொத்தப் பரப்பு:", "o": ["0", "2", "4", "2π"], "a": 2, "e": "∫₀^π sin x dx + |∫_π^(2π) sin x dx| = 2 + 2 = 4 sq. units."}, {"q": "Area bounded by y = cos x and x-axis from x = 0 to x = π/2 is:", "ta": "x = 0 முதல் x = π/2 வரை y = cos x மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["0", "1", "2", "π/2"], "a": 1, "e": "∫₀^(π/2) cos x dx = [sin x]₀^(π/2) = 1."}, {"q": "Area bounded by y = cos x and x-axis from x = 0 to x = π is:", "ta": "x = 0 முதல் x = π வரை y = cos x மற்றும் x-அச்சால் அடைபடும் மொத்தப் பரப்பு:", "o": ["0", "1", "2", "4"], "a": 2, "e": "Split at π/2: ∫₀^(π/2) cos x dx + |∫_(π/2)^π cos x dx| = 1 + 1 = 2."}, {"q": "Area bounded by two parabolas y² = 4ax and x² = 4ay is:", "ta": "y² = 4ax மற்றும் x² = 4ay ஆகிய இரு பரவளையங்களுக்கு இடைப்பட்ட பரப்பு:", "o": ["(8/3) a²", "(16/3) a²", "(4/3) a²", "4 a²"], "a": 1, "e": "Standard NCERT/JEE result: Area = (16/3) a²."}, {"q": "Area bounded by y² = 4x and x² = 4y is:", "ta": "y² = 4x மற்றும் x² = 4y ஆகியவற்றுக்கு இடைப்பட்ட பரப்பு:", "o": ["8/3", "16/3", "4/3", "4"], "a": 1, "e": "Here a = 1 ⇒ Area = (16/3)(1)² = 16/3 sq. units."}, {"q": "Area enclosed by y = x² and y = x is:", "ta": "y = x² மற்றும் y = x ஆகியவற்றுக்கு இடைப்பட்ட பரப்பு:", "o": ["1/2", "1/3", "1/6", "1/4"], "a": 2, "e": "Intersections at x=0, 1: ∫₀¹ (x - x²) dx = 1/2 - 1/3 = 1/6."}, {"q": "Area enclosed by y = x² and y = 4 is:", "ta": "y = x² மற்றும் y = 4 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["16/3", "32/3", "8/3", "16"], "a": 1, "e": "2 ∫₀² (4 - x²) dx = 2(8 - 8/3) = 32/3."}, {"q": "Area bounded by |x| + |y| = 1 is:", "ta": "|x| + |y| = 1 என்ற சதுரத்தால் அடைபடும் பரப்பு:", "o": ["1", "2", "4", "1/2"], "a": 1, "e": "Vertices at (±1,0), (0,±1) form a square of diagonal 2 ⇒ Area = (1/2)(2)(2) = 2."}, {"q": "Area bounded by |x|/a + |y|/b = 1 is:", "ta": "|x|/a + |y|/b = 1 என்பதால் அடைபடும் பரப்பு:", "o": ["ab", "2ab", "4ab", "ab/2"], "a": 1, "e": "Rhombus with diagonals 2a and 2b ⇒ Area = (1/2)(2a)(2b) = 2ab."}, {"q": "Area bounded by y = e^x, x-axis, x = 0 and x = 1 is:", "ta": "y = e^x, x-அச்சு, x = 0 மற்றும் x = 1 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["e", "e - 1", "e + 1", "1"], "a": 1, "e": "∫₀¹ e^x dx = e - 1."}, {"q": "Area bounded by y = 1/x, x-axis, x = 1 and x = e is:", "ta": "y = 1/x, x-அச்சு, x = 1 மற்றும் x = e ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["e", "1", "e - 1", "log 2"], "a": 1, "e": "∫₁^e (1/x) dx = ln(e) - ln(1) = 1."}, {"q": "Area bounded by y = |x|, x-axis, x = -3 and x = 3 is:", "ta": "y = |x|, x-அச்சு, x = -3 மற்றும் x = 3 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["0", "4.5", "9", "18"], "a": 2, "e": "2 ∫₀³ x dx = 2(9/2) = 9 sq. units."}, {"q": "Area bounded by y = x³, x-axis, x = -2 and x = 2 is:", "ta": "y = x³, x-அச்சு, x = -2 மற்றும் x = 2 ஆகியவற்றால் அடைபடும் மொத்தப் பரப்பு:", "o": ["0", "4", "8", "16"], "a": 2, "e": "Split at 0: 2 ∫₀² x³ dx = 2[x⁴/4]₀² = 2 × 4 = 8 sq. units."}, {"q": "Area bounded by the line y = 2x, x-axis, and x = 4 is:", "ta": "y = 2x கோடு, x-அச்சு மற்றும் x = 4 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["8", "16", "32", "4"], "a": 1, "e": "∫₀⁴ 2x dx = [x²]₀⁴ = 16 (triangle with base 4, height 8)."}, {"q": "Area bounded by parabola y² = 4x, y-axis, and y = 3 is:", "ta": "y² = 4x பரவளையம், y-அச்சு மற்றும் y = 3 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["9/4", "9/2", "27/4", "3/4"], "a": 0, "e": "∫₀³ x dy = ∫₀³ (y²/4) dy = [y³/12]₀³ = 27/12 = 9/4."}, {"q": "Area bounded by x² = 4y, y = 2, y = 4 and y-axis in the first quadrant is:", "ta": "முதல் காற்பகுதியில் x² = 4y, y = 2, y = 4 மற்றும் y-அச்சால் அடைபடும் பரப்பு:", "o": ["(32 - 8√2)/3", "(16 - 4√2)/3", "8/3", "4/3"], "a": 0, "e": "∫₂⁴ 2√y dy = (4/3)[y^(3/2)]₂⁴ = (4/3)(8 - 2√2) = (32 - 8√2)/3."}, {"q": "Area of the region bounded by y = √x, x-axis, x = 0 and x = 4 is:", "ta": "y = √x, x-அச்சு, x = 0 மற்றும் x = 4 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["8/3", "16/3", "4/3", "8"], "a": 1, "e": "∫₀⁴ x^(1/2) dx = (2/3)[x^(3/2)]₀⁴ = (2/3)(8) = 16/3."}, {"q": "If y = f(x) and y = g(x) satisfy f(x) ≥ g(x) on [a, b], the area between them is:", "ta": "[a, b]-இல் f(x) ≥ g(x) எனில், இரு வளைகோடுகளுக்கு இடைப்பட்ட பரப்பு:", "o": ["∫ₐᵇ [f(x) + g(x)] dx", "∫ₐᵇ [f(x) - g(x)] dx", "∫ₐᵇ f(x)g(x) dx", "∫ₐᵇ [g(x) - f(x)] dx"], "a": 1, "e": "Area between upper curve f(x) and lower curve g(x) is ∫ₐᵇ [f(x) - g(x)] dx."}, {"q": "Area between y = x² and y = 2x is:", "ta": "y = x² மற்றும் y = 2x ஆகியவற்றுக்கு இடைப்பட்ட பரப்பு:", "o": ["2/3", "4/3", "8/3", "1/3"], "a": 1, "e": "Intersections at x=0, 2: ∫₀² (2x - x²) dx = [x² - x³/3]₀² = 4 - 8/3 = 4/3."}, {"q": "Area of the smaller segment of circle x² + y² = a² cut off by line x = a/√2 is:", "ta": "x = a/√2 கோட்டால் x² + y² = a² வட்டத்திலிருந்து வெட்டப்படும் சிறிய பகுதியின் பரப்பு:", "o": ["(a²/2)(π/2 - 1)", "a²(π/4 - 1/2)", "(a²/4)(π - 2)", "All of these (same value)"], "a": 3, "e": "2 ∫_(a/√2)^a √(a²-x²)dx = (a²/2)(π/2 - 1) = (a²/4)(π - 2); all three forms are algebraically identical!"}, {"q": "Area of the triangle with vertices (0,0), (4,0), (4,3) using integration is:", "ta": "(0,0), (4,0), (4,3) உச்சிகள் கொண்ட முக்கோணத்தின் பரப்பு:", "o": ["6", "12", "7", "3"], "a": 0, "e": "∫₀⁴ (3/4)x dx = (3/8)(16) = 6 sq. units."}, {"q": "Area bounded by y = 3x + 2, x-axis, x = -1 and x = 1 is:", "ta": "y = 3x + 2, x-அச்சு, x = -1 மற்றும் x = 1 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["4", "13/3", "25/6", "3"], "a": 1, "e": "y=0 at x=-2/3: |∫₋₁^(-2/3)(3x+2)dx| + ∫_(-2/3)^1(3x+2)dx = 1/6 + 25/6 = 26/6 = 13/3."}, {"q": "Area bounded by y² = 9x, x = 2, x = 4 and x-axis in the first quadrant is:", "ta": "முதல் காற்பகுதியில் y² = 9x, x = 2, x = 4 மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["16 - 4√2", "16 + 4√2", "8 - 2√2", "12"], "a": 0, "e": "∫₂⁴ 3√x dx = 2[x^(3/2)]₂⁴ = 2(8 - 2√2) = 16 - 4√2."}, {"q": "Area enclosed by the curve x = a cos θ, y = b sin θ is:", "ta": "x = a cos θ, y = b sin θ என்ற வளைகோட்டால் அடைபடும் பரப்பு:", "o": ["πa²", "πb²", "πab", "2πab"], "a": 2, "e": "Parametric form of ellipse x²/a² + y²/b² = 1 ⇒ Area = πab."}, {"q": "Area bounded by y = 4 - x² and x-axis is:", "ta": "y = 4 - x² மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["16/3", "32/3", "8/3", "64/3"], "a": 1, "e": "Roots at x = ±2: 2 ∫₀² (4 - x²) dx = 2(8 - 8/3) = 32/3."}, {"q": "Area bounded by y = x(2 - x) and x-axis is:", "ta": "y = x(2 - x) மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["2/3", "4/3", "8/3", "1/3"], "a": 1, "e": "∫₀² (2x - x²) dx = 4 - 8/3 = 4/3."}, {"q": "Area bounded by x = y² and x = 4 is divided into two equal parts by x = a. Then a equals:", "ta": "x = y² மற்றும் x = 4 ஆகியவற்றால் அடைபடும் பரப்பை x = a கோடு இரு சம பாகங்களாகப் பிரித்தால், a =", "o": ["2", "4^(2/3)", "2^(1/3)", "2√2"], "a": 1, "e": "∫₀ᵃ √x dx = (1/2)∫₀⁴ √x dx ⇒ a^(3/2) = 4 ⇒ a = 4^(2/3)."}, {"q": "Area bounded by y = |x - 2|, x-axis, x = 0 and x = 4 is:", "ta": "y = |x - 2|, x-அச்சு, x = 0 மற்றும் x = 4 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["2", "4", "8", "6"], "a": 1, "e": "Two triangles of base 2, height 2 each: 2 × (1/2)(2)(2) = 4."}, {"q": "Area bounded by y = 2√(1 - x²) and x-axis is:", "ta": "y = 2√(1 - x²) மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["π", "2π", "π/2", "4π"], "a": 0, "e": "Upper half of ellipse x²/1 + y²/4 = 1 (a=1, b=2) ⇒ (1/2)π(1)(2) = π."}, {"q": "Area of the region {(x,y) : x² + y² ≤ 1, x + y ≥ 1} is:", "ta": "{(x,y) : x² + y² ≤ 1, x + y ≥ 1} பகுதியின் பரப்பு:", "o": ["π/4 - 1/2", "π/4 + 1/2", "π/2 - 1", "π - 2"], "a": 0, "e": "Quarter circle area (π/4) minus right triangle area (1/2) = π/4 - 1/2."}, {"q": "Area bounded by y = cos 2x, x-axis, from x = 0 to x = π/4 is:", "ta": "x = 0 முதல் x = π/4 வரை y = cos 2x மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["1", "1/2", "2", "π/4"], "a": 1, "e": "∫₀^(π/4) cos 2x dx = [(sin 2x)/2]₀^(π/4) = 1/2."}, {"q": "Area bounded by y = x² and y = |x| is:", "ta": "y = x² மற்றும் y = |x| ஆகியவற்றுக்கு இடைப்பட்ட பரப்பு:", "o": ["1/6", "1/3", "2/3", "1/2"], "a": 1, "e": "Symmetric about y-axis: 2 ∫₀¹ (x - x²) dx = 2(1/6) = 1/3."}, {"q": "Area bounded by y² = 4x and y = 2x is:", "ta": "y² = 4x மற்றும் y = 2x ஆகியவற்றுக்கு இடைப்பட்ட பரப்பு:", "o": ["1/3", "2/3", "4/3", "1/6"], "a": 0, "e": "Intersections (0,0) and (1,2): ∫₀¹ (2√x - 2x) dx = 4/3 - 1 = 1/3."}, {"q": "Area bounded by y = log x, x-axis, x = 1 and x = e is:", "ta": "y = log x, x-அச்சு, x = 1 மற்றும் x = e ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["1", "e - 1", "e - 2", "2"], "a": 0, "e": "[x log x - x]₁^e = (e - e) - (0 - 1) = 1."}, {"q": "Area bounded by y = 1 + |x + 1|, x = -3, x = 3 and y = 0 is:", "ta": "y = 1 + |x + 1|, x = -3, x = 3 மற்றும் y = 0 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["12", "16", "18", "14"], "a": 1, "e": "∫₋₃⁻¹ (-x)dx + ∫₋₁³ (x+2)dx = 4 + 12 = 16."}, {"q": "Area enclosed by the circle x² + y² = 2ax is:", "ta": "x² + y² = 2ax என்ற வட்டத்தால் அடைபடும் பரப்பு:", "o": ["πa²", "2πa²", "4πa²", "πa²/2"], "a": 0, "e": "(x - a)² + y² = a² is a circle of radius a ⇒ Area = πa²."}, {"q": "Area bounded by y = sin 2x, x-axis, x = 0 and x = π/2 is:", "ta": "x = 0 முதல் x = π/2 வரை y = sin 2x மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["0", "1", "2", "1/2"], "a": 1, "e": "∫₀^(π/2) sin 2x dx = [-cos 2x / 2]₀^(π/2) = 1/2 + 1/2 = 1."}, {"q": "Area between y = x³ and y = x in the first quadrant is:", "ta": "முதல் காற்பகுதியில் y = x³ மற்றும் y = x ஆகியவற்றுக்கு இடைப்பட்ட பரப்பு:", "o": ["1/2", "1/4", "1/3", "1/6"], "a": 1, "e": "∫₀¹ (x - x³) dx = 1/2 - 1/4 = 1/4."}, {"q": "Total area between y = x³ and y = x (from x = -1 to x = 1) is:", "ta": "x = -1 முதல் x = 1 வரை y = x³ மற்றும் y = x இடைப்பட்ட மொத்தப் பரப்பு:", "o": ["0", "1/4", "1/2", "1"], "a": 2, "e": "2 × (1/4) = 1/2 sq. units."}, {"q": "Area bounded by x² + y² = 9 and x-axis (upper semicircle) is:", "ta": "x² + y² = 9 வட்டத்தின் மேல் அரைவட்டப் பரப்பு:", "o": ["9π", "9π/2", "3π", "9π/4"], "a": 1, "e": "Radius r = 3 ⇒ Semicircle area = πr²/2 = 9π/2."}, {"q": "If the area bounded by y = mx, x-axis and x = 2 is 6 sq. units (m > 0), then m =", "ta": "y = mx, x-அச்சு மற்றும் x = 2 ஆகியவற்றால் அடைபடும் பரப்பு 6 எனில் (m > 0), m =", "o": ["1", "2", "3", "4"], "a": 2, "e": "∫₀² mx dx = 2m = 6 ⇒ m = 3."}, {"q": "Area bounded by y² = 4ax and the line y = mx is:", "ta": "y² = 4ax பரவளையம் மற்றும் y = mx கோட்டிற்கு இடைப்பட்ட பரப்பு:", "o": ["8a²/(3m³)", "4a²/(3m³)", "16a²/(3m³)", "2a²/m²"], "a": 0, "e": "Standard JEE shortcut: Area = 8a² / (3m³)."}, {"q": "Area bounded by y = 5, x-axis, x = 1 and x = 4 is:", "ta": "y = 5, x-அச்சு, x = 1 மற்றும் x = 4 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["15", "20", "5", "12"], "a": 0, "e": "Rectangle of width (4-1)=3 and height 5 ⇒ Area = 15."}, {"q": "Area bounded by x = 4 - y² and y-axis is:", "ta": "x = 4 - y² மற்றும் y-அச்சால் அடைபடும் பரப்பு:", "o": ["16/3", "32/3", "8/3", "4/3"], "a": 1, "e": "2 ∫₀² (4 - y²) dy = 32/3."}, {"q": "Area bounded by y = sec²x, x-axis, x = 0 and x = π/4 is:", "ta": "x = 0 முதல் x = π/4 வரை y = sec²x மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["0", "1", "√2", "π/4"], "a": 1, "e": "[tan x]₀^(π/4) = 1 - 0 = 1."}, {"q": "Area bounded by y = 2x - x² and x-axis is:", "ta": "y = 2x - x² மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["2/3", "4/3", "8/3", "1"], "a": 1, "e": "∫₀² (2x - x²) dx = 4 - 8/3 = 4/3."}, {"q": "Area bounded by y = √(9 - x²) and x-axis between x = -3 and x = 3 is:", "ta": "x = -3 முதல் x = 3 வரை y = √(9 - x²) மற்றும் x-அச்சால் அடைபடும் பரப்பு:", "o": ["9π", "9π/2", "3π/2", "6π"], "a": 1, "e": "Upper semicircle of radius 3 ⇒ 9π/2."}, {"q": "Area bounded by y = x² + 1, x-axis, x = 0 and x = 2 is:", "ta": "y = x² + 1, x-அச்சு, x = 0 மற்றும் x = 2 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["8/3", "14/3", "10/3", "6"], "a": 1, "e": "[x³/3 + x]₀² = 8/3 + 2 = 14/3."}, {"q": "Area bounded by the ellipse x²/25 + y²/16 = 1 in the FIRST quadrant is:", "ta": "முதல் காற்பகுதியில் x²/25 + y²/16 = 1 நீள்வட்டத்தின் பரப்பு:", "o": ["20π", "10π", "5π", "4π"], "a": 2, "e": "a = 5, b = 4 ⇒ Full area = 20π ⇒ First quadrant = 5π."}, {"q": "Using horizontal strips, the area bounded by x = g(y) ≥ 0, y-axis, y = c and y = d (d > c) is:", "ta": "கிடைமட்டப் பட்டைகள் மூலம் x = g(y) ≥ 0, y-அச்சு, y = c, y = d அடைக்கும் பரப்பு:", "o": ["∫_c^d y dx", "∫_c^d g(y) dy", "g(d) - g(c)", "∫_c^d g'(y) dy"], "a": 1, "e": "Horizontal strip has width x = g(y) and thickness dy ⇒ Area = ∫_c^d g(y) dy."}, {"q": "Area bounded by y = 3x², x-axis, x = 0 and x = 2 is:", "ta": "y = 3x², x-அச்சு, x = 0 மற்றும் x = 2 ஆகியவற்றால் அடைபடும் பரப்பு:", "o": ["4", "8", "12", "6"], "a": 1, "e": "∫₀² 3x² dx = [x³]₀² = 8."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const a = parseFloat(document.getElementById('s8A').value);
+  const b = parseFloat(document.getElementById('s8B').value);
+  const ab = a * b;
+  document.getElementById('s8Av').textContent = a.toFixed(1);
+  document.getElementById('s8Bv').textContent = b.toFixed(1);
+  document.getElementById('s8Full').textContent = (Math.PI * ab).toFixed(2);
+  document.getElementById('s8Q1').textContent = (Math.PI * ab / 4).toFixed(2);
+  document.getElementById('s8Pi').textContent = (ab % 1 === 0 ? ab : ab.toFixed(2)) + 'π';
+  document.getElementById('s8El').setAttribute('rx', (a * 17).toFixed(1));
+  document.getElementById('s8El').setAttribute('ry', (b * 10.5).toFixed(1));
+  document.getElementById('s8Lbl').textContent = (a === b ? 'Circle' : 'Ellipse') + ': Area = πab = ' + (Math.PI * ab).toFixed(2) + ' sq. units';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

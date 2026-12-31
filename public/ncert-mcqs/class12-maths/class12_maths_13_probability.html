@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 12 Maths — Probability | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#312e81"/>
+<meta name="cg-ncert-id" content="c12_m_13"/>
+<meta name="cg-ncert-class" content="12"/>
+<meta name="cg-ncert-subj" content="maths"/>
+<meta name="cg-ncert-ch" content="13"/>
+<meta name="cg-ncert-en" content="Probability"/>
+<meta name="cg-ncert-ta" content="நிகழ்தகவு"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 12 NCERT Maths (Part-2) • Chapter 13 • JEE / TN +2 Bilingual</span>
+    <h1>Probability</h1>
+    <div class="ta-sub">நிகழ்தகவு — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#312e81;">🧪 Bayes' Theorem Interactive Calculator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">இரு நிகழ்வுகள் E₁, E₂ (P(E₂) = 1 − P(E₁)) மற்றும் அவற்றின் நிபந்தனை நிகழ்தகவுகள் P(A|E₁), P(A|E₂) ஆகியவற்றை மாற்றி, பேயஸ் தேற்றப்படி P(A) மற்றும் P(E₁|A), P(E₂|A) மதிப்புகளை உடனடியாகக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Prior P(E₁): <span id="s13P1v">0.50</span> (P(E₂) = <span id="s13P2v">0.50</span>)</label>
+    <input type="range" id="s13P1" min="0.05" max="0.95" step="0.05" value="0.50" oninput="updateSim()"/>
+    <label>Likelihood P(A | E₁): <span id="s13L1v">0.60</span></label>
+    <input type="range" id="s13L1" min="0.05" max="1.00" step="0.05" value="0.60" oninput="updateSim()"/>
+    <label>Likelihood P(A | E₂): <span id="s13L2v">0.20</span></label>
+    <input type="range" id="s13L2" min="0.05" max="1.00" step="0.05" value="0.20" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s13PA">0.400</div><div class="l">Total P(A)</div></div>
+      <div class="sim-kpi"><div class="v" id="s13Post1">75.0%</div><div class="l">P(E₁ | A)</div></div>
+      <div class="sim-kpi"><div class="v" id="s13Post2">25.0%</div><div class="l">P(E₂ | A)</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s13Svg" viewBox="0 0 360 200" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;">
+      <text x="180" y="24" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Posterior Probability Split (Bayes' Theorem)</text>
+      <rect x="40" y="55" id="s13B1" width="210" height="32" rx="6" fill="#34d399"/>
+      <text x="48" y="76" fill="#0f172a" font-size="12" font-weight="800" id="s13T1">P(E₁|A) = 75.0%</text>
+      <rect x="40" y="105" id="s13B2" width="70" height="32" rx="6" fill="#fbbf24"/>
+      <text x="48" y="126" fill="#0f172a" font-size="12" font-weight="800" id="s13T2">P(E₂|A) = 25.0%</text>
+      <text x="180" y="176" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700" id="s13Sum">P(E₁|A) + P(E₂|A) = 100.0%</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Conditional Probability, Independence &amp; Bayes' Theorem (நிகழ்தகவு)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • Conditional: <code>P(E|F) = P(E ∩ F) / P(F)</code> &nbsp;|&nbsp; Independent: <code>P(A ∩ B) = P(A) P(B)</code><br/>
+  • Bayes' Theorem: <code>P(E_i | A) = [P(E_i) P(A|E_i)] / Σ [P(E_j) P(A|E_j)]</code><br/>
+  • Random Variable: <code>E(X) = Σ x_i p_i</code> &nbsp;|&nbsp; <code>Var(X) = E(X²) − [E(X)]²</code><br/>
+  • Binomial <code>B(n, p)</code>: <code>Mean = np</code>, <code>Var = npq</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Conditional probability P(E | F) (with P(F) > 0) is defined as:", "ta": "நிபந்தனை நிகழ்தகவு P(E | F) (P(F) > 0) என்பதன் வரையறை:", "o": ["P(E ∩ F) / P(E)", "P(E ∩ F) / P(F)", "P(E ∪ F) / P(F)", "P(E) · P(F)"], "a": 1, "e": "P(E | F) = P(E ∩ F) / P(F)."}, {"q": "If P(A) = 1/2 and P(B) = 0, then P(A | B) is:", "ta": "P(A) = 1/2 மற்றும் P(B) = 0 எனில், P(A | B):", "o": ["0", "1/2", "1", "Not defined"], "a": 3, "e": "Division by P(B) = 0 is undefined."}, {"q": "If A and B are independent events, then P(A ∩ B) equals:", "ta": "A மற்றும் B சார்பிலா நிகழ்ச்சிகள் எனில், P(A ∩ B) =", "o": ["P(A) + P(B)", "P(A) · P(B)", "0", "P(A) / P(B)"], "a": 1, "e": "Definition of independent events: P(A ∩ B) = P(A) P(B)."}, {"q": "If A and B are independent events, then P(A | B) equals:", "ta": "A மற்றும் B சார்பிலா நிகழ்ச்சிகள் எனில், P(A | B) =", "o": ["P(B)", "P(A)", "0", "P(A)P(B)"], "a": 1, "e": "P(A|B) = P(A)P(B)/P(B) = P(A)."}, {"q": "If P(A) = 0.6, P(B) = 0.3 and P(A ∩ B) = 0.2, then P(A | B) equals:", "ta": "P(A) = 0.6, P(B) = 0.3 மற்றும் P(A ∩ B) = 0.2 எனில், P(A | B) =", "o": ["1/3", "2/3", "1/2", "3/5"], "a": 1, "e": "P(A|B) = 0.2 / 0.3 = 2/3."}, {"q": "If P(A) = 0.8, P(B) = 0.5 and P(B | A) = 0.4, then P(A ∩ B) equals:", "ta": "P(A) = 0.8, P(B) = 0.5 மற்றும் P(B | A) = 0.4 எனில், P(A ∩ B) =", "o": ["0.32", "0.20", "0.40", "0.50"], "a": 0, "e": "P(A ∩ B) = P(A) · P(B|A) = 0.8 × 0.4 = 0.32."}, {"q": "In the above problem (P(A∩B) = 0.32, P(B) = 0.5), P(A | B) equals:", "ta": "மேற்கண்ட கணக்கில் (P(A∩B) = 0.32, P(B) = 0.5), P(A | B) =", "o": ["0.64", "0.32", "0.40", "0.80"], "a": 0, "e": "P(A|B) = 0.32 / 0.5 = 0.64."}, {"q": "If A and B are mutually exclusive events with P(A) > 0, P(B) > 0, then P(A | B) equals:", "ta": "A மற்றும் B ஒன்றையொன்று விலக்கும் நிகழ்ச்சிகள் (P(A), P(B) > 0) எனில், P(A | B) =", "o": ["1", "0", "P(A)", "P(A) + P(B)"], "a": 1, "e": "Mutually exclusive ⇒ A ∩ B = ∅ ⇒ P(A ∩ B) = 0 ⇒ P(A|B) = 0."}, {"q": "If P(A) = 3/5 and P(B) = 1/5 for independent events A and B, then P(A ∩ B) is:", "ta": "A, B சார்பிலா நிகழ்ச்சிகள் மற்றும் P(A) = 3/5, P(B) = 1/5 எனில், P(A ∩ B) =", "o": ["4/5", "3/25", "2/5", "1/5"], "a": 1, "e": "P(A ∩ B) = (3/5)(1/5) = 3/25."}, {"q": "If A and B are independent events, then P(at least one of A or B occurs) = P(A ∪ B) =", "ta": "A, B சார்பிலா நிகழ்ச்சிகள் எனில், P(A ∪ B) =", "o": ["1 - P(A')P(B')", "P(A)P(B)", "1 - P(A)P(B)", "P(A') + P(B')"], "a": 0, "e": "P(A ∪ B) = 1 - P(A' ∩ B') = 1 - P(A')P(B')."}, {"q": "Two dice are thrown. Given that the two numbers are DIFFERENT, probability that their sum is 6 is:", "ta": "இரு பகடைகள் உருட்டப்படும்போது, எண்கள் வெவ்வேறாக இருந்தால் அவற்றின் கூடுதல் 6 ஆக இருக்க நிகழ்தகவு:", "o": ["5/36", "4/30 (2/15)", "5/30", "1/6"], "a": 1, "e": "Different numbers = 30 outcomes; sum=6 with different numbers: (1,5),(2,4),(4,2),(5,1) = 4 ⇒ 4/30 = 2/15."}, {"q": "A die is thrown twice and the sum of numbers appearing is observed to be 6. Conditional probability that number 4 has appeared at least once is:", "ta": "இரு பகடைகளின் கூடுதல் 6 எனத் தெரிந்தால், குறைந்தது ஒரு முறை 4 வந்திருக்க நிகழ்தகவு:", "o": ["2/5", "1/5", "2/36", "1/3"], "a": 0, "e": "Sum=6 has 5 outcomes: (1,5),(2,4),(3,3),(4,2),(5,1); two contain 4 ⇒ 2/5."}, {"q": "A family has 2 children. Given that the ELDER child is a girl, probability that both are girls is:", "ta": "இரு குழந்தைகள் கொண்ட குடும்பத்தில் மூத்த குழந்தை பெண் எனில், இருவரும் பெண்களாக இருக்க நிகழ்தகவு:", "o": ["1/4", "1/3", "1/2", "2/3"], "a": 2, "e": "Sample space with elder girl = {GG, GB} ⇒ P(GG) = 1/2."}, {"q": "A family has 2 children. Given that AT LEAST ONE child is a girl, probability that both are girls is:", "ta": "குறைந்தது ஒரு குழந்தை பெண் எனத் தெரிந்தால், இருவரும் பெண்களாக இருக்க நிகழ்தகவு:", "o": ["1/4", "1/3", "1/2", "2/3"], "a": 1, "e": "Sample space with at least one girl = {GG, GB, BG} ⇒ P(GG) = 1/3."}, {"q": "Bayes' theorem calculates the posterior probability P(E_i | A) as:", "ta": "பேயஸ் தேற்றத்தின்படி P(E_i | A) என்பதன் வாய்பாடு:", "o": ["[P(E_i) P(A|E_i)] / Σ[P(E_j) P(A|E_j)]", "P(E_i) / P(A)", "P(A|E_i) / P(E_i)", "Σ P(E_j) P(A|E_j)"], "a": 0, "e": "Bayes' theorem reverses conditional probability using law of total probability in denominator."}, {"q": "Probability of solving a problem independently by A and B are 1/2 and 1/3. Probability that the problem is solved is:", "ta": "A மற்றும் B தனித்தனியாக ஒரு கணக்கைத் தீர்க்கும் நிகழ்தகவு 1/2, 1/3 எனில், கணக்கு தீர்க்கப்பட நிகழ்தகவு:", "o": ["5/6", "2/3", "1/6", "1/3"], "a": 1, "e": "1 - P(A')P(B') = 1 - (1/2)(2/3) = 1 - 1/3 = 2/3."}, {"q": "In the above problem (P(A)=1/2, P(B)=1/3), probability that EXACTLY ONE of them solves it is:", "ta": "மேற்கண்ட கணக்கில் அவர்களில் சரியாக ஒருவர் மட்டும் தீர்க்க நிகழ்தகவு:", "o": ["1/2", "2/3", "1/3", "1/6"], "a": 0, "e": "P(A)P(B') + P(A')P(B) = (1/2)(2/3) + (1/2)(1/3) = 1/3 + 1/6 = 1/2."}, {"q": "Two cards are drawn successively WITHOUT replacement from a pack of 52 cards. Probability that both are black is:", "ta": "52 சீட்டுகளிலிருந்து திருப்பி வைக்காமல் 2 சீட்டுகள் எடுக்கும்போது இரண்டும் கருப்பாக இருக்க நிகழ்தகவு:", "o": ["1/4", "25/102", "1/2", "26/51"], "a": 1, "e": "(26/52) × (25/51) = (1/2)(25/51) = 25/102."}, {"q": "Probability of getting an EVEN PRIME number on each die when a pair of dice is rolled is:", "ta": "இரு பகடைகள் உருட்டப்படும்போது இரண்டிலும் இரட்டைப் பகா எண் (Even prime) விழ நிகழ்தகவு:", "o": ["0", "1/3", "1/12", "1/36"], "a": 3, "e": "The ONLY even prime is 2 ⇒ outcome (2, 2) has probability 1/36."}, {"q": "If P(A) = 7/13, P(B) = 9/13 and P(A ∩ B) = 4/13, then P(A' | B) equals:", "ta": "P(A) = 7/13, P(B) = 9/13 மற்றும் P(A ∩ B) = 4/13 எனில், P(A' | B) =", "o": ["4/9", "5/9", "7/9", "2/9"], "a": 1, "e": "P(A'|B) = 1 - P(A|B) = 1 - 4/9 = 5/9."}, {"q": "For a discrete random variable X with probability distribution P(X = x_i) = p_i, Σ p_i equals:", "ta": "தனித்த சமவாய்ப்பு மாறி X-இன் நிகழ்தகவுப் பரவலில் Σ p_i =", "o": ["0", "1", "n", "Mean"], "a": 1, "e": "Total probability over all possible values of X must equal 1."}, {"q": "The mean (expected value) E(X) of a discrete random variable X is:", "ta": "தனித்த சமவாய்ப்பு மாறி X-இன் சராசரி (எதிர்பார்ப்பு மதிப்பு) E(X):", "o": ["Σ p_i", "Σ x_i p_i", "Σ x_i² p_i", "(Σ x_i)/n"], "a": 1, "e": "Mean μ = E(X) = Σ x_i p_i."}, {"q": "The variance Var(X) of a random variable X is given by:", "ta": "சமவாய்ப்பு மாறி X-இன் மாறுபாட்டு அளவை Var(X):", "o": ["E(X²) - [E(X)]²", "E(X²) + [E(X)]²", "[E(X)]² - E(X²)", "√E(X²)"], "a": 0, "e": "Var(X) = E(X²) - [E(X)]² ≥ 0."}, {"q": "A fair die is tossed once. The expected value E(X) of the number appearing is:", "ta": "ஒரு சீரான பகடையை ஒருமுறை உருட்டும்போது விழும் எண்ணின் எதிர்பார்ப்பு மதிப்பு E(X):", "o": ["3", "3.5", "4", "2.5"], "a": 1, "e": "E(X) = (1+2+3+4+5+6)/6 = 21/6 = 3.5."}, {"q": "If X takes values 0, 1, 2 with probabilities 1/4, 1/2, 1/4 respectively, then E(X) equals:", "ta": "X = 0, 1, 2 மதிப்புகளின் நிகழ்தகவுகள் 1/4, 1/2, 1/4 எனில், E(X) =", "o": ["0.5", "1", "1.5", "2"], "a": 1, "e": "E(X) = 0(1/4) + 1(1/2) + 2(1/4) = 1."}, {"q": "In the above distribution (0: 1/4, 1: 1/2, 2: 1/4), Var(X) equals:", "ta": "மேற்கண்ட பரவலில் Var(X) =", "o": ["1", "0.5", "0.25", "1.5"], "a": 1, "e": "E(X²) = 0 + 1(1/2) + 4(1/4) = 1.5 ⇒ Var(X) = 1.5 - 1² = 0.5."}, {"q": "If P(X = x) = k x for x = 1, 2, 3, then the value of k is:", "ta": "x = 1, 2, 3-க்கு P(X = x) = k x எனில், k-இன் மதிப்பு:", "o": ["1/3", "1/6", "1/9", "1/2"], "a": 1, "e": "k(1 + 2 + 3) = 1 ⇒ 6k = 1 ⇒ k = 1/6."}, {"q": "If P(A | B) > P(A), then which of the following is ALWAYS true?", "ta": "P(A | B) > P(A) எனில், கீழ்க்கண்டவற்றுள் எது எப்போதும் உண்மை?", "o": ["P(B | A) < P(B)", "P(B | A) > P(B)", "P(A ∩ B) < P(A)P(B)", "P(B | A) = P(B)"], "a": 1, "e": "P(A∩B)/P(B) > P(A) ⇒ P(A∩B) > P(A)P(B) ⇒ P(A∩B)/P(A) > P(B) ⇒ P(B|A) > P(B)."}, {"q": "If A ⊂ B and P(A) > 0, then P(B | A) equals:", "ta": "A ⊂ B மற்றும் P(A) > 0 எனில், P(B | A) =", "o": ["0", "1", "P(A)/P(B)", "P(B)"], "a": 1, "e": "A ∩ B = A ⇒ P(B|A) = P(A)/P(A) = 1."}, {"q": "If A ⊂ B and P(B) > 0, then P(A | B) equals:", "ta": "A ⊂ B மற்றும் P(B) > 0 எனில், P(A | B) =", "o": ["1", "P(A)/P(B)", "P(B)/P(A)", "0"], "a": 1, "e": "A ∩ B = A ⇒ P(A|B) = P(A)/P(B)."}, {"q": "Bag I has 3 red, 4 black balls; Bag II has 5 red, 6 black balls. One bag is chosen at random and a ball drawn is red. Probability it came from Bag II is:", "ta": "பை I-இல் 3 சிவப்பு, 4 கருப்பு; பை II-இல் 5 சிவப்பு, 6 கருப்பு பந்துகள் உள்ளன. எடுத்த பந்து சிவப்பு எனில் அது பை II-இலிருந்து வந்திருக்க நிகழ்தகவு:", "o": ["35/68", "33/68", "5/11", "3/7"], "a": 0, "e": "By Bayes: (5/11) / (3/7 + 5/11) = (35/77) / (68/77) = 35/68."}, {"q": "A man speaks truth 3 out of 4 times. He throws a die and reports it is a six. Probability it is actually a six is:", "ta": "ஒருவர் 4-இல் 3 முறை உண்மை பேசுவார். பகடை உருட்டி 6 என்றாரெனில், உண்மையில் 6 விழுந்திருக்க நிகழ்தகவு:", "o": ["3/8", "1/8", "5/8", "3/4"], "a": 0, "e": "Bayes: [(1/6)(3/4)] / [(1/6)(3/4) + (5/6)(1/4)] = 3 / (3 + 5) = 3/8."}, {"q": "If P(A) = 0.4, P(B) = 0.8 and P(B | A) = 0.6, then P(A ∪ B) equals:", "ta": "P(A) = 0.4, P(B) = 0.8 மற்றும் P(B | A) = 0.6 எனில், P(A ∪ B) =", "o": ["0.24", "0.96", "0.48", "0.30"], "a": 1, "e": "P(A∩B) = 0.4×0.6 = 0.24 ⇒ P(A∪B) = 0.4 + 0.8 - 0.24 = 0.96."}, {"q": "If P(A) = 1/2, P(B) = 1/3 and A, B are independent, then P(A' ∩ B') equals:", "ta": "A, B சார்பிலா நிகழ்ச்சிகள், P(A)=1/2, P(B)=1/3 எனில், P(A' ∩ B') =", "o": ["1/6", "1/3", "1/2", "2/3"], "a": 1, "e": "P(A')P(B') = (1/2)(2/3) = 1/3."}, {"q": "Probability of obtaining at least one head when a fair coin is tossed 3 times is:", "ta": "ஒரு சீரான நாணயத்தை 3 முறை சுண்டும்போது குறைந்தது ஒரு தலை (Head) விழ நிகழ்தகவு:", "o": ["1/8", "3/8", "7/8", "1/2"], "a": 2, "e": "1 - P(all tails) = 1 - (1/2)³ = 7/8."}, {"q": "Three cards are drawn successively WITH replacement from 52 cards. Probability all three are aces is:", "ta": "திருப்பி வைத்து 3 சீட்டுகள் எடுக்கும்போது மூன்றும் ஆஸ் (Ace) ஆக இருக்க நிகழ்தகவு:", "o": ["(1/13)³", "3/13", "4/52", "1/169"], "a": 0, "e": "With replacement ⇒ independent: (4/52)³ = (1/13)³."}, {"q": "If A and B are independent events, which pair is ALSO independent?", "ta": "A மற்றும் B சார்பிலா நிகழ்ச்சிகள் எனில், கீழ்க்கண்ட எந்த இணையும் சார்பிலாதது?", "o": ["A and B'", "A' and B", "A' and B'", "All of these"], "a": 3, "e": "If A, B are independent, then (A, B'), (A', B), and (A', B') are all independent!"}, {"q": "If P(A ∪ B) = 0.6 and P(A ∩ B) = 0.2, then P(A') + P(B') equals:", "ta": "P(A ∪ B) = 0.6 மற்றும் P(A ∩ B) = 0.2 எனில், P(A') + P(B') =", "o": ["0.8", "1.2", "0.4", "1.0"], "a": 1, "e": "P(A)+P(B) = 0.6 + 0.2 = 0.8 ⇒ P(A')+P(B') = 2 - 0.8 = 1.2."}, {"q": "A box has 3 orange, 3 green, and 2 blue balls. Three balls are drawn at random without replacement. Probability of drawing 2 green and 1 blue is:", "ta": "3 ஆரஞ்சு, 3 பச்சை, 2 நீலப் பந்துகளிலிருந்து திருப்பி வைக்காமல் 3 எடுக்கும்போது 2 பச்சை, 1 நீலம் வர நிகழ்தகவு:", "o": ["3/28", "3/56", "6/56", "1/14"], "a": 0, "e": "[C(3,2) × C(2,1)] / C(8,3) = (3 × 2) / 56 = 6/56 = 3/28."}, {"q": "If E and F are events such that P(E) + P(F) - P(E ∩ F) = P(E), then:", "ta": "P(E) + P(F) - P(E ∩ F) = P(E) எனில்:", "o": ["P(E | F) = 1", "P(F | E) = 1", "P(E | F) = 0", "P(F | E) = 0"], "a": 0, "e": "P(F) = P(E ∩ F) ⇒ P(E|F) = P(E∩F)/P(F) = 1."}, {"q": "If P(A) = 1/3, P(B) = 1/4, P(A ∩ B) = 1/12, then A and B are:", "ta": "P(A) = 1/3, P(B) = 1/4, P(A ∩ B) = 1/12 எனில், A மற்றும் B:", "o": ["Mutually exclusive", "Independent", "Dependent", "Exhaustive"], "a": 1, "e": "P(A)·P(B) = (1/3)(1/4) = 1/12 = P(A ∩ B) ⇒ Independent!"}, {"q": "If two events A and B are independent and P(A) = 0.3, P(A ∪ B) = 0.5, then P(B) equals:", "ta": "A, B சார்பிலா நிகழ்ச்சிகள், P(A) = 0.3, P(A ∪ B) = 0.5 எனில், P(B) =", "o": ["2/7", "0.2", "3/7", "0.4"], "a": 0, "e": "0.5 = 0.3 + p - 0.3p ⇒ 0.2 = 0.7p ⇒ p = 2/7."}, {"q": "For any event E, P(S | E) (where S is the sample space) equals:", "ta": "எந்த நிகழ்ச்சி E-க்கும் P(S | E) (S = கூறுவெளி) என்பதன் மதிப்பு:", "o": ["0", "1", "P(E)", "1/P(E)"], "a": 1, "e": "S ∩ E = E ⇒ P(S|E) = P(E)/P(E) = 1."}, {"q": "For any event E with P(E) > 0, P(E | E) equals:", "ta": "P(E) > 0 எனில் P(E | E) =", "o": ["0", "1", "P(E)", "P(E)²"], "a": 1, "e": "P(E ∩ E)/P(E) = 1."}, {"q": "If a coin is tossed 4 times, the number of outcomes in the sample space is:", "ta": "ஒரு நாணயத்தை 4 முறை சுண்டும்போது கூறுவெளியில் உள்ள மொத்த விளைவுகள்:", "o": ["8", "12", "16", "32"], "a": 2, "e": "2⁴ = 16 outcomes."}, {"q": "In a binomial distribution B(n, p), the mean is:", "ta": "ஈருறுப்புப் பரவல் B(n, p)-இன் சராசரி:", "o": ["np", "npq", "√(npq)", "n/p"], "a": 0, "e": "Mean = np, Variance = npq (where q = 1 - p)."}, {"q": "In a binomial distribution B(n, p), the variance is:", "ta": "ஈருறுப்புப் பரவல் B(n, p)-இன் மாறுபாட்டு அளவை (Variance):", "o": ["np", "npq", "n²p", "p/n"], "a": 1, "e": "Variance = np(1 - p) = npq."}, {"q": "If the mean and variance of a binomial distribution are 4 and 2 respectively, then n equals:", "ta": "ஈருறுப்புப் பரவலின் சராசரி 4 மற்றும் மாறுபாட்டு அளவை 2 எனில், n =", "o": ["4", "6", "8", "16"], "a": 2, "e": "q = Var/Mean = 2/4 = 1/2 ⇒ p = 1/2 ⇒ np = 4 ⇒ n = 8."}, {"q": "A die is thrown 6 times. If 'getting an odd number' is a success, probability of 5 successes is:", "ta": "பகடை 6 முறை உருட்டப்படும்போது ஒற்றை எண் பெறுவது வெற்றி எனில், 5 வெற்றிகள் பெற நிகழ்தகவு:", "o": ["6/64 (3/32)", "1/64", "15/64", "5/64"], "a": 0, "e": "p = 1/2, n = 6 ⇒ C(6,5)(1/2)⁶ = 6/64 = 3/32."}, {"q": "If X is the number of heads in 2 tosses of a fair coin, E(X) is:", "ta": "சீரான நாணயத்தை 2 முறை சுண்டும்போது விழும் தலைகளின் எண்ணிக்கை X எனில், E(X) =", "o": ["0.5", "1", "1.5", "2"], "a": 1, "e": "E(X) = np = 2 × 0.5 = 1."}, {"q": "If P(A) = 0.2, P(B | A) = 0.5, then P(A' ∩ B') cannot be found without P(B). True or False?", "ta": "P(A) = 0.2, P(B | A) = 0.5 மட்டும் கொடுத்தால் P(B) இன்றி P(A' ∩ B') காண முடியாது என்பது:", "o": ["True", "False", "Always 0.5", "Always 0.3"], "a": 0, "e": "P(A'∩B') = 1 - P(A) - P(B) + P(A∩B) requires knowing P(B)."}, {"q": "Two events A and B are mutually exclusive AND independent if and only if:", "ta": "A மற்றும் B ஒன்றையொன்று விலக்குவதாகவும் சார்பிலாததாகவும் இருக்க நிபந்தனை:", "o": ["P(A) = P(B) = 0.5", "At least one of P(A) or P(B) is 0", "P(A) + P(B) = 1", "Never possible"], "a": 1, "e": "0 = P(A∩B) = P(A)P(B) ⇒ P(A) = 0 or P(B) = 0."}, {"q": "Probability of getting a sum of 9 in a single throw of two dice is:", "ta": "இரு பகடைகளை ஒருமுறை உருட்டும்போது கூடுதல் 9 கிடைக்க நிகழ்தகவு:", "o": ["1/9", "1/6", "1/12", "5/36"], "a": 0, "e": "Favourable: (3,6),(4,5),(5,4),(6,3) = 4 ⇒ 4/36 = 1/9."}, {"q": "If E₁, E₂, ..., E_n form a partition of sample space S, then they are:", "ta": "E₁, E₂, ..., E_n ஆகியவை கூறுவெளி S-இன் பிரிவினை (Partition) எனில் அவை:", "o": ["Pairwise disjoint and exhaustive (∪ E_i = S)", "Independent", "Equal", "Empty"], "a": 0, "e": "Partition = mutually exclusive, exhaustive, and non-zero probability."}, {"q": "Law of Total Probability states that P(A) =", "ta": "மொத்த நிகழ்தகவு விதிப்படி P(A) =", "o": ["Σ P(E_i) P(A | E_i)", "Σ P(A | E_i)", "Π P(E_i)", "Σ P(E_i)"], "a": 0, "e": "P(A) = P(E₁)P(A|E₁) + P(E₂)P(A|E₂) + ... + P(E_n)P(A|E_n)."}, {"q": "A card is drawn from a well-shuffled pack of 52 cards. Given that it is a RED card, probability that it is a king is:", "ta": "52 சீட்டுகளிலிருந்து எடுத்த சீட்டு சிவப்பு எனத் தெரிந்தால், அது ராஜா (King) ஆக இருக்க நிகழ்தகவு:", "o": ["1/13", "1/26", "2/52", "1/4"], "a": 0, "e": "26 red cards contain 2 red kings ⇒ 2/26 = 1/13 (independent of colour!)."}, {"q": "If Var(X) = 4, then Var(3X + 5) equals:", "ta": "Var(X) = 4 எனில், Var(3X + 5) =", "o": ["12", "17", "36", "41"], "a": 2, "e": "Var(aX + b) = a² Var(X) = 9 × 4 = 36."}, {"q": "If E(X) = 4, then E(3X + 5) equals:", "ta": "E(X) = 4 எனில், E(3X + 5) =", "o": ["12", "17", "36", "9"], "a": 1, "e": "E(aX + b) = a E(X) + b = 3(4) + 5 = 17."}, {"q": "If a leap year is chosen at random, the probability that it contains 53 Sundays is:", "ta": "சமவாய்ப்பு முறையில் தேர்ந்தெடுக்கப்பட்ட லீப் ஆண்டில் 53 ஞாயிற்றுக்கிழமைகள் இருக்க நிகழ்தகவு:", "o": ["1/7", "2/7", "3/7", "53/366"], "a": 1, "e": "366 = 52 weeks + 2 extra days (7 pairs, 2 contain Sunday) ⇒ 2/7."}, {"q": "If a non-leap year is chosen at random, the probability that it contains 53 Sundays is:", "ta": "சாதாரண ஆண்டில் 53 ஞாயிற்றுக்கிழமைகள் இருக்க நிகழ்தகவு:", "o": ["1/7", "2/7", "1/365", "53/365"], "a": 0, "e": "365 = 52 weeks + 1 extra day ⇒ 1/7."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const p1 = parseFloat(document.getElementById('s13P1').value);
+  const p2 = +(1 - p1).toFixed(2);
+  const l1 = parseFloat(document.getElementById('s13L1').value);
+  const l2 = parseFloat(document.getElementById('s13L2').value);
+  const pa = p1 * l1 + p2 * l2;
+  const post1 = (p1 * l1) / pa;
+  const post2 = (p2 * l2) / pa;
+  document.getElementById('s13P1v').textContent = p1.toFixed(2);
+  document.getElementById('s13P2v').textContent = p2.toFixed(2);
+  document.getElementById('s13L1v').textContent = l1.toFixed(2);
+  document.getElementById('s13L2v').textContent = l2.toFixed(2);
+  document.getElementById('s13PA').textContent = pa.toFixed(3);
+  document.getElementById('s13Post1').textContent = (post1 * 100).toFixed(1) + '%';
+  document.getElementById('s13Post2').textContent = (post2 * 100).toFixed(1) + '%';
+  document.getElementById('s13B1').setAttribute('width', Math.max(20, post1 * 280).toFixed(0));
+  document.getElementById('s13B2').setAttribute('width', Math.max(20, post2 * 280).toFixed(0));
+  document.getElementById('s13T1').textContent = 'P(E₁|A) = ' + (post1 * 100).toFixed(1) + '%';
+  document.getElementById('s13T2').textContent = 'P(E₂|A) = ' + (post2 * 100).toFixed(1) + '%';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

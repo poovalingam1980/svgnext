@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Physics — Kinetic Theory | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#0c4a6e"/>
+<meta name="cg-ncert-id" content="c11_p_12"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="physics"/>
+<meta name="cg-ncert-ch" content="12"/>
+<meta name="cg-ncert-en" content="Kinetic Theory"/>
+<meta name="cg-ncert-ta" content="வாயுக்களின் இயக்கக் கொள்கை"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 58%, #4f46e5 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Physics • Chapter 12 • NEET / JEE Bilingual</span>
+    <h1>Kinetic Theory</h1>
+    <div class="ta-sub">வாயுக்களின் இயக்கக் கொள்கை — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#0c4a6e;">🧪 Kinetic Theory &amp; Gas Molecular Speed Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">வெப்பநிலை (T), மோலார் நிறை (M) மற்றும் வாயு வகையைத் தேர்ந்தெடுத்து v_rms, v_avg, v_mp மற்றும் γ, C_v, C_p மதிப்புகளை உடனடியாகக் கணக்கிடவும்.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Temperature T (வெப்பநிலை): <span id="s12Tv">300 K</span></label>
+    <input type="range" id="s12T" min="100" max="1200" step="10" value="300" oninput="updateSim()"/>
+    <label>Molar Mass M (மோலார் நிறை g/mol): <span id="s12Mv">28 g/mol (N₂)</span></label>
+    <input type="range" id="s12M" min="2" max="64" step="2" value="28" oninput="updateSim()"/>
+    <label>Gas Atomicity (வாயு வகை):
+      <select id="s12F" onchange="updateSim()" style="padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;font-weight:700;">
+        <option value="3">Monoatomic (f=3, He/Ar)</option>
+        <option value="5" selected>Diatomic (f=5, N₂/O₂/H₂)</option>
+        <option value="6">Non-linear Polyatomic (f=6)</option>
+      </select>
+    </label>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s12Vrms">517 m/s</div><div class="l">v_rms</div></div>
+      <div class="sim-kpi"><div class="v" id="s12Vavg">476 m/s</div><div class="l">v_avg</div></div>
+      <div class="sim-kpi"><div class="v" id="s12Vmp">422 m/s</div><div class="l">v_mp</div></div>
+      <div class="sim-kpi"><div class="v" id="s12Gam">1.40</div><div class="l">γ = C_p/C_v</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s12Svg" viewBox="0 0 360 220" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;">
+      <text x="180" y="24" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Maxwell Speed Comparison (v_mp &lt; v_avg &lt; v_rms)</text>
+      <rect x="40" y="50" id="barMp" width="120" height="28" rx="6" fill="#38bdf8"/>
+      <text x="46" y="69" fill="#0f172a" font-size="12" font-weight="800" id="lblMp">v_mp</text>
+      <rect x="40" y="96" id="barAvg" width="145" height="28" rx="6" fill="#34d399"/>
+      <text x="46" y="115" fill="#0f172a" font-size="12" font-weight="800" id="lblAvg">v_avg</text>
+      <rect x="40" y="142" id="barRms" width="165" height="28" rx="6" fill="#fbbf24"/>
+      <text x="46" y="161" fill="#0f172a" font-size="12" font-weight="800" id="lblRms">v_rms</text>
+      <text x="180" y="200" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700" id="lblKe">Avg Translational KE / mole = 3.74 kJ</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Kinetic Theory of Ideal Gases (வாயுக்களின் இயக்கக் கொள்கை)</h3>
+<ul class="note-ul">
+  <li><strong>Pressure Formula:</strong> <code>P = (1/3) ρ v_rms² = (2/3) E</code> (where <code>E</code> is translational KE per unit volume).</li>
+  <li><strong>Average Translational KE:</strong> Per molecule = <code>(3/2) k_B T</code>; Per mole = <code>(3/2) RT</code> (depends ONLY on temperature <code>T</code>).</li>
+  <li><strong>Law of Equipartition (ஆற்றல் சமபங்கீட்டு விதி):</strong> Each degree of freedom carries <code>(1/2) k_B T</code> per molecule.</li>
+</ul>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள் (Master Formulas):</strong><br/>
+  • Speeds: <code>v_rms = √(3RT/M)</code> &gt; <code>v_avg = √(8RT/πM)</code> &gt; <code>v_mp = √(2RT/M)</code><br/>
+  • Degrees of Freedom: Monoatomic <code>f = 3 (γ = 5/3 = 1.67)</code> | Diatomic <code>f = 5 (γ = 7/5 = 1.40)</code> | Non-linear Polyatomic <code>f = 6 (γ = 4/3 = 1.33)</code><br/>
+  • Specific Heats: <code>C_v = (f/2)R</code>, <code>C_p = (f/2 + 1)R</code>, <code>γ = 1 + 2/f</code><br/>
+  • Mean Free Path: <code>λ = 1 / (√2 π n d²) = k_B T / (√2 π d² P)</code>
+</div>
+<div class="note-callout box-alert">
+  <strong>⚠️ NEET / JEE Exam Traps:</strong> At the same temperature, H₂ and O₂ molecules have the <strong>exact same average translational KE</strong> <code>(3/2)k_B T</code>, even though H₂ moves 4 times faster!
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "The ideal gas equation for n moles of gas is:", "ta": "n மோல் நல்லியல்பு வாயுவிற்கான நிலைச் சமன்பாடு:", "o": ["PV = nRT", "PV = RT/n", "P/V = nRT", "PT = nRV"], "a": 0, "e": "Ideal gas law: PV = nRT, where R = 8.314 J mol⁻¹ K⁻¹."}, {"q": "Value of Boltzmann constant k_B is approximately:", "ta": "போல்ட்ஸ்மன் மாறிலி k_B-இன் தோராய மதிப்பு:", "o": ["8.314 J/K", "1.38 × 10⁻²³ J/K", "6.022 × 10²³ J/K", "6.63 × 10⁻³⁴ J/K"], "a": 1, "e": "k_B = R / N_A = 8.314 / (6.022 × 10²³) = 1.38 × 10⁻²³ J K⁻¹."}, {"q": "According to kinetic theory, pressure P exerted by an ideal gas of density ρ and rms speed v_rms is:", "ta": "வாயுக்களின் இயக்கக் கொள்கைப்படி, ρ அடர்த்தி மற்றும் v_rms வேகம் கொண்ட வாயுவின் அழுத்தம் P:", "o": ["(1/2) ρ v_rms²", "(1/3) ρ v_rms²", "(2/3) ρ v_rms²", "ρ v_rms²"], "a": 1, "e": "Kinetic pressure formula: P = (1/3) ρ v_rms² = (1/3)(Nm/V) v_rms²."}, {"q": "The root mean square (rms) speed of gas molecules at absolute temperature T is:", "ta": "T கெல்வின் வெப்பநிலையில் வாயு மூலக்கூறுகளின் சராசரி இருமடி மூல வேகம் (v_rms):", "o": ["√(2RT/M)", "√(3RT/M)", "√(8RT/πM)", "√(RT/M)"], "a": 1, "e": "v_rms = √(3RT/M) = √(3k_B T / m)."}, {"q": "The average translational kinetic energy of ONE molecule of an ideal gas at temperature T is:", "ta": "T வெப்பநிலையில் ஒரு நல்லியல்பு வாயு மூலக்கூறின் சராசரி இடப்பெயர்வு இயக்க ஆற்றல்:", "o": ["(1/2) k_B T", "k_B T", "(3/2) k_B T", "(5/2) k_B T"], "a": 2, "e": "E_avg per molecule = (3/2) k_B T (independent of molecular mass!)."}, {"q": "The average translational kinetic energy of 1 MOLE of an ideal gas at temperature T is:", "ta": "T வெப்பநிலையில் 1 மோல் நல்லியல்பு வாயுவின் சராசரி இடப்பெயர்வு இயக்க ஆற்றல்:", "o": ["(1/2) RT", "RT", "(3/2) RT", "(5/2) RT"], "a": 2, "e": "E_mole = N_A × (3/2) k_B T = (3/2) RT."}, {"q": "If the absolute temperature of an ideal gas is quadrupled (4T), its v_rms becomes:", "ta": "நல்லியல்பு வாயுவின் கெல்வின் வெப்பநிலை 4 மடங்கானால், அதன் v_rms வேகம்:", "o": ["4 times", "2 times", "Half", "Unchanged"], "a": 1, "e": "Since v_rms ∝ √T, quadrupling T doubles v_rms."}, {"q": "At the same temperature, the ratio of v_rms of H₂ (M=2) to O₂ (M=32) is:", "ta": "ஒரே வெப்பநிலையில் H₂ (M=2) மற்றும் O₂ (M=32) வாயுக்களின் v_rms வேகங்களின் விகிதம்:", "o": ["1 : 4", "4 : 1", "1 : 16", "16 : 1"], "a": 1, "e": "v_rms ∝ 1/√M ⇒ v(H₂)/v(O₂) = √(32/2) = √16 = 4 : 1."}, {"q": "According to the law of equipartition of energy, the average energy per molecule per degree of freedom is:", "ta": "ஆற்றல் சமபங்கீட்டு விதியின்படி, ஒரு மூலக்கூறின் ஒரு சுதந்திர இயக்கக் கூறுக்கான சராசரி ஆற்றல்:", "o": ["k_B T", "(1/2) k_B T", "(3/2) k_B T", "(1/2) RT"], "a": 1, "e": "Each quadratic degree of freedom contributes (1/2) k_B T per molecule."}, {"q": "Number of degrees of freedom (f) for a monoatomic gas like He or Ne is:", "ta": "He அல்லது Ne போன்ற ஓரணு வாயுவின் சுதந்திர இயக்கக் கூறுகளின் (f) எண்ணிக்கை:", "o": ["1", "3", "5", "6"], "a": 1, "e": "A monoatomic gas has 3 translational degrees of freedom (f = 3)."}, {"q": "Number of degrees of freedom (f) for a rigid diatomic gas (like N₂, O₂ at room temperature) is:", "ta": "அறை வெப்பநிலையில் திட ஈரணு வாயுவின் (N₂, O₂) சுதந்திர இயக்கக் கூறுகளின் எண்ணிக்கை:", "o": ["3", "5", "6", "7"], "a": 1, "e": "Rigid diatomic molecule has 3 translational + 2 rotational = 5 degrees of freedom."}, {"q": "At very high temperatures when vibration is active, a diatomic gas has degrees of freedom:", "ta": "மிக அதிக வெப்பநிலையில் அதிர்வு இயக்கம் சேரும்போது ஈரணு வாயுவின் சுதந்திர இயக்கக் கூறுகள்:", "o": ["5", "6", "7", "9"], "a": 2, "e": "3 translational + 2 rotational + 2 vibrational (KE + PE) = 7."}, {"q": "For a non-linear triatomic gas (like H₂O) without vibration, degrees of freedom f is:", "ta": "அதிர்வற்ற நேர்க்கோடல்லா மூவணு வாயுவின் (எ.கா: H₂O) சுதந்திர இயக்கக் கூறுகள் f:", "o": ["3", "5", "6", "7"], "a": 2, "e": "Non-linear polyatomic gas has 3 translational + 3 rotational = 6 degrees of freedom."}, {"q": "Molar specific heat at constant volume C_v in terms of degrees of freedom f is:", "ta": "சுதந்திர இயக்கக் கூறு f-இன் அடிப்படையில் மாறாப் பருமன் மோலார் தன்வெப்ப ஏற்புத்திறன் C_v:", "o": ["(f/2) R", "(f + 1) R", "(1 + 2/f) R", "f R"], "a": 0, "e": "Internal energy U = (f/2)RT ⇒ C_v = dU/dT = (f/2)R."}, {"q": "The adiabatic index γ = C_p / C_v in terms of degrees of freedom f is:", "ta": "சுதந்திர இயக்கக் கூறு f-இன் அடிப்படையில் வெப்பமாறா எண் γ = C_p / C_v:", "o": ["1 + f/2", "1 + 2/f", "2/f", "(f+2)/2"], "a": 1, "e": "C_p = (f/2 + 1)R ⇒ γ = C_p/C_v = 1 + 2/f."}, {"q": "For a monoatomic ideal gas (f = 3), the value of γ = C_p / C_v is:", "ta": "ஓரணு நல்லியல்பு வாயுவிற்கு (f = 3) γ = C_p / C_v மதிப்பு:", "o": ["1.33", "1.40", "1.67", "1.50"], "a": 2, "e": "γ = 1 + 2/3 = 5/3 ≈ 1.67."}, {"q": "For a rigid diatomic ideal gas (f = 5), the value of γ = C_p / C_v is:", "ta": "திட ஈரணு நல்லியல்பு வாயுவிற்கு (f = 5) γ மதிப்பு:", "o": ["1.67", "1.40", "1.33", "1.25"], "a": 1, "e": "γ = 1 + 2/5 = 7/5 = 1.40."}, {"q": "For a non-linear triatomic gas (f = 6), the value of γ is:", "ta": "நேர்க்கோடல்லா மூவணு வாயுவிற்கு (f = 6) γ மதிப்பு:", "o": ["1.67", "1.40", "1.33", "1.20"], "a": 2, "e": "γ = 1 + 2/6 = 4/3 ≈ 1.33."}, {"q": "Which of the following speeds is the LARGEST for a given gas at temperature T?", "ta": "கொடுக்கப்பட்ட வெப்பநிலையில் கீழ்க்கண்டவற்றுள் எது மிக அதிகமான வேகம்?", "o": ["Most probable speed (v_mp)", "Average speed (v_avg)", "RMS speed (v_rms)", "All are equal"], "a": 2, "e": "v_rms : v_avg : v_mp = √3 : √(8/π) : √2 = 1.732 : 1.596 : 1.414, so v_rms > v_avg > v_mp."}, {"q": "The most probable speed v_mp of gas molecules at temperature T is:", "ta": "T வெப்பநிலையில் வாயு மூலக்கூறுகளின் மிக நிகழ்தகவு வேகம் (v_mp):", "o": ["√(3RT/M)", "√(2RT/M)", "√(8RT/πM)", "√(RT/M)"], "a": 1, "e": "v_mp = √(2RT/M) = √(2k_B T / m)."}, {"q": "The average speed v_avg of gas molecules at temperature T is:", "ta": "T வெப்பநிலையில் வாயு மூலக்கூறுகளின் சராசரி வேகம் (v_avg):", "o": ["√(8RT/πM)", "√(3RT/M)", "√(2RT/M)", "√(πRT/8M)"], "a": 0, "e": "From Maxwell-Boltzmann distribution, v_avg = √(8RT / πM)."}, {"q": "Mean free path λ of a gas molecule of diameter d and number density n is:", "ta": "விட்டம் d மற்றும் எண் அடர்த்தி n கொண்ட வாயு மூலக்கூறின் சராசரி மோதலிடைத் தூரம் (λ):", "o": ["1 / (√2 π n d²)", "1 / (π n d²)", "√2 π n d²", "n d² / π"], "a": 0, "e": "Mean free path λ = 1 / (√2 π n d²)."}, {"q": "How does the mean free path λ depend on pressure P at constant temperature?", "ta": "மாறா வெப்பநிலையில் சராசரி மோதலிடைத் தூரம் λ அழுத்தம் P-ஐ எவ்வாறு சார்ந்துள்ளது?", "o": ["λ ∝ P", "λ ∝ 1/P", "λ ∝ P²", "Independent of P"], "a": 1, "e": "Since n = P/(k_B T), λ = k_B T / (√2 π d² P) ⇒ λ ∝ 1/P."}, {"q": "How does the mean free path λ depend on absolute temperature T at constant pressure?", "ta": "மாறா அழுத்தத்தில் சராசரி மோதலிடைத் தூரம் λ வெப்பநிலை T-ஐ எவ்வாறு சார்ந்துள்ளது?", "o": ["λ ∝ T", "λ ∝ 1/T", "λ ∝ √T", "Independent of T"], "a": 0, "e": "λ = k_B T / (√2 π d² P) ⇒ at constant P, λ ∝ T."}, {"q": "If the diameter d of gas molecules is doubled at the same n, the mean free path becomes:", "ta": "அதே எண் அடர்த்தியில் மூலக்கூறு விட்டம் d இருமடங்கானால், சராசரி மோதலிடைத் தூரம்:", "o": ["Double", "Half", "One-fourth", "Four times"], "a": 2, "e": "λ ∝ 1/d² ⇒ doubling d reduces λ to 1/4."}, {"q": "A real gas behaves most closely like an ideal gas at:", "ta": "ஒரு இயல்பு வாயு எப்போது நல்லியல்பு வாயுவைப் போல மிக நெருக்கமாக நடந்துகொள்ளும்?", "o": ["High pressure and low temperature", "Low pressure and high temperature", "High pressure and high temperature", "Low pressure and low temperature"], "a": 1, "e": "At low P and high T, intermolecular distances are large and intermolecular forces are negligible."}, {"q": "Boyle's law states that at constant temperature for a fixed mass of gas:", "ta": "மாறா வெப்பநிலையில் குறிப்பிட்ட நிறை வாயுவிற்கான பாயில் விதி:", "o": ["P ∝ V", "PV = constant", "V/T = constant", "P/T = constant"], "a": 1, "e": "Boyle's law: P ∝ 1/V ⇒ PV = constant at constant T."}, {"q": "Charles's law states that at constant pressure:", "ta": "மாறா அழுத்தத்தில் சார்லஸ் விதி கூறுவது:", "o": ["V ∝ T", "V ∝ 1/T", "P ∝ T", "PV = constant"], "a": 0, "e": "Charles's law: V / T = constant at constant P (T in Kelvin)."}, {"q": "Dalton's law of partial pressures applies to a mixture of:", "ta": "டால்டனின் பகுதி அழுத்த விதி எந்த வாயுக்களின் கலவைக்குப் பொருந்தும்?", "o": ["Reacting gases", "Non-reacting ideal gases", "Liquids only", "Solids"], "a": 1, "e": "Total pressure P = P₁ + P₂ + ... for non-reacting ideal gases."}, {"q": "Avogadro's hypothesis states that equal volumes of all gases at the same T and P contain equal:", "ta": "அவகாட்ரோ கருதுகோளின்படி, சம T மற்றும் P-இல் சம பருமனுள்ள அனைத்து வாயுக்களும் சம எண்ணிக்கையில் கொண்டிருப்பது:", "o": ["Masses", "Densities", "Number of molecules", "RMS speeds"], "a": 2, "e": "N = PV / (k_B T) is identical for equal V, P, and T."}, {"q": "What is the molar specific heat of a solid at room temperature according to Dulong-Petit law?", "ta": "டியூலாங்-பெட்டிட் விதியின்படி அறை வெப்பநிலையில் திண்மத்தின் மோலார் தன்வெப்ப ஏற்புத்திறன்:", "o": ["(3/2) R", "(5/2) R", "3 R", "6 R"], "a": 2, "e": "Each atom in a solid vibrates in 3D (6 degrees of freedom: 3 KE + 3 PE) ⇒ C = 3R ≈ 25 J mol⁻¹ K⁻¹."}, {"q": "According to kinetic theory, collisions between gas molecules and container walls are:", "ta": "வாயுக்களின் இயக்கக் கொள்கைப்படி மூலக்கூறுகளுக்கும் சுவருக்கும் இடையேயான மோதல்கள்:", "o": ["Perfectly inelastic", "Perfectly elastic", "Partially elastic", "Viscous"], "a": 1, "e": "Collisions are perfectly elastic, conserving both momentum and kinetic energy."}, {"q": "If the average kinetic energy per unit volume of a gas is E, its pressure P is:", "ta": "ஓரலகு பருமனில் வாயுவின் சராசரி இயக்க ஆற்றல் E எனில், அதன் அழுத்தம் P:", "o": ["(1/3) E", "(2/3) E", "(3/2) E", "2 E"], "a": 1, "e": "P = (1/3)ρv² = (2/3)[(1/2)ρv²] = (2/3)E."}, {"q": "At 0 K (absolute zero), the kinetic energy of ideal gas molecules theoretically becomes:", "ta": "0 K (தனிச்சுழி வெப்பநிலை) நிலையில் நல்லியல்பு வாயு மூலக்கூறுகளின் இயக்க ஆற்றல்:", "o": ["Maximum", "Zero", "Infinite", "Equal to RT"], "a": 1, "e": "Since E = (3/2)k_B T, at T = 0 K, molecular translational KE drops to zero."}, {"q": "If 1 mole of monoatomic gas (γ=5/3) is mixed with 1 mole of diatomic gas (γ=7/5), the γ of the mixture is:", "ta": "1 மோல் ஓரணு வாயுவும் (γ=5/3) 1 மோல் ஈரணு வாயுவும் (γ=7/5) கலக்கப்பட்டால், கலவையின் γ மதிப்பு:", "o": ["1.40", "1.50", "1.67", "1.33"], "a": 1, "e": "C_v(mix) = (3R/2 + 5R/2)/2 = 2R; C_p(mix) = 3R ⇒ γ_mix = 3R / 2R = 1.50."}, {"q": "The internal energy of 2 moles of a monoatomic ideal gas at temperature T is:", "ta": "T வெப்பநிலையில் 2 மோல் ஓரணு நல்லியல்பு வாயுவின் அக ஆற்றல்:", "o": ["(3/2) RT", "3 RT", "5 RT", "6 RT"], "a": 1, "e": "U = n(f/2)RT = 2 × (3/2)RT = 3RT."}, {"q": "The internal energy of 2 moles of a rigid diatomic ideal gas at temperature T is:", "ta": "T வெப்பநிலையில் 2 மோல் திட ஈரணு நல்லியல்பு வாயுவின் அக ஆற்றல்:", "o": ["3 RT", "5 RT", "7 RT", "2.5 RT"], "a": 1, "e": "U = 2 × (5/2)RT = 5RT."}, {"q": "What is the ratio of C_p of a diatomic gas to C_p of a monoatomic gas?", "ta": "ஈரணு வாயுவின் C_p மற்றும் ஓரணு வாயுவின் C_p ஆகியவற்றின் விகிதம்:", "o": ["5 : 3", "7 : 5", "7 : 3", "3 : 5"], "a": 1, "e": "C_p(diatomic) = 7R/2, C_p(monoatomic) = 5R/2 ⇒ ratio = 7 : 5."}, {"q": "At what temperature will the rms speed of O₂ molecules be double its value at 27°C?", "ta": "எந்த வெப்பநிலையில் O₂ மூலக்கூறுகளின் v_rms வேகம் 27°C-இல் உள்ளதைப் போல இருமடங்காகும்?", "o": ["54°C", "327°C", "927°C", "1200°C"], "a": 2, "e": "T1 = 300 K; v2 = 2v1 ⇒ T2 = 4 × 300 = 1200 K = 927°C."}, {"q": "The rms speed of gas molecules in a vessel of fixed volume is doubled when pressure is increased by a factor of:", "ta": "மாறாப் பருமன் கொண்ட கலனில் வாயுவின் v_rms வேகம் இருமடங்காக, அழுத்தம் எத்தனை மடங்கு அதிகரிக்க வேண்டும்?", "o": ["2", "4", "8", "√2"], "a": 1, "e": "P = (1/3)ρ v_rms²; at constant density ρ, doubling v_rms quadruples P."}, {"q": "Number of molecules in 1 m³ of an ideal gas at STP (273 K, 1 atm) is called Loschmidt number, approx:", "ta": "STP நிலையில் 1 m³ நல்லியல்பு வாயுவில் உள்ள மூலக்கூறுகளின் எண்ணிக்கை (தோராயமாக):", "o": ["6.02 × 10²³", "2.69 × 10²⁵", "1.38 × 10²³", "3.0 × 10⁸"], "a": 1, "e": "n = N_A / 0.0224 m³ ≈ 2.69 × 10²⁵ molecules/m³."}, {"q": "For an ideal gas, PV = N k_B T. Here N represents:", "ta": "PV = N k_B T சமன்பாட்டில் N என்பது எதைக் குறிக்கிறது?", "o": ["Number of moles", "Total number of molecules", "Avogadro number", "Density"], "a": 1, "e": "N is the total number of molecules (N = n N_A)."}, {"q": "Which assumption is NOT part of the kinetic theory of ideal gases?", "ta": "கீழ்க்கண்டவற்றுள் எது நல்லியல்பு வாயுக்களின் இயக்கக் கொள்கையின் எடுகோள் அல்ல?", "o": ["Molecules are point masses", "No intermolecular forces except during collision", "Strong attractive forces exist between molecules", "Collisions are elastic"], "a": 2, "e": "Ideal gas theory assumes zero intermolecular forces between collisions."}, {"q": "The temperature of a gas is a direct measure of the molecules':", "ta": "வாயுவின் வெப்பநிலை என்பது அதன் மூலக்கூறுகளின் எதன் நேரடி அளவீடாகும்?", "o": ["Average potential energy", "Average translational kinetic energy", "Total mass", "Volume"], "a": 1, "e": "T = (2 / 3k_B) × average translational KE."}, {"q": "A mixture of H₂ and O₂ gases is kept in thermal equilibrium at 300 K. Which has greater average KE per molecule?", "ta": "300 K வெப்பச் சமநிலையில் உள்ள H₂ மற்றும் O₂ கலவையில் எந்த வாயு மூலக்கூறு அதிக சராசரி இயக்க ஆற்றல் கொண்டிருக்கும்?", "o": ["H₂", "O₂", "Both have equal average KE", "Depends on pressure"], "a": 2, "e": "Average KE per molecule = (3/2)k_B T depends ONLY on temperature T, not mass."}, {"q": "Brownian motion of pollen grains in water provides direct experimental evidence for:", "ta": "நீரில் உள்ள மகரந்தத் துகள்களின் பிரௌனியன் இயக்கம் எதற்கு நேரடிச் சான்றாகும்?", "o": ["Wave nature of light", "Random thermal motion of molecules", "Gravity", "Surface tension"], "a": 1, "e": "Brownian motion confirms continuous random thermal collisions of fluid molecules."}, {"q": "In a gas of 4 molecules having speeds 1, 2, 3, 4 m/s, the rms speed is:", "ta": "1, 2, 3, 4 m/s வேகங்களைக் கொண்ட 4 வாயு மூலக்கூறுகளின் v_rms வேகம்:", "o": ["2.5 m/s", "√7.5 m/s", "√15 m/s", "3.0 m/s"], "a": 1, "e": "v_rms = √[(1²+2²+3²+4²)/4] = √(30/4) = √7.5 m/s."}, {"q": "Universal gas constant R in calorie units is approximately:", "ta": "பொது வாயு மாறிலி R-இன் மதிப்பு கலோரி அலகில் தோராயமாக:", "o": ["1 cal mol⁻¹ K⁻¹", "2 cal mol⁻¹ K⁻¹", "4.2 cal mol⁻¹ K⁻¹", "8.3 cal mol⁻¹ K⁻¹"], "a": 1, "e": "R = 8.314 / 4.184 ≈ 2 cal mol⁻¹ K⁻¹."}, {"q": "If the molar mass of helium is 4 g/mol, its specific heat capacity c_v (per gram) is:", "ta": "ஹீலியத்தின் மோலார் நிறை 4 g/mol எனில், ஒரு கிராமிற்கான தன்வெப்ப ஏற்புத்திறன் c_v:", "o": ["3R / 8", "3R / 2", "5R / 8", "R / 4"], "a": 0, "e": "c_v = C_v / M = (3R/2) / 4 = 3R/8 per gram."}, {"q": "If γ = 1.4 for a gas, the number of degrees of freedom f of its molecule is:", "ta": "ஒரு வாயுவின் γ = 1.4 எனில், அதன் மூலக்கூறின் சுதந்திர இயக்கக் கூறுகள் f:", "o": ["3", "5", "6", "7"], "a": 1, "e": "1 + 2/f = 1.4 ⇒ 2/f = 0.4 ⇒ f = 5."}, {"q": "The mean kinetic energy of 1 gram of H₂ (M=2) compared to 1 gram of He (M=4) at the same temperature is:", "ta": "ஒரே வெப்பநிலையில் 1 g H₂ (M=2) மற்றும் 1 g He (M=4) ஆகியவற்றின் மொத்த இடப்பெயர்வு இயக்க ஆற்றல் விகிதம்:", "o": ["1 : 2", "2 : 1", "1 : 1", "4 : 1"], "a": 1, "e": "KE per gram = (3/2)(R/M)T ∝ 1/M ⇒ KE(H₂)/KE(He) = 4/2 = 2 : 1."}, {"q": "Speed of sound in an ideal gas is related to v_rms of its molecules as:", "ta": "நல்லியல்பு வாயுவில் ஒலியின் வேகம் (v_s) மற்றும் மூலக்கூறுகளின் v_rms வேகத்தின் தொடர்பு:", "o": ["v_s = √(γ/3) v_rms", "v_s = √(3/γ) v_rms", "v_s = γ v_rms", "v_s = v_rms"], "a": 0, "e": "v_s = √(γRT/M) and v_rms = √(3RT/M) ⇒ v_s = √(γ/3) v_rms."}, {"q": "For a gas with C_p = 7R/2, the ratio C_p / C_v is:", "ta": "C_p = 7R/2 கொண்ட வாயுவின் C_p / C_v விகிதம்:", "o": ["5/3", "7/5", "4/3", "9/7"], "a": 1, "e": "C_v = C_p - R = 5R/2 ⇒ γ = (7/2)/(5/2) = 7/5."}, {"q": "The SI unit of universal gas constant R is:", "ta": "பொது வாயு மாறிலி R-இன் SI அலகு:", "o": ["J mol⁻¹ K⁻¹", "J K⁻¹", "N m⁻² K⁻¹", "kg m² s⁻²"], "a": 0, "e": "R = PV/(nT) has SI unit J mol⁻¹ K⁻¹."}, {"q": "In van der Waals equation (P + a/V²)(V - b) = RT, the constant 'b' accounts for:", "ta": "வான்டர்வால்ஸ் சமன்பாட்டில் 'b' என்ற மாறிலி எதைக் குறிக்கிறது?", "o": ["Intermolecular attraction", "Finite size/volume of gas molecules", "Mass of gas", "Temperature correction"], "a": 1, "e": "'a' corrects for intermolecular attraction; 'b' corrects for finite molecular volume."}, {"q": "In van der Waals equation, the constant 'a' accounts for:", "ta": "வான்டர்வால்ஸ் சமன்பாட்டில் 'a' என்ற மாறிலி எதைக் குறிக்கிறது?", "o": ["Molecular volume", "Intermolecular attractive forces", "Gravity", "Wall friction"], "a": 1, "e": "a/V² accounts for internal pressure due to intermolecular attraction."}, {"q": "If volume of a gas is halved at constant temperature, the collision frequency of molecules with walls:", "ta": "மாறா வெப்பநிலையில் வாயுவின் பருமன் பாதியானால், சுவருடன் மூலக்கூறுகள் மோதும் அதிர்வெண்:", "o": ["Halves", "Doubles", "Remains same", "Quadruples"], "a": 1, "e": "Number density n doubles while speed is unchanged, so wall collision frequency doubles."}, {"q": "The ratio of v_rms to v_mp for any ideal gas at any temperature is:", "ta": "எந்த நல்லியல்பு வாயுவிற்கும் v_rms மற்றும் v_mp ஆகியவற்றின் விகிதம்:", "o": ["√(3/2)", "√(2/3)", "3/2", "√3"], "a": 0, "e": "v_rms / v_mp = √(3RT/M) / √(2RT/M) = √(3/2) ≈ 1.225."}, {"q": "The molar specific heat of water (H₂O liquid) is approximately:", "ta": "நீரின் (திரவ H₂O) மோலார் தன்வெப்ப ஏற்புத்திறன் தோராயமாக:", "o": ["3 R", "6 R", "9 R", "1.5 R"], "a": 2, "e": "Water has 3 atoms per molecule (3 × 3R = 9R ≈ 75 J mol⁻¹ K⁻¹)."}, {"q": "Moon has no atmosphere primarily because for gas molecules on the Moon:", "ta": "நிலவில் வளிமண்டலம் இல்லாமல் இருப்பதற்கான முதன்மைக் காரணம்:", "o": ["Gravity is infinite", "v_rms > escape velocity", "Temperature is 0 K", "No sunlight reaches Moon"], "a": 1, "e": "Moon's escape velocity (~2.38 km/s) is low, so lighter gas molecules have v_rms exceeding it and escape."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const T = parseFloat(document.getElementById('s12T').value);
+  const M_g = parseFloat(document.getElementById('s12M').value);
+  const f = parseInt(document.getElementById('s12F').value, 10);
+  const R = 8.314;
+  const M = M_g / 1000;
+  const vrms = Math.sqrt(3 * R * T / M);
+  const vavg = Math.sqrt(8 * R * T / (Math.PI * M));
+  const vmp = Math.sqrt(2 * R * T / M);
+  const gam = 1 + 2 / f;
+  const keMol = 1.5 * R * T / 1000;
+  const gasHint = M_g === 2 ? ' (H₂)' : (M_g === 4 ? ' (He)' : (M_g === 28 ? ' (N₂)' : (M_g === 32 ? ' (O₂)' : (M_g === 44 ? ' (CO₂)' : ''))));
+  document.getElementById('s12Tv').textContent = T + ' K';
+  document.getElementById('s12Mv').textContent = M_g + ' g/mol' + gasHint;
+  document.getElementById('s12Vrms').textContent = Math.round(vrms) + ' m/s';
+  document.getElementById('s12Vavg').textContent = Math.round(vavg) + ' m/s';
+  document.getElementById('s12Vmp').textContent = Math.round(vmp) + ' m/s';
+  document.getElementById('s12Gam').textContent = gam.toFixed(2);
+  const scale = Math.min(280, Math.max(70, vrms / 12));
+  document.getElementById('barRms').setAttribute('width', Math.min(290, scale).toFixed(0));
+  document.getElementById('barAvg').setAttribute('width', Math.min(290, scale * 0.921).toFixed(0));
+  document.getElementById('barMp').setAttribute('width', Math.min(290, scale * 0.816).toFixed(0));
+  document.getElementById('lblMp').textContent = 'v_mp = ' + Math.round(vmp) + ' m/s';
+  document.getElementById('lblAvg').textContent = 'v_avg = ' + Math.round(vavg) + ' m/s';
+  document.getElementById('lblRms').textContent = 'v_rms = ' + Math.round(vrms) + ' m/s';
+  document.getElementById('lblKe').textContent = 'Translational KE/mol = ' + keMol.toFixed(2) + ' kJ | C_v = ' + (f/2).toFixed(1) + 'R, C_p = ' + (f/2 + 1).toFixed(1) + 'R';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

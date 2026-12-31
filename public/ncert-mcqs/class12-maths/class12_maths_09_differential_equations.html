@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 12 Maths — Differential Equations | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#312e81"/>
+<meta name="cg-ncert-id" content="c12_m_09"/>
+<meta name="cg-ncert-class" content="12"/>
+<meta name="cg-ncert-subj" content="maths"/>
+<meta name="cg-ncert-ch" content="9"/>
+<meta name="cg-ncert-en" content="Differential Equations"/>
+<meta name="cg-ncert-ta" content="வகைக்கெழுச் சமன்பாடுகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 12 NCERT Maths (Part-2) • Chapter 9 • JEE / TN +2 Bilingual</span>
+    <h1>Differential Equations</h1>
+    <div class="ta-sub">வகைக்கெழுச் சமன்பாடுகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#312e81;">🧪 Exponential Growth / Decay ODE Simulator (dy/dt = k y)</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">தொடக்க மதிப்பு y₀ மற்றும் வளர்ச்சி/சிதைவு மாறிலி k-ஐ மாற்றி <code>y(t) = y₀ e^(kt)</code> தீர்வு வளைகோட்டை நேரடியாகக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Initial Value y₀: <span id="s9Y0v">10</span></label>
+    <input type="range" id="s9Y0" min="2" max="50" step="2" value="10" oninput="updateSim()"/>
+    <label>Rate Constant k: <span id="s9Kv">+0.30</span></label>
+    <input type="range" id="s9K" min="-0.6" max="0.6" step="0.05" value="0.3" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s9Y5">44.8</div><div class="l">Value at t = 5</div></div>
+      <div class="sim-kpi"><div class="v" id="s9Type">Growth</div><div class="l">ODE Behaviour</div></div>
+      <div class="sim-kpi"><div class="v" id="s9Half">2.31</div><div class="l">Doubling / Half-life</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s9Svg" viewBox="0 0 360 220" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;">
+      <line x1="35" y1="190" x2="340" y2="190" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="35" y1="20" x2="35" y2="190" stroke="#64748b" stroke-width="1.5"/>
+      <path id="s9Path" d="" fill="none" stroke="#34d399" stroke-width="2.5"/>
+      <text x="185" y="24" text-anchor="middle" fill="#c7d2fe" font-size="12" font-weight="700" id="s9Lbl">y(t) = 10 e^(0.30t)</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Differential Equations (வகைக்கெழுச் சமன்பாடுகள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • <strong>Order:</strong> Highest derivative order (always defined). <strong>Degree:</strong> Power of highest derivative (only if polynomial in derivatives).<br/>
+  • <strong>Linear in y:</strong> <code>dy/dx + P(x)y = Q(x)</code> ⇒ <code>IF = e^(∫P dx)</code> ⇒ <code>y·(IF) = ∫Q·(IF) dx + C</code><br/>
+  • <strong>Linear in x:</strong> <code>dx/dy + P₁(y)x = Q₁(y)</code> ⇒ <code>IF = e^(∫P₁ dy)</code> ⇒ <code>x·(IF) = ∫Q₁·(IF) dy + C</code><br/>
+  • <strong>Homogeneous:</strong> Substitute <code>y = vx</code> ⇒ <code>dy/dx = v + x(dv/dx)</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "The order of a differential equation is the order of the:", "ta": "வகைக்கெழுச் சமன்பாட்டின் வரிசை (Order) என்பது எதன் வரிசையாகும்?", "o": ["Lowest derivative", "Highest order derivative present", "Degree of y", "Number of variables"], "a": 1, "e": "Order = order of the highest derivative occurring in the differential equation."}, {"q": "The degree of the differential equation (d²y/dx²)³ + (dy/dx)² + sin(dy/dx) + 1 = 0 is:", "ta": "(d²y/dx²)³ + (dy/dx)² + sin(dy/dx) + 1 = 0 என்ற சமன்பாட்டின் படி (Degree):", "o": ["3", "2", "1", "Not defined"], "a": 3, "e": "Because of sin(dy/dx), it is not a polynomial in derivatives, so degree is NOT defined."}, {"q": "The order and degree of 2x² (d²y/dx²) - 3(dy/dx) + y = 0 are:", "ta": "2x² (d²y/dx²) - 3(dy/dx) + y = 0 என்ற சமன்பாட்டின் வரிசை மற்றும் படி:", "o": ["Order 2, Degree 1", "Order 1, Degree 2", "Order 2, Degree 2", "Order 1, Degree 1"], "a": 0, "e": "Highest derivative is d²y/dx² (order 2) raised to power 1 (degree 1)."}, {"q": "The order and degree of (d³y/dx³)² + (d²y/dx²)⁴ + y = 0 are:", "ta": "(d³y/dx³)² + (d²y/dx²)⁴ + y = 0 சமன்பாட்டின் வரிசை மற்றும் படி:", "o": ["Order 3, Degree 4", "Order 3, Degree 2", "Order 2, Degree 4", "Order 4, Degree 3"], "a": 1, "e": "Highest derivative is d³y/dx³ (order 3), and its power is 2 (degree 2)."}, {"q": "Number of arbitrary constants in the GENERAL solution of a 4th-order differential equation is:", "ta": "4-ஆம் வரிசை வகைக்கெழுச் சமன்பாட்டின் பொதுத் தீர்வில் உள்ள தன்னிச்சை மாறிலிகளின் எண்ணிக்கை:", "o": ["0", "2", "3", "4"], "a": 3, "e": "General solution of an n-th order ODE contains exactly n arbitrary constants."}, {"q": "Number of arbitrary constants in a PARTICULAR solution of a 3rd-order differential equation is:", "ta": "3-ஆம் வரிசை வகைக்கெழுச் சமன்பாட்டின் சிறப்புத் தீர்வில் (Particular solution) உள்ள தன்னிச்சை மாறிலிகள்:", "o": ["3", "2", "1", "0"], "a": 3, "e": "Particular solution assigns specific values to all constants, leaving 0 arbitrary constants."}, {"q": "The integrating factor (IF) of the linear differential equation dy/dx + P(x)y = Q(x) is:", "ta": "dy/dx + P(x)y = Q(x) என்ற நேரியல் வகைக்கெழுச் சமன்பாட்டின் தொகையீட்டுக் காரணி (IF):", "o": ["e^(∫P dx)", "e^(-∫P dx)", "∫P dx", "e^(∫Q dx)"], "a": 0, "e": "IF = e^(∫ P(x) dx), and solution is y·(IF) = ∫ Q(x)·(IF) dx + C."}, {"q": "The integrating factor of dy/dx + y/x = x² (x > 0) is:", "ta": "dy/dx + y/x = x² (x > 0) சமன்பாட்டின் தொகையீட்டுக் காரணி (IF):", "o": ["e^x", "x", "1/x", "log x"], "a": 1, "e": "P(x) = 1/x ⇒ IF = e^(∫ dx/x) = e^(ln x) = x."}, {"q": "The integrating factor of x(dy/dx) - y = 2x² is:", "ta": "x(dy/dx) - y = 2x² சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["x", "1/x", "e^(-x)", "x²"], "a": 1, "e": "dy/dx - (1/x)y = 2x ⇒ P = -1/x ⇒ IF = e^(-ln x) = 1/x."}, {"q": "The integrating factor of dy/dx + y tan x = sec x is:", "ta": "dy/dx + y tan x = sec x சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["cos x", "sec x", "tan x", "sin x"], "a": 1, "e": "IF = e^(∫ tan x dx) = e^(ln|sec x|) = sec x."}, {"q": "The integrating factor of (1 - y²)(dx/dy) + yx = ay is:", "ta": "(1 - y²)(dx/dy) + yx = ay சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["1/√(1 - y²)", "√(1 - y²)", "1/(1 - y²)", "1 - y²"], "a": 0, "e": "dx/dy + [y/(1-y²)]x = ay/(1-y²) ⇒ IF = e^(-(1/2)ln(1-y²)) = 1/√(1-y²)."}, {"q": "The integrating factor of dy/dx + y = e^(-x) is:", "ta": "dy/dx + y = e^(-x) சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["e^(-x)", "e^x", "x", "1"], "a": 1, "e": "P = 1 ⇒ IF = e^(∫ 1 dx) = e^x."}, {"q": "The general solution of dy/dx = e^(x + y) is:", "ta": "dy/dx = e^(x + y) என்பதன் பொதுத் தீர்வு:", "o": ["e^x + e^(-y) = C", "e^x + e^y = C", "e^(-x) + e^y = C", "e^x - e^(-y) = C"], "a": 0, "e": "e^(-y) dy = e^x dx ⇒ -e^(-y) = e^x - C ⇒ e^x + e^(-y) = C."}, {"q": "The general solution of dy/dx = y/x is:", "ta": "dy/dx = y/x என்பதன் பொதுத் தீர்வு:", "o": ["y = Cx", "xy = C", "y = C/x", "x + y = C"], "a": 0, "e": "dy/y = dx/x ⇒ ln|y| = ln|x| + ln|C| ⇒ y = Cx."}, {"q": "The general solution of dy/dx = -x/y is:", "ta": "dy/dx = -x/y என்பதன் பொதுத் தீர்வு:", "o": ["x² - y² = C", "x² + y² = C", "xy = C", "y = Cx"], "a": 1, "e": "y dy = -x dx ⇒ y²/2 + x²/2 = c ⇒ x² + y² = C (family of concentric circles)."}, {"q": "The general solution of dy/dx = -y/x is:", "ta": "dy/dx = -y/x என்பதன் பொதுத் தீர்வு:", "o": ["y = Cx", "xy = C", "x² + y² = C", "x - y = C"], "a": 1, "e": "dy/y + dx/x = 0 ⇒ ln|xy| = const ⇒ xy = C."}, {"q": "A differential equation dy/dx = F(x, y) is homogeneous if F(λx, λy) equals:", "ta": "dy/dx = F(x, y) சமபடித்தான (Homogeneous) சமன்பாடாக இருக்க F(λx, λy) எதற்குச் சமம்?", "o": ["λ F(x, y)", "λ² F(x, y)", "F(x, y) (degree 0)", "0"], "a": 2, "e": "Homogeneous function of degree 0 satisfies F(λx, λy) = λ⁰ F(x, y) = F(x, y)."}, {"q": "To solve a homogeneous equation dy/dx = f(y/x), the standard substitution is:", "ta": "dy/dx = f(y/x) என்ற சமபடித்தான சமன்பாட்டைத் தீர்க்கப் பயன்படும் பிரதியிடல்:", "o": ["y = vx", "x = vy²", "y = v + x", "xy = v"], "a": 0, "e": "Put y = vx ⇒ dy/dx = v + x(dv/dx), which makes it variable-separable."}, {"q": "The differential equation representing the family of curves y = mx (m arbitrary) is:", "ta": "y = mx (m தன்னிச்சை மாறிலி) என்ற கோடுகளின் தொகுப்பிற்கான வகைக்கெழுச் சமன்பாடு:", "o": ["x dy - y dx = 0", "x dy + y dx = 0", "dy/dx = 0", "d²y/dx² = 0"], "a": 0, "e": "dy/dx = m = y/x ⇒ x dy - y dx = 0."}, {"q": "The differential equation of all circles centered at the origin (x² + y² = r²) is:", "ta": "ஆதிப்புள்ளியை மையமாகக் கொண்ட அனைத்து வட்டங்களின் (x² + y² = r²) வகைக்கெழுச் சமன்பாடு:", "o": ["x dx + y dy = 0", "x dy - y dx = 0", "x dx - y dy = 0", "dy/dx = y/x"], "a": 0, "e": "Differentiating x² + y² = r² gives 2x + 2y(dy/dx) = 0 ⇒ x dx + y dy = 0."}, {"q": "The differential equation of y = a sin x + b cos x (a, b arbitrary constants) is:", "ta": "y = a sin x + b cos x என்பதன் வகைக்கெழுச் சமன்பாடு:", "o": ["d²y/dx² + y = 0", "d²y/dx² - y = 0", "dy/dx + y = 0", "d²y/dx² + dy/dx = 0"], "a": 0, "e": "y'' = -a sin x - b cos x = -y ⇒ d²y/dx² + y = 0."}, {"q": "The differential equation of y = A e^x + B e^(-x) is:", "ta": "y = A e^x + B e^(-x) என்பதன் வகைக்கெழுச் சமன்பாடு:", "o": ["d²y/dx² + y = 0", "d²y/dx² - y = 0", "dy/dx - y = 0", "d²y/dx² = 0"], "a": 1, "e": "y'' = A e^x + B e^(-x) = y ⇒ d²y/dx² - y = 0."}, {"q": "The degree of [1 + (dy/dx)²]^(3/2) = d²y/dx² is:", "ta": "[1 + (dy/dx)²]^(3/2) = d²y/dx² சமன்பாட்டின் படி (Degree):", "o": ["3/2", "3", "2", "1"], "a": 2, "e": "Squaring both sides clears the fractional power: [1+(dy/dx)²]³ = (d²y/dx²)² ⇒ degree = 2."}, {"q": "The order of [1 + (dy/dx)²]^(3/2) = d²y/dx² is:", "ta": "[1 + (dy/dx)²]^(3/2) = d²y/dx² சமன்பாட்டின் வரிசை (Order):", "o": ["1", "2", "3", "3/2"], "a": 1, "e": "Highest derivative present is d²y/dx², so order = 2."}, {"q": "Solution of dy/dx = 1 + x + y + xy is obtained by factoring RHS as:", "ta": "dy/dx = 1 + x + y + xy சமன்பாட்டின் வலதுபுறத்தை எவ்வாறு காரணிப்படுத்தித் தீர்க்கலாம்?", "o": ["(1 + x)(1 + y)", "(x + y)(1 + xy)", "(1 - x)(1 - y)", "Not separable"], "a": 0, "e": "1 + x + y + xy = (1 + x)(1 + y) ⇒ dy/(1+y) = (1+x)dx."}, {"q": "The solution of dy/dx = (1 + y²) / (1 + x²) is:", "ta": "dy/dx = (1 + y²) / (1 + x²) என்பதன் தீர்வு:", "o": ["tan⁻¹y = tan⁻¹x + C", "y = x + C", "log(1+y²) = log(1+x²) + C", "sin⁻¹y = sin⁻¹x + C"], "a": 0, "e": "dy/(1+y²) = dx/(1+x²) ⇒ tan⁻¹y = tan⁻¹x + C."}, {"q": "The general solution of dy/dx = ky (k constant, exponential growth/decay) is:", "ta": "dy/dx = ky (அடுக்குக்குறி வளர்ச்சி/சிதைவு) சமன்பாட்டின் பொதுத் தீர்வு:", "o": ["y = C e^(kx)", "y = C + kx", "y = k x² + C", "y = C log(kx)"], "a": 0, "e": "dy/y = k dx ⇒ ln|y| = kx + c ⇒ y = C e^(kx)."}, {"q": "If y(0) = 5 and dy/dx = 2y, then y(x) equals:", "ta": "y(0) = 5 மற்றும் dy/dx = 2y எனில், y(x) =", "o": ["5 e^(2x)", "2 e^(5x)", "5 + 2x", "e^(2x) + 4"], "a": 0, "e": "y = C e^(2x); y(0) = 5 ⇒ C = 5 ⇒ y = 5 e^(2x)."}, {"q": "The general solution of y dx - x dy = 0 is:", "ta": "y dx - x dy = 0 என்பதன் பொதுத் தீர்வு:", "o": ["xy = C", "x = Cy", "x + y = C", "x² + y² = C"], "a": 1, "e": "dx/x = dy/y ⇒ x = Cy (or y = kx)."}, {"q": "The general solution of sec²x tan y dx + sec²y tan x dy = 0 is:", "ta": "sec²x tan y dx + sec²y tan x dy = 0 என்பதன் பொதுத் தீர்வு:", "o": ["tan x · tan y = C", "tan x + tan y = C", "sec x · sec y = C", "sin x · sin y = C"], "a": 0, "e": "(sec²x / tan x)dx + (sec²y / tan y)dy = 0 ⇒ ln|tan x tan y| = const ⇒ tan x tan y = C."}, {"q": "The integrating factor of dy/dx - y = cos x is:", "ta": "dy/dx - y = cos x சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["e^x", "e^(-x)", "sin x", "cos x"], "a": 1, "e": "P = -1 ⇒ IF = e^(∫ -1 dx) = e^(-x)."}, {"q": "The integrating factor of x(dy/dx) + 2y = x² (x > 0) is:", "ta": "x(dy/dx) + 2y = x² (x > 0) சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["x", "x²", "2x", "1/x²"], "a": 1, "e": "dy/dx + (2/x)y = x ⇒ IF = e^(2 ln x) = x²."}, {"q": "The solution of dy/dx = 2x with y(0) = 3 is:", "ta": "y(0) = 3 என்ற நிபந்தனையுடன் dy/dx = 2x என்பதன் தீர்வு:", "o": ["y = x² + 3", "y = 2x² + 3", "y = x² - 3", "y = 3x²"], "a": 0, "e": "y = x² + C; y(0) = 3 ⇒ C = 3 ⇒ y = x² + 3."}, {"q": "Which of the following is a LINEAR differential equation?", "ta": "கீழ்க்கண்டவற்றுள் எது நேரியல் (Linear) வகைக்கெழுச் சமன்பாடு?", "o": ["dy/dx + y² = x", "(dy/dx)² + y = x", "dy/dx + (sin x)y = e^x", "y (dy/dx) + x = 0"], "a": 2, "e": "In a linear ODE, y and its derivatives appear only to power 1 and are not multiplied together."}, {"q": "The degree of y''' + y² + e^(y') = 0 is:", "ta": "y''' + y² + e^(y') = 0 சமன்பாட்டின் படி:", "o": ["3", "2", "1", "Not defined"], "a": 3, "e": "Presence of e^(y') makes it non-polynomial in derivatives ⇒ degree not defined."}, {"q": "The order of (d⁴y/dx⁴) + sin(y''') = 0 is:", "ta": "(d⁴y/dx⁴) + sin(y''') = 0 சமன்பாட்டின் வரிசை (Order):", "o": ["4", "3", "1", "Not defined"], "a": 0, "e": "Order is ALWAYS defined (highest derivative is 4); only degree is undefined here!"}, {"q": "The integrating factor of (1 + x²)(dy/dx) + 2xy = 4x² is:", "ta": "(1 + x²)(dy/dx) + 2xy = 4x² சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["1 + x²", "√(1 + x²)", "1/(1 + x²)", "e^(x²)"], "a": 0, "e": "dy/dx + [2x/(1+x²)]y = 4x²/(1+x²) ⇒ IF = e^(ln(1+x²)) = 1 + x²."}, {"q": "The solution of (1 + x²)(dy/dx) + 2xy = 4x² is:", "ta": "(1 + x²)(dy/dx) + 2xy = 4x² என்பதன் தீர்வு:", "o": ["y(1 + x²) = (4/3)x³ + C", "y = (4/3)x³ + C", "y(1 + x²) = 4x² + C", "y = 2x + C"], "a": 0, "e": "LHS is d/dx[y(1+x²)] ⇒ y(1+x²) = ∫4x² dx = (4/3)x³ + C."}, {"q": "The general solution of dy/dx = (1 - cos x)/(1 + cos x) is:", "ta": "dy/dx = (1 - cos x)/(1 + cos x) என்பதன் பொதுத் தீர்வு:", "o": ["y = 2 tan(x/2) - x + C", "y = tan(x/2) + C", "y = sec²(x/2) + C", "y = 2 cot(x/2) + C"], "a": 0, "e": "(1-cos x)/(1+cos x) = tan²(x/2) = sec²(x/2) - 1 ⇒ y = 2 tan(x/2) - x + C."}, {"q": "The general solution of dy/dx = √(4 - y²) (-2 < y < 2) is:", "ta": "dy/dx = √(4 - y²) (-2 < y < 2) என்பதன் பொதுத் தீர்வு:", "o": ["y = 2 sin(x + C)", "y = 2 cos(x + C)", "y = 4 sin(x + C)", "y = sin(2x + C)"], "a": 0, "e": "∫ dy/√(4-y²) = ∫ dx ⇒ sin⁻¹(y/2) = x + C ⇒ y = 2 sin(x + C)."}, {"q": "The integrating factor of dy/dx + y cot x = 2 cos x is:", "ta": "dy/dx + y cot x = 2 cos x சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["cos x", "sin x", "cosec x", "tan x"], "a": 1, "e": "IF = e^(∫ cot x dx) = e^(ln|sin x|) = sin x."}, {"q": "The integrating factor of x log x (dy/dx) + y = 2 log x is:", "ta": "x log x (dy/dx) + y = 2 log x சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["x", "log x", "1/log x", "x log x"], "a": 1, "e": "P = 1/(x log x) ⇒ ∫P dx = ln(log x) ⇒ IF = log x."}, {"q": "If y = c e^(-x), it satisfies which differential equation?", "ta": "y = c e^(-x) எந்த வகைக்கெழுச் சமன்பாட்டை நிறைவு செய்யும்?", "o": ["dy/dx + y = 0", "dy/dx - y = 0", "dy/dx + xy = 0", "d²y/dx² + y = 0"], "a": 0, "e": "y' = -c e^(-x) = -y ⇒ y' + y = 0."}, {"q": "If y = a cos(log x) + b sin(log x), then x²y'' + xy' + y equals:", "ta": "y = a cos(log x) + b sin(log x) எனில், x²y'' + xy' + y =", "o": ["1", "0", "2y", "-y"], "a": 1, "e": "Classic NCERT verification: x y' = -a sin(log x) + b cos(log x) ⇒ x²y'' + xy' + y = 0."}, {"q": "The differential equation of all non-vertical straight lines y = mx + c is:", "ta": "y = mx + c என்ற அனைத்து நேர்க்கோடுகளின் வகைக்கெழுச் சமன்பாடு:", "o": ["dy/dx = 0", "d²y/dx² = 0", "d³y/dx³ = 0", "dy/dx = 1"], "a": 1, "e": "Two arbitrary constants (m, c) ⇒ differentiate twice: y' = m, y'' = 0."}, {"q": "Orthogonal trajectories of the family of circles x² + y² = r² are:", "ta": "x² + y² = r² வட்டக் குடும்பத்தின் செங்குத்துப் பாதைகள் (Orthogonal trajectories):", "o": ["y = mx (lines through origin)", "xy = c", "y² = 4ax", "x + y = c"], "a": 0, "e": "Replace dy/dx by -dx/dy in dy/dx = -x/y ⇒ dy/dx = y/x ⇒ y = mx."}, {"q": "The curve whose slope at any point (x, y) equals 2x and passes through (1, 2) is:", "ta": "எந்தப் புள்ளியிலும் சாய்வு 2x ஆகவும் (1, 2) வழிச் செல்லும் வளைகோடு:", "o": ["y = x² + 1", "y = x² + 2", "y = 2x²", "y = x² - 1"], "a": 0, "e": "y = x² + C; 2 = 1 + C ⇒ C = 1 ⇒ y = x² + 1."}, {"q": "The general solution of (e^x + e^(-x)) dy - (e^x - e^(-x)) dx = 0 is:", "ta": "(e^x + e^(-x)) dy - (e^x - e^(-x)) dx = 0 என்பதன் பொதுத் தீர்வு:", "o": ["y = log(e^x + e^(-x)) + C", "y = log(e^x - e^(-x)) + C", "y = e^x + e^(-x) + C", "y = tan⁻¹(e^x) + C"], "a": 0, "e": "dy = [(e^x - e^(-x))/(e^x + e^(-x))]dx ⇒ y = ln(e^x + e^(-x)) + C."}, {"q": "The solution of dy/dx = (y/x) + tan(y/x) is:", "ta": "dy/dx = (y/x) + tan(y/x) என்பதன் தீர்வு:", "o": ["sin(y/x) = Cx", "cos(y/x) = Cx", "tan(y/x) = Cx", "y/x = Cx"], "a": 0, "e": "Put y = vx ⇒ x dv/dx = tan v ⇒ cot v dv = dx/x ⇒ ln|sin v| = ln|Cx| ⇒ sin(y/x) = Cx."}, {"q": "In Newton's Law of Cooling, dT/dt = -k(T - T₀), the constant T₀ represents:", "ta": "நியூட்டனின் குளிர்வு விதி dT/dt = -k(T - T₀)-இல் T₀ என்பது:", "o": ["Initial temperature of body", "Surrounding ambient temperature", "Boiling point", "Zero Kelvin"], "a": 1, "e": "Rate of cooling is proportional to excess temperature (T - T₀) above surroundings T₀."}, {"q": "If a bacterial population doubles in 2 hours (dP/dt = kP), in how many hours will it quadruple (4×)?", "ta": "dP/dt = kP விதிப்படி பாக்டீரியா 2 மணி நேரத்தில் இரட்டிப்பானால், 4 மடங்காக எத்தனை மணி நேரம் ஆகும்?", "o": ["3 hours", "4 hours", "6 hours", "8 hours"], "a": 1, "e": "Exponential doubling time is constant: 2h → 2×, another 2h → 4× (total 4 hours)."}, {"q": "The integrating factor of dx/dy + P₁(y)x = Q₁(y) is:", "ta": "dx/dy + P₁(y)x = Q₁(y) சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["e^(∫P₁(y) dy)", "e^(∫P₁(y) dx)", "e^(∫Q₁(y) dy)", "∫P₁(y) dy"], "a": 0, "e": "For linear in x, IF = e^(∫ P₁(y) dy)."}, {"q": "The integrating factor of y(dx/dy) - x = 2y² is:", "ta": "y(dx/dy) - x = 2y² சமன்பாட்டின் தொகையீட்டுக் காரணி:", "o": ["y", "1/y", "y²", "e^(-y)"], "a": 1, "e": "dx/dy - (1/y)x = 2y ⇒ IF = e^(-ln y) = 1/y."}, {"q": "The general solution of dy/dx + y/x = 0 is:", "ta": "dy/dx + y/x = 0 என்பதன் பொதுத் தீர்வு:", "o": ["xy = C", "y = Cx", "x + y = C", "x² + y² = C"], "a": 0, "e": "dy/y + dx/x = 0 ⇒ xy = C."}, {"q": "The degree of (d²y/dx²) + (dy/dx)³ + 6y⁵ = 0 is:", "ta": "(d²y/dx²) + (dy/dx)³ + 6y⁵ = 0 சமன்பாட்டின் படி (Degree):", "o": ["5", "3", "2", "1"], "a": 3, "e": "Degree is the power of the HIGHEST derivative (d²y/dx²)¹, which is 1!"}, {"q": "Which of the following is NOT a homogeneous differential equation?", "ta": "கீழ்க்கண்டவற்றுள் எது சமபடித்தான (Homogeneous) வகைக்கெழுச் சமன்பாடு அல்ல?", "o": ["(x + y)dy = (x - y)dx", "x² dy + y(x + y)dx = 0", "(x + 1)dy = (y + 2)dx", "dy/dx = (x² + y²)/(xy)"], "a": 2, "e": "(x + 1) and (y + 2) contain constant terms, breaking homogeneity."}, {"q": "The solution of dy/dx = sin x with y(0) = 1 is:", "ta": "y(0) = 1 உடன் dy/dx = sin x என்பதன் தீர்வு:", "o": ["y = 2 - cos x", "y = 1 - cos x", "y = cos x", "y = -cos x"], "a": 0, "e": "y = -cos x + C; 1 = -1 + C ⇒ C = 2 ⇒ y = 2 - cos x."}, {"q": "The differential equation of y = c₁ e^(2x) + c₂ e^(-2x) is:", "ta": "y = c₁ e^(2x) + c₂ e^(-2x) என்பதன் வகைக்கெழுச் சமன்பாடு:", "o": ["y'' - 4y = 0", "y'' + 4y = 0", "y'' - 2y = 0", "y' - 2y = 0"], "a": 0, "e": "y'' = 4(c₁ e^(2x) + c₂ e^(-2x)) = 4y ⇒ y'' - 4y = 0."}, {"q": "If dy/dx = y sin 2x and y(0) = 1, then y(π/2) equals:", "ta": "dy/dx = y sin 2x மற்றும் y(0) = 1 எனில், y(π/2) =", "o": ["1", "e", "e²", "1/e"], "a": 1, "e": "ln y = ∫₀^(π/2) sin 2x dx = 1 ⇒ y(π/2) = e."}, {"q": "The general solution of (1 + y²) dx = (tan⁻¹y - x) dy is linear in:", "ta": "(1 + y²) dx = (tan⁻¹y - x) dy என்பது எந்த மாறியில் நேரியல் சமன்பாடு?", "o": ["Linear in y", "Linear in x", "Homogeneous", "Not linear"], "a": 1, "e": "dx/dy + x/(1+y²) = tan⁻¹y/(1+y²) is linear in x (IF = e^(tan⁻¹y))."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const y0 = parseFloat(document.getElementById('s9Y0').value);
+  const k = parseFloat(document.getElementById('s9K').value);
+  const y5 = y0 * Math.exp(k * 5);
+  document.getElementById('s9Y0v').textContent = y0;
+  document.getElementById('s9Kv').textContent = (k >= 0 ? '+' : '') + k.toFixed(2);
+  document.getElementById('s9Y5').textContent = y5.toFixed(1);
+  document.getElementById('s9Type').textContent = k > 0 ? '📈 Growth' : (k < 0 ? '📉 Decay' : '➖ Constant');
+  document.getElementById('s9Half').textContent = k === 0 ? '∞' : (Math.LN2 / Math.abs(k)).toFixed(2);
+  const maxY = Math.max(y0 * 1.2, y5 * 1.05, 10);
+  const pts = [];
+  for (let i = 0; i <= 50; i++) {
+    const t = (i / 50) * 5;
+    const y = y0 * Math.exp(k * t);
+    const sx = 35 + (t / 5) * 295;
+    const sy = 190 - (y / maxY) * 150;
+    pts.push((i === 0 ? 'M' : 'L') + sx.toFixed(1) + ',' + sy.toFixed(1));
+  }
+  document.getElementById('s9Path').setAttribute('d', pts.join(' '));
+  document.getElementById('s9Path').setAttribute('stroke', k >= 0 ? '#34d399' : '#f87171');
+  document.getElementById('s9Lbl').textContent = 'y(t) = ' + y0 + ' e^(' + k.toFixed(2) + 't)';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

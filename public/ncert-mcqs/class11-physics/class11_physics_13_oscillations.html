@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Physics — Oscillations | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#0c4a6e"/>
+<meta name="cg-ncert-id" content="c11_p_13"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="physics"/>
+<meta name="cg-ncert-ch" content="13"/>
+<meta name="cg-ncert-en" content="Oscillations"/>
+<meta name="cg-ncert-ta" content="அலைவுகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 58%, #4f46e5 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Physics • Chapter 13 • NEET / JEE Bilingual</span>
+    <h1>Oscillations</h1>
+    <div class="ta-sub">அலைவுகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#0c4a6e;">🧪 Simple Harmonic Motion (SHM) &amp; Energy Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">வீச்சு (A), சுருள் மாறிலி (k), நிறை (m) மற்றும் இடப்பெயர்ச்சி (x/A) ஆகியவற்றை மாற்றி, அலைவுக் காலம் T, v_max, a_max மற்றும் KE vs PE பங்கீட்டைக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Amplitude A (வீச்சு): <span id="s13Av">0.50 m</span></label>
+    <input type="range" id="s13A" min="0.1" max="2.0" step="0.1" value="0.5" oninput="updateSim()"/>
+    <label>Spring Constant k (சுருள் மாறிலி): <span id="s13Kv">100 N/m</span></label>
+    <input type="range" id="s13K" min="20" max="400" step="10" value="100" oninput="updateSim()"/>
+    <label>Mass m (நிறை): <span id="s13Mv">1.0 kg</span></label>
+    <input type="range" id="s13M" min="0.5" max="10" step="0.5" value="1.0" oninput="updateSim()"/>
+    <label>Position x / A (நிலை): <span id="s13Xv">0.50 A</span></label>
+    <input type="range" id="s13X" min="-1" max="1" step="0.05" value="0.5" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s13T">0.63 s</div><div class="l">Time Period (T)</div></div>
+      <div class="sim-kpi"><div class="v" id="s13Vmax">5.0 m/s</div><div class="l">v_max = ωA</div></div>
+      <div class="sim-kpi"><div class="v" id="s13E">12.5 J</div><div class="l">Total Energy</div></div>
+      <div class="sim-kpi"><div class="v" id="s13Amax">50 m/s²</div><div class="l">a_max = ω²A</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="s13Svg" viewBox="0 0 360 220" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;">
+      <text x="180" y="22" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">SHM Energy Split at Position x</text>
+      <line x1="40" y1="68" x2="320" y2="68" stroke="#475569" stroke-width="2" stroke-dasharray="4"/>
+      <line x1="180" y1="44" x2="180" y2="92" stroke="#94a3b8" stroke-width="1.5"/>
+      <circle id="s13Bob" cx="240" cy="68" r="14" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+      <text x="40" y="108" fill="#94a3b8" font-size="10.5">-A</text>
+      <text x="176" y="108" fill="#94a3b8" font-size="10.5">0</text>
+      <text x="310" y="108" fill="#94a3b8" font-size="10.5">+A</text>
+      <rect x="40" y="128" id="barKe13" width="210" height="24" rx="5" fill="#10b981"/>
+      <text x="46" y="145" fill="#0f172a" font-size="11.5" font-weight="800" id="lblKe13">KE</text>
+      <rect x="40" y="162" id="barPe13" width="70" height="24" rx="5" fill="#f59e0b"/>
+      <text x="46" y="179" fill="#0f172a" font-size="11.5" font-weight="800" id="lblPe13">PE</text>
+      <text x="180" y="206" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700" id="lblSpd13">v(x) = 4.33 m/s</text>
+    </svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Simple Harmonic Motion (தனிச்சீரிசை இயக்கம் — SHM)</h3>
+<ul class="note-ul">
+  <li><strong>Equation:</strong> <code>x(t) = A sin(ωt + φ)</code>, <code>v = ω√(A² − x²)</code>, <code>a = −ω²x</code>.</li>
+  <li><strong>Phase Relations:</strong> Velocity leads displacement by <code>π/2</code>; Acceleration leads displacement by <code>π</code>.</li>
+  <li><strong>Energy:</strong> <code>KE = (1/2)k(A² − x²)</code>, <code>PE = (1/2)kx²</code>, <code>E = (1/2)kA²</code> (constant). KE = PE at <code>x = ±A/√2</code>.</li>
+</ul>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள் (Master Formulas):</strong><br/>
+  • Spring-Mass: <code>T = 2π√(m/k)</code> &nbsp;|&nbsp; Parallel: <code>k_eff = k₁ + k₂</code> &nbsp;|&nbsp; Series: <code>k_eff = k₁k₂/(k₁ + k₂)</code><br/>
+  • Simple Pendulum: <code>T = 2π√(L/g_eff)</code> &nbsp;|&nbsp; Seconds Pendulum: <code>T = 2 s</code><br/>
+  • Infinite-length Pendulum / Earth Tunnel: <code>T = 2π√(R/g) ≈ 84.6 min</code><br/>
+  • Energy oscillation frequency = <code>2f</code> (twice the SHM frequency <code>f</code>).
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Which of the following is the defining differential equation of Simple Harmonic Motion (SHM)?", "ta": "தனிச்சீரிசை இயக்கத்தின் (SHM) அடிப்படை வகைக்கெழுச் சமன்பாடு எது?", "o": ["a = +ω²x", "a = -ω²x", "a = -ωx", "a = -ω²x²"], "a": 1, "e": "In SHM, acceleration is directly proportional to displacement and directed toward mean position: a = -ω²x."}, {"q": "All oscillatory motions are periodic, but all periodic motions are:", "ta": "அனைத்து அலைவு இயக்கங்களும் காலமுறை இயக்கங்கள், ஆனால் அனைத்து காலமுறை இயக்கங்களும்:", "o": ["Always oscillatory", "Not necessarily oscillatory", "Always SHM", "Always linear"], "a": 1, "e": "Example: Uniform circular motion is periodic but not oscillatory."}, {"q": "In SHM x = A cos(ωt + φ), the maximum velocity v_max is:", "ta": "x = A cos(ωt + φ) என்ற SHM-இல் பெருமத் திசைவேகம் v_max:", "o": ["ωA", "ω²A", "A/ω", "ωA²"], "a": 0, "e": "v = -ωA sin(ωt + φ), so v_max = ωA (at mean position x = 0)."}, {"q": "In SHM x = A cos(ωt + φ), the maximum acceleration a_max is:", "ta": "x = A cos(ωt + φ) என்ற SHM-இல் பெரும முடுக்கம் a_max:", "o": ["ωA", "ω²A", "A/ω²", "2ωA"], "a": 1, "e": "a = -ω²x ⇒ a_max = ω²A (at extreme positions x = ±A)."}, {"q": "The phase difference between displacement and velocity in SHM is:", "ta": "தனிச்சீரிசை இயக்கத்தில் இடப்பெயர்ச்சி மற்றும் திசைவேகத்திற்கு இடையிலான கட்ட வேறுபாடு:", "o": ["0", "π/2", "π", "2π"], "a": 1, "e": "x = A sin(ωt), v = ωA cos(ωt) = ωA sin(ωt + π/2) ⇒ phase difference is π/2."}, {"q": "The phase difference between displacement and acceleration in SHM is:", "ta": "தனிச்சீரிசை இயக்கத்தில் இடப்பெயர்ச்சி மற்றும் முடுக்கத்திற்கு இடையிலான கட்ட வேறுபாடு:", "o": ["0", "π/2", "π", "3π/2"], "a": 2, "e": "a = -ω²x = ω²A sin(ωt + π) ⇒ phase difference is π (opposite directions)."}, {"q": "The phase difference between velocity and acceleration in SHM is:", "ta": "தனிச்சீரிசை இயக்கத்தில் திசைவேகம் மற்றும் முடுக்கத்திற்கு இடையிலான கட்ட வேறுபாடு:", "o": ["0", "π/2", "π", "2π"], "a": 1, "e": "Acceleration leads velocity by π/2."}, {"q": "Velocity of a particle in SHM at displacement x from mean position is:", "ta": "மைய நிலையிலிருந்து x தொலைவில் SHM-இல் உள்ள துகளின் திசைவேகம்:", "o": ["ω√(A² - x²)", "ω√(A² + x²)", "ω²(A² - x²)", "ω(A - x)"], "a": 0, "e": "v = ±ω√(A² - x²)."}, {"q": "At the mean position (x = 0) of SHM:", "ta": "SHM-இன் மைய நிலையில் (x = 0):", "o": ["KE is max, PE is min", "KE is min, PE is max", "Both KE and PE are zero", "Acceleration is maximum"], "a": 0, "e": "At x = 0, speed is maximum (KE max) and PE = (1/2)kx² = 0 (min)."}, {"q": "At the extreme position (x = ±A) of SHM:", "ta": "SHM-இன் இறுதி நிலையில் (x = ±A):", "o": ["Velocity is max", "Acceleration is zero", "PE is max and KE is zero", "Total energy is zero"], "a": 2, "e": "At x = ±A, v = 0 (KE = 0) and PE = (1/2)kA² = Total Energy."}, {"q": "Total mechanical energy E of a particle of mass m executing SHM of amplitude A and angular frequency ω is:", "ta": "m நிறையும் A வீச்சும் ω கோண அதிர்வெண்ணும் கொண்ட SHM துகளின் மொத்த இயந்திர ஆற்றல் E:", "o": ["(1/2) m ω A²", "(1/2) m ω² A²", "m ω² A²", "(1/2) m ω² A"], "a": 1, "e": "E = KE + PE = (1/2)kA² = (1/2)mω²A² (constant throughout motion)."}, {"q": "At what displacement x is the kinetic energy equal to the potential energy in SHM?", "ta": "SHM-இல் எந்த இடப்பெயர்ச்சியில் (x) இயக்க ஆற்றலும் நிலை ஆற்றலும் சமமாக இருக்கும்?", "o": ["A/2", "A/√2", "A/4", "√3 A/2"], "a": 1, "e": "PE = E/2 ⇒ (1/2)kx² = (1/4)kA² ⇒ x = ±A/√2."}, {"q": "If the frequency of SHM is f, the frequency of oscillation of its kinetic energy (or potential energy) is:", "ta": "SHM-இன் அதிர்வெண் f எனில், அதன் இயக்க ஆற்றல் (அல்லது நிலை ஆற்றல்) அலைவுறும் அதிர்வெண்:", "o": ["f/2", "f", "2f", "4f"], "a": 2, "e": "KE ∝ cos²(ωt) = (1 + cos 2ωt)/2 ⇒ frequency of KE and PE is 2f."}, {"q": "Time period T of a mass m attached to an ideal spring of force constant k is:", "ta": "k சுருள் மாறிலி கொண்ட சுருள்வில்லில் இணைக்கப்பட்ட m நிறையின் அலைவுக் காலம் T:", "o": ["2π√(k/m)", "2π√(m/k)", "(1/2π)√(m/k)", "2π(m/k)"], "a": 1, "e": "T = 2π√(m/k)."}, {"q": "Time period T of a simple pendulum of length L for small oscillations is:", "ta": "L நீளமுள்ள தனி ஊசலின் சிறிய அலைவுகளுக்கான அலைவுக் காலம் T:", "o": ["2π√(g/L)", "2π√(L/g)", "2π(L/g)", "√(L/g)"], "a": 1, "e": "T = 2π√(L/g), independent of the mass of the bob."}, {"q": "A seconds pendulum has a time period of:", "ta": "விநாடி ஊசலின் (Seconds pendulum) அலைவுக் காலம்:", "o": ["1 s", "2 s", "0.5 s", "4 s"], "a": 1, "e": "A seconds pendulum takes 1 s for each half-swing, so T = 2 s (L ≈ 0.993 m on Earth)."}, {"q": "If a simple pendulum is taken to the Moon where g_moon = g/6, its time period becomes:", "ta": "தனி ஊசலை நிலவிற்கு (g_moon = g/6) கொண்டு சென்றால், அதன் அலைவுக் காலம்:", "o": ["T/√6", "√6 T", "6 T", "T/6"], "a": 1, "e": "T ∝ 1/√g ⇒ T_moon = √6 T."}, {"q": "Inside an artificial satellite orbiting Earth (weightlessness, g_eff = 0), a simple pendulum has time period:", "ta": "பூமியைச் சுற்றும் செயற்கைக்கோளில் (எடையற்ற நிலை, g_eff = 0) தனி ஊசலின் அலைவுக் காலம்:", "o": ["Zero", "2 s", "Infinite (does not oscillate)", "1 s"], "a": 2, "e": "Since g_eff = 0, restoring torque vanishes and T → ∞."}, {"q": "Inside an orbiting satellite, does a spring-mass oscillator still oscillate with T = 2π√(m/k)?", "ta": "செயற்கைக்கோளின் உள்ளே சுருள்வில்-நிறை அமைப்பு T = 2π√(m/k) காலத்தில் தொடர்ந்து அலைவுறுமா?", "o": ["No, T becomes infinite", "Yes, because T is independent of g", "Yes, but T doubles", "No, k becomes zero"], "a": 1, "e": "Spring-mass period depends only on inertia m and spring constant k, NOT on g!"}, {"q": "If a spring of force constant k is cut into two equal halves, the force constant of each half is:", "ta": "k மாறிலி கொண்ட சுருள்வில்லை இரு சம பாகங்களாக வெட்டினால், ஒவ்வொரு பாகத்தின் மாறிலி:", "o": ["k/2", "k", "2k", "4k"], "a": 2, "e": "Force constant k ∝ 1/L; halving length doubles k to 2k."}, {"q": "Two springs of constants k₁ and k₂ are connected in PARALLEL. Their effective spring constant is:", "ta": "k₁ மற்றும் k₂ மாறிலி கொண்ட இரு சுருள்வில்கள் பக்க இணைப்பில் (Parallel) இணைக்கப்பட்டால் தொகுபயன் மாறிலி:", "o": ["k₁ + k₂", "k₁k₂/(k₁ + k₂)", "|k₁ - k₂|", "√(k₁k₂)"], "a": 0, "e": "In parallel, restoring forces add: k_eff = k₁ + k₂."}, {"q": "Two springs of constants k₁ and k₂ are connected in SERIES. Their effective spring constant is:", "ta": "k₁ மற்றும் k₂ மாறிலி கொண்ட இரு சுருள்வில்கள் தொடர் இணைப்பில் (Series) இணைக்கப்பட்டால் தொகுபயன் மாறிலி:", "o": ["k₁ + k₂", "k₁k₂/(k₁ + k₂)", "2(k₁ + k₂)", "(k₁ + k₂)/2"], "a": 1, "e": "In series, 1/k_eff = 1/k₁ + 1/k₂ ⇒ k_eff = k₁k₂/(k₁ + k₂)."}, {"q": "If the amplitude A of an SHM is doubled, its total energy becomes:", "ta": "SHM-இன் வீச்சு A இருமடங்கானால், அதன் மொத்த ஆற்றல்:", "o": ["2 times", "4 times", "Half", "Unchanged"], "a": 1, "e": "E = (1/2)mω²A² ∝ A² ⇒ doubling A quadruples total energy."}, {"q": "If the amplitude A of an SHM is doubled (same k and m), its time period T:", "ta": "SHM-இன் வீச்சு A இருமடங்கானால் (மாறா k, m), அதன் அலைவுக் காலம் T:", "o": ["Doubles", "Halves", "Remains unchanged", "Quadruples"], "a": 2, "e": "Time period of SHM is independent of amplitude (isochronous)."}, {"q": "For a particle in SHM, x = 5 sin(2πt + π/4) cm. Its frequency f is:", "ta": "x = 5 sin(2πt + π/4) cm என்ற SHM துகளின் அதிர்வெண் f:", "o": ["2π Hz", "1 Hz", "0.5 Hz", "2 Hz"], "a": 1, "e": "ω = 2π = 2πf ⇒ f = 1 Hz."}, {"q": "In x = 5 sin(2πt + π/4) cm, the amplitude and initial phase are:", "ta": "x = 5 sin(2πt + π/4) cm சமன்பாட்டில் வீச்சு மற்றும் தொடக்கக் கட்டம்:", "o": ["5 cm, π/4", "2π cm, 5", "5 cm, 2π", "2.5 cm, π/2"], "a": 0, "e": "Comparing with A sin(ωt + φ): A = 5 cm, φ = π/4 rad."}, {"q": "Time taken by a particle in SHM to move from mean position (x=0) to half-amplitude (x=A/2) is:", "ta": "SHM-இல் மைய நிலையிலிருந்து (x=0) பாதி வீச்சிற்கு (x=A/2) செல்ல எடுக்கும் நேரம்:", "o": ["T/4", "T/8", "T/12", "T/6"], "a": 2, "e": "A/2 = A sin(2πt/T) ⇒ sin(2πt/T) = 1/2 = sin(π/6) ⇒ t = T/12."}, {"q": "Time taken by a particle in SHM to move from x = A/2 to extreme position x = A is:", "ta": "SHM-இல் x = A/2-இலிருந்து இறுதி நிலை x = A-க்கு செல்ல எடுக்கும் நேரம்:", "o": ["T/12", "T/6", "T/8", "T/4"], "a": 1, "e": "From 0 to A takes T/4; 0 to A/2 takes T/12 ⇒ A/2 to A takes T/4 - T/12 = T/6."}, {"q": "If a lift accelerates UPWARD with acceleration a, the time period of a simple pendulum inside it is:", "ta": "மேல்நோக்கி a முடுக்கத்துடன் செல்லும் மின்தூக்கியில் (Lift) தனி ஊசலின் அலைவுக் காலம்:", "o": ["2π√(L/(g+a))", "2π√(L/(g-a))", "2π√(L/g)", "Infinite"], "a": 0, "e": "Effective gravity g_eff = g + a, so T = 2π√(L/(g+a)) (decreases)."}, {"q": "If a lift falls freely (a = g downward), the time period of a simple pendulum inside it is:", "ta": "மின்தூக்கி தடையின்றி கீழே விழும்போது (a = g) தனி ஊசலின் அலைவுக் காலம்:", "o": ["Zero", "2π√(L/2g)", "Infinite", "2π√(L/g)"], "a": 2, "e": "g_eff = g - g = 0 ⇒ T → ∞."}, {"q": "If the length of a simple pendulum is increased by 44%, its time period increases by:", "ta": "தனி ஊசலின் நீளம் 44% அதிகரிக்கப்பட்டால், அதன் அலைவுக் காலம் எத்தனை சதவீதம் அதிகரிக்கும்?", "o": ["44%", "22%", "20%", "12%"], "a": 2, "e": "T₂/T₁ = √(1.44) = 1.2 ⇒ 20% increase."}, {"q": "If a girl sitting on a swing stands up, the time period of the swing:", "ta": "ஊஞ்சலில் அமர்ந்து ஆடும் சிறுமி எழுந்து நின்றால், ஊஞ்சலின் அலைவுக் காலம்:", "o": ["Increases", "Decreases", "Remains same", "Becomes zero"], "a": 1, "e": "Standing raises the center of mass, decreasing effective length L ⇒ T = 2π√(L/g) decreases."}, {"q": "A hollow sphere filled with water acts as a pendulum bob. If water leaks out slowly from the bottom, T:", "ta": "நீர் நிரப்பப்பட்ட உள்ளீடற்ற கோள ஊசலின் அடியில் நீர் மெதுவாகக் கசிந்தால், அலைவுக் காலம் T:", "o": ["Continuously increases", "Continuously decreases", "First increases then decreases to original", "Remains constant"], "a": 2, "e": "Center of mass first lowers (L increases ⇒ T increases), then returns to center when empty (T returns)."}, {"q": "The graph between velocity v and displacement x for a particle in SHM is an:", "ta": "SHM துகளின் திசைவேகம் (v) மற்றும் இடப்பெயர்ச்சி (x) இடையிலான வரைபடம் ஒரு:", "o": ["Straight line", "Parabola", "Ellipse", "Hyperbola"], "a": 2, "e": "v²/(ω²A²) + x²/A² = 1 is the equation of an ellipse."}, {"q": "The graph between acceleration a and displacement x for SHM is:", "ta": "SHM-இல் முடுக்கம் (a) மற்றும் இடப்பெயர்ச்சி (x) இடையிலான வரைபடம்:", "o": ["Parabola", "Straight line with negative slope", "Circle", "Sine curve"], "a": 1, "e": "a = -ω²x is a straight line through origin with negative slope -ω²."}, {"q": "The average kinetic energy over one full cycle of SHM equals:", "ta": "ஒரு முழு SHM சுழற்சியில் சராசரி இயக்க ஆற்றல் எதற்குச் சமம்?", "o": ["Zero", "(1/4) m ω² A²", "(1/2) m ω² A²", "m ω² A²"], "a": 1, "e": "⟨KE⟩ = ⟨PE⟩ = E/2 = (1/4)mω²A²."}, {"q": "The time period of a simple pendulum of infinite length (L → ∞) near Earth's surface (radius R) is:", "ta": "பூமியின் மேற்பரப்பிற்கு அருகில் முடிவிலா நீளம் (L → ∞) கொண்ட தனி ஊசலின் அலைவுக் காலம்:", "o": ["Infinite", "2π√(R/g) ≈ 84.6 min", "2 s", "Zero"], "a": 1, "e": "T = 2π√[1 / (g(1/L + 1/R))]; as L → ∞, T = 2π√(R/g) ≈ 84.6 minutes."}, {"q": "If a tunnel is dug along a diameter of the Earth and a ball is dropped, its motion is SHM with period:", "ta": "பூமியின் விட்டம் வழியே சுரங்கம் தோண்டி ஒரு பந்தைப் போட்டால், அதன் SHM அலைவுக் காலம்:", "o": ["24 hours", "84.6 minutes", "12 hours", "42.3 minutes"], "a": 1, "e": "Restoring acceleration a = -(g/R)x ⇒ T = 2π√(R/g) ≈ 84.6 minutes."}, {"q": "Which function represents Simple Harmonic Motion?", "ta": "கீழ்க்கண்டவற்றுள் எந்தச் சார்பு தனிச்சீரிசை இயக்கத்தைக் (SHM) குறிக்கிறது?", "o": ["sin ωt + cos ωt", "sin³ ωt", "e^(ωt)", "log(ωt)"], "a": 0, "e": "sin ωt + cos ωt = √2 sin(ωt + π/4), which is a single-frequency SHM."}, {"q": "What is the amplitude of SHM given by x = 3 sin ωt + 4 cos ωt?", "ta": "x = 3 sin ωt + 4 cos ωt என்ற SHM-இன் வீச்சு:", "o": ["7", "5", "1", "3.5"], "a": 1, "e": "A = √(3² + 4²) = √25 = 5."}, {"q": "If a mass m oscillates on a spring with period T, what will be the period for mass 4m on the same spring?", "ta": "m நிறை கொண்ட சுருள்வில்லின் அலைவுக் காலம் T எனில், 4m நிறைக்கு அதன் அலைவுக் காலம்:", "o": ["T", "2T", "4T", "T/2"], "a": 1, "e": "T ∝ √m ⇒ for 4m, T' = √4 T = 2T."}, {"q": "In damped oscillations, the amplitude decreases with time:", "ta": "தடையுறு அலைவுகளில் (Damped oscillations) வீச்சு நேரத்தைப் பொறுத்து எவ்வாறு குறையும்?", "o": ["Linearly", "Exponentially", "Quadratically", "Does not decrease"], "a": 1, "e": "A(t) = A₀ e^(-bt/2m) decreases exponentially."}, {"q": "Resonance occurs in forced oscillations when the driving frequency equals the:", "ta": "திணிக்கப்பட்ட அலைவுகளில் ஒத்ததிர்வு (Resonance) எப்போது நிகழ்கிறது?", "o": ["Zero frequency", "Natural frequency of the oscillator", "Half the natural frequency", "Double the natural frequency"], "a": 1, "e": "At ω_d = ω₀ (natural frequency), amplitude becomes maximum (resonance)."}, {"q": "The restoring force in a liquid oscillating in a U-tube of total liquid column length L is due to:", "ta": "U-குழாயில் உள்ள திரவத்தின் அலைவிற்கான மீள்விசை எதனால் ஏற்படுகிறது?", "o": ["Surface tension", "Gravity (T = 2π√(L/2g))", "Viscosity", "Air pressure"], "a": 1, "e": "Weight of excess column 2x gives restoring force, yielding T = 2π√(L/2g)."}, {"q": "The angular frequency ω of a particle executing SHM with v_max = 10 m/s and a_max = 50 m/s² is:", "ta": "v_max = 10 m/s மற்றும் a_max = 50 m/s² கொண்ட SHM துகளின் கோண அதிர்வெண் ω:", "o": ["5 rad/s", "0.2 rad/s", "500 rad/s", "2 rad/s"], "a": 0, "e": "ω = a_max / v_max = 50 / 10 = 5 rad/s."}, {"q": "In the above SHM (v_max = 10 m/s, a_max = 50 m/s²), the amplitude A is:", "ta": "மேற்கண்ட SHM-இல் (v_max = 10 m/s, ω = 5 rad/s) வீச்சு A:", "o": ["5 m", "2 m", "0.5 m", "10 m"], "a": 1, "e": "A = v_max / ω = 10 / 5 = 2 m."}, {"q": "A pendulum clock keeps correct time at 20°C. In summer (40°C), its metal rod expands, so the clock:", "ta": "20°C-இல் சரியான நேரம் காட்டும் ஊசல் கடிகாரம் கோடையில் (40°C) உலோகக் கம்பி விரிவடைவதால்:", "o": ["Gains time (runs fast)", "Loses time (runs slow)", "Shows exact time", "Stops"], "a": 1, "e": "L increases ⇒ T = 2π√(L/g) increases ⇒ clock runs slow (loses time)."}, {"q": "Total distance travelled by a particle in SHM in ONE complete time period T is:", "ta": "ஒரு முழு அலைவுக் காலம் T-இல் SHM துகள் கடக்கும் மொத்தத் தொலைவு:", "o": ["A", "2A", "4A", "0"], "a": 2, "e": "0 → +A → 0 → -A → 0 covers total distance 4A (net displacement = 0)."}, {"q": "The SI unit of force constant k (F = -kx) is:", "ta": "சுருள் மாறிலி k (F = -kx)-இன் SI அலகு:", "o": ["N m", "N m⁻¹", "J m⁻¹", "kg s⁻¹"], "a": 1, "e": "k = F/x has SI unit N m⁻¹ (or kg s⁻²)."}, {"q": "If a vertical spring stretches by e = 10 cm at equilibrium under mass m, its oscillation period is:", "ta": "செங்குத்துச் சுருள்வில்லில் m நிறையால் சமநிலை நீட்சி e = 10 cm எனில், அதன் அலைவுக் காலம்:", "o": ["2π√(e/g)", "2π√(g/e)", "2π(e/g)", "√(e/g)"], "a": 0, "e": "mg = ke ⇒ m/k = e/g ⇒ T = 2π√(e/g)."}, {"q": "Superposition of two perpendicular SHMs of equal frequency, equal amplitude, and phase difference π/2 produces:", "ta": "சம அதிர்வெண், சம வீச்சு மற்றும் π/2 கட்ட வேறுபாடு கொண்ட இரு செங்குத்து SHM-களின் மேற்பொருந்துதல் தருவது:", "o": ["Straight line", "Circle", "Parabola", "Hyperbola"], "a": 1, "e": "x = A sin ωt, y = A cos ωt ⇒ x² + y² = A² (a circle)."}, {"q": "If the phase difference between two perpendicular SHMs of equal frequency is 0 or π, the resultant path is:", "ta": "சம அதிர்வெண் கொண்ட இரு செங்குத்து SHM-களின் கட்ட வேறுபாடு 0 அல்லது π எனில், தொகுபயன் பாதை:", "o": ["Circle", "Ellipse", "Straight line", "Parabola"], "a": 2, "e": "y = ±(B/A)x is a straight line."}, {"q": "In SHM, where is the magnitude of acceleration maximum?", "ta": "தனிச்சீரிசை இயக்கத்தில் முடுக்கத்தின் எண்மதிப்பு எங்கு பெருமமாக இருக்கும்?", "o": ["At mean position", "At extreme positions", "At x = A/2", "Constant everywhere"], "a": 1, "e": "|a| = ω²|x| is maximum at x = ±A."}, {"q": "The speed of a particle in SHM at x = A/2 is what fraction of v_max?", "ta": "x = A/2 நிலையில் SHM துகளின் வேகம் பெரும வேகம் v_max-இன் எத்தனை மடங்கு?", "o": ["1/2", "√3 / 2", "1/√2", "3/4"], "a": 1, "e": "v = ω√(A² - A²/4) = (√3/2)ωA = (√3/2) v_max."}, {"q": "At x = A/2 in SHM, the ratio of potential energy to total energy (PE / E) is:", "ta": "SHM-இல் x = A/2 நிலையில் நிலை ஆற்றலுக்கும் மொத்த ஆற்றலுக்கும் உள்ள விகிதம் (PE/E):", "o": ["1/2", "1/4", "3/4", "1/√2"], "a": 1, "e": "PE/E = x²/A² = (1/2)² = 1/4 (and KE/E = 3/4)."}, {"q": "A particle executes SHM of period 4 s and amplitude 10 cm. Its maximum speed is:", "ta": "4 s அலைவுக் காலமும் 10 cm வீச்சும் கொண்ட SHM துகளின் பெரும வேகம்:", "o": ["5π cm/s", "10π cm/s", "20π cm/s", "2.5π cm/s"], "a": 0, "e": "ω = 2π/4 = π/2 rad/s ⇒ v_max = ωA = (π/2)×10 = 5π cm/s."}, {"q": "Which of the following does NOT affect the time period of a simple pendulum?", "ta": "கீழ்க்கண்டவற்றுள் எது தனி ஊசலின் அலைவுக் காலத்தைப் பாதிக்காது?", "o": ["Length of pendulum", "Acceleration due to gravity g", "Mass of the bob", "Vertical acceleration of support"], "a": 2, "e": "T = 2π√(L/g) is completely independent of bob mass m."}, {"q": "For a block executing SHM on a frictionless horizontal table, the restoring force is provided by:", "ta": "உராய்வற்ற கிடைமட்ட மேசையில் சுருள்வில்லுடன் அலைவுறும் கட்டையின் மீள்விசையைத் தருவது:", "o": ["Gravity", "Normal reaction", "Elasticity of the spring", "Friction"], "a": 2, "e": "Hooke's law elastic force F = -kx provides the restoring force."}, {"q": "The dimension of angular frequency ω is:", "ta": "கோண அதிர்வெண் ω-இன் பரிமாண வாய்பாடு:", "o": ["[T]", "[T⁻¹]", "[L T⁻¹]", "[M⁰L⁰T⁰]"], "a": 1, "e": "ω = 2π/T has dimension [T⁻¹] (rad s⁻¹)."}, {"q": "If two identical springs of constant k are attached to opposite sides of a mass m on a smooth surface, k_eff is:", "ta": "உராய்வற்ற தளத்தில் m நிறையின் இருபுறமும் k மாறிலி கொண்ட இரு சுருள்வில்கள் இணைக்கப்பட்டால் k_eff:", "o": ["k/2", "k", "2k", "4k"], "a": 2, "e": "Both springs oppose displacement together (parallel arrangement) ⇒ k_eff = 2k."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const A = parseFloat(document.getElementById('s13A').value);
+  const k = parseFloat(document.getElementById('s13K').value);
+  const m = parseFloat(document.getElementById('s13M').value);
+  const xr = parseFloat(document.getElementById('s13X').value);
+  const w = Math.sqrt(k / m);
+  const T = 2 * Math.PI / w;
+  const vmax = w * A;
+  const amax = w * w * A;
+  const E = 0.5 * k * A * A;
+  const pe = E * xr * xr;
+  const ke = E - pe;
+  const vx = w * A * Math.sqrt(Math.max(0, 1 - xr * xr));
+  document.getElementById('s13Av').textContent = A.toFixed(2) + ' m';
+  document.getElementById('s13Kv').textContent = k + ' N/m';
+  document.getElementById('s13Mv').textContent = m.toFixed(1) + ' kg';
+  document.getElementById('s13Xv').textContent = xr.toFixed(2) + ' A';
+  document.getElementById('s13T').textContent = T.toFixed(2) + ' s';
+  document.getElementById('s13Vmax').textContent = vmax.toFixed(1) + ' m/s';
+  document.getElementById('s13E').textContent = E.toFixed(1) + ' J';
+  document.getElementById('s13Amax').textContent = amax.toFixed(1) + ' m/s²';
+  document.getElementById('s13Bob').setAttribute('cx', (180 + xr * 125).toFixed(1));
+  document.getElementById('barKe13').setAttribute('width', Math.max(8, (ke / E) * 280).toFixed(0));
+  document.getElementById('barPe13').setAttribute('width', Math.max(8, (pe / E) * 280).toFixed(0));
+  document.getElementById('lblKe13').textContent = 'KE = ' + ke.toFixed(2) + ' J (' + Math.round(ke * 100 / E) + '%)';
+  document.getElementById('lblPe13').textContent = 'PE = ' + pe.toFixed(2) + ' J (' + Math.round(pe * 100 / E) + '%)';
+  document.getElementById('lblSpd13').textContent = 'At x = ' + (xr * A).toFixed(2) + ' m → v = ' + vx.toFixed(2) + ' m/s, |a| = ' + (w * w * Math.abs(xr * A)).toFixed(1) + ' m/s²';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

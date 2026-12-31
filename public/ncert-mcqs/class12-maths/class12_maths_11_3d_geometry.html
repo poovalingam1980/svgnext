@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 12 Maths — Three Dimensional Geometry | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#312e81"/>
+<meta name="cg-ncert-id" content="c12_m_11"/>
+<meta name="cg-ncert-class" content="12"/>
+<meta name="cg-ncert-subj" content="maths"/>
+<meta name="cg-ncert-ch" content="11"/>
+<meta name="cg-ncert-en" content="Three Dimensional Geometry"/>
+<meta name="cg-ncert-ta" content="முப்பரிமாண வடிவியல்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 12 NCERT Maths (Part-2) • Chapter 11 • JEE / TN +2 Bilingual</span>
+    <h1>Three Dimensional Geometry</h1>
+    <div class="ta-sub">முப்பரிமாண வடிவியல் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#312e81;">🧪 3D Direction Cosines &amp; Angle Between Two Lines Calculator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">இரு முப்பரிமாணக் கோடுகளின் திசை விகிதங்களை (a₁,b₁,c₁) மற்றும் (a₂,b₂,c₂) மாற்றி திசைக் கொசைன்கள் மற்றும் இடைப்பட்ட கோணம் θ-ஐக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Line 1 DRs (a₁, b₁, c₁): <span id="s11L1v">(2, -1, -2)</span></label>
+    <div style="display:flex;gap:6px;">
+      <input type="number" id="s11a1" value="2" style="width:33%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;" oninput="updateSim()"/>
+      <input type="number" id="s11b1" value="-1" style="width:33%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;" oninput="updateSim()"/>
+      <input type="number" id="s11c1" value="-2" style="width:33%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;" oninput="updateSim()"/>
+    </div>
+    <label>Line 2 DRs (a₂, b₂, c₂): <span id="s11L2v">(1, 2, 0)</span></label>
+    <div style="display:flex;gap:6px;">
+      <input type="number" id="s11a2" value="1" style="width:33%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;" oninput="updateSim()"/>
+      <input type="number" id="s11b2" value="2" style="width:33%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;" oninput="updateSim()"/>
+      <input type="number" id="s11c2" value="0" style="width:33%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;" oninput="updateSim()"/>
+    </div>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="s11Ang">90.0°</div><div class="l">Angle θ</div></div>
+      <div class="sim-kpi"><div class="v" id="s11Rel">⊥ Perpendicular</div><div class="l">Relation</div></div>
+    </div>
+  </div>
+  <div style="background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px;font-size:13px;line-height:1.8;">
+    <div style="color:#93c5fd;font-weight:800;margin-bottom:6px;">Direction Cosines (l, m, n)</div>
+    <div id="s11Dc1">Line 1: (0.67, -0.33, -0.67)</div>
+    <div id="s11Dc2">Line 2: (0.45, 0.89, 0.00)</div>
+    <div style="margin-top:8px;color:#34d399;font-weight:700;" id="s11Check">l₁² + m₁² + n₁² = 1.000 ✓</div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Three Dimensional Geometry (முப்பரிமாண வடிவியல்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • Direction Cosines: <code>l² + m² + n² = 1</code> &nbsp;|&nbsp; <code>sin²α + sin²β + sin²γ = 2</code><br/>
+  • Line Equation: <code>r = a + λb</code> &nbsp;|&nbsp; <code>(x-x₁)/a = (y-y₁)/b = (z-z₁)/c</code><br/>
+  • Skew Lines Shortest Distance: <code>d = |(b₁ × b₂)·(a₂ - a₁)| / |b₁ × b₂|</code><br/>
+  • Parallel Lines Distance: <code>d = |b × (a₂ - a₁)| / |b|</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Direction cosines of the x-axis are:", "ta": "x-அச்சின் திசைக் கொசைன்கள் (Direction cosines):", "o": ["(1, 0, 0)", "(0, 1, 0)", "(0, 0, 1)", "(1, 1, 1)"], "a": 0, "e": "x-axis makes angles 0°, 90°, 90° with axes ⇒ (1, 0, 0)."}, {"q": "If a line has direction ratios (2, -1, -2), its direction cosines are:", "ta": "ஒரு கோட்டின் திசை விகிதங்கள் (2, -1, -2) எனில், அதன் திசைக் கொசைன்கள்:", "o": ["(2/3, -1/3, -2/3)", "(2/5, -1/5, -2/5)", "(2/9, -1/9, -2/9)", "(2, -1, -2)"], "a": 0, "e": "√(4 + 1 + 4) = 3 ⇒ DCs = (2/3, -1/3, -2/3)."}, {"q": "If a line makes angles α, β, γ with the positive coordinate axes, then sin²α + sin²β + sin²γ equals:", "ta": "ஒரு கோடு அச்சுகளுடன் α, β, γ கோணங்களை ஏற்படுத்தினால், sin²α + sin²β + sin²γ =", "o": ["1", "2", "3", "0"], "a": 1, "e": "(1-cos²α)+(1-cos²β)+(1-cos²γ) = 3 - 1 = 2."}, {"q": "If a line makes angles 90°, 135°, 45° with x, y, z axes respectively, its direction cosines are:", "ta": "x, y, z அச்சுகளுடன் 90°, 135°, 45° கோணங்களை ஏற்படுத்தும் கோட்டின் திசைக் கொசைன்கள்:", "o": ["(0, -1/√2, 1/√2)", "(0, 1/√2, 1/√2)", "(1, -1/√2, 1/√2)", "(0, -1/2, 1/2)"], "a": 0, "e": "cos 90° = 0, cos 135° = -1/√2, cos 45° = 1/√2."}, {"q": "Direction ratios of the line joining P(1, 2, 3) and Q(4, 5, 7) are:", "ta": "P(1, 2, 3) மற்றும் Q(4, 5, 7) புள்ளிகளை இணைக்கும் கோட்டின் திசை விகிதங்கள்:", "o": ["(3, 3, 4)", "(5, 7, 10)", "(3, -3, 4)", "(1, 2, 3)"], "a": 0, "e": "DRs = (x₂-x₁, y₂-y₁, z₂-z₁) = (3, 3, 4)."}, {"q": "Vector equation of a line passing through point a and parallel to vector b is:", "ta": "a என்ற புள்ளி வழிச் சென்று b வெக்டருக்கு இணையான கோட்டின் வெக்டர் சமன்பாடு:", "o": ["r = a + λb", "r = a × λb", "r · b = a", "r = λa + b"], "a": 0, "e": "Standard form: r = a + λb (λ ∈ R)."}, {"q": "Cartesian equation of a line through (x₁, y₁, z₁) with direction ratios (a, b, c) is:", "ta": "(x₁, y₁, z₁) வழிச் சென்று (a, b, c) திசை விகிதங்கள் கொண்ட கோட்டின் கார்டீசியன் சமன்பாடு:", "o": ["(x-x₁)/a = (y-y₁)/b = (z-z₁)/c", "ax + by + cz = 0", "(x+x₁)/a = (y+y₁)/b = (z+z₁)/c", "x/a + y/b + z/c = 1"], "a": 0, "e": "Symmetric Cartesian form: (x-x₁)/a = (y-y₁)/b = (z-z₁)/c."}, {"q": "The direction ratios of the line (x - 5)/3 = (y + 4)/7 = (z - 6)/2 are:", "ta": "(x - 5)/3 = (y + 4)/7 = (z - 6)/2 கோட்டின் திசை விகிதங்கள்:", "o": ["(5, -4, 6)", "(3, 7, 2)", "(-5, 4, -6)", "(3, -7, 2)"], "a": 1, "e": "Denominators give DRs: (3, 7, 2)."}, {"q": "The line (x - 5)/3 = (y + 4)/7 = (z - 6)/2 passes through the point:", "ta": "(x - 5)/3 = (y + 4)/7 = (z - 6)/2 என்ற கோடு எந்தப் புள்ளி வழிச் செல்கிறது?", "o": ["(5, 4, 6)", "(5, -4, 6)", "(-5, 4, -6)", "(3, 7, 2)"], "a": 1, "e": "Comparing with (x-x₁)/a = (y-y₁)/b = (z-z₁)/c gives (5, -4, 6)."}, {"q": "The direction ratios of the line (2x - 1)/3 = (4 - y)/2 = z/1 are:", "ta": "(2x - 1)/3 = (4 - y)/2 = z/1 கோட்டின் திசை விகிதங்கள்:", "o": ["(3, 2, 1)", "(3/2, -2, 1)", "(3, -2, 1)", "(2, -1, 1)"], "a": 1, "e": "Rewrite in standard form: (x - 1/2)/(3/2) = (y - 4)/(-2) = (z - 0)/1 ⇒ (3/2, -2, 1)."}, {"q": "Two lines with direction ratios (a₁, b₁, c₁) and (a₂, b₂, c₂) are PERPENDICULAR if:", "ta": "(a₁, b₁, c₁) மற்றும் (a₂, b₂, c₂) திசை விகிதங்கள் கொண்ட இரு கோடுகள் செங்குத்தாக இருக்க நிபந்தனை:", "o": ["a₁/a₂ = b₁/b₂ = c₁/c₂", "a₁a₂ + b₁b₂ + c₁c₂ = 0", "a₁ + a₂ = 0", "a₁a₂ = b₁b₂ = c₁c₂"], "a": 1, "e": "Dot product of direction vectors is zero: a₁a₂ + b₁b₂ + c₁c₂ = 0."}, {"q": "Two lines with direction ratios (a₁, b₁, c₁) and (a₂, b₂, c₂) are PARALLEL if:", "ta": "(a₁, b₁, c₁) மற்றும் (a₂, b₂, c₂) திசை விகிதங்கள் கொண்ட இரு கோடுகள் இணையாக இருக்க நிபந்தனை:", "o": ["a₁a₂ + b₁b₂ + c₁c₂ = 0", "a₁/a₂ = b₁/b₂ = c₁/c₂", "a₁ + b₁ + c₁ = 0", "a₁a₂ + b₁b₂ + c₁c₂ = 1"], "a": 1, "e": "Direction ratios are proportional for parallel lines."}, {"q": "The lines (x-1)/-3 = (y-2)/(2k) = (z-3)/2 and (x-1)/(3k) = (y-1)/1 = (z-6)/-5 are perpendicular. Then k =", "ta": "(x-1)/-3 = (y-2)/(2k) = (z-3)/2 மற்றும் (x-1)/(3k) = (y-1)/1 = (z-6)/-5 செங்குத்தெனில், k =", "o": ["-10/7", "10/7", "-7/10", "7/10"], "a": 0, "e": "(-3)(3k) + (2k)(1) + (2)(-5) = 0 ⇒ -7k - 10 = 0 ⇒ k = -10/7."}, {"q": "Angle θ between two lines r = a₁ + λb₁ and r = a₂ + μb₂ is given by:", "ta": "r = a₁ + λb₁ மற்றும் r = a₂ + μb₂ இரு கோடுகளுக்கு இடையேயான கோணம் θ:", "o": ["cos θ = |b₁ · b₂| / (|b₁||b₂|)", "sin θ = |b₁ · b₂| / (|b₁||b₂|)", "cos θ = |a₁ · a₂| / (|a₁||a₂|)", "tan θ = |b₁ × b₂|"], "a": 0, "e": "Acute angle between lines depends only on their direction vectors b₁ and b₂."}, {"q": "Skew lines in 3D space are lines that are:", "ta": "முப்பரிமாண வெளியில் ஒரு தளத்தில் அமையா கோடுகள் (Skew lines) என்பவை:", "o": ["Parallel and non-intersecting", "Neither parallel nor intersecting (non-coplanar)", "Intersecting at 90°", "Coincident"], "a": 1, "e": "Skew lines lie in different planes, so they neither intersect nor are parallel."}, {"q": "Shortest distance d between two skew lines r = a₁ + λb₁ and r = a₂ + μb₂ is:", "ta": "r = a₁ + λb₁ மற்றும் r = a₂ + μb₂ ஆகிய இரு ஒரு தளத்தில் அமையா கோடுகளின் மீச்சிறு தொலைவு d:", "o": ["|(b₁ × b₂) · (a₂ - a₁)| / |b₁ × b₂|", "|(a₂ - a₁) × b₁| / |b₁|", "|a₂ - a₁|", "(b₁ · b₂) / |a₂ - a₁|"], "a": 0, "e": "Standard NCERT formula: d = |(b₁ × b₂) · (a₂ - a₁)| / |b₁ × b₂|."}, {"q": "Shortest distance between two PARALLEL lines r = a₁ + λb and r = a₂ + μb is:", "ta": "r = a₁ + λb மற்றும் r = a₂ + μb ஆகிய இரு இணை கோடுகளுக்கு இடையிலான தொலைவு:", "o": ["|b × (a₂ - a₁)| / |b|", "|b · (a₂ - a₁)| / |b|", "|a₂ - a₁|", "0"], "a": 0, "e": "Distance between parallel lines = |b × (a₂ - a₁)| / |b|."}, {"q": "Two skew lines intersect if and only if the shortest distance between them is:", "ta": "இரு கோடுகள் வெட்டிக்கொள்ளத் தேவையான நிபந்தனை அவற்றின் மீச்சிறு தொலைவு:", "o": ["1", "0", "∞", "-1"], "a": 1, "e": "Lines intersect (coplanar & non-parallel) iff (b₁ × b₂)·(a₂ - a₁) = 0."}, {"q": "Equation of the x-axis in 3D Cartesian form is:", "ta": "முப்பரிமாண வெளியில் x-அச்சின் கார்டீசியன் சமன்பாடு:", "o": ["x/1 = y/0 = z/0", "x/0 = y/1 = z/1", "x = 0, y = 0", "y = 1, z = 1"], "a": 0, "e": "x-axis passes through (0,0,0) with DRs (1,0,0) ⇒ x/1 = y/0 = z/0 (i.e., y=0, z=0)."}, {"q": "Distance of the point P(a, b, c) from the x-axis is:", "ta": "x-அச்சிலிருந்து P(a, b, c) புள்ளியின் தொலைவு:", "o": ["|a|", "√(b² + c²)", "√(a² + b²)", "√(a² + c²)"], "a": 1, "e": "Foot of perpendicular on x-axis is (a, 0, 0) ⇒ distance = √(b² + c²)."}, {"q": "Distance of the point (3, 4, 5) from the z-axis is:", "ta": "z-அச்சிலிருந்து (3, 4, 5) புள்ளியின் தொலைவு:", "o": ["5", "√34", "√41", "3"], "a": 0, "e": "Distance from z-axis = √(3² + 4²) = 5."}, {"q": "Distance of the point (2, -3, 6) from the origin is:", "ta": "ஆதிப்புள்ளியிலிருந்து (2, -3, 6) புள்ளியின் தொலைவு:", "o": ["5", "7", "11", "√11"], "a": 1, "e": "√(4 + 9 + 36) = √49 = 7."}, {"q": "Angle between lines with DRs (1, 1, 2) and (√3 - 1, -√3 - 1, 4) is:", "ta": "(1, 1, 2) மற்றும் (√3 - 1, -√3 - 1, 4) திசை விகிதங்கள் கொண்ட கோடுகளுக்கு இடையிலான கோணம்:", "o": ["30°", "45°", "60°", "90°"], "a": 2, "e": "Dot = (√3-1)+(-√3-1)+8 = 6; |b₁|=√6, |b₂|=√24=2√6 ⇒ cos θ = 6/12 = 1/2 ⇒ 60°."}, {"q": "The line x = 2, y = 3 in 3D space is parallel to the:", "ta": "முப்பரிமாண வெளியில் x = 2, y = 3 என்ற கோடு எந்த அச்சிற்கு இணையானது?", "o": ["x-axis", "y-axis", "z-axis", "xy-plane"], "a": 2, "e": "x and y are constant while z varies freely ⇒ parallel to z-axis."}, {"q": "The distance between parallel lines r = (i+2j-4k) + λ(2i+3j+6k) and r = (3i+3j-5k) + μ(2i+3j+6k) is:", "ta": "r=(i+2j-4k)+λ(2i+3j+6k) மற்றும் r=(3i+3j-5k)+μ(2i+3j+6k) இணை கோடுகளின் தொலைவு:", "o": ["√293 / 7", "√293 / 49", "293 / 7", "7"], "a": 0, "e": "a₂-a₁ = 2i+j-k; b×(a₂-a₁) = -9i+14j-4k; |b|=7 ⇒ d = √(81+196+16)/7 = √293/7."}, {"q": "If a line has direction cosines (l, m, n), then the direction cosines of the opposite ray are:", "ta": "ஒரு கோட்டின் திசைக் கொசைன்கள் (l, m, n) எனில், எதிர்த் திசையின் திசைக் கொசைன்கள்:", "o": ["(-l, -m, -n)", "(1/l, 1/m, 1/n)", "(l, -m, n)", "(0, 0, 0)"], "a": 0, "e": "Reversing direction replaces angles by π-α, π-β, π-γ ⇒ (-l, -m, -n)."}, {"q": "Number of lines equally inclined to all three coordinate axes (passing through origin) is:", "ta": "ஆதிப்புள்ளி வழிச் சென்று மூன்று அச்சுகளுடனும் சம கோணங்களில் சாய்ந்துள்ள கோடுகளின் எண்ணிக்கை:", "o": ["1", "2", "4", "8"], "a": 2, "e": "(±1/√3, ±1/√3, ±1/√3) gives 8 rays = 4 distinct undirected lines."}, {"q": "If a line lies in the xy-plane, its direction cosine n (with z-axis) is:", "ta": "ஒரு கோடு xy-தளத்தில் அமைந்தால், z-அச்சுடனான அதன் திசைக் கொசைன் n:", "o": ["1", "0", "-1", "1/√2"], "a": 1, "e": "Line in xy-plane is perpendicular to z-axis (γ = 90°) ⇒ n = cos 90° = 0."}, {"q": "Image (reflection) of the point (1, 2, 3) in the xy-plane is:", "ta": "xy-தளத்தில் (1, 2, 3) புள்ளியின் பிம்பம் (Reflection):", "o": ["(-1, 2, 3)", "(1, -2, 3)", "(1, 2, -3)", "(-1, -2, -3)"], "a": 2, "e": "Reflection in xy-plane negates only the z-coordinate ⇒ (1, 2, -3)."}, {"q": "Foot of perpendicular from (3, 4, 5) on the yz-plane is:", "ta": "(3, 4, 5)-இலிருந்து yz-தளத்திற்கு வரையப்படும் செங்குத்தின் அடிப்புள்ளி:", "o": ["(0, 4, 5)", "(3, 0, 5)", "(3, 4, 0)", "(0, 4, 0)"], "a": 0, "e": "On yz-plane, x = 0 ⇒ foot is (0, 4, 5)."}, {"q": "If α, β, γ are direction angles of a line, then cos 2α + cos 2β + cos 2γ equals:", "ta": "α, β, γ திசைக் கோணங்கள் எனில், cos 2α + cos 2β + cos 2γ =", "o": ["1", "-1", "0", "2"], "a": 1, "e": "2(cos²α + cos²β + cos²γ) - 3 = 2(1) - 3 = -1."}, {"q": "Cartesian equation of the line through (1, 2, 3) parallel to vector 3i + 2j - 2k is:", "ta": "(1, 2, 3) வழிச் சென்று 3i + 2j - 2k-க்கு இணையான கோட்டின் கார்டீசியன் சமன்பாடு:", "o": ["(x-1)/3 = (y-2)/2 = (z-3)/-2", "(x+1)/3 = (y+2)/2 = (z+3)/-2", "(x-3)/1 = (y-2)/2 = (z+2)/3", "3x + 2y - 2z = 1"], "a": 0, "e": "Directly substitute point (1,2,3) and DRs (3,2,-2)."}, {"q": "A line passes through (2, -1, 3) and (4, 2, 1). Its direction ratios are:", "ta": "(2, -1, 3) மற்றும் (4, 2, 1) வழிச் செல்லும் கோட்டின் திசை விகிதங்கள்:", "o": ["(2, 3, -2)", "(6, 1, 4)", "(2, 1, 2)", "(-2, 3, 2)"], "a": 0, "e": "(4-2, 2-(-1), 1-3) = (2, 3, -2)."}, {"q": "Angle between the lines x/2 = y/2 = z/1 and (x-5)/4 = (y-2)/1 = (z-3)/8 is:", "ta": "x/2 = y/2 = z/1 மற்றும் (x-5)/4 = (y-2)/1 = (z-3)/8 கோடுகளுக்கு இடையிலான கோணம்:", "o": ["cos⁻¹(2/3)", "cos⁻¹(1/3)", "90°", "60°"], "a": 0, "e": "Dot = 8 + 2 + 8 = 18; |b₁| = 3, |b₂| = 9 ⇒ cos θ = 18/27 = 2/3."}, {"q": "Two lines (x-1)/2 = (y-2)/3 = (z-3)/4 and (x-4)/5 = (y-1)/2 = z/1 are:", "ta": "(x-1)/2 = (y-2)/3 = (z-3)/4 மற்றும் (x-4)/5 = (y-1)/2 = z/1 ஆகிய கோடுகள்:", "o": ["Parallel", "Intersecting", "Skew", "Perpendicular"], "a": 1, "e": "Determinant of [a₂-a₁, b₁, b₂] = |(3,-1,-3),(2,3,4),(5,2,1)| = 0 and non-parallel ⇒ Intersecting!"}, {"q": "Point of intersection of lines (x-1)/2 = (y-2)/3 = (z-3)/4 and (x-4)/5 = (y-1)/2 = z/1 is:", "ta": "மேற்கண்ட இரு கோடுகளும் வெட்டும் புள்ளி:", "o": ["(-1, -1, -1)", "(1, 2, 3)", "(4, 1, 0)", "(0, 0, 0)"], "a": 0, "e": "At λ = -1 and μ = -1, both lines give (-1, -1, -1)."}, {"q": "Direction ratios of a line perpendicular to both (1, -2, 3) and (2, 1, -1) are:", "ta": "(1, -2, 3) மற்றும் (2, 1, -1) ஆகிய இரண்டிற்கும் செங்குத்தான கோட்டின் திசை விகிதங்கள்:", "o": ["(-1, 7, 5)", "(1, 7, 5)", "(1, -7, 5)", "(2, -2, -3)"], "a": 0, "e": "Cross product (i-2j+3k) × (2i+j-k) = -i + 7j + 5k ⇒ (-1, 7, 5)."}, {"q": "Can (1/2, 1/2, 1/2) be the direction cosines of a line?", "ta": "(1/2, 1/2, 1/2) என்பது ஒரு கோட்டின் திசைக் கொசைன்களாக இருக்க முடியுமா?", "o": ["Yes", "No, because l²+m²+n² = 3/4 ≠ 1", "Yes, only in 2D", "Yes, for x-axis"], "a": 1, "e": "Sum of squares must equal 1; here 1/4 + 1/4 + 1/4 = 3/4 ≠ 1."}, {"q": "The coordinates of a point on the line (x-1)/2 = (y+1)/3 = z/4 at λ = 2 are:", "ta": "(x-1)/2 = (y+1)/3 = z/4 என்ற கோட்டில் λ = 2-இல் உள்ள புள்ளி:", "o": ["(5, 5, 8)", "(3, 2, 4)", "(5, 7, 8)", "(4, 6, 8)"], "a": 0, "e": "x = 2(2)+1 = 5, y = 3(2)-1 = 5, z = 4(2) = 8."}, {"q": "The projection of line segment joining (1, 2, 3) and (4, 6, 8) on the x-axis has length:", "ta": "(1, 2, 3) மற்றும் (4, 6, 8) இணைக்கும் கோட்டுத்துண்டின் x-அச்சின் மீதான வீழலின் நீளம்:", "o": ["3", "4", "5", "√50"], "a": 0, "e": "Projection on x-axis = |x₂ - x₁| = |4 - 1| = 3."}, {"q": "If a line makes 60° with x-axis and 45° with y-axis, the acute angle it makes with z-axis is:", "ta": "ஒரு கோடு x-அச்சுடன் 60° மற்றும் y-அச்சுடன் 45° கோணம் ஏற்படுத்தினால், z-அச்சுடனான குறுங்கோணம்:", "o": ["30°", "45°", "60°", "90°"], "a": 2, "e": "cos²60° + cos²45° + cos²γ = 1 ⇒ 1/4 + 1/2 + cos²γ = 1 ⇒ cos γ = 1/2 ⇒ γ = 60°."}, {"q": "Equation of line passing through origin with direction cosines (l, m, n) is:", "ta": "ஆதிப்புள்ளி வழிச் சென்று (l, m, n) திசைக் கொசைன்கள் கொண்ட கோட்டின் சமன்பாடு:", "o": ["x/l = y/m = z/n", "lx + my + nz = 0", "x - l = y - m = z - n", "l/x = m/y = n/z"], "a": 0, "e": "(x-0)/l = (y-0)/m = (z-0)/n ⇒ x/l = y/m = z/n."}, {"q": "The lines x = ay + b, z = cy + d and x = a'y + b', z = c'y + d' are perpendicular if:", "ta": "x = ay + b, z = cy + d மற்றும் x = a'y + b', z = c'y + d' கோடுகள் செங்குத்தாக இருக்க நிபந்தனை:", "o": ["aa' + cc' + 1 = 0", "aa' + cc' = 0", "aa' + bb' + cc' = 0", "a/a' = c/c'"], "a": 0, "e": "DRs are (a, 1, c) and (a', 1, c') ⇒ perpendicular iff aa' + 1 + cc' = 0."}, {"q": "The distance of point (1, 0, 2) from the y-axis is:", "ta": "y-அச்சிலிருந்து (1, 0, 2) புள்ளியின் தொலைவு:", "o": ["1", "2", "√5", "3"], "a": 2, "e": "√(x² + z²) = √(1 + 4) = √5."}, {"q": "If P(1, 2, 3), Q(2, 4, 6), R(3, 6, 9), then P, Q, R are:", "ta": "P(1, 2, 3), Q(2, 4, 6), R(3, 6, 9) ஆகிய புள்ளிகள்:", "o": ["Collinear", "Vertices of right triangle", "Vertices of equilateral triangle", "Non-coplanar"], "a": 0, "e": "DRs of PQ = (1,2,3) and QR = (1,2,3) are identical ⇒ collinear!"}, {"q": "Angle between x-axis and the line x/1 = y/1 = z/0 is:", "ta": "x-அச்சு மற்றும் x/1 = y/1 = z/0 கோட்டிற்கு இடையிலான கோணம்:", "o": ["30°", "45°", "60°", "90°"], "a": 1, "e": "cos θ = 1 / (1 × √2) = 1/√2 ⇒ θ = 45°."}, {"q": "Vector equation of the z-axis is:", "ta": "z-அச்சின் வெக்டர் சமன்பாடு:", "o": ["r = λk", "r = λi", "r = λj", "r = i + j + λk"], "a": 0, "e": "Passes through origin with direction k ⇒ r = λk."}, {"q": "The shortest distance between x/1 = y/1 = z/1 and (x-1)/1 = (y-1)/1 = (z-1)/1 is:", "ta": "x/1 = y/1 = z/1 மற்றும் (x-1)/1 = (y-1)/1 = (z-1)/1 கோடுகளின் தொலைவு:", "o": ["1", "√3", "0", "1/√3"], "a": 2, "e": "Both represent the exact same line (point (1,1,1) lies on the first line!), so d = 0."}, {"q": "Foot of perpendicular from (0, 2, 3) to the line (x+3)/5 = (y-1)/2 = (z+4)/3 is:", "ta": "(0, 2, 3)-இலிருந்து (x+3)/5 = (y-1)/2 = (z+4)/3 கோட்டிற்கு வரையப்படும் செங்குத்தின் அடிப்புள்ளி:", "o": ["(2, 3, -1)", "(3, 2, 1)", "(2, -3, 1)", "(-3, 1, -4)"], "a": 0, "e": "General point (5λ-3, 2λ+1, 3λ-4); dot with (5,2,3)=0 gives 38λ-38=0 ⇒ λ=1 ⇒ (2, 3, -1)."}, {"q": "Length of perpendicular from (0, 2, 3) to the line (x+3)/5 = (y-1)/2 = (z+4)/3 is:", "ta": "(0, 2, 3)-இலிருந்து (x+3)/5 = (y-1)/2 = (z+4)/3 கோட்டின் செங்குத்துத் தொலைவு:", "o": ["√21", "√17", "√14", "5"], "a": 0, "e": "Distance between (0,2,3) and foot (2,3,-1) = √(4 + 1 + 16) = √21."}, {"q": "Two lines in 3D space that do NOT intersect must be:", "ta": "முப்பரிமாண வெளியில் வெட்டிக்கொள்ளாத இரு கோடுகள்:", "o": ["Always parallel", "Always skew", "Either parallel or skew", "Always perpendicular"], "a": 2, "e": "Non-intersecting lines in 3D are either parallel (coplanar) or skew (non-coplanar)."}, {"q": "If DRs of a line are proportional to (a, b, c), then number of sets of DRs for the same line is:", "ta": "ஒரு கோட்டிற்கு எத்தனை திசை விகிதத் தொகுப்புகள் (Direction ratios) இருக்க முடியும்?", "o": ["1", "2", "Infinitely many", "3"], "a": 2, "e": "(ka, kb, kc) for any non-zero real k are all valid direction ratios."}, {"q": "Number of sets of direction cosines for a given undirected line is:", "ta": "ஒரு கோட்டிற்கு எத்தனை திசைக் கொசைன் தொகுப்புகள் (Direction cosines) இருக்க முடியும்?", "o": ["1", "2", "Infinitely many", "4"], "a": 1, "e": "Exactly 2: (l, m, n) and (-l, -m, -n)."}, {"q": "If l₁, m₁, n₁ and l₂, m₂, n₂ are DCs of two perpendicular lines, then DCs of a line perpendicular to both are:", "ta": "இரு செங்குத்துக் கோடுகளின் திசைக் கொசைன்கள் (l₁,m₁,n₁), (l₂,m₂,n₂) எனில், இரண்டிற்கும் செங்குத்தான கோட்டின் DCs:", "o": ["(m₁n₂-m₂n₁, n₁l₂-n₂l₁, l₁m₂-l₂m₁)", "(l₁+l₂, m₁+m₂, n₁+n₂)", "(l₁l₂, m₁m₂, n₁n₂)", "(0, 0, 1)"], "a": 0, "e": "Cross product of two perpendicular unit vectors is automatically a unit vector!"}, {"q": "The acute angle between lines x/1 = y/0 = z/0 and x/0 = y/1 = z/0 is:", "ta": "x/1 = y/0 = z/0 மற்றும் x/0 = y/1 = z/0 கோடுகளுக்கு இடையிலான கோணம்:", "o": ["0°", "45°", "60°", "90°"], "a": 3, "e": "These are the x-axis and y-axis, which are perpendicular (90°)."}, {"q": "If (k, 2k, 3k) are DCs of a line, then |k| equals:", "ta": "(k, 2k, 3k) என்பவை திசைக் கொசைன்கள் எனில், |k| =", "o": ["1/6", "1/√14", "1/14", "√14"], "a": 1, "e": "k²(1 + 4 + 9) = 1 ⇒ 14k² = 1 ⇒ |k| = 1/√14."}, {"q": "A line passes through (1, 2, -1) and is parallel to the y-axis. Its equation is:", "ta": "(1, 2, -1) வழிச் சென்று y-அச்சிற்கு இணையான கோட்டின் சமன்பாடு:", "o": ["(x-1)/0 = (y-2)/1 = (z+1)/0", "(x-1)/1 = (y-2)/0 = (z+1)/0", "x/1 = y/2 = z/-1", "x = 1, y = 2"], "a": 0, "e": "DRs of y-axis are (0, 1, 0)."}, {"q": "Midpoint of (a, b, c) and (-a, -b, -c) is:", "ta": "(a, b, c) மற்றும் (-a, -b, -c) புள்ளிகளின் நடுப்புள்ளி:", "o": ["(0, 0, 0)", "(a, b, c)", "(1, 1, 1)", "(a/2, b/2, c/2)"], "a": 0, "e": "((a-a)/2, (b-b)/2, (c-c)/2) = (0, 0, 0)."}, {"q": "In 3D space, the equation x = 0 represents:", "ta": "முப்பரிமாண வெளியில் x = 0 என்பது எதைக் குறிக்கிறது?", "o": ["x-axis", "yz-plane", "xy-plane", "Origin"], "a": 1, "e": "Set of all points with x = 0 is the yz-plane."}, {"q": "Direction ratios of the normal to the xy-plane are:", "ta": "xy-தளத்தின் செங்குத்துக்கோட்டின் திசை விகிதங்கள்:", "o": ["(1, 0, 0)", "(0, 1, 0)", "(0, 0, 1)", "(1, 1, 0)"], "a": 2, "e": "z-axis is normal to xy-plane, with DRs (0, 0, 1)."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const a1 = parseFloat(document.getElementById('s11a1').value)||0, b1 = parseFloat(document.getElementById('s11b1').value)||0, c1 = parseFloat(document.getElementById('s11c1').value)||0;
+  const a2 = parseFloat(document.getElementById('s11a2').value)||0, b2 = parseFloat(document.getElementById('s11b2').value)||0, c2 = parseFloat(document.getElementById('s11c2').value)||0;
+  document.getElementById('s11L1v').textContent = `(${a1}, ${b1}, ${c1})`;
+  document.getElementById('s11L2v').textContent = `(${a2}, ${b2}, ${c2})`;
+  const m1 = Math.hypot(a1, b1, c1) || 1, m2 = Math.hypot(a2, b2, c2) || 1;
+  const dot = Math.abs(a1*a2 + b1*b2 + c1*c2);
+  const cosT = Math.min(1, dot / (m1 * m2));
+  const ang = Math.acos(cosT) * 180 / Math.PI;
+  document.getElementById('s11Ang').textContent = ang.toFixed(1) + '°';
+  document.getElementById('s11Rel').textContent = Math.abs(ang - 90) < 0.1 ? '⊥ Perpendicular' : (ang < 0.1 ? '∥ Parallel' : 'Intersecting/Skew');
+  document.getElementById('s11Dc1').textContent = `Line 1 DCs: (${(a1/m1).toFixed(2)}, ${(b1/m1).toFixed(2)}, ${(c1/m1).toFixed(2)})`;
+  document.getElementById('s11Dc2').textContent = `Line 2 DCs: (${(a2/m2).toFixed(2)}, ${(b2/m2).toFixed(2)}, ${(c2/m2).toFixed(2)})`;
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>
