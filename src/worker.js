@@ -1189,127 +1189,6 @@ async function handleAdminEdescCleanup(request, env) {
 }
 
 
-// v5.64: CROSS-SUBDOMAIN SSO HANDOFF (cg.ceosvg.in -> nmms.ceosvg.in)
-async function handleNmmsSsoHandoff(request, env) {
-  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
-  const secret = getAuthSecret(env);
-  const rawTok = getBearerToken(request);
-  let body = {};
-  try { body = await request.json(); } catch {}
-  const sess = await verifySessionToken(rawTok || String(body.token || ""), secret);
-  if (!sess) return jsonResponse({ ok: false, error: "Valid cg.ceosvg.in session required." }, 401);
-
-  const roleUp = String(sess.role || "STUDENT").toUpperCase();
-  let dispName = String(sess.display_name || sess.name || sess.school_name || roleUp);
-  let emisVal = String(sess.emis || sess.emis_id || "");
-  let udiseVal = String(sess.udise || sess.school_udise || "");
-  let uNoVal = String(sess.uno || sess.uNo || "");
-  let schNameEn = String(sess.school_name || "");
-  let schNameTa = String(sess.school_name_ta || "");
-  let blkVal = String(sess.block_name || sess.block || "");
-  let clsVal = String(sess.class_group || "");
-
-  if (roleUp === "STUDENT" && env.DB) {
-    try {
-      const stuId = sess.student_id || sess.id || 0;
-      const sRow = stuId
-        ? await env.DB.prepare(
-            `SELECT COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group, s.school_udise,
-                    COALESCE(sc.uno, '') AS uno,
-                    COALESCE(sc.school_name_en, s.school_name, '') AS school_name_en,
-                    COALESCE(sc.school_name_ta, '') AS school_name_ta,
-                    COALESCE(sc.block_name, s.block_name, '') AS block_name
-             FROM students s LEFT JOIN schools sc ON sc.udise = s.school_udise WHERE s.id = ? LIMIT 1`
-          ).bind(stuId).first()
-        : (emisVal ? await env.DB.prepare(
-            `SELECT COALESCE(NULLIF(s.emis_id,''), s.mobile) AS emis_id, s.name, s.class_group, s.school_udise,
-                    COALESCE(sc.uno, '') AS uno,
-                    COALESCE(sc.school_name_en, s.school_name, '') AS school_name_en,
-                    COALESCE(sc.school_name_ta, '') AS school_name_ta,
-                    COALESCE(sc.block_name, s.block_name, '') AS block_name
-             FROM students s LEFT JOIN schools sc ON sc.udise = s.school_udise WHERE s.emis_id = ? OR s.mobile = ? LIMIT 1`
-          ).bind(emisVal, emisVal).first() : null);
-      if (sRow) {
-        if (sRow.name) dispName = String(sRow.name);
-        if (sRow.emis_id) emisVal = String(sRow.emis_id);
-        if (sRow.school_udise) udiseVal = String(sRow.school_udise);
-        if (sRow.uno) uNoVal = String(sRow.uno);
-        if (sRow.school_name_en) schNameEn = String(sRow.school_name_en);
-        if (sRow.school_name_ta) schNameTa = String(sRow.school_name_ta);
-        if (sRow.block_name) blkVal = String(sRow.block_name);
-        if (sRow.class_group) clsVal = String(sRow.class_group);
-      }
-    } catch (e) {}
-  }
-
-  if ((roleUp === "SCHOOL" || roleUp === "TEACHER") && env.DB && (udiseVal || uNoVal)) {
-    try {
-      const scRow = await env.DB.prepare(
-        "SELECT udise, uno, school_name_en, school_name_ta, block_name FROM schools WHERE TRIM(udise) = ? OR TRIM(uno) = ? LIMIT 1"
-      ).bind(udiseVal, uNoVal || udiseVal).first();
-      if (scRow) {
-        if (scRow.udise) udiseVal = String(scRow.udise);
-        if (scRow.uno) uNoVal = String(scRow.uno);
-        if (scRow.school_name_en) schNameEn = String(scRow.school_name_en);
-        if (scRow.school_name_ta) schNameTa = String(scRow.school_name_ta);
-        if (scRow.block_name) blkVal = String(scRow.block_name);
-      }
-    } catch (e) {}
-  }
-
-  const normalizedRole = roleUp === "ADMIN" ? "CEO" : roleUp;
-  const payload = {
-    type: "nmms_sso",
-    role: normalizedRole,
-    display_name: dispName,
-    emis: emisVal,
-    uNo: uNoVal || udiseVal || (normalizedRole === "CEO" ? "CEO" : ""),
-    udise: udiseVal,
-    school_name_en: schNameEn,
-    school_name_ta: schNameTa,
-    block_name: blkVal,
-    class_group: clsVal,
-    exp: Date.now() + 1000 * 60 * 5
-  };
-  const handoffToken = await createSessionToken(payload, secret);
-  return jsonResponse({
-    ok: true,
-    nmms_sso: handoffToken,
-    role: payload.role,
-    uNo: payload.uNo,
-    emis: payload.emis,
-    display_name: payload.display_name
-  });
-}
-
-async function handleNmmsSsoExchange(request, env) {
-  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
-  const secret = getAuthSecret(env);
-  let body = {};
-  try { body = await request.json(); } catch {}
-  const raw = String(body.nmms_sso || body.cg_sso || body.token || body.code || "").trim();
-  const data = await verifySessionToken(raw, secret);
-  if (!data || data.type !== "nmms_sso" || (data.exp && Date.now() > Number(data.exp))) {
-    return jsonResponse({ ok: false, error: "NMMS SSO இணைப்பு காலாவதியாகிவிட்டது. cg.ceosvg.in வழியே மீண்டும் உள்நுழையவும்." }, 401);
-  }
-  return jsonResponse({
-    ok: true,
-    verified: true,
-    role: data.role,
-    uNo: data.uNo || "",
-    udise: data.udise || "",
-    emis: data.emis || "",
-    display_name: data.display_name || "",
-    class_group: data.class_group || "",
-    school: data.udise || data.uNo ? {
-      uNo: data.uNo || data.udise || "",
-      udise: data.udise || "",
-      nameEn: data.school_name_en || "",
-      nameTa: data.school_name_ta || data.school_name_en || "",
-      block: data.block_name || ""
-    } : null
-  });
-}
 
 async function handleExamSsoHandoff(request, env) {
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
@@ -7714,8 +7593,6 @@ export default {
         if (p === "/api/translate-ta") return await handleTranslateTa(request);
         if (p === "/api/sso/exam-handoff") return await handleExamSsoHandoff(request, env);
         if (p === "/api/sso/exam-exchange") return await handleExamSsoExchange(request, env);
-        if (p === "/api/sso/nmms-handoff") return await handleNmmsSsoHandoff(request, env);
-        if (p === "/api/sso/nmms-exchange") return await handleNmmsSsoExchange(request, env);
         if (p.startsWith("/api/edesc/")) return await handleEdescApi(request, env, p);
         return jsonResponse({ ok: false, error: "API endpoint not found: " + p }, 404);
       } catch (err) {

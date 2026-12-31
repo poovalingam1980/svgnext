@@ -98,7 +98,6 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn" style="background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border:none;" onclick="openTeacherNmmsPortal()">🏆 NMMS தளம் (SSO) ↗</button>
           <button type="button" class="btn btn-soft" onclick="loadTeacherDashboard()">🔄 புதுப்பி</button>
         </div>
       </section>
@@ -275,25 +274,6 @@
         showToast('✅ தேர்வுத் தளத்திலிருந்து வெளியேறினீர்கள். ஆசிரியர் முகப்பில் தொடர்ந்து உள்ளீர்கள்.');
       }
     });
-
-    async function openTeacherNmmsPortal() {
-      const sess = getSess();
-      if (!sess || !sess.token) { window.open('https://nmms.ceosvg.in/', '_blank', 'noopener'); return; }
-      showToast('🏆 NMMS தளம் (SSO) திறக்கப்படுகிறது...');
-      try {
-        const r = await fetch('/api/sso/nmms-handoff', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
-          body: JSON.stringify({})
-        });
-        const d = await r.json();
-        if (r.ok && d && d.ok && d.nmms_sso) {
-          window.open('https://nmms.ceosvg.in/?cg_sso=' + encodeURIComponent(d.nmms_sso), '_blank', 'noopener');
-          return;
-        }
-      } catch (e) {}
-      window.open('https://nmms.ceosvg.in/', '_blank', 'noopener');
-    }
 
     async function openTeacherGradingPortal(attemptId = '') {
       const sess = getSess();

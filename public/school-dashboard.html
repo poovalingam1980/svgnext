@@ -170,7 +170,6 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('students', this)">👨‍🎓 Students &amp; PIN Reset • மாணவர்கள்</button>
       <button type="button" class="tab-btn" onclick="switchTab('mcqs', this)">📝 Student MCQ Scores • மதிப்பெண்கள்</button>
-      <button type="button" class="tab-btn" style="background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border-color:#b45309;" onclick="openSchoolNmmsPortal()">🏆 NMMS தளம் (SSO) ↗</button>
       <button type="button" class="tab-btn" onclick="switchTab('edesc', this)">✍️ E-Descriptive Exam • விரிவுரைத் தேர்வு <span id="edescTabBadge" style="background:#0f766e;color:#fff;padding:1px 7px;border-radius:999px;font-size:0.72rem;margin-left:4px;">0</span></button>
     </div>
 
@@ -622,24 +621,6 @@ function renderEdesc() {
       <td style="font-size:0.76rem;color:#475569;">${esc(r.verified_by || '—')}<br/>${esc(when)}</td>
     </tr>`;
   }).join('');
-}
-
-async function openSchoolNmmsPortal() {
-  const sess = getSess();
-  if (!sess || !sess.token) { window.open('https://nmms.ceosvg.in/', '_blank', 'noopener'); return; }
-  try {
-    const r = await fetch('/api/sso/nmms-handoff', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
-      body: JSON.stringify({})
-    });
-    const d = await r.json();
-    if (r.ok && d && d.ok && d.nmms_sso) {
-      window.open('https://nmms.ceosvg.in/?cg_sso=' + encodeURIComponent(d.nmms_sso), '_blank', 'noopener');
-      return;
-    }
-  } catch (e) {}
-  window.open('https://nmms.ceosvg.in/', '_blank', 'noopener');
 }
 
 async function openSchoolExamPortal() {
