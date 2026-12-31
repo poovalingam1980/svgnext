@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>மாணவர் முகப்பு (Student Dashboard) | cg.ceosvg.in — சிவகங்கை மாவட்டம்</title>
 <link rel="icon" type="image/png" href="./icon-192.png"/>
+<link rel="manifest" href="./manifest.json"/>
+<meta name="theme-color" content="#0b1120"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <style>
   :root{
     --pri:#1e3a8a; --pri2:#2563eb; --teal:#0f766e; --teal2:#0d9488;
@@ -99,6 +104,7 @@
       </div>
     </div>
     <div class="hdr-actions">
+      <button type="button" class="btn btn-teal btn-sm" id="btnPwaInstallTop" style="display:none;" onclick="triggerPwaInstall()">📲 App-ஆக நிறுவு</button>
       <button type="button" class="btn btn-ghost btn-sm" onclick="returnToCgHome()">🏠 cg.ceosvg.in</button>
       <button type="button" class="btn btn-danger btn-sm" id="btnLogoutTop" style="display:none;" onclick="studentLogout()">🚪 வெளியேறு</button>
     </div>
@@ -131,6 +137,15 @@
 
   <!-- DASHBOARD VIEW -->
   <section id="dashView" style="display:none;">
+    <div id="pwaAppModeBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:14px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
+      <div style="font-size:0.82rem;line-height:1.45;">
+        <strong>📲 சுத்தமான App இடைமுகம் (URL Bar இல்லை):</strong> இந்தத் தளத்தை உங்கள் மொபைல்/கணினியில் செயலியாக (App) நிறுவினால், முகவரிப் பட்டை இல்லாமல் முழுத் திரையில் தடையின்றித் தேர்வு எழுதலாம்.
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-teal btn-sm" onclick="triggerPwaInstall()">📲 App-ஆக நிறுவு</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="dismissPwaBanner()" title="மறை">✕</button>
+      </div>
+    </div>
     <div class="profile-hero">
       <div>
         <div style="font-size:1.18rem;font-weight:900;color:#0f172a;" id="pName">மாணவர்</div>
@@ -655,6 +670,7 @@ function closeExamOverlay(shouldRefresh) {
   const fr = document.getElementById('examOverlayFrame');
   if (fr) fr.src = 'about:blank';
   if (ov) ov.style.display = 'none';
+  document.body.style.overflow = '';
   if (shouldRefresh) loadStudentDashboard();
 }
 
@@ -684,11 +700,8 @@ window.addEventListener('message', (ev) => {
     if (g) g.style.display = 'none';
   } else if (act === 'file_picker_done') {
     _uploadGraceActive = false;
-    _uploadGraceUntil = Date.now() + 4000;
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    if (!isFs && isExamOverlayOpen()) {
-      showFsSoftRestoreBanner('✅ கோப்பு இணைக்கப்பட்டது — தொடர்ந்து எழுதலாம் அல்லது முழுத்திரைக்குத் திரும்பலாம்.');
-    }
+    _uploadGraceUntil = 0;
+    hideFsSoftRestoreBanner();
   } else if (act === 'exit_fullscreen') {
     _examActiveLock = false;
     _uploadGraceActive = false;
@@ -750,15 +763,16 @@ async function launchStudentExam(examId = 'SVG_10_MATH_PRE_HY_01', resumeReviewA
       return;
     }
     if (r.ok && d && d.ok && d.exam_sso) {
-      if (!resumeReviewAttemptId) enterFullScreenMode();
       const ov = document.getElementById('examFrameOverlay');
       const fr = document.getElementById('examOverlayFrame');
       const resumeQs = resumeReviewAttemptId ? ('&resume_review_attempt=' + encodeURIComponent(resumeReviewAttemptId)) : '';
       if (ov && fr) {
         fr.src = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PRE_HY_01') + resumeQs;
-        _examActiveLock = !resumeReviewAttemptId;
+        // Clean App-Viewport mode: do NOT force browser fullscreen or trigger lock guard on file picker / camera / keyboard
+        _examActiveLock = false;
         _examSwitchCount = 0;
         ov.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
         return;
       }
       window.location.href = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PRE_HY_01') + resumeQs;
@@ -1634,7 +1648,7 @@ async function openStuReviewModal(attemptId) {
 </script>
 
 <!-- FULL-SCREEN LOCKED EXAM OVERLAY (STUDENTS ONLY — NO ADDRESS BAR!) -->
-<div id="examFrameOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:#0f172a;flex-direction:column;">
+<div id="examFrameOverlay" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;z-index:10000;background:#0f172a;flex-direction:column;overscroll-behavior:contain;">
   <!-- Non-blocking Soft Restore Banner for Legitimate PDF/File Uploads -->
   <div id="fsSoftRestoreBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0f766e;color:#fff;padding:7px 14px;font-size:0.8rem;font-weight:700;border-bottom:1px solid #14b8a6;z-index:10040;">
     <span id="fsSoftRestoreMsg">📄 கோப்புப் பதிவேற்றம் முடிந்ததும் முழுத்திரைக்குத் திரும்பலாம்.</span>
@@ -1729,34 +1743,69 @@ function exitLockedExamToCg() {
   showToast('✅ தேர்வுத் தளத்திலிருந்து வெளியேறினீர்கள். உங்கள் மாணவர் முகப்பில் தொடர்ந்து உள்ளீர்கள்.');
 }
 
+// Clean App-Viewport Mode: Fullscreen exit or camera/file-picker switches never block the student
 document.addEventListener('fullscreenchange', () => {
-  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-  if (isFs) {
-    _softExitedForUpload = false;
-    hideFsSoftRestoreBanner();
-    const g = document.getElementById('fsLockGuard');
-    if (g) g.style.display = 'none';
-    return;
-  }
-  if (_examActiveLock && isExamOverlayOpen() && !isFs) {
-    if (isInUploadGrace() || _softExitedForUpload) {
-      showFsSoftRestoreBanner('📄 கோப்புப் பதிவேற்றம் முடிந்ததும் முழுத்திரைக்குத் திரும்பலாம் (எச்சரிக்கை பதிவு செய்யப்படவில்லை).');
-      return;
-    }
-    _examSwitchCount++;
-    showFsLockGuard('நீங்கள் முழுத்திரையிலிருந்து (Full Screen) வெளியேறிவிட்டீர்கள். தேர்வைத் தொடர மீண்டும் முழுத்திரைக்குச் செல்லவும்.');
-  }
+  hideFsSoftRestoreBanner();
+  const g = document.getElementById('fsLockGuard');
+  if (g) g.style.display = 'none';
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (_examActiveLock && isExamOverlayOpen() && document.hidden) {
-    if (isInUploadGrace()) {
-      return;
-    }
-    _examSwitchCount++;
-    showFsLockGuard('தேர்வெழுதும் போது பிற சாளரம் / தாவலுக்குச் சென்றது கண்டறியப்பட்டது! மற்ற சாளரங்களைத் திறக்காமல் முழுத்திரையில் தேர்வெழுதவும்.');
+// PWA Standalone App Mode Install Handler (Hides Browser URL Bar Cleanly)
+let _deferredPwaPrompt = null;
+function isStandaloneAppMode() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function updatePwaInstallUi() {
+  const topBtn = document.getElementById('btnPwaInstallTop');
+  const banner = document.getElementById('pwaAppModeBanner');
+  if (isStandaloneAppMode()) {
+    if (topBtn) topBtn.style.display = 'none';
+    if (banner) banner.style.display = 'none';
+    return;
   }
+  if (topBtn) topBtn.style.display = 'inline-flex';
+  const dismissed = sessionStorage.getItem('cg_pwa_banner_dismissed') === '1';
+  if (banner) banner.style.display = dismissed ? 'none' : 'flex';
+}
+function dismissPwaBanner() {
+  try { sessionStorage.setItem('cg_pwa_banner_dismissed', '1'); } catch (e) {}
+  const banner = document.getElementById('pwaAppModeBanner');
+  if (banner) banner.style.display = 'none';
+}
+async function triggerPwaInstall() {
+  if (_deferredPwaPrompt) {
+    try {
+      _deferredPwaPrompt.prompt();
+      const choice = await _deferredPwaPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('✅ CG SVG செயலி நிறுவப்பட்டது! இனி முகப்புத் திரையிலிருந்து முகவரிப் பட்டை இன்றித் திறக்கலாம்.');
+        _deferredPwaPrompt = null;
+        dismissPwaBanner();
+      }
+      return;
+    } catch (e) {}
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  if (isIos) {
+    showToast('📲 Safari கீழே உள்ள Share (⬆️) பொத்தானை அழுத்தி "Add to Home Screen" தேர்வு செய்யவும்.');
+  } else {
+    showToast('📲 உலாவி மெனுவில் (⋮) "Install App" அல்லது "Add to Home Screen" தேர்வு செய்து செயலியாக நிறுவலாம்.');
+  }
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  _deferredPwaPrompt = e;
+  updatePwaInstallUi();
 });
+window.addEventListener('appinstalled', () => {
+  _deferredPwaPrompt = null;
+  updatePwaInstallUi();
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+document.addEventListener('DOMContentLoaded', updatePwaInstallUi);
+updatePwaInstallUi();
 
 window.addEventListener('keydown', (e) => {
   if (!_examActiveLock || !isExamOverlayOpen()) return;
