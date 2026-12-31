@@ -511,6 +511,14 @@ function checkAdminKey(request, env) {
   return { ok: true };
 }
 
+function verifyAdmin(request, env) {
+  return checkAdminKey(request, env).ok;
+}
+
+function verifyAdminKey(request, env) {
+  return checkAdminKey(request, env).ok;
+}
+
 // ============================================================================
 // PUBLIC SCHOOLS LIST
 // ============================================================================
