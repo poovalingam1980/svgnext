@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Organic Chemistry: Basic Principles & Techniques | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_08"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="8"/>
+<meta name="cg-ncert-en" content="Organic Chemistry: Basic Principles & Techniques"/>
+<meta name="cg-ncert-ta" content="கரிம வேதியியல்: அடிப்படைக் கொள்கைகள் & நுட்பங்கள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 8 • NEET / JEE Bilingual</span>
+    <h1>Organic Chemistry: Basic Principles & Techniques</h1>
+    <div class="ta-sub">கரிம வேதியியல்: அடிப்படைக் கொள்கைகள் & நுட்பங்கள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<div class="sim-controls">
+  <div class="sim-ctrl"><label>Select Carbocation Intermediate (கார்போகேட்டயான்):</label>
+    <select id="c8Cat" onchange="updateSim()" style="width:100%;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;">
+      <option value="0|0|CH₃⁺ (Methyl)|Least Stable (1°/0°)">CH₃⁺ — Methyl Carbocation</option>
+      <option value="3|0|CH₃CH₂⁺ (1° Ethyl)|Low Stability (3 α-H)">CH₃CH₂⁺ — 1° Ethyl Carbocation</option>
+      <option value="6|0|(CH₃)₂CH⁺ (2° Isopropyl)|Moderate Stability (6 α-H)">(CH₃)₂CH⁺ — 2° Isopropyl Carbocation</option>
+      <option value="9|0|(CH₃)₃C⁺ (3° tert-Butyl)|High Stability (9 α-H + 3 +I)" selected>(CH₃)₃C⁺ — 3° tert-Butyl Carbocation</option>
+      <option value="0|4|C₆H₅CH₂⁺ (Benzyl)|Very High Stability (Resonance)">C₆H₅CH₂⁺ — Benzyl Carbocation (Resonance)</option>
+      <option value="0|10|(C₆H₅)₃C⁺ (Trityl)|Maximum Stability (3 Rings Resonance)">(C₆H₅)₃C⁺ — Triphenylmethyl (Maximum)</option>
+    </select>
+  </div>
+</div>
+<div class="sim-stage">
+  <svg id="simSvg" viewBox="0 0 640 190" style="width:100%;max-width:640px;height:auto;">
+    <rect x="0" y="0" width="640" height="190" rx="12" fill="#0f172a"/>
+    <text x="24" y="30" fill="#fde047" font-size="14" font-weight="800">Carbocation Stability &amp; Electronic Effect Analyzer (+I / +H / +R)</text>
+    <text id="c8Name" x="24" y="64" fill="#ffffff" font-size="18" font-weight="900">(CH₃)₃C⁺ (3° tert-Butyl)</text>
+    <text x="24" y="92" fill="#94a3b8" font-size="12" font-weight="700">Relative Stability Meter:</text>
+    <rect x="24" y="102" width="592" height="24" rx="12" fill="#1e293b"/>
+    <rect id="c8Bar" x="24" y="102" width="440" height="24" rx="12" fill="#22c55e"/>
+    <text id="c8Info1" x="24" y="152" fill="#38bdf8" font-size="13" font-weight="800">• Hyperconjugable α-Hydrogens: 9 | Resonance Forms: 0</text>
+    <text id="c8Info2" x="24" y="174" fill="#4ade80" font-size="13" font-weight="700">• Verdict: High Stability (9 α-H + 3 +I)</text>
+  </svg>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. GOC &amp; Purification Techniques (கரிம வேதியியல் அடிப்படைகள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய வரிசைகள் &amp; சோதனைகள்:</strong><br/>
+  • Stability: <strong>Carbocation &amp; Free Radical</strong> <code>3° &gt; 2° &gt; 1° &gt; CH₃</code> | <strong>Carbanion</strong> <code>CH₃⁻ &gt; 1° &gt; 2° &gt; 3°</code><br/>
+  • Effects: <strong>+I</strong> (Alkyl) | <strong>−I</strong> (−NO₂, −CN, −F, −Cl) | <strong>+R</strong> (−OH, −NH₂, −OR) | <strong>−R</strong> (−NO₂, −CHO, −COOH)<br/>
+  • Lassaigne's Test: N → Prussian Blue <code>Fe₄[Fe(CN)₆]₃</code> | S → Violet <code>[Fe(CN)₅NOS]⁴⁻</code> | N+S → Blood-Red <code>[Fe(SCN)]²⁺</code><br/>
+  • Quantitative: C &amp; H (Liebig) | N (Dumas &amp; Kjeldahl) | X, S, P (Carius)
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Who synthesized the first organic compound (urea) from an inorganic compound (ammonium cyanate) in 1828?", "ta": "1828-இல் அம்மோனியம் சயனேட்டிலிருந்து முதல் கரிமச் சேர்மமான யூரியாவைத் தயாரித்தவர்:", "o": ["Berzelius", "F. Wöhler", "Kolbe", "Berthelot"], "a": 1, "e": "Friedrich Wöhler disproved Vital Force Theory by synthesizing urea (NH₂CONH₂) from NH₄CNO."}, {"q": "In CH₂=CH−C≡CH, the hybridizations of C1, C2, C3, C4 are respectively:", "ta": "CH₂=CH−C≡CH மூலக்கூறில் C1, C2, C3, C4 கார்பன்களின் இனக்கலப்புகள் முறையே:", "o": ["sp³, sp², sp, sp", "sp², sp², sp, sp", "sp, sp, sp², sp²", "sp², sp³, sp, sp"], "a": 1, "e": "C=C carbons are sp² hybridized; C≡C carbons are sp hybridized."}, {"q": "As % s-character of a hybrid orbital increases (sp³ → sp² → sp), electronegativity of carbon:", "ta": "இனக்கலப்பு ஆர்பிட்டாலின் s-பண்பு அதிகரிக்கும்போது (sp³ → sp² → sp) கார்பனின் எலக்ட்ரான் கவர்திறன்:", "o": ["Decreases", "Increases (sp is most electronegative)", "Remains constant", "Becomes zero"], "a": 1, "e": "sp (50% s) holds electrons closest to nucleus ⇒ highest electronegativity."}, {"q": "What is the IUPAC name of CH₃−CH(CH₃)−CH₂−CH₂−OH?", "ta": "CH₃−CH(CH₃)−CH₂−CH₂−OH-இன் IUPAC பெயர்:", "o": ["2-methylbutan-4-ol", "3-methylbutan-1-ol", "Isopentanol", "2-methylpentan-1-ol"], "a": 1, "e": "Give lowest locant to principal functional group (−OH at C1) ⇒ 3-methylbutan-1-ol."}, {"q": "In IUPAC nomenclature, which functional group has the HIGHEST priority?", "ta": "IUPAC பெயரிடுதலில் மிக அதிக முன்னுரிமை கொண்ட வினைச்செயல் தொகுதி:", "o": ["−OH", "−CHO", "−COOH (Carboxylic acid)", "−NH₂"], "a": 2, "e": "Priority order: −COOH > −SO₃H > −COOR > −COCl > −CONH₂ > −CN > −CHO > >C=O > −OH > −NH₂."}, {"q": "What is the IUPAC name of CH₃−CO−CH₂−CH₂−COOH?", "ta": "CH₃−CO−CH₂−CH₂−COOH சேர்மத்தின் IUPAC பெயர்:", "o": ["4-oxopentanoic acid", "2-oxopentanoic acid", "Pentan-4-one-1-oic acid", "4-ketobutanoic acid"], "a": 0, "e": "−COOH gets C1; keto group at C4 is named with prefix 'oxo-' ⇒ 4-oxopentanoic acid."}, {"q": "What is the IUPAC name of neopentane, C(CH₃)₄?", "ta": "நியோபென்டேன் C(CH₃)₄-இன் IUPAC பெயர்:", "o": ["2-methylbutane", "2,2-dimethylpropane", "Tetramethylmethane", "Pentane"], "a": 1, "e": "Longest chain has 3 carbons with two methyl groups at C2 ⇒ 2,2-dimethylpropane."}, {"q": "Ethanol (CH₃CH₂OH) and dimethyl ether (CH₃−O−CH₃) are examples of:", "ta": "எத்தனால் (CH₃CH₂OH) மற்றும் டைமெத்தில் ஈதர் (CH₃OCH₃) எவ்வகை மாற்றியங்கள்?", "o": ["Chain isomers", "Position isomers", "Functional group isomers", "Metamers"], "a": 2, "e": "Same formula C₂H₆O, different functional groups (−OH vs −O−) ⇒ functional isomers."}, {"q": "Diethyl ether (C₂H₅−O−C₂H₅) and methyl propyl ether (CH₃−O−C₃H₇) are examples of:", "ta": "டைஎத்தில் ஈதர் மற்றும் மெத்தில் புரொப்பைல் ஈதர் எவ்வகை மாற்றியங்கள்?", "o": ["Chain isomers", "Metamers", "Tautomers", "Optical isomers"], "a": 1, "e": "Different alkyl chains on either side of the divalent −O− functional group ⇒ metamerism."}, {"q": "Homolytic cleavage of a covalent bond produces:", "ta": "சகப்பிணைப்பின் சீரான பிளவினால் (Homolytic fission) உருவாவது:", "o": ["Carbocations", "Carbanions", "Free radicals (neutral species with unpaired e⁻)", "Zwitterions"], "a": 2, "e": "Each atom takes one shared electron (A:B → A• + B•), favored by heat/UV light/peroxides."}, {"q": "Heterolytic cleavage of a C−X bond (where X is more electronegative than C) produces:", "ta": "C−X பிணைப்பின் சீரற்ற பிளவினால் (X அதிக எலக்ட்ரான் கவர்திறன் கொண்டது) உருவாவது:", "o": ["Free radicals", "Carbocation (C⁺) and anion (X⁻)", "Carbanion", "Carbene"], "a": 1, "e": "Both shared electrons go to X, leaving electron-deficient sp² carbocation C⁺."}, {"q": "Hybridization and shape of a methyl carbocation (CH₃⁺) are:", "ta": "மெத்தில் கார்போகேட்டயானின் (CH₃⁺) இனக்கலப்பு மற்றும் வடிவம்:", "o": ["sp³, tetrahedral", "sp², trigonal planar (with vacant p-orbital)", "sp, linear", "sp³, pyramidal"], "a": 1, "e": "CH₃⁺ has 3 bond pairs + 0 lone pairs ⇒ sp² trigonal planar (6 valence e⁻)."}, {"q": "The stability order of alkyl carbocations is:", "ta": "ஆல்கைல் கார்போகேட்டயான்களின் நிலைப்புத்தன்மை வரிசை:", "o": ["CH₃⁺ > 1° > 2° > 3°", "3° > 2° > 1° > CH₃⁺", "2° > 3° > 1° > CH₃⁺", "1° > 2° > 3° > CH₃⁺"], "a": 1, "e": "More alkyl groups provide greater +I effect and hyperconjugation (9 α-H in (CH₃)₃C⁺) ⇒ 3° is most stable!"}, {"q": "The stability order of alkyl FREE RADICALS is:", "ta": "ஆல்கைல் தனி உறுப்புகளின் (Free radicals) நிலைப்புத்தன்மை வரிசை:", "o": ["CH₃• > 1° > 2° > 3°", "3° > 2° > 1° > CH₃•", "1° > 2° > 3° > CH₃•", "All equal"], "a": 1, "e": "Electron-deficient free radicals are stabilized by hyperconjugation ⇒ 3° > 2° > 1° > CH₃•."}, {"q": "The stability order of alkyl CARBANIONS is:", "ta": "ஆல்கைல் கார்பேனயான்களின் (Carbanions) நிலைப்புத்தன்மை வரிசை:", "o": ["3° > 2° > 1° > CH₃⁻", "CH₃⁻ > 1° > 2° > 3°", "2° > 1° > 3° > CH₃⁻", "All equal"], "a": 1, "e": "Electron-donating (+I) alkyl groups intensify negative charge on C⁻, destabilizing it ⇒ CH₃⁻ is most stable!"}, {"q": "Which of the following is an ELECTROPHILE (electron-loving species)?", "ta": "கீழ்க்கண்டவற்றுள் எது எலக்ட்ரான் கவர் பொருள் (Electrophile)?", "o": ["OH⁻", "NH₃", "NO₂⁺ (and BF₃, AlCl₃, Cl⁺)", "CN⁻"], "a": 2, "e": "Electrophiles are electron-deficient species (positively charged or incomplete octet) that seek electron pairs."}, {"q": "Which of the following is a NUCLEOPHILE (nucleus-loving / electron-rich species)?", "ta": "கீழ்க்கண்டவற்றுள் எது கருக்கவர் பொருள் (Nucleophile)?", "o": ["BF₃", "CN⁻ (and OH⁻, H₂O, NH₃, R⁻)", "AlCl₃", "NO₂⁺"], "a": 1, "e": "Nucleophiles donate an electron pair to an electron-deficient center."}, {"q": "The INDUCTIVE EFFECT (I-effect) is a ______ effect that operates through ______ bonds.", "ta": "தூண்டல் விளைவு (Inductive effect) என்பது ______ விளைவு; இது ______ பிணைப்புகள் வழியே செயல்படும்.", "o": ["Temporary, π", "Permanent, σ (decreases rapidly with distance)", "Permanent, π", "Temporary, σ"], "a": 1, "e": "Inductive effect is permanent σ-electron displacement that becomes negligible after 3–4 carbons."}, {"q": "Which group exhibits the strongest −I (electron-withdrawing inductive) effect?", "ta": "கீழ்க்கண்ட தொகுதிகளில் மிக வலிமையான −I விளைவைக் கொண்டது:", "o": ["−CH₃", "−NO₂ (and −NF₃⁺, −CN, −F)", "−C₂H₅", "−C(CH₃)₃"], "a": 1, "e": "−NO₂, −CN, −F, −Cl withdraw σ-electrons strongly (−I); alkyl groups are +I."}, {"q": "Which of the following carboxylic acids is the STRONGEST acid due to −I effect?", "ta": "−I விளைவின் காரணமாக மிக வலிமையான கார்பாக்சிலிக் அமிலம் எது?", "o": ["CH₃COOH", "ClCH₂COOH", "Cl₂CHCOOH", "Cl₃CCOOH (Trichloroacetic acid)"], "a": 3, "e": "Three −Cl atoms exert maximum −I effect, stabilizing the carboxylate anion ⇒ Cl₃CCOOH is strongest!"}, {"q": "RESONANCE (Mesomeric) effect involves delocalization of:", "ta": "உடனிசைவு (Resonance) விளைவில் எவை இடப்பெயர்ச்சி அடைகின்றன?", "o": ["σ electrons only", "π electrons or lone pair electrons", "Atomic nuclei", "Protons"], "a": 1, "e": "In resonance, atomic positions stay fixed while π electrons / lone pairs delocalize."}, {"q": "Which group shows +R (+M, electron-donating resonance) effect?", "ta": "கீழ்க்கண்ட எந்தத் தொகுதி +R (எலக்ட்ரான் வழங்கும் உடனிசைவு) விளைவைக் காட்டுகிறது?", "o": ["−NO₂", "−CHO", "−OH (and −NH₂, −OR, −Cl)", "−CN"], "a": 2, "e": "Groups with a lone pair on the atom attached to the conjugated system (−OH, −NH₂, −OR, −X) show +R."}, {"q": "Which group shows −R (−M, electron-withdrawing resonance) effect?", "ta": "கீழ்க்கண்ட எந்தத் தொகுதி −R (எலக்ட்ரான் ஈர்க்கும் உடனிசைவு) விளைவைக் காட்டுகிறது?", "o": ["−OH", "−OCH₃", "−NO₂ (and −CHO, −CN, −COOH)", "−NH₂"], "a": 2, "e": "Unsaturated groups like −NO₂, −CN, −CHO, −COOH pull π electrons away (−R)."}, {"q": "ELECTROMERIC EFFECT (E-effect) is a ______ effect that operates ONLY in the presence of an attacking reagent.", "ta": "எலக்ட்ரோமெரிக் விளைவு (E-effect) என்பது தாக்கும் வினைப்பொருள் முன்னிலையில் மட்டுமே நிகழும் ______ விளைவு.", "o": ["Permanent", "Temporary (complete transfer of π electrons)", "Nuclear", "Steric"], "a": 1, "e": "Electromeric effect disappears as soon as the attacking reagent is removed."}, {"q": "HYPERCONJUGATION is also known as:", "ta": "அதி உள்ளடங்காத் தன்மை (Hyperconjugation) எவ்வாறும் அழைக்கப்படுகிறது?", "o": ["No-bond resonance (Baker-Nathan effect)", "Inductive effect", "Steric hindrance", "Hydrogen bonding"], "a": 0, "e": "Hyperconjugation involves σ(C−H) to vacant p/π* orbital delocalization (no-bond resonance)."}, {"q": "How many hyperconjugable α-hydrogens are present in tert-butyl carbocation, (CH₃)₃C⁺?", "ta": "மூவிணைய பியூட்டைல் கார்போகேட்டயானில் (CH₃)₃C⁺ உள்ள α-ஹைட்ரஜன்களின் எண்ணிக்கை:", "o": ["3", "6", "9", "0"], "a": 2, "e": "Three −CH₃ groups attached to C⁺ give 3 × 3 = 9 α-hydrogens (9 hyperconjugating structures!)."}, {"q": "Why is propene (CH₃−CH=CH₂) more stable than ethene (CH₂=CH₂)?", "ta": "ஈத்தீனை விட புரொப்பீன் அதிக நிலைப்புத்தன்மை கொண்டிருக்கக் காரணம்:", "o": ["3 α-H atoms provide hyperconjugation stabilization", "Higher mass only", "Hydrogen bonding", "Steric crowding"], "a": 0, "e": "More substituted alkenes have more α-H atoms ⇒ greater hyperconjugation ⇒ higher stability."}, {"q": "Benzyl carbocation (C₆H₅CH₂⁺) and allyl carbocation (CH₂=CH−CH₂⁺) are highly stable mainly due to:", "ta": "பென்சைல் மற்றும் அல்லைல் கார்போகேட்டயான்கள் மிக அதிக நிலைப்புத்தன்மை பெறக் காரணம்:", "o": ["Inductive effect only", "Resonance stabilization", "Steric hindrance", "High mass"], "a": 1, "e": "Positive charge is delocalized across π bonds by resonance."}, {"q": "Which technique is used to separate camphor (sublimable solid) from non-volatile impurities?", "ta": "பதங்கமாகும் கற்பூரத்தை மாசுக்களிலிருந்து பிரிக்கப் பயன்படும் முறை:", "o": ["Distillation", "Sublimation (பதங்கமாதல்)", "Chromatography", "Filtration"], "a": 1, "e": "Sublimable solids (camphor, naphthalene, benzoic acid) pass directly from solid to vapor."}, {"q": "A mixture of chloroform (b.p. 334 K) and aniline (b.p. 457 K) is separated by:", "ta": "குளோரோஃபார்ம் (334 K) மற்றும் அனிலீன் (457 K) கலவையைப் பிரிக்கப் பயன்படும் முறை:", "o": ["Simple distillation (large b.p. difference)", "Steam distillation", "Sublimation", "Crystallization"], "a": 0, "e": "Liquids with a large boiling point difference (> 40–50 K) are separated by simple distillation."}, {"q": "Crude oil fractions (close boiling points) are separated in refineries using:", "ta": "நெருக்கமான கொதிநிலை கொண்ட கச்சா எண்ணெய் பகுதிப் பொருட்களைப் பிரிக்கப் பயன்படும் முறை:", "o": ["Simple distillation", "Fractional distillation (பின்னக் காய்ச்சி வடித்தல்)", "Sublimation", "Decantation"], "a": 1, "e": "Fractional distillation uses a fractionating column to separate miscible liquids with close boiling points."}, {"q": "Glycerol is separated from spent-lye in soap industry (decomposes at its normal b.p.) using:", "ta": "சோப்புத் தொழிற்சாலையில் கொதிநிலையில் சிதையும் கிளிசராலைப் பிரிக்கப் பயன்படும் முறை:", "o": ["Simple distillation", "Distillation under reduced pressure (vacuum distillation)", "Steam distillation", "Sublimation"], "a": 1, "e": "Lowering external pressure lowers boiling point so glycerol distills without decomposing."}, {"q": "Aniline–water mixture (aniline is steam-volatile & immiscible with water) is purified by:", "ta": "நீராவி எளிதில் ஆவியாகும் அனிலீனை நீரிலிருந்து பிரித்தெடுக்கப் பயன்படும் முறை:", "o": ["Fractional distillation", "Steam distillation (நீராவி காய்ச்சி வடித்தல்)", "Sublimation", "Vacuum distillation"], "a": 1, "e": "Steam-volatile, water-immiscible liquids (aniline, o-nitrophenol) boil below 373 K in steam distillation."}, {"q": "In chromatography, the Retardation Factor (R_f) is defined as:", "ta": "வண்ணப்பிரிகையில் (Chromatography) தேக்கக் காரணி (R_f):", "o": ["Distance moved by solvent / Distance moved by substance", "Distance moved by substance from base line / Distance moved by solvent front", "Mass of solute / Mass of solvent", "Boiling point ratio"], "a": 1, "e": "R_f = (distance travelled by spot) / (distance travelled by solvent front), always ≤ 1."}, {"q": "Paper chromatography is a type of ______ chromatography.", "ta": "தாள் வண்ணப்பிரிகை (Paper chromatography) எவ்வகை வண்ணப்பிரிகையாகும்?", "o": ["Adsorption", "Partition (பங்கீட்டு வண்ணப்பிரிகை)", "Column", "Gas"], "a": 1, "e": "Water trapped in cellulose fibers of paper acts as the stationary liquid phase ⇒ Partition chromatography!"}, {"q": "Thin Layer Chromatography (TLC) and Column Chromatography work on the principle of:", "ta": "மெல்லிய அடுக்கு (TLC) மற்றும் நெடுவரிசை வண்ணப்பிரிகையின் தத்துவம்:", "o": ["Differential Adsorption (வேறுபட்ட பரப்புக்கவர்தல்)", "Sublimation", "Osmosis", "Electrolysis"], "a": 0, "e": "Different components adsorb to silica gel / alumina to different extents."}, {"q": "Lassaigne's test (sodium fusion extract) is used to detect which elements in organic compounds?", "ta": "லாசெய்ன் சோதனை (சோடியம் உருக்குச் சாறு) கரிமச் சேர்மத்தில் உள்ள எந்தத் தனிமங்களைக் கண்டறியப் பயன்படுகிறது?", "o": ["C and H", "N, S, and Halogens (Cl, Br, I)", "O and H", "Metals only"], "a": 1, "e": "Fusing with Na converts covalent N, S, X into ionic NaCN, Na₂S, NaX."}, {"q": "In Lassaigne's test for NITROGEN, the Prussian blue color is due to the formation of:", "ta": "நைட்ரஜனுக்கான லாசெய்ன் சோதனையில் பிரஷ்யன் நீல நிறத்திற்குக் காரணமான சேர்மம்:", "o": ["Fe₄[Fe(CN)₆]₃ (Ferric ferrocyanide)", "Na₂[Fe(CN)₅NOS]", "Fe(SCN)₃", "AgCN"], "a": 0, "e": "CN⁻ + Fe²⁺ → [Fe(CN)₆]⁴⁻, which reacts with Fe³⁺ to give Prussian blue Fe₄[Fe(CN)₆]₃·xH₂O!"}, {"q": "In Lassaigne's test for SULPHUR, adding sodium nitroprusside produces a ______ color.", "ta": "சல்பருக்கான லாசெய்ன் சோதனையில் சோடியம் நைட்ரோபுருசைடு சேர்க்கும்போது தோன்றும் நிறம்:", "o": ["Prussian blue", "Violet (Na₄[Fe(CN)₅NOS])", "Yellow", "White"], "a": 1, "e": "S²⁻ + [Fe(CN)₅NO]²⁻ → [Fe(CN)₅NOS]⁴⁻ (deep violet)."}, {"q": "When BOTH nitrogen and sulphur are present in an organic compound, Lassaigne's extract with FeCl₃ gives:", "ta": "கரிமச் சேர்மத்தில் நைட்ரஜன் மற்றும் சல்பர் இரண்டும் இருந்தால் FeCl₃ உடன் தோன்றும் நிறம்:", "o": ["Prussian blue", "Blood-red coloration due to [Fe(SCN)]²⁺", "Violet", "Black"], "a": 1, "e": "Na + C + N + S → NaSCN (thiocyanate), which gives blood-red [Fe(SCN)]²⁺ with Fe³⁺!"}, {"q": "Why is Lassaigne's extract boiled with conc. HNO₃ before testing for halogens with AgNO₃?", "ta": "ஹாலஜன் சோதனைக்கு முன் லாசெய்ன் சாற்றை அடர் HNO₃ உடன் கொதிக்க வைப்பதன் காரணம்:", "o": ["To decompose NaCN and Na₂S (which would interfere with AgNO₃)", "To add nitrogen", "To precipitate carbon", "To make it basic"], "a": 0, "e": "HNO₃ removes CN⁻ (as HCN) and S²⁻ (as H₂S) so they don't form AgCN/Ag₂S precipitates."}, {"q": "In Liebig's method for quantitative estimation of C and H, CO₂ and H₂O are absorbed respectively by:", "ta": "லீபிக் முறையில் C மற்றும் H அளவிடும்போது CO₂ மற்றும் H₂O எவற்றால் உறிஞ்சப்படுகின்றன?", "o": ["Anhydrous CaCl₂ and KOH", "KOH solution (for CO₂) and anhydrous CaCl₂ (for H₂O)", "H₂SO₄ and NaCl", "Water and alcohol"], "a": 1, "e": "H₂O is absorbed in U-tube of anhydrous CaCl₂; CO₂ is absorbed in KOH tube."}, {"q": "In Dumas method, nitrogen in an organic compound is estimated as:", "ta": "டூமாஸ் முறையில் கரிமச் சேர்மத்தின் நைட்ரஜன் எவ்வடிவில் அளவிடப்படுகிறது?", "o": ["NH₃ gas", "Free N₂ gas", "NO₂ gas", "HNO₃"], "a": 1, "e": "Heating with CuO in CO₂ atmosphere converts nitrogen to free N₂ gas collected over KOH."}, {"q": "In Kjeldahl's method, nitrogen is converted into ______ by heating with conc. H₂SO₄.", "ta": "கெல்டால் முறையில் அடர் H₂SO₄ உடன் வெப்பப்படுத்தும்போது நைட்ரஜன் எவ்வாறு மாற்றப்படுகிறது?", "o": ["N₂ gas", "(NH₄)₂SO₄ (then liberated as NH₃)", "NO₃⁻", "HCN"], "a": 1, "e": "Ammonium sulphate is distilled with NaOH to liberate NH₃, absorbed in known excess standard H₂SO₄."}, {"q": "Kjeldahl's method CANNOT be used for compounds containing nitrogen in:", "ta": "கெல்டால் முறையை எந்த வகை நைட்ரஜன் சேர்மங்களுக்குப் பயன்படுத்த முடியாது?", "o": ["Amides", "Nitro (−NO₂), azo (−N=N−) groups and pyridine ring", "Amines", "Proteins"], "a": 1, "e": "Nitro, azo, and ring-N (pyridine) do not convert cleanly to (NH₄)₂SO₄ under Kjeldahl conditions!"}, {"q": "Halogens (Cl, Br, I) are quantitatively estimated by which method?", "ta": "ஹாலஜன்களை (Cl, Br, I) அளவறிப் பகுப்பாய்வு செய்யப் பயன்படும் முறை:", "o": ["Dumas method", "Kjeldahl method", "Carius method (fuming HNO₃ + AgNO₃ → AgX)", "Liebig method"], "a": 2, "e": "Carius tube heating with fuming HNO₃ + AgNO₃ precipitates AgX quantitatively."}, {"q": "In Carius method, sulphur is oxidized to H₂SO₄ and precipitated as:", "ta": "கேரியஸ் முறையில் சல்பர் ஆக்ஸிஜனேற்றம் செய்யப்பட்டு எவ்வாறு வீழ்படிவாக்கப்படுகிறது?", "o": ["Ag₂S", "BaSO₄ (using BaCl₂)", "CuS", "PbS"], "a": 1, "e": "H₂SO₄ + BaCl₂ → white precipitate of BaSO₄."}, {"q": "How many σ and π bonds are present in CH₂=C=CH₂ (allene)?", "ta": "அல்லீன் (CH₂=C=CH₂) மூலக்கூறில் உள்ள σ மற்றும் π பிணைப்புகள்:", "o": ["6 σ, 2 π", "4 σ, 2 π", "5 σ, 2 π", "6 σ, 1 π"], "a": 0, "e": "4 C−H σ + 2 C−C σ = 6 σ bonds and 2 π bonds (central C is sp)."}, {"q": "Which of the following pairs represents CHAIN ISOMERS?", "ta": "கீழ்க்கண்டவற்றுள் எது சங்கிலி மாற்றியங்களின் (Chain isomers) இணை?", "o": ["n-butane and isobutane (2-methylpropane)", "Propan-1-ol and propan-2-ol", "Ethanol and methoxymethane", "cis-but-2-ene and trans-but-2-ene"], "a": 0, "e": "Different carbon skeletons (linear 4-C vs branched 3-C) with same formula C₄H₁₀."}, {"q": "Propan-1-ol and propan-2-ol are examples of:", "ta": "புரொப்பன்-1-ஆல் மற்றும் புரொப்பன்-2-ஆல் எவ்வகை மாற்றியங்கள்?", "o": ["Chain isomers", "Position isomers", "Functional isomers", "Metamers"], "a": 1, "e": "Same skeleton and functional group (−OH), different position (C1 vs C2)."}, {"q": "Which compound exhibits KETO-ENOL TAUTOMERISM?", "ta": "கீட்டோ-ஈனால் மாற்றியம் (Tautomerism) காட்டும் சேர்மம்:", "o": ["Acetone (CH₃COCH₃, has α-H)", "Formaldehyde (HCHO)", "Benzaldehyde (C₆H₅CHO)", "Trimethylacetaldehyde"], "a": 0, "e": "Presence of at least one α-hydrogen next to C=O enables keto ⇌ enol tautomerism."}, {"q": "What is the IUPAC name of CH₃−CH=CH−CH₂−OH?", "ta": "CH₃−CH=CH−CH₂−OH-இன் IUPAC பெயர்:", "o": ["But-2-en-1-ol", "But-2-en-4-ol", "1-hydroxybut-2-ene", "Crotyl alcohol"], "a": 0, "e": "−OH has priority over C=C ⇒ C1 has −OH, double bond at C2 ⇒ But-2-en-1-ol."}, {"q": "Which carbocation is the MOST stable?", "ta": "கீழ்க்கண்டவற்றுள் மிக அதிக நிலைப்புத்தன்மை கொண்ட கார்போகேட்டயான்:", "o": ["CH₃⁺", "CH₃CH₂⁺", "(CH₃)₂CH⁺", "(C₆H₅)₃C⁺ (Triphenylmethyl)"], "a": 3, "e": "Triphenylmethyl carbocation is extensively delocalized over all 3 benzene rings by resonance!"}, {"q": "In organic reactions, which species acts as a nucleophile in the reaction of R−Br with NaOH(aq)?", "ta": "R−Br உடன் NaOH(aq) வினைபுரியும்போது கருக்கவர் பொருளாகச் செயல்படுவது:", "o": ["Na⁺", "OH⁻", "Br⁻", "R⁺"], "a": 1, "e": "Electron-rich OH⁻ attacks the δ⁺ carbon of R−Br, displacing Br⁻."}, {"q": "Which purification method is best for separating o-nitrophenol and p-nitrophenol?", "ta": "ஆர்த்தோ-நைட்ரோபீனால் மற்றும் பாரா-நைட்ரோபீனால் கலவையைப் பிரிக்க சிறந்த முறை:", "o": ["Steam distillation (o-nitrophenol is steam-volatile due to intramolecular H-bonding)", "Sublimation", "Filtration", "Crystallization only"], "a": 0, "e": "Intramolecular H-bonding makes o-nitrophenol steam-volatile; intermolecular H-bonding makes p-nitrophenol non-volatile."}, {"q": "The percentage of carbon in an organic compound from Liebig's method is given by:", "ta": "லீபிக் முறையில் கார்பனின் சதவீதம் கணக்கிடும் சூத்திரம்:", "o": ["(12/44) × (mass of CO₂ / mass of compound) × 100", "(44/12) × (mass of CO₂ / mass of compound) × 100", "(2/18) × (mass of H₂O / mass of compound) × 100", "(12/28) × 100"], "a": 0, "e": "44 g CO₂ contains 12 g C ⇒ %C = (12/44) × (m_CO2 / m) × 100."}, {"q": "In Carius method for phosphorus, P is precipitated as yellow ammonium phosphomolybdate or weighed as:", "ta": "பாஸ்பரஸ் அளவறி பகுப்பாய்வில் P எவ்வாறு எடையிடப்படுகிறது?", "o": ["Mg₂P₂O₇ (Magnesium pyrophosphate)", "P₄O₁₀", "H₃PO₄", "Ag₃PO₄"], "a": 0, "e": "Precipitated as MgNH₄PO₄ and ignited to Mg₂P₂O₇ (molar mass 222, contains 62 g P)."}, {"q": "Which of the following is an example of a HETEROCYCLIC aromatic compound?", "ta": "கீழ்க்கண்டவற்றுள் எது பல்லின வளைய (Heterocyclic) அரோமாட்டிக் சேர்மம்?", "o": ["Benzene", "Naphthalene", "Pyridine (and Furan, Thiophene)", "Cyclohexane"], "a": 2, "e": "Pyridine (N in ring), furan (O in ring), thiophene (S in ring) contain heteroatoms in the aromatic ring."}, {"q": "In CH₃−CH₂−Cl, the C−Cl bond polarity arises due to:", "ta": "CH₃−CH₂−Cl மூலக்கூறில் C−Cl பிணைப்பின் முனைவுத்தன்மைக்குக் காரணம்:", "o": ["−I effect of chlorine (C^δ+ — Cl^δ−)", "+R effect of chlorine", "Hyperconjugation", "Hydrogen bonding"], "a": 0, "e": "Cl is more electronegative than C, pulling σ-electrons toward itself (−I effect)."}, {"q": "What is the IUPAC name of (CH₃)₂C=CH₂?", "ta": "(CH₃)₂C=CH₂-இன் IUPAC பெயர்:", "o": ["Isobutylene", "2-methylprop-1-ene (or 2-methylpropene)", "1,1-dimethylethene", "But-1-ene"], "a": 1, "e": "Longest chain containing C=C has 3 carbons with methyl at C2 ⇒ 2-methylpropene."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const [ah, res, nm, verd] = document.getElementById('c8Cat').value.split('|');
+  const aN = parseInt(ah, 10), rN = parseInt(res, 10);
+  const score = Math.min(100, 12 + aN * 7 + rN * 9);
+  const col = score >= 80 ? '#22c55e' : (score >= 50 ? '#38bdf8' : (score >= 30 ? '#f59e0b' : '#ef4444'));
+  document.getElementById('c8Name').textContent = nm;
+  const bar = document.getElementById('c8Bar');
+  bar.setAttribute('width', Math.round((score / 100) * 592));
+  bar.setAttribute('fill', col);
+  document.getElementById('c8Info1').textContent = `• Hyperconjugable α-Hydrogens: ${aN}  |  Resonance Forms: ${rN}  |  Hybridization: sp² (Planar)`;
+  document.getElementById('c8Info2').textContent = '• Stability Verdict: ' + verd;
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

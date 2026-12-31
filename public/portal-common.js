@@ -29,7 +29,7 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     "July", "August", "September", "October", "November", "December"
   ];
 
-  window.PORTAL_LAST_UPDATED = { day: 25, month: 12, year: 2026 };
+  window.PORTAL_LAST_UPDATED = { day: 31, month: 12, year: 2026 };
 
   function getCurrentPortalDateParts() {
     return window.PORTAL_LAST_UPDATED;
@@ -1813,6 +1813,36 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       }
     } catch (e) {}
     window.location.href = "https://exam.ceosvg.in/";
+  };
+
+
+  /* ===== v5.64: ONE-CLICK SSO HANDOFF (cg.ceosvg.in -> nmms.ceosvg.in) ===== */
+  window.openNmmsPortal = async function(triggerBtn) {
+    var tok = getActiveAnyCgToken();
+    if (!tok) {
+      window.location.href = "https://nmms.ceosvg.in/";
+      return;
+    }
+    try {
+      if (triggerBtn) triggerBtn.style.opacity = "0.75";
+      var ctrl = new AbortController();
+      var tmr = setTimeout(function() { ctrl.abort(); }, 4000);
+      var r = await fetch("/api/sso/nmms-handoff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+        body: JSON.stringify({}),
+        signal: ctrl.signal
+      });
+      clearTimeout(tmr);
+      var d = await r.json();
+      if (r.ok && d && d.ok && d.nmms_sso) {
+        window.location.href = "https://nmms.ceosvg.in/?cg_sso=" + encodeURIComponent(d.nmms_sso);
+        return;
+      }
+    } catch (e) {} finally {
+      if (triggerBtn) triggerBtn.style.opacity = "";
+    }
+    window.location.href = "https://nmms.ceosvg.in/";
   };
 
   try {

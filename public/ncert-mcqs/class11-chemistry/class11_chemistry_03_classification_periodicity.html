@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Classification of Elements & Periodicity | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_03"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="3"/>
+<meta name="cg-ncert-en" content="Classification of Elements & Periodicity"/>
+<meta name="cg-ncert-ta" content="தனிமங்களின் வகைப்பாடு & ஆவர்த்தனப் பண்புகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 3 • NEET / JEE Bilingual</span>
+    <h1>Classification of Elements & Periodicity</h1>
+    <div class="ta-sub">தனிமங்களின் வகைப்பாடு & ஆவர்த்தனப் பண்புகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#064e3b;">🧪 Periodic Table Trends Explorer (Period 2 &amp; Period 3)</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">தொடரைத் தேர்ந்தெடுத்து அணு ஆரம் (Atomic Radius), அயனியாக்கும் ஆற்றல் (IE₁ — Be &gt; B, N &gt; O விதிவிலக்குகளுடன்!) மற்றும் எலக்ட்ரான் கவர்தன்மை மாற்றங்களை ஒப்பிடுக.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Select Property (பண்பு):
+      <select id="c3Prop" onchange="updateSim()" style="padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;font-weight:700;">
+        <option value="ie">First Ionization Enthalpy IE₁ (kJ/mol)</option>
+        <option value="rad">Covalent Radius (pm)</option>
+        <option value="en">Pauling Electronegativity</option>
+      </select>
+    </label>
+    <div style="font-size:12.5px;color:#475569;margin-top:10px;line-height:1.6;" id="c3Note">
+      ⚠️ Notice the two famous NEET/JEE anomalies in Period 2 IE₁: <strong>Be (899) &gt; B (801)</strong> and <strong>N (1402) &gt; O (1314)</strong>!
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <svg id="c3Svg" viewBox="0 0 360 220" style="width:100%;max-width:380px;background:#0f172a;border-radius:12px;"></svg>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Periodic Trends &amp; Famous NEET/JEE Exceptions (ஆவர்த்தனப் பண்புகள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய விதிகள் &amp; விதிவிலக்குகள்:</strong><br/>
+  • Isoelectronic radius: <code>N³⁻ &gt; O²⁻ &gt; F⁻ &gt; Na⁺ &gt; Mg²⁺ &gt; Al³⁺</code> (higher Z ⇒ smaller radius)<br/>
+  • Period 2 IE₁: <code>Li &lt; B &lt; Be &lt; C &lt; O &lt; N &lt; F &lt; Ne</code><br/>
+  • Electron Gain Enthalpy: <code>Cl &gt; F &gt; Br &gt; I</code> &nbsp;|&nbsp; <code>S &gt; Se &gt; Te &gt; O</code><br/>
+  • Diagonal pairs: <code>(Li, Mg)</code>, <code>(Be, Al)</code>, <code>(B, Si)</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Modern Periodic Law (Henry Moseley) states that properties of elements are periodic functions of their:", "ta": "நவீன ஆவர்த்தன விதி (ஹென்றி மோஸ்லி) படி தனிமங்களின் பண்புகள் எதன் ஆவர்த்தன சார்பாகும்?", "o": ["Atomic mass", "Atomic number (Z)", "Neutron number", "Density"], "a": 1, "e": "Moseley's X-ray study showed atomic number Z is the fundamental periodic property."}, {"q": "Number of periods and groups in the modern long-form periodic table are:", "ta": "நவீன தனிம வரிசை அட்டவணையில் உள்ள தொடர்கள் (Periods) மற்றும் தொகுதிகள் (Groups):", "o": ["7 periods, 18 groups", "18 periods, 7 groups", "8 periods, 16 groups", "7 periods, 16 groups"], "a": 0, "e": "7 horizontal periods and 18 vertical groups."}, {"q": "Which element has the HIGHEST electronegativity in the periodic table?", "ta": "தனிம வரிசை அட்டவணையில் மிக அதிக எலக்ட்ரான் கவர்தன்மை (Electronegativity) கொண்ட தனிமம்:", "o": ["Oxygen", "Chlorine", "Fluorine", "Nitrogen"], "a": 2, "e": "Fluorine (F = 4.0 on Pauling scale) is the most electronegative element."}, {"q": "Which element has the MOST NEGATIVE electron gain enthalpy (highest electron affinity)?", "ta": "மிக அதிக எதிர் எலக்ட்ரான் நாட்ட (Electron gain enthalpy) மதிப்பைக் கொண்ட தனிமம்:", "o": ["Fluorine", "Chlorine", "Bromine", "Oxygen"], "a": 1, "e": "Chlorine > Fluorine! Tiny 2p orbital of F causes inter-electronic repulsion."}, {"q": "Across a period from left to right, atomic radius generally:", "ta": "ஒரு தொடரில் இடமிருந்து வலமாகச் செல்லும்போது அணு ஆரம் பொதுவாக:", "o": ["Increases", "Decreases", "Remains constant", "Becomes zero"], "a": 1, "e": "Effective nuclear charge (Z_eff) increases across a period, pulling valence electrons closer."}, {"q": "Down a group in the periodic table, atomic radius generally:", "ta": "ஒரு தொகுதியில் மேலிருந்து கீழாகச் செல்லும்போது அணு ஆரம் பொதுவாக:", "o": ["Decreases", "Increases", "Remains same", "First decreases then stays constant"], "a": 1, "e": "New electron shells (n) are added down a group, increasing size."}, {"q": "For an isoelectronic series (N³⁻, O²⁻, F⁻, Na⁺, Mg²⁺, Al³⁺), the ion with the LARGEST radius is:", "ta": "சம எலக்ட்ரான் தொடரில் (N³⁻, O²⁻, F⁻, Na⁺, Mg²⁺, Al³⁺) மிகப் பெரிய ஆரம் கொண்ட அயனி:", "o": ["Al³⁺", "Na⁺", "F⁻", "N³⁻"], "a": 3, "e": "For equal electrons (10), smaller nuclear charge Z means weaker pull ⇒ N³⁻ (Z=7) is largest; Al³⁺ (Z=13) is smallest."}, {"q": "For the same isoelectronic series, the SMALLEST ion is:", "ta": "அதே சம எலக்ட்ரான் தொடரில் மிகச் சிறிய ஆரம் கொண்ட அயனி:", "o": ["N³⁻", "O²⁻", "Mg²⁺", "Al³⁺"], "a": 3, "e": "Highest nuclear charge Z = 13 pulls 10 electrons tightest ⇒ Al³⁺ is smallest."}, {"q": "Compared to its parent neutral atom, a CATION (e.g., Na⁺ vs Na) is always:", "ta": "நடுநிலை அணுவை விட அதன் நேர்மின் அயனி (எ.கா: Na⁺ vs Na) எப்போதும்:", "o": ["Larger", "Smaller", "Same size", "Unpredictable"], "a": 1, "e": "Loss of electron(s) increases effective nuclear charge per electron ⇒ smaller radius."}, {"q": "Compared to its parent neutral atom, an ANION (e.g., Cl⁻ vs Cl) is always:", "ta": "நடுநிலை அணுவை விட அதன் எதிர்மின் அயனி (எ.கா: Cl⁻ vs Cl) எப்போதும்:", "o": ["Smaller", "Larger", "Same size", "Zero"], "a": 1, "e": "Added electron(s) increase electron-electron repulsion and lower Z_eff ⇒ larger radius."}, {"q": "Why is the first ionization enthalpy of Nitrogen (N) GREATER than that of Oxygen (O)?", "ta": "நைட்ரஜனின் (N) முதல் அயனியாக்கும் ஆற்றல் ஆக்சிஜனை (O) விட அதிகமாக இருக்கக் காரணம்:", "o": ["N has larger size", "N has stable half-filled 2p³ configuration", "O is a metal", "N has higher atomic number"], "a": 1, "e": "Half-filled 2p³ in N is extra stable, whereas O (2p⁴) loses an electron easily to reach 2p³."}, {"q": "Why is the first ionization enthalpy of Beryllium (Be, 2s²) GREATER than Boron (B, 2s² 2p¹)?", "ta": "பெரிலியத்தின் (Be, 2s²) முதல் அயனியாக்கும் ஆற்றல் போரானை (B, 2s² 2p¹) விட அதிகமாக இருக்கக் காரணம்:", "o": ["2s electron penetrates closer to nucleus than 2p", "B has larger Z", "Be is heavier", "2p is lower energy than 2s"], "a": 0, "e": "Removing a paired, penetrating 2s electron from Be requires more energy than removing a shielded 2p¹ electron from B."}, {"q": "Correct order of first ionization enthalpy (IE₁) for Period 2 elements B, Be, C, N, O is:", "ta": "2-ஆம் தொடர் தனிமங்கள் B, Be, C, N, O ஆகியவற்றின் முதல் அயனியாக்கும் ஆற்றல் (IE₁) சரியான வரிசை:", "o": ["B < Be < C < O < N", "Be < B < C < N < O", "B < C < Be < O < N", "N < O < C < Be < B"], "a": 0, "e": "Classic NEET/JEE trap! B < Be < C < O < N < F < Ne."}, {"q": "Which element in the periodic table has the HIGHEST first ionization enthalpy?", "ta": "தனிம வரிசை அட்டவணையில் மிக அதிக முதல் அயனியாக்கும் ஆற்றல் கொண்ட தனிமம்:", "o": ["Hydrogen", "Helium", "Fluorine", "Neon"], "a": 1, "e": "Helium (1s²) has the smallest size and completely filled K-shell (2372 kJ/mol)."}, {"q": "Which element has the LOWEST first ionization enthalpy among alkali metals (Li, Na, K, Cs)?", "ta": "கார உலோகங்களில் (Li, Na, K, Cs) மிகக் குறைந்த அயனியாக்கும் ஆற்றல் கொண்டது:", "o": ["Li", "Na", "K", "Cs"], "a": 3, "e": "Cesium (Cs) has largest atomic radius ⇒ valence electron removed most easily."}, {"q": "Noble gases (Group 18) have which sign of electron gain enthalpy?", "ta": "மந்த வாயுக்களின் (தொகுதி 18) எலக்ட்ரான் நாட்ட (Electron gain enthalpy) மதிப்பின் குறி:", "o": ["Large negative", "Positive (endothermic)", "Zero", "Infinite"], "a": 1, "e": "Adding an electron to a stable octet forces it into the next higher shell (requires energy ⇒ positive Δ_eg H)."}, {"q": "Second electron gain enthalpy (e.g., O⁻ + e⁻ → O²⁻) is ALWAYS:", "ta": "இரண்டாம் எலக்ட்ரான் நாட்ட மதிப்பு (O⁻ + e⁻ → O²⁻) எப்போதும்:", "o": ["Exothermic (negative)", "Endothermic (positive)", "Zero", "Equal to IE₁"], "a": 1, "e": "Adding a negative electron to an already negative ion overcomes strong electrostatic repulsion ⇒ positive."}, {"q": "Diagonal relationship exists between which pair of elements?", "ta": "மூலைவிட்டத் தொடர்பு (Diagonal relationship) எந்த தனிம இணைக்கு இடையே உள்ளது?", "o": ["Li and Mg", "Na and Ca", "Li and Na", "B and C"], "a": 0, "e": "Period 2 & 3 diagonal pairs: (Li, Mg), (Be, Al), (B, Si) due to similar charge/radius ratio."}, {"q": "Which oxide is AMPHOTERIC (reacts with both acids and bases)?", "ta": "கீழ்க்கண்டவற்றுள் ஈரியல்பு ஆக்சைடு (Amphoteric oxide) எது?", "o": ["Na₂O", "Cl₂O₇", "Al₂O₃", "CO₂"], "a": 2, "e": "Al₂O₃, ZnO, As₂O₃ are amphoteric; Na₂O is basic; Cl₂O₇ & CO₂ are acidic."}, {"q": "Which oxide is NEUTRAL?", "ta": "கீழ்க்கண்டவற்றுள் நடுநிலை ஆக்சைடு (Neutral oxide) எது?", "o": ["CO₂", "SO₃", "CO (and NO, N₂O)", "CaO"], "a": 2, "e": "CO, NO, and N₂O are neutral oxides."}, {"q": "Which of the following oxides is MOST ACIDIC?", "ta": "கீழ்க்கண்ட ஆக்சைடுகளில் மிக அதிக அமிலத்தன்மை கொண்டது:", "o": ["Na₂O", "MgO", "Al₂O₃", "Cl₂O₇"], "a": 3, "e": "Across Period 3, oxide character shifts Basic → Amphoteric → Strongly Acidic (Cl₂O₇)."}, {"q": "Elements of Group 16 (O, S, Se, Te) are called:", "ta": "தொகுதி 16 தனிமங்கள் (O, S, Se, Te) எவ்வாறு அழைக்கப்படுகின்றன?", "o": ["Halogens", "Chalcogens", "Pnictogens", "Alkaline earth metals"], "a": 1, "e": "Group 16 = Chalcogens (ore-forming); Group 15 = Pnictogens; Group 17 = Halogens."}, {"q": "Elements of Group 17 (F, Cl, Br, I) are called:", "ta": "தொகுதி 17 தனிமங்கள் எவ்வாறு அழைக்கப்படுகின்றன?", "o": ["Noble gases", "Halogens", "Chalcogens", "Lanthanoids"], "a": 1, "e": "Halogens = salt-forming elements (ns² np⁵)."}, {"q": "General outer electronic configuration of d-block (transition) elements is:", "ta": "d-தொகுதி (இடைநிலை) தனிமங்களின் பொதுவான வெளிக்கூட்டு எலக்ட்ரான் அமைப்பு:", "o": ["(n-1)d¹⁻¹⁰ ns⁰⁻²", "ns² np¹⁻⁶", "(n-2)f¹⁻¹⁴ ns²", "ns¹⁻²"], "a": 0, "e": "d-block elements fill the penultimate (n-1)d subshell."}, {"q": "Lanthanoids correspond to the filling of which subshell?", "ta": "லாந்தனாய்டுகள் எந்தத் துணைக்கூடு நிரப்பப்படுவதால் உருவாகின்றன?", "o": ["3d", "4f", "5f", "5d"], "a": 1, "e": "Lanthanoids (Z = 58–71) fill 4f; Actinoids (Z = 90–103) fill 5f."}, {"q": "IUPAC systematic name for the element with atomic number Z = 104 is:", "ta": "அணு எண் Z = 104 கொண்ட தனிமத்தின் IUPAC முறைப்படியான பெயர்:", "o": ["Unnilquadium (Unq)", "Unnilpentium", "Ununnilium", "Unnilbium"], "a": 0, "e": "1 = un, 0 = nil, 4 = quad + ium ⇒ Unnilquadium (Rutherfordium, Rf)."}, {"q": "IUPAC systematic symbol for Z = 118 (Oganesson) is:", "ta": "Z = 118 (ஓகனெசான்) தனிமத்தின் IUPAC முறைப்படியான குறியீடு:", "o": ["Uuo", "Uun", "Uub", "Uup"], "a": 0, "e": "1 = un, 1 = un, 8 = oct ⇒ Ununoctium (Uuo)."}, {"q": "Which block do s- and p-block elements together constitute?", "ta": "s- மற்றும் p-தொகுதி தனிமங்கள் இணைந்து எவ்வாறு அழைக்கப்படுகின்றன?", "o": ["Transition elements", "Inner transition elements", "Representative (Main group) elements", "Metalloids"], "a": 2, "e": "s- and p-block elements are called Representative / Main-group elements."}, {"q": "Van der Waals radius compared to covalent radius of the same non-metal is ALWAYS:", "ta": "ஒரே அலோகத்தின் சகப்பிணைப்பு ஆரத்தை விட அதன் வாண்டர்வால்ஸ் ஆரம் எப்போதும்:", "o": ["Smaller", "Larger", "Equal", "Half"], "a": 1, "e": "Van der Waals radius > Metallic radius > Covalent radius."}, {"q": "Across a period from left to right, metallic character:", "ta": "ஒரு தொடரில் இடமிருந்து வலமாகச் செல்லும்போது உலோகப் பண்பு:", "o": ["Increases", "Decreases", "Remains constant", "Becomes infinite"], "a": 1, "e": "Ionization energy rises across a period, so tendency to lose electrons (metallic character) decreases."}, {"q": "Down a group, metallic character:", "ta": "ஒரு தொகுதியில் மேலிருந்து கீழாகச் செல்லும்போது உலோகப் பண்பு:", "o": ["Decreases", "Increases", "Remains same", "Becomes zero"], "a": 1, "e": "Size increases and IE decreases down a group ⇒ metallic character increases."}, {"q": "Maximum covalency of Period 2 elements (like N, O, F) is limited to:", "ta": "2-ஆம் தொடர் தனிமங்களின் (N, O, F) அதிகபட்ச சகஇணைதிறன்:", "o": ["2", "4", "6", "8"], "a": 1, "e": "Period 2 has only four valence orbitals (one 2s + three 2p, NO 2d), limiting covalency to 4!"}, {"q": "Why can [AlF₆]³⁻ exist whereas [BF₆]³⁻ does NOT exist?", "ta": "[AlF₆]³⁻ உருவாக முடிந்தாலும் [BF₆]³⁻ உருவாக முடியாமல் இருப்பதற்குக் காரணம்:", "o": ["Boron lacks vacant d-orbitals (max covalency 4)", "Aluminium is lighter", "Fluorine is too small", "Boron is a metal"], "a": 0, "e": "Boron (Period 2) has no 2d orbitals, so max coordination is 4 ([BF₄]⁻)."}, {"q": "Which period of the periodic table is the LONGEST (32 elements)?", "ta": "தனிம வரிசை அட்டவணையில் மிக நீளமான தொடர்கள் (32 தனிமங்கள்) எவை?", "o": ["Period 4 & 5", "Period 6 & 7", "Period 2 & 3", "Period 1"], "a": 1, "e": "Periods 6 and 7 each contain 32 elements (2 s + 14 f + 10 d + 6 p)."}, {"q": "Number of elements in the 4th period is:", "ta": "4-ஆம் தொடரில் உள்ள தனிமங்களின் எண்ணிக்கை:", "o": ["8", "18", "32", "2"], "a": 1, "e": "Period 4 fills 4s (2) + 3d (10) + 4p (6) = 18 elements."}, {"q": "Which of the following is a METALLOID (semi-metal)?", "ta": "கீழ்க்கண்டவற்றுள் எது உலோகப்போலி (Metalloid)?", "o": ["Sodium", "Silicon (and Ge, As, Sb, Te)", "Chlorine", "Calcium"], "a": 1, "e": "Si, Ge, As, Sb, Te lie along the zig-zag line as metalloids."}, {"q": "Order of electron gain enthalpy (magnitude, negative) for halogens is:", "ta": "ஹாலஜன்களின் எலக்ட்ரான் நாட்ட எண்மதிப்பின் சரியான வரிசை:", "o": ["F > Cl > Br > I", "Cl > F > Br > I", "I > Br > Cl > F", "Cl > Br > F > I"], "a": 1, "e": "Cl (-349) > F (-328) > Br (-325) > I (-295 kJ/mol)."}, {"q": "Order of electron gain enthalpy (magnitude, negative) for Group 16 (O, S, Se, Te) is:", "ta": "தொகுதி 16 (O, S, Se, Te) தனிமங்களின் எலக்ட்ரான் நாட்ட வரிசை:", "o": ["O > S > Se > Te", "S > Se > Te > O", "Te > Se > S > O", "O > Te > Se > S"], "a": 1, "e": "Oxygen has the smallest (least negative) Δ_eg H in Group 16 due to compact 2p repulsion!"}, {"q": "Successive ionization enthalpies always follow the order:", "ta": "தொடர் அயனியாக்கும் ஆற்றல்கள் எப்போதும் பின்பற்றும் வரிசை:", "o": ["IE₁ > IE₂ > IE₃", "IE₁ < IE₂ < IE₃", "IE₁ = IE₂ = IE₃", "IE₂ < IE₁ < IE₃"], "a": 1, "e": "Removing an electron from an increasingly positive ion always requires more energy."}, {"q": "An element shows a huge jump between IE₁ and IE₂. It belongs to which group?", "ta": "IE₁ மற்றும் IE₂ இடையே மிகப் பெரிய ஆற்றல் தாவலைக் காட்டும் தனிமம் எந்தத் தொகுதியைச் சேர்ந்தது?", "o": ["Group 1 (Alkali metals)", "Group 2", "Group 13", "Group 17"], "a": 0, "e": "Group 1 (ns¹) achieves noble-gas core after IE₁, so IE₂ is enormously high."}, {"q": "An element with configuration [Ne] 3s² 3p³ belongs to which period and group?", "ta": "[Ne] 3s² 3p³ எலக்ட்ரான் அமைப்பு கொண்ட தனிமத்தின் தொடர் மற்றும் தொகுதி:", "o": ["Period 3, Group 15", "Period 3, Group 13", "Period 2, Group 15", "Period 3, Group 5"], "a": 0, "e": "Highest n = 3 (Period 3); p-block group = 12 + 3 = 15 (Phosphorus)."}, {"q": "An element with atomic number Z = 17 belongs to which block and group?", "ta": "அணு எண் Z = 17 கொண்ட தனிமம் எந்தத் தொகுதி மற்றும் பிரிவைச் சேர்ந்தது?", "o": ["p-block, Group 17", "s-block, Group 2", "d-block, Group 7", "p-block, Group 16"], "a": 0, "e": "Z = 17 (Chlorine): [Ne] 3s² 3p⁵ ⇒ p-block, Group 17."}, {"q": "Eka-aluminium predicted by Mendeleev was later discovered as:", "ta": "மெண்டலீப் முன்னறிவித்த 'ஏகா-அலுமினியம்' பின்னர் எந்தத் தனிமமாகக் கண்டறியப்பட்டது?", "o": ["Scandium", "Gallium", "Germanium", "Indium"], "a": 1, "e": "Eka-aluminium = Gallium (Ga); Eka-silicon = Germanium (Ge)."}, {"q": "Eka-silicon predicted by Mendeleev was later discovered as:", "ta": "மெண்டலீப் முன்னறிவித்த 'ஏகா-சிலிக்கான்' பின்னர் எந்தத் தனிமமாகக் கண்டறியப்பட்டது?", "o": ["Gallium", "Germanium", "Scandium", "Tin"], "a": 1, "e": "Eka-silicon = Germanium (Ge)."}, {"q": "Electronegativity on the Pauling scale has:", "ta": "பாலிங் அளவுகோலில் எலக்ட்ரான் கவர்தன்மைக்கு:", "o": ["Unit kJ/mol", "Unit eV", "No unit (dimensionless)", "Unit pm"], "a": 2, "e": "Electronegativity is a relative dimensionless number (not directly measurable like IE)."}, {"q": "The shielding (screening) effect of orbitals follows the order:", "ta": "ஆர்பிட்டால்களின் திரைமறைப்பு விளைவின் (Shielding effect) வரிசை:", "o": ["s > p > d > f", "f > d > p > s", "p > s > d > f", "All equal"], "a": 0, "e": "s-electrons shield most effectively; f-electrons shield poorly (causing lanthanoid contraction)."}, {"q": "Elements with Z > 92 (after Uranium) are called:", "ta": "யுரேனியத்திற்குப் பிறகு (Z > 92) உள்ள தனிமங்கள் எவ்வாறு அழைக்கப்படுகின்றன?", "o": ["Lanthanoids", "Transuranium elements", "Alkali metals", "Halogens"], "a": 1, "e": "Synthetic elements beyond Uranium (Z = 92) are transuranium elements."}, {"q": "Which of the following is the ONLY liquid non-metal at room temperature?", "ta": "அறை வெப்பநிலையில் திரவ நிலையில் உள்ள ஒரே அலோகம் எது?", "o": ["Mercury", "Bromine", "Gallium", "Chlorine"], "a": 1, "e": "Bromine (Br₂) is a liquid non-metal; Mercury (Hg) is a liquid metal."}, {"q": "The general valence shell configuration of Group 15 elements is:", "ta": "தொகுதி 15 தனிமங்களின் பொது வெளிக்கூட்டு எலக்ட்ரான் அமைப்பு:", "o": ["ns² np²", "ns² np³", "ns² np⁴", "ns² np⁵"], "a": 1, "e": "Group 15 (N, P, As, Sb, Bi) = ns² np³."}, {"q": "Among Na, Mg, Al, Si, which has the HIGHEST first ionization enthalpy?", "ta": "Na, Mg, Al, Si ஆகியவற்றில் மிக அதிக முதல் அயனியாக்கும் ஆற்றல் கொண்டது:", "o": ["Na", "Mg", "Al", "Si"], "a": 3, "e": "Order in Period 3: Na < Al < Mg < Si (Si is highest among these 4)."}, {"q": "Between Mg (3s²) and Al (3s² 3p¹), which has HIGHER first ionization enthalpy?", "ta": "Mg (3s²) மற்றும் Al (3s² 3p¹) ஆகியவற்றில் எதற்கு முதல் அயனியாக்கும் ஆற்றல் அதிகம்?", "o": ["Al", "Mg", "Both equal", "Cannot say"], "a": 1, "e": "Same reason as Be > B: fully-filled penetrating 3s² in Mg > 3p¹ in Al."}, {"q": "Which ion has the SMALLEST ionic radius among Li⁺, Na⁺, K⁺, Rb⁺?", "ta": "Li⁺, Na⁺, K⁺, Rb⁺ அயனிகளில் மிகச் சிறிய அயனி ஆரம் கொண்டது:", "o": ["Li⁺", "Na⁺", "K⁺", "Rb⁺"], "a": 0, "e": "Size increases down Group 1 ⇒ Li⁺ is smallest."}, {"q": "In aqueous solution, which alkali metal ion has the LARGEST hydrated radius (lowest mobility)?", "ta": "நீர்க்கரைசலில் மிகப் பெரிய நீரேறிய ஆரம் (Hydrated radius) கொண்ட கார உலோக அயனி:", "o": ["Li⁺", "Na⁺", "K⁺", "Cs⁺"], "a": 0, "e": "Smallest bare ion Li⁺ has highest charge density, attracting the thickest water shell!"}, {"q": "Correct order of basic strength of oxides Na₂O, MgO, Al₂O₃ is:", "ta": "Na₂O, MgO, Al₂O₃ ஆக்சைடுகளின் காரத்தன்மை வரிசை:", "o": ["Na₂O > MgO > Al₂O₃", "Al₂O₃ > MgO > Na₂O", "MgO > Na₂O > Al₂O₃", "All equal"], "a": 0, "e": "Basic character decreases across a period from left to right."}, {"q": "Atomic number of the noble gas in Period 4 (Krypton) is:", "ta": "4-ஆம் தொடரில் உள்ள மந்த வாயுவின் (கிரிப்டான்) அணு எண்:", "o": ["18", "36", "54", "86"], "a": 1, "e": "Noble gas magic numbers: 2 (He), 10 (Ne), 18 (Ar), 36 (Kr), 54 (Xe), 86 (Rn), 118 (Og)."}, {"q": "Which group contains metals, non-metals, AND metalloids?", "ta": "உலோகம், அலோகம் மற்றும் உலோகப்போலி மூன்றையும் கொண்ட தொகுதி:", "o": ["Group 1", "Group 2", "Group 14 (and 15)", "Group 18"], "a": 2, "e": "Group 14: C (non-metal), Si/Ge (metalloids), Sn/Pb (metals)."}, {"q": "What is the group number of an element with Z = 26 (Iron)?", "ta": "அணு எண் Z = 26 (இரும்பு) கொண்ட தனிமத்தின் தொகுதி எண்:", "o": ["6", "8", "10", "16"], "a": 1, "e": "Fe = [Ar] 3d⁶ 4s² ⇒ d-block group = 6 + 2 = 8."}, {"q": "Oxidation state of oxygen in OF₂ is:", "ta": "OF₂ சேர்மத்தில் ஆக்சிஜனின் ஆக்சிஜனேற்ற நிலை:", "o": ["-2", "-1", "+2", "+1"], "a": 2, "e": "Fluorine is more electronegative than O (always -1) ⇒ O + 2(-1) = 0 ⇒ O = +2."}, {"q": "Which element shows anomalous behaviour compared to the rest of its group due to small size, high EN, and absence of d-orbitals?", "ta": "சிறிய அளவு, அதிக EN மற்றும் d-ஆர்பிட்டால் இல்லாததால் தன் தொகுதியில் மாறுபட்ட பண்பு காட்டுபவை:", "o": ["First element of each s/p group (Period 2)", "Last element of each group", "All d-block elements", "Noble gases"], "a": 0, "e": "Period 2 elements (Li, Be, B, C, N, O, F) show anomalous properties."}, {"q": "As you move across Period 2 from Li to F, electronegativity:", "ta": "2-ஆம் தொடரில் Li-இலிருந்து F-க்கு செல்லும்போது எலக்ட்ரான் கவர்தன்மை:", "o": ["Decreases", "Increases", "Stays constant", "Becomes zero"], "a": 1, "e": "Decreasing radius and increasing Z_eff increase attraction for shared bonding electrons."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const prop = document.getElementById('c3Prop').value;
+  const els = ['Li','Be','B','C','N','O','F','Ne'];
+  const data = {
+    ie:  { vals:[520,899,801,1086,1402,1314,1681,2081], max:2200, col:'#38bdf8', note:'⚠️ Period 2 IE₁ Exceptions: Be (2s²) > B (2p¹) & N (2p³) > O (2p⁴)!' },
+    rad: { vals:[152,111,88,77,74,66,64,70], max:170, col:'#34d399', note:'📉 Atomic radius decreases across Period 2 (Li → F) as effective nuclear charge Z_eff rises.' },
+    en:  { vals:[1.0,1.5,2.0,2.5,3.0,3.5,4.0,0], max:4.4, col:'#fbbf24', note:'📈 Electronegativity rises steadily from Li (1.0) to Fluorine (4.0, highest in periodic table!).' }
+  }[prop];
+  document.getElementById('c3Note').innerHTML = data.note;
+  let html = `<text x="180" y="20" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">Period 2 Trend (Li → Ne)</text>`;
+  els.forEach((el, i) => {
+    const x = 26 + i * 40;
+    const h = Math.max(4, (data.vals[i] / data.max) * 145);
+    const y = 185 - h;
+    html += `<rect x="${x}" y="${y.toFixed(1)}" width="28" height="${h.toFixed(1)}" rx="4" fill="${data.col}"/>`;
+    html += `<text x="${x+14}" y="202" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">${el}</text>`;
+    html += `<text x="${x+14}" y="${(y-4).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${data.vals[i]}</text>`;
+  });
+  document.getElementById('c3Svg').innerHTML = html;
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

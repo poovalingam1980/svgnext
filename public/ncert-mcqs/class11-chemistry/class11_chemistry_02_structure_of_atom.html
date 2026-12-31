@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Structure of Atom | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_02"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="2"/>
+<meta name="cg-ncert-en" content="Structure of Atom"/>
+<meta name="cg-ncert-ta" content="அணு அமைப்பு"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 2 • NEET / JEE Bilingual</span>
+    <h1>Structure of Atom</h1>
+    <div class="ta-sub">அணு அமைப்பு — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#064e3b;">🧪 Bohr Atom Radius, Energy &amp; Spectral Transition Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">அணு எண் (Z) மற்றும் ஆற்றல் மட்டங்கள் (n₁, n₂) ஆகியவற்றை மாற்றி போர் ஆரம் r_n, ஆற்றல் E_n, மற்றும் ஃபோட்டான் ஆற்றல் ΔE ஆகியவற்றை உடனடியாகக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Atomic Number Z: <span id="c2Zv">1 (H)</span></label>
+    <input type="range" id="c2Z" min="1" max="3" step="1" value="1" oninput="updateSim()"/>
+    <label>Upper Level n₂: <span id="c2N2v">3</span></label>
+    <input type="range" id="c2N2" min="2" max="6" step="1" value="3" oninput="updateSim()"/>
+    <label>Lower Level n₁: <span id="c2N1v">2</span></label>
+    <input type="range" id="c2N1" min="1" max="5" step="1" value="2" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="c2De">1.89 eV</div><div class="l">Photon ΔE</div></div>
+      <div class="sim-kpi"><div class="v" id="c2Lam">656 nm</div><div class="l">Wavelength λ</div></div>
+      <div class="sim-kpi"><div class="v" id="c2Ser">Balmer</div><div class="l">Series</div></div>
+    </div>
+  </div>
+  <div style="background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px;font-size:13px;line-height:1.85;">
+    <div style="color:#5eead4;font-weight:800;margin-bottom:6px;">Bohr Orbit Calculations</div>
+    <div id="c2O1">• r(n₂) = 4.76 Å | E(n₂) = -1.51 eV</div>
+    <div id="c2O2">• r(n₁) = 2.12 Å | E(n₁) = -3.40 eV</div>
+    <div id="c2O3">• Region: Visible Light</div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Atomic Structure &amp; Quantum Numbers (அணு அமைப்பு)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • Bohr Orbit: <code>r_n = 0.529 (n²/Z) Å</code> &nbsp;|&nbsp; <code>E_n = −13.6 (Z²/n²) eV</code> &nbsp;|&nbsp; <code>v_n = 2.18×10⁶ (Z/n) m/s</code><br/>
+  • Wave-Particle: <code>λ = h/(mv)</code> &nbsp;|&nbsp; Uncertainty: <code>Δx · Δp ≥ h/(4π)</code><br/>
+  • Nodes: Radial = <code>n − l − 1</code>, Angular = <code>l</code>, Total = <code>n − 1</code><br/>
+  • Exceptions: <code>Cr (24) = [Ar] 3d⁵ 4s¹</code>, <code>Cu (29) = [Ar] 3d¹⁰ 4s¹</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "The e/m (charge-to-mass) ratio of an electron was determined by:", "ta": "எலக்ட்ரானின் மின்னூட்ட-நிறை விகிதத்தை (e/m) கண்டறிந்தவர்:", "o": ["Rutherford", "J.J. Thomson", "Millikan", "Chadwick"], "a": 1, "e": "J.J. Thomson measured e/m = 1.7588 × 10¹¹ C kg⁻¹ using cathode ray tube."}, {"q": "Charge of an electron (1.602 × 10⁻¹⁹ C) was measured by Millikan's:", "ta": "எலக்ட்ரானின் மின்னூட்டத்தை மில்லிகன் எந்த ஆய்வின் மூலம் கண்டறிந்தார்?", "o": ["Gold foil experiment", "Oil drop experiment", "Photoelectric experiment", "Cathode ray experiment"], "a": 1, "e": "R.A. Millikan's oil drop experiment determined e = -1.602 × 10⁻¹⁹ C."}, {"q": "Neutron was discovered by:", "ta": "நியூட்ரானைக் கண்டறிந்தவர்:", "o": ["Thomson", "Rutherford", "James Chadwick", "Bohr"], "a": 2, "e": "James Chadwick (1932) discovered neutrons by bombarding Be with α-particles."}, {"q": "Rutherford's α-particle scattering experiment led to the discovery of the:", "ta": "ரூதர்ஃபோர்டின் α-துகள் சிதறல் ஆய்வு எதைக் கண்டறிய வழிவகுத்தது?", "o": ["Electron", "Neutron", "Atomic nucleus", "Orbitals"], "a": 2, "e": "Tiny, dense, positively charged nucleus at the center of the atom."}, {"q": "Atoms having the same atomic number (Z) but different mass numbers (A) are called:", "ta": "ஒரே அணு எண் (Z) ஆனால் வெவ்வேறு நிறை எண் (A) கொண்ட அணுக்கள்:", "o": ["Isobars", "Isotopes", "Isotones", "Isomers"], "a": 1, "e": "Isotopes have same protons (Z) and different neutrons (e.g., ¹H, ²H, ³H)."}, {"q": "Atoms having the same mass number (A) but different atomic numbers (Z) are called:", "ta": "ஒரே நிறை எண் (A) ஆனால் வெவ்வேறு அணு எண் (Z) கொண்ட அணுக்கள்:", "o": ["Isotopes", "Isobars", "Isotones", "Allotropes"], "a": 1, "e": "Example: ¹⁴₆C and ¹⁴₇N are isobars."}, {"q": "Number of neutrons in ³⁵₁₇Cl is:", "ta": "³⁵₁₇Cl அணுவில் உள்ள நியூட்ரான்களின் எண்ணிக்கை:", "o": ["17", "18", "35", "52"], "a": 1, "e": "Neutrons = A - Z = 35 - 17 = 18."}, {"q": "According to Planck's quantum theory, energy of one photon is:", "ta": "பிளாங்க் குவாண்டம் கொள்கைப்படி ஒரு ஃபோட்டானின் ஆற்றல்:", "o": ["E = hν = hc/λ", "E = hλ/c", "E = mc²/h", "E = ν/h"], "a": 0, "e": "E = hν = hc/λ, where h = 6.626 × 10⁻³⁴ J s."}, {"q": "In Einstein's photoelectric equation, kinetic energy of ejected photoelectron is:", "ta": "ஐன்ஸ்டீனின் ஒளிமின் சமன்பாட்டின்படி வெளியேறும் எலக்ட்ரானின் இயக்க ஆற்றல்:", "o": ["hν + hν₀", "hν - hν₀", "hν₀ - hν", "hν / ν₀"], "a": 1, "e": "KE_max = hν - W₀ = h(ν - ν₀)."}, {"q": "According to Bohr's model, angular momentum of an electron in the nth orbit is quantized as:", "ta": "போர் அணு மாதிரிப்படி n-ஆம் வட்டப்பாதையில் எலக்ட்ரானின் கோண உந்தம்:", "o": ["nh / π", "nh / (2π)", "2π / nh", "n²h / (2π)"], "a": 1, "e": "mvr = n(h / 2π), where n = 1, 2, 3, ..."}, {"q": "Radius of the nth Bohr orbit of a hydrogen-like species (atomic number Z) is:", "ta": "ஹைட்ரஜன் போன்ற அணுவின் n-ஆம் போர் வட்டப்பாதையின் ஆரம் r_n:", "o": ["0.529 (n²/Z) Å", "0.529 (Z/n²) Å", "0.529 (n/Z) Å", "13.6 (n²/Z) Å"], "a": 0, "e": "r_n = 0.529 × (n² / Z) Å (52.9 pm × n²/Z)."}, {"q": "Energy of an electron in the nth Bohr orbit of hydrogen-like species is:", "ta": "ஹைட்ரஜன் போன்ற அணுவின் n-ஆம் போர் வட்டப்பாதையில் எலக்ட்ரானின் ஆற்றல் E_n:", "o": ["-13.6 (Z²/n²) eV", "-13.6 (n²/Z²) eV", "+13.6 (Z²/n²) eV", "-13.6 (Z/n) eV"], "a": 0, "e": "E_n = -13.6 × (Z² / n²) eV."}, {"q": "Ionization energy of hydrogen atom in its ground state (n = 1) is:", "ta": "அடிநிலையில் (n = 1) உள்ள ஹைட்ரஜன் அணுவின் அயனியாக்கும் ஆற்றல்:", "o": ["3.4 eV", "13.6 eV", "54.4 eV", "10.2 eV"], "a": 1, "e": "IE = E_∞ - E₁ = 0 - (-13.6) = +13.6 eV."}, {"q": "Energy of the electron in the ground state (n = 1) of He⁺ ion (Z = 2) is:", "ta": "He⁺ அயனியின் (Z = 2) அடிநிலையில் (n = 1) எலக்ட்ரானின் ஆற்றல்:", "o": ["-13.6 eV", "-27.2 eV", "-54.4 eV", "-6.8 eV"], "a": 2, "e": "E₁ = -13.6 × (2² / 1²) = -54.4 eV."}, {"q": "Lyman series of hydrogen spectrum lies in which region?", "ta": "ஹைட்ரஜன் நிறமாலையின் லைமன் வரிசை (Lyman series) எந்தப் பகுதியில் அமையும்?", "o": ["Visible", "Ultraviolet (UV)", "Infrared", "Microwave"], "a": 1, "e": "Lyman (n₁=1) → UV; Balmer (n₁=2) → Visible; Paschen/Brackett/Pfund → Infrared."}, {"q": "Balmer series of hydrogen spectrum lies in which region?", "ta": "ஹைட்ரஜன் நிறமாலையின் பால்மர் வரிசை (Balmer series) எந்தப் பகுதியில் அமையும்?", "o": ["Ultraviolet", "Visible", "Infrared", "X-ray"], "a": 1, "e": "Transitions ending at n₁ = 2 emit visible light."}, {"q": "Maximum number of spectral lines emitted when an electron jumps from n = 4 to ground state n = 1 is:", "ta": "n = 4-இலிருந்து n = 1-க்கு எலக்ட்ரான் தாவும்போது வெளியாகும் அதிகபட்ச நிறமாலை வரிகள்:", "o": ["3", "4", "6", "10"], "a": 2, "e": "Formula: n(n - 1)/2 = 4 × 3 / 2 = 6 lines."}, {"q": "de Broglie wavelength λ of a particle of mass m moving with velocity v is:", "ta": "m நிறையும் v திசைவேகமும் கொண்ட துகளின் டி-பிராய் அலைநீளம் λ:", "o": ["λ = h / (mv)", "λ = mv / h", "λ = hmv", "λ = h / v"], "a": 0, "e": "de Broglie relation: λ = h / p = h / (mv)."}, {"q": "Heisenberg's Uncertainty Principle states that:", "ta": "ஹெய்சன்பர்க் நிச்சயமற்ற கொள்கை கூறுவது:", "o": ["Δx · Δp ≥ h / (4π)", "Δx · Δp ≤ h / (4π)", "Δx · Δp = 0", "Δx / Δp ≥ h"], "a": 0, "e": "Position and momentum cannot both be measured simultaneously with arbitrary precision: Δx·Δp ≥ h/(4π)."}, {"q": "Which quantum number determines the size and main energy level (shell) of an orbital?", "ta": "ஆர்பிட்டாலின் அளவு மற்றும் முதன்மை ஆற்றல் மட்டத்தைத் தீர்மானிக்கும் குவாண்டம் எண்:", "o": ["Principal (n)", "Azimuthal (l)", "Magnetic (m_l)", "Spin (m_s)"], "a": 0, "e": "Principal quantum number n = 1, 2, 3... defines shell & size."}, {"q": "Which quantum number determines the 3D SHAPE of an orbital?", "ta": "ஆர்பிட்டாலின் முப்பரிமாண வடிவத்தைத் தீர்மானிக்கும் குவாண்டம் எண்:", "o": ["Principal (n)", "Azimuthal (l)", "Magnetic (m_l)", "Spin (m_s)"], "a": 1, "e": "Azimuthal quantum number l: 0(s, spherical), 1(p, dumbbell), 2(d, double dumbbell), 3(f)."}, {"q": "For principal quantum number n = 3, the allowed values of azimuthal quantum number l are:", "ta": "n = 3-க்கு கோண உந்தக் குவாண்டம் எண் l-இன் அனுமதிக்கப்பட்ட மதிப்புகள்:", "o": ["1, 2, 3", "0, 1, 2", "0, 1, 2, 3", "-1, 0, +1"], "a": 1, "e": "l ranges from 0 to (n - 1) ⇒ 0, 1, 2 (3s, 3p, 3d)."}, {"q": "Maximum number of electrons in a shell with principal quantum number n is:", "ta": "n-ஆம் கூட்டில் (Shell) இருக்கக்கூடிய அதிகபட்ச எலக்ட்ரான்களின் எண்ணிக்கை:", "o": ["n²", "2n²", "2n + 1", "4l + 2"], "a": 1, "e": "Number of orbitals = n² ⇒ max electrons = 2n²."}, {"q": "Maximum number of orbitals in a subshell with azimuthal quantum number l is:", "ta": "l துணைக்கூட்டில் உள்ள ஆர்பிட்டால்களின் எண்ணிக்கை:", "o": ["2l + 1", "2(2l + 1)", "l²", "n - l"], "a": 0, "e": "m_l takes values from -l to +l ⇒ (2l + 1) orbitals (s:1, p:3, d:5, f:7)."}, {"q": "Total number of nodes in an orbital with quantum numbers n and l is:", "ta": "n மற்றும் l குவாண்டம் எண்கள் கொண்ட ஆர்பிட்டாலின் மொத்த கணுக்களின் (Nodes) எண்ணிக்கை:", "o": ["n", "n - 1", "n - l - 1", "l"], "a": 1, "e": "Radial nodes = n - l - 1; Angular nodes = l; Total nodes = (n - l - 1) + l = n - 1."}, {"q": "Number of radial (spherical) nodes in a 3p orbital (n = 3, l = 1) is:", "ta": "3p ஆர்பிட்டாலில் (n = 3, l = 1) உள்ள ஆரக் கணுக்களின் (Radial nodes) எண்ணிக்கை:", "o": ["0", "1", "2", "3"], "a": 1, "e": "Radial nodes = n - l - 1 = 3 - 1 - 1 = 1."}, {"q": "Number of angular nodes in a 3d orbital (l = 2) is:", "ta": "3d ஆர்பிட்டாலில் (l = 2) உள்ள கோணக் கணுக்களின் (Angular nodes) எண்ணிக்கை:", "o": ["0", "1", "2", "3"], "a": 2, "e": "Angular nodes = l = 2."}, {"q": "Which of the following orbitals is NOT possible?", "ta": "கீழ்க்கண்டவற்றுள் எந்த ஆர்பிட்டால் சாத்தியமற்றது?", "o": ["2p", "3d", "2d", "4f"], "a": 2, "e": "For n = 2, max l = 1 (2s, 2p only); d requires l = 2, so 2d does not exist."}, {"q": "Pauli's Exclusion Principle states that no two electrons in an atom can have the same:", "ta": "பவுலி தவிர்க்கைத் தத்துவத்தின்படி ஒரு அணுவில் உள்ள இரு எலக்ட்ரான்கள் எதை ஒரே மாதிரியாகப் பெற்றிருக்க முடியாது?", "o": ["Principal quantum number", "Set of all four quantum numbers", "Spin", "Energy"], "a": 1, "e": "An orbital can hold at most 2 electrons and they must have opposite spins (+1/2, -1/2)."}, {"q": "According to Aufbau / (n + l) rule, which orbital is filled FIRST?", "ta": "ஆஃபாவ் / (n + l) விதிப்படி கீழ்க்கண்டவற்றுள் முதலில் நிரப்பப்படும் ஆர்பிட்டால் எது?", "o": ["3d", "4s", "4p", "4d"], "a": 1, "e": "4s has n+l = 4+0 = 4 < 3d (3+2 = 5), so 4s fills before 3d."}, {"q": "If two orbitals have the SAME (n + l) value (e.g., 3p and 4s, both 4), which fills first?", "ta": "இரு ஆர்பிட்டால்களுக்கு (n + l) மதிப்பு சமமாக இருந்தால் (எ.கா: 3p, 4s), முதலில் நிரப்பப்படுவது:", "o": ["Higher n", "Lower n", "Higher l", "Random"], "a": 1, "e": "Lower n has lower energy ⇒ 3p (n=3) fills before 4s (n=4)."}, {"q": "Hund's rule of maximum multiplicity states that pairing of electrons in degenerate orbitals starts only after:", "ta": "ஹூண்ட் விதியின்படி சம ஆற்றல் ஆர்பிட்டால்களில் எலக்ட்ரான் இரட்டையாதல் எப்போது தொடங்கும்?", "o": ["All orbitals are empty", "Each degenerate orbital is singly occupied with parallel spins", "Two orbitals are full", "s-orbital is empty"], "a": 1, "e": "Single occupancy with parallel spins minimizes electron-electron repulsion."}, {"q": "Ground-state electronic configuration of Chromium (Cr, Z = 24) is:", "ta": "குரோமியத்தின் (Cr, Z = 24) அடிநிலை எலக்ட்ரான் அமைப்பு:", "o": ["[Ar] 3d⁴ 4s²", "[Ar] 3d⁵ 4s¹", "[Ar] 3d⁶ 4s⁰", "[Ar] 3d³ 4s²"], "a": 1, "e": "Half-filled 3d⁵ subshell has extra exchange-energy & symmetry stability!"}, {"q": "Ground-state electronic configuration of Copper (Cu, Z = 29) is:", "ta": "காப்பரின் (Cu, Z = 29) அடிநிலை எலக்ட்ரான் அமைப்பு:", "o": ["[Ar] 3d⁹ 4s²", "[Ar] 3d¹⁰ 4s¹", "[Ar] 3d⁸ 4s²", "[Ar] 3d¹⁰ 4s²"], "a": 1, "e": "Fully-filled 3d¹⁰ subshell provides extra stability."}, {"q": "Number of unpaired electrons in Fe³⁺ ion (Z = 26) is:", "ta": "Fe³⁺ அயனியில் (Z = 26) உள்ள தனித்த எலக்ட்ரான்களின் எண்ணிக்கை:", "o": ["3", "4", "5", "6"], "a": 2, "e": "Fe = [Ar] 3d⁶ 4s² ⇒ Fe³⁺ = [Ar] 3d⁵ ⇒ 5 unpaired electrons."}, {"q": "Spin-only magnetic moment μ of an ion with n unpaired electrons is:", "ta": "n தனித்த எலக்ட்ரான்கள் கொண்ட அயனியின் சுழற்சி காந்தத் திருப்புத்திறன் μ:", "o": ["√(n(n + 2)) BM", "n(n + 2) BM", "√n BM", "2n BM"], "a": 0, "e": "μ = √(n(n + 2)) Bohr Magneton (BM)."}, {"q": "Which of the following is an isoelectronic pair (same number of electrons)?", "ta": "கீழ்க்கண்டவற்றுள் சம எலக்ட்ரான் (Isoelectronic) இணை எது?", "o": ["Na⁺ and Mg²⁺", "Na⁺ and K⁺", "Cl⁻ and F⁻", "O²⁻ and S²⁻"], "a": 0, "e": "Both Na⁺ (11-1=10) and Mg²⁺ (12-2=10) have 10 electrons."}, {"q": "The probability density of finding an electron at a point is given by:", "ta": "ஒரு புள்ளியில் எலக்ட்ரானைக் காண்பதற்கான நிகழ்தகவு அடர்த்தியைக் குறிப்பது:", "o": ["ψ", "|ψ|²", "1/ψ", "ψ³"], "a": 1, "e": "Max Born interpretation: |ψ|² is the probability density."}, {"q": "Which orbital has NO directional character (spherically symmetric)?", "ta": "திசைப் பண்பு அற்ற (கோள வடிவ சமச்சீர் கொண்ட) ஆர்பிட்டால் எது?", "o": ["s-orbital", "p-orbital", "d-orbital", "f-orbital"], "a": 0, "e": "s-orbitals (l = 0) are spherically symmetric."}, {"q": "Among d-orbitals, which one has a ring (collar/doughnut) of electron density in the xy-plane?", "ta": "d-ஆர்பிட்டால்களில் xy-தளத்தில் வளைய அமைப்பைக் கொண்ட ஆர்பிட்டால் எது?", "o": ["d_xy", "d_xz", "d_(x²-y²)", "d_(z²)"], "a": 3, "e": "d_(z²) has lobes along z-axis plus a torus/ring in the xy-plane."}, {"q": "Velocity of an electron in the nth Bohr orbit is proportional to:", "ta": "n-ஆம் போர் வட்டப்பாதையில் எலக்ட்ரானின் திசைவேகம் எதற்கு நேர்த்தகவிலிருக்கும்?", "o": ["Z / n", "n / Z", "Z² / n²", "n² / Z"], "a": 0, "e": "v_n = 2.18 × 10⁶ (Z / n) m/s ⇒ v_n ∝ Z/n."}, {"q": "Bohr's model CANNOT explain:", "ta": "போர் அணு மாதிரியால் விளக்க முடியாதது:", "o": ["Hydrogen spectrum", "He⁺ spectrum", "Multi-electron spectra & Zeeman/Stark effects", "Quantization of angular momentum"], "a": 2, "e": "Bohr model works only for 1-electron species (H, He⁺, Li²⁺) and fails for multi-electron atoms."}, {"q": "Splitting of spectral lines in a MAGNETIC field is called:", "ta": "காந்தப்புலத்தில் நிறமாலை வரிகள் பிளவுபடும் நிகழ்வு:", "o": ["Stark effect", "Zeeman effect", "Photoelectric effect", "Compton effect"], "a": 1, "e": "Zeeman effect = magnetic field; Stark effect = electric field."}, {"q": "Splitting of spectral lines in an ELECTRIC field is called:", "ta": "மின்புலத்தில் நிறமாலை வரிகள் பிளவுபடும் நிகழ்வு:", "o": ["Zeeman effect", "Stark effect", "Tyndall effect", "Raman effect"], "a": 1, "e": "Stark effect is the splitting of spectral lines in an external electric field."}, {"q": "Rydberg constant R_H for hydrogen spectrum is approximately:", "ta": "ஹைட்ரஜன் நிறமாலையின் ரிட்பெர்க் மாறிலி R_H தோராயமாக:", "o": ["109,677 cm⁻¹", "6.626 × 10⁻³⁴ cm⁻¹", "3 × 10⁸ cm⁻¹", "13.6 cm⁻¹"], "a": 0, "e": "1/λ = R_H (1/n₁² - 1/n₂²), where R_H = 109,677 cm⁻¹ = 1.097 × 10⁷ m⁻¹."}, {"q": "Ratio of radii of 1st, 2nd, and 3rd Bohr orbits of hydrogen is:", "ta": "ஹைட்ரஜனின் 1, 2, 3-ஆம் போர் வட்டப்பாதைகளின் ஆரங்களின் விகிதம்:", "o": ["1 : 2 : 3", "1 : 4 : 9", "1 : 8 : 27", "9 : 4 : 1"], "a": 1, "e": "r_n ∝ n² ⇒ 1² : 2² : 3² = 1 : 4 : 9."}, {"q": "In Bohr's atom, the ratio of Kinetic Energy to Potential Energy (KE : PE) is:", "ta": "போர் அணுவில் இயக்க ஆற்றலுக்கும் நிலை ஆற்றலுக்கும் உள்ள விகிதம் (KE : PE):", "o": ["1 : -2", "1 : 2", "-1 : 1", "2 : -1"], "a": 0, "e": "PE = -2 KE and Total E = -KE ⇒ KE : PE = 1 : -2."}, {"q": "Wave number ν̄ is defined as:", "ta": "அலை எண் (Wave number ν̄) என்பது:", "o": ["1 / λ", "λ / c", "c × λ", "h / λ"], "a": 0, "e": "Wave number ν̄ = 1 / λ (unit: m⁻¹ or cm⁻¹)."}, {"q": "Which electromagnetic radiation has the HIGHEST energy per photon?", "ta": "கீழ்க்கண்ட மின்காந்த அலைகளில் அதிக ஃபோட்டான் ஆற்றல் கொண்டது:", "o": ["Radio waves", "Infrared", "Visible light", "Gamma rays"], "a": 3, "e": "Gamma rays have highest frequency (shortest wavelength) ⇒ highest E = hν."}, {"q": "For n = 4, l = 2, the orbital designation is:", "ta": "n = 4, l = 2 என்பதன் ஆர்பிட்டால் குறியீடு:", "o": ["4s", "4p", "4d", "4f"], "a": 2, "e": "l = 2 corresponds to d subshell ⇒ 4d."}, {"q": "Orbital angular momentum of an electron in an orbital with azimuthal quantum number l is:", "ta": "l குவாண்டம் எண் கொண்ட ஆர்பிட்டாலின் ஆர்பிட்டால் கோண உந்தம்:", "o": ["√(l(l + 1)) h/(2π)", "l h/(2π)", "(2l + 1) h/(2π)", "n h/(2π)"], "a": 0, "e": "L = √(l(l + 1)) ħ; note for s-orbital (l=0), L = 0!"}, {"q": "Orbital angular momentum of an electron in a 2s orbital is:", "ta": "2s ஆர்பிட்டாலில் உள்ள எலக்ட்ரானின் ஆர்பிட்டால் கோண உந்தம்:", "o": ["0", "√2 ħ", "2 ħ", "ħ"], "a": 0, "e": "For any s-orbital, l = 0 ⇒ √(0(1)) ħ = 0."}, {"q": "Which set of quantum numbers (n, l, m_l, m_s) is NOT valid?", "ta": "கீழ்க்கண்டவற்றுள் தவறான குவாண்டம் எண் தொகுப்பு (n, l, m_l, m_s) எது?", "o": ["(3, 2, -2, +1/2)", "(2, 1, 0, -1/2)", "(3, 3, 0, +1/2)", "(1, 0, 0, +1/2)"], "a": 2, "e": "l must be strictly less than n; n = 3, l = 3 is invalid!"}, {"q": "Maximum number of electrons in a 4f subshell (l = 3) is:", "ta": "4f துணைக்கூட்டில் (l = 3) இருக்கக்கூடிய அதிகபட்ச எலக்ட்ரான்கள்:", "o": ["6", "10", "14", "18"], "a": 2, "e": "2(2l + 1) = 2(7) = 14 electrons."}, {"q": "If threshold frequency of a metal is ν₀, photoelectric emission occurs only when incident frequency ν is:", "ta": "பயன்தொடக்க அதிர்வெண் ν₀ எனில், ஒளிமின் விளைவு எப்போது நிகழும்?", "o": ["ν < ν₀", "ν ≥ ν₀", "ν = 0", "Independent of ν"], "a": 1, "e": "Incident photon energy hν must be at least work function hν₀."}, {"q": "Number of photoelectrons emitted per second (above threshold frequency) is proportional to:", "ta": "பயன்தொடக்க அதிர்வெண்ணுக்கு மேல் விநாடிக்கு வெளியேறும் ஒளிஎலக்ட்ரான்களின் எண்ணிக்கை எதற்கு நேர்த்தகவிலிருக்கும்?", "o": ["Intensity of light", "Frequency of light", "Wavelength", "Work function"], "a": 0, "e": "Higher intensity = more photons per second = more photoelectrons."}, {"q": "The de Broglie wavelength of a particle of mass m accelerated through potential difference V is proportional to:", "ta": "V மின்னழுத்த வேறுபாட்டால் முடுக்கப்படும் துகளின் டி-பிராய் அலைநீளம் எதற்கு நேர்த்தகவிலிருக்கும்?", "o": ["1 / √V", "√V", "V", "1 / V"], "a": 0, "e": "λ = h / √(2meV) ⇒ λ ∝ 1/√V."}, {"q": "Isotones are atoms having the same number of:", "ta": "ஐசோடோன்கள் (Isotones) என்பவை எதன் எண்ணிக்கை சமமாக உள்ள அணுக்கள்?", "o": ["Protons", "Neutrons", "Electrons", "Nucleons"], "a": 1, "e": "Example: ¹⁴₆C (8 n) and ¹⁶₈O (8 n) are isotones."}, {"q": "In Schrödinger wave equation Ĥψ = Eψ, the symbol Ĥ represents:", "ta": "ஷ்ரோடிங்கர் அலைச் சமன்பாடு Ĥψ = Eψ-இல் Ĥ என்பது:", "o": ["Planck's constant", "Hamiltonian (total energy) operator", "Hydrogen atom", "Height"], "a": 1, "e": "Ĥ is the Hamiltonian operator representing total energy (KE + PE)."}, {"q": "Which transition in hydrogen atom emits a photon of HIGHEST energy?", "ta": "ஹைட்ரஜன் அணுவில் எந்தத் தாவல் அதிக ஆற்றல் கொண்ட ஃபோட்டானை வெளியிடும்?", "o": ["n = 2 → n = 1", "n = 3 → n = 2", "n = 4 → n = 3", "n = 5 → n = 2"], "a": 0, "e": "ΔE(2→1) = 10.2 eV, which is larger than any Balmer (max 3.4 eV) or Paschen transition!"}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const Z = parseInt(document.getElementById('c2Z').value, 10);
+  let n2 = parseInt(document.getElementById('c2N2').value, 10);
+  let n1 = parseInt(document.getElementById('c2N1').value, 10);
+  if (n1 >= n2) { n1 = n2 - 1; document.getElementById('c2N1').value = n1; }
+  const sp = Z === 1 ? ' (H)' : (Z === 2 ? ' (He⁺)' : ' (Li²⁺)');
+  const e2 = -13.6 * Z * Z / (n2 * n2), e1 = -13.6 * Z * Z / (n1 * n1);
+  const r2 = 0.529 * n2 * n2 / Z, r1 = 0.529 * n1 * n1 / Z;
+  const de = e2 - e1;
+  const lam = 1240 / de;
+  const ser = n1 === 1 ? 'Lyman (UV)' : (n1 === 2 ? 'Balmer (Visible)' : (n1 === 3 ? 'Paschen (IR)' : (n1 === 4 ? 'Brackett (IR)' : 'Pfund (IR)')));
+  document.getElementById('c2Zv').textContent = Z + sp;
+  document.getElementById('c2N2v').textContent = n2;
+  document.getElementById('c2N1v').textContent = n1;
+  document.getElementById('c2De').textContent = de.toFixed(2) + ' eV';
+  document.getElementById('c2Lam').textContent = Math.round(lam) + ' nm';
+  document.getElementById('c2Ser').textContent = ser.split(' ')[0];
+  document.getElementById('c2O1').textContent = `• Level n₂=${n2}: r = ${r2.toFixed(2)} Å | E = ${e2.toFixed(2)} eV`;
+  document.getElementById('c2O2').textContent = `• Level n₁=${n1}: r = ${r1.toFixed(2)} Å | E = ${e1.toFixed(2)} eV`;
+  document.getElementById('c2O3').textContent = `• Series: ${ser} | Max lines from n₂→1 = ${n2*(n2-1)/2}`;
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

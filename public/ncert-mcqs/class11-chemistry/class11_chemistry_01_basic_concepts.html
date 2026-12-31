@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Some Basic Concepts of Chemistry | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_01"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="1"/>
+<meta name="cg-ncert-en" content="Some Basic Concepts of Chemistry"/>
+<meta name="cg-ncert-ta" content="வேதியியலின் அடிப்படைக் கருத்துகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 1 • NEET / JEE Bilingual</span>
+    <h1>Some Basic Concepts of Chemistry</h1>
+    <div class="ta-sub">வேதியியலின் அடிப்படைக் கருத்துகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#064e3b;">🧪 Mole, Molecule &amp; Molarity Calculator Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">நிறை (g), மோலார் நிறை (g/mol) மற்றும் கரைசல் பருமன் (mL) ஆகியவற்றை மாற்றி மோல்கள், மூலக்கூறுகள், STP வாயுப் பருமன் மற்றும் மோலாரிட்டி (M) ஆகியவற்றை உடனடியாகக் கணக்கிடவும்.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Mass w (நிறை): <span id="c1Wv">36 g</span></label>
+    <input type="range" id="c1W" min="2" max="200" step="2" value="36" oninput="updateSim()"/>
+    <label>Molar Mass M (மோலார் நிறை): <span id="c1Mv">18 g/mol (H₂O)</span></label>
+    <input type="range" id="c1M" min="2" max="180" step="2" value="18" oninput="updateSim()"/>
+    <label>Solution Volume V (பருமன்): <span id="c1Vv">500 mL</span></label>
+    <input type="range" id="c1V" min="100" max="2000" step="100" value="500" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="c1Mol">2.00 mol</div><div class="l">Moles (n = w/M)</div></div>
+      <div class="sim-kpi"><div class="v" id="c1Molar">4.00 M</div><div class="l">Molarity (M)</div></div>
+      <div class="sim-kpi"><div class="v" id="c1Stp">44.8 L</div><div class="l">STP Gas Vol</div></div>
+    </div>
+  </div>
+  <div style="background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px;font-size:13px;line-height:1.85;">
+    <div style="color:#5eead4;font-weight:800;margin-bottom:6px;">Live Stoichiometry Breakdown</div>
+    <div id="c1Out1">• Moles n = 36 / 18 = 2.00 mol</div>
+    <div id="c1Out2">• Molecules = 1.204 × 10²⁴</div>
+    <div id="c1Out3">• Molarity M = 2.00 / 0.50 L = 4.00 mol/L</div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Mole Concept &amp; Concentration Formulas (வேதியியலின் அடிப்படைக் கருத்துகள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • <code>n = w/M = N/N_A = V(STP)/22.4 L</code> (<code>N_A = 6.022 × 10²³</code>)<br/>
+  • <strong>Molarity (M):</strong> <code>n / V(L)</code> (temp-dependent) &nbsp;|&nbsp; <strong>Molality (m):</strong> <code>n / W_solvent(kg)</code> (temp-independent!)<br/>
+  • Dilution: <code>M₁V₁ = M₂V₂</code> &nbsp;|&nbsp; Vapour Density: <code>M = 2 × VD</code> &nbsp;|&nbsp; Pure Water: <code>55.55 M</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Avogadro's constant N_A is approximately equal to:", "ta": "அவகாட்ரோ மாறிலி N_A என்பதன் மதிப்பு:", "o": ["6.022 × 10²²", "6.022 × 10²³", "6.626 × 10⁻³⁴", "1.66 × 10⁻²⁴"], "a": 1, "e": "1 mole contains 6.022 × 10²³ elementary entities (atoms/molecules/ions)."}, {"q": "SI unit of amount of substance is:", "ta": "பொருளின் அளவிற்கான SI அலகு:", "o": ["Kilogram", "Gram", "Mole", "Litre"], "a": 2, "e": "Mole (mol) is the SI base unit of amount of substance."}, {"q": "Number of significant figures in 0.00250 is:", "ta": "0.00250 என்ற எண்ணில் உள்ள முக்கிய இலக்கங்களின் (Significant figures) எண்ணிக்கை:", "o": ["2", "3", "5", "6"], "a": 1, "e": "Leading zeros are not significant; trailing zero after decimal IS significant ⇒ 2, 5, 0 (3 digits)."}, {"q": "Number of significant figures in 2.005 is:", "ta": "2.005 என்ற எண்ணில் உள்ள முக்கிய இலக்கங்களின் எண்ணிக்கை:", "o": ["2", "3", "4", "1"], "a": 2, "e": "Zeros between non-zero digits are always significant ⇒ 4 significant figures."}, {"q": "Law of Conservation of Mass was proposed by:", "ta": "நிறை அழிவின்மை விதியை முன்மொழிந்தவர்:", "o": ["John Dalton", "Antoine Lavoisier", "Joseph Proust", "Avogadro"], "a": 1, "e": "Antoine Lavoisier (1789) established the Law of Conservation of Mass."}, {"q": "Law of Definite Proportions was stated by:", "ta": "மாறா விகித விதியை (Law of Definite Proportions) வெளியிட்டவர்:", "o": ["Joseph Proust", "Lavoisier", "Dalton", "Gay-Lussac"], "a": 0, "e": "Joseph Proust stated that a given compound always contains the same elements in the same fixed proportion by mass."}, {"q": "Law of Multiple Proportions is illustrated by which pair of compounds?", "ta": "பெருக்கல் விகித விதியை விளக்கும் சேர்மங்களின் இணை எது?", "o": ["H₂O and NaCl", "CO and CO₂", "NaCl and KCl", "H₂O and NH₃"], "a": 1, "e": "CO (12:16) and CO₂ (12:32) show oxygen masses combining with fixed carbon in simple ratio 1:2."}, {"q": "Molar mass of glucose (C₆H₁₂O₆) is:", "ta": "குளுக்கோஸின் (C₆H₁₂O₆) மோலார் நிறை:", "o": ["90 g/mol", "180 g/mol", "342 g/mol", "120 g/mol"], "a": 1, "e": "6(12) + 12(1) + 6(16) = 72 + 12 + 96 = 180 g/mol."}, {"q": "Molar mass of H₂SO₄ is:", "ta": "கந்தக அமிலத்தின் (H₂SO₄) மோலார் நிறை:", "o": ["49 g/mol", "98 g/mol", "64 g/mol", "80 g/mol"], "a": 1, "e": "2(1) + 32 + 4(16) = 98 g/mol."}, {"q": "Number of moles in 36 g of water (H₂O) is:", "ta": "36 g நீரில் (H₂O) உள்ள மோல்களின் எண்ணிக்கை:", "o": ["1 mol", "2 mol", "3 mol", "0.5 mol"], "a": 1, "e": "Molar mass of H₂O = 18 g/mol ⇒ n = 36 / 18 = 2 mol."}, {"q": "Number of molecules in 18 g of water is:", "ta": "18 g நீரில் உள்ள மூலக்கூறுகளின் எண்ணிக்கை:", "o": ["6.022 × 10²³", "1.204 × 10²⁴", "3.011 × 10²³", "18 × 6.022 × 10²³"], "a": 0, "e": "18 g H₂O = 1 mole = 6.022 × 10²³ molecules."}, {"q": "Volume occupied by 1 mole of any ideal gas at STP (273.15 K, 1 atm) is:", "ta": "STP நிலையில் (273.15 K, 1 atm) 1 மோல் நல்லியல்பு வாயு அடைக்கும் பருமன்:", "o": ["22.4 L", "24.0 L", "11.2 L", "44.8 L"], "a": 0, "e": "Standard molar volume at 1 atm, 0°C is 22.4 L (at 1 bar it is 22.7 L)."}, {"q": "Which concentration term is INDEPENDENT of temperature?", "ta": "கீழ்க்கண்டவற்றுள் வெப்பநிலையைச் சாராத செறிவு அலகு எது?", "o": ["Molarity (M)", "Normality (N)", "Molality (m)", "Mass/Volume %"], "a": 2, "e": "Molality (mol/kg solvent) and mole fraction depend only on mass, not volume, so they are temperature-independent."}, {"q": "Molarity (M) is defined as number of moles of solute per:", "ta": "மோலாரிட்டி (M) என்பது கரைபொருளின் மோல்களின் எண்ணிக்கை பை:", "o": ["1 kg of solvent", "1 litre of solution", "1 litre of solvent", "100 g of solution"], "a": 1, "e": "M = moles of solute / volume of solution in litres."}, {"q": "Molality (m) is defined as number of moles of solute per:", "ta": "மோலாலிட்டி (m) என்பது கரைபொருளின் மோல்களின் எண்ணிக்கை பை:", "o": ["1 L of solution", "1 kg of solvent", "1 kg of solution", "100 mL of solvent"], "a": 1, "e": "m = moles of solute / mass of solvent in kg."}, {"q": "What is the molarity of a solution containing 4 g of NaOH (M = 40) in 500 mL of solution?", "ta": "500 mL கரைசலில் 4 g NaOH (M = 40) கரைந்திருந்தால் அதன் மோலாரிட்டி:", "o": ["0.1 M", "0.2 M", "0.4 M", "0.5 M"], "a": 1, "e": "n = 4/40 = 0.1 mol; V = 0.5 L ⇒ M = 0.1 / 0.5 = 0.2 M."}, {"q": "Molarity of pure water (density 1 g/mL, M = 18 g/mol) is:", "ta": "தூய நீரின் (அடர்த்தி 1 g/mL) மோலாரிட்டி:", "o": ["18 M", "55.55 M", "1.0 M", "100 M"], "a": 1, "e": "1000 g / 18 g mol⁻¹ = 55.55 mol/L."}, {"q": "In a chemical reaction, the reactant that is completely consumed first and limits product formed is called:", "ta": "வேதிவினையில் முதலில் முழுமையாகத் தீர்ந்து வினைபொருள் அளவைக் கட்டுப்படுத்தும் வினைபடு பொருள்:", "o": ["Excess reagent", "Limiting reagent", "Catalyst", "Solvent"], "a": 1, "e": "Limiting reagent (வரம்புக்குட்படுத்தும் காரணி) determines maximum yield."}, {"q": "In 2H₂ + O₂ → 2H₂O, if 4 mol H₂ reacts with 1 mol O₂, the limiting reagent is:", "ta": "2H₂ + O₂ → 2H₂O வினையில் 4 mol H₂ மற்றும் 1 mol O₂ வினைபுரிந்தால் வரம்புக்குட்படுத்தும் காரணி:", "o": ["H₂", "O₂", "H₂O", "Both"], "a": 1, "e": "1 mol O₂ needs only 2 mol H₂ (2 mol H₂ left in excess), so O₂ is the limiting reagent."}, {"q": "In the above reaction (4 mol H₂ + 1 mol O₂), how many moles of H₂O are formed?", "ta": "மேற்கண்ட வினையில் (4 mol H₂ + 1 mol O₂) உருவாகும் H₂O மோல்கள்:", "o": ["1 mol", "2 mol", "4 mol", "3 mol"], "a": 1, "e": "1 mol O₂ produces 2 mol H₂O."}, {"q": "Empirical formula of glucose (C₆H₁₂O₆) is:", "ta": "குளுக்கோஸின் (C₆H₁₂O₆) எளிய வாய்பாடு (Empirical formula):", "o": ["CH₂O", "C₂H₄O₂", "C₃H₆O₃", "CHO"], "a": 0, "e": "Dividing subscripts by GCD 6 gives CH₂O."}, {"q": "Empirical formula of benzene (C₆H₆) and acetylene (C₂H₂) is:", "ta": "பென்சீன் (C₆H₆) மற்றும் அசிட்டிலீன் (C₂H₂) ஆகியவற்றின் எளிய வாய்பாடு:", "o": ["CH₂", "CH", "C₂H", "CH₃"], "a": 1, "e": "Both simplify to CH."}, {"q": "Relation between molecular formula and empirical formula is:", "ta": "மூலக்கூறு வாய்பாடு மற்றும் எளிய வாய்பாடு இடையிலான தொடர்பு:", "o": ["Molecular = n × Empirical", "Empirical = n × Molecular", "Molecular = Empirical + n", "None"], "a": 0, "e": "n = Molar mass / Empirical formula mass."}, {"q": "Percentage of carbon by mass in CH₄ (M = 16) is:", "ta": "CH₄ (M = 16)-இல் கார்பனின் நிறை சதவீதம்:", "o": ["25%", "50%", "75%", "80%"], "a": 2, "e": "(12 / 16) × 100 = 75%."}, {"q": "Percentage of oxygen by mass in H₂O (M = 18) is approximately:", "ta": "நீரில் (H₂O) ஆக்சிஜனின் நிறை சதவீதம் தோராயமாக:", "o": ["11.1%", "50%", "88.9%", "66.7%"], "a": 2, "e": "(16 / 18) × 100 = 88.89%."}, {"q": "1 atomic mass unit (1 u or 1 amu) is defined as 1/12th the mass of one atom of:", "ta": "1 அணு நிறை அலகு (1 u) என்பது எதன் ஒரு அணுவின் நிறையில் 1/12 பங்கு ஆகும்?", "o": ["Hydrogen-1", "Carbon-12", "Oxygen-16", "Nitrogen-14"], "a": 1, "e": "1 u = 1/12 of mass of a ¹²C atom = 1.66056 × 10⁻²⁴ g."}, {"q": "Which of the following contains the MAXIMUM number of molecules?", "ta": "கீழ்க்கண்டவற்றுள் எதில் மிக அதிக எண்ணிக்கையிலான மூலக்கூறுகள் உள்ளன?", "o": ["1 g CO₂", "1 g N₂", "1 g H₂", "1 g CH₄"], "a": 2, "e": "n = 1/M; smallest molar mass M (H₂ = 2) gives maximum moles = 0.5 mol."}, {"q": "Number of atoms in 4 g of Helium (atomic mass = 4 u) is:", "ta": "4 g ஹீலியத்தில் (அணு நிறை = 4 u) உள்ள அணுக்களின் எண்ணிக்கை:", "o": ["6.022 × 10²³", "24.088 × 10²³", "1.505 × 10²³", "4"], "a": 0, "e": "4 g He = 1 mole of monoatomic He = N_A atoms."}, {"q": "Number of oxygen atoms in 4.4 g of CO₂ (M = 44) is:", "ta": "4.4 g CO₂ (M = 44)-இல் உள்ள ஆக்சிஜன் அணுக்களின் எண்ணிக்கை:", "o": ["6.022 × 10²²", "1.204 × 10²³", "6.022 × 10²³", "3.011 × 10²²"], "a": 1, "e": "n(CO₂) = 0.1 mol ⇒ 0.2 mol O atoms = 0.2 × 6.022 × 10²³ = 1.204 × 10²³."}, {"q": "Sum of mole fractions of all components in a solution is ALWAYS:", "ta": "ஒரு கரைசலில் உள்ள அனைத்துக் கூறுகளின் மோல் பின்னங்களின் கூடுதல் எப்போதும்:", "o": ["0", "1", "100", "Equal to molarity"], "a": 1, "e": "x_A + x_B + ... = 1."}, {"q": "Dilution equation for molarity is:", "ta": "கரைசலை நீர்க்கச் செய்வதற்கான மோலாரிட்டி சமன்பாடு:", "o": ["M₁V₁ = M₂V₂", "M₁/V₁ = M₂/V₂", "M₁ + V₁ = M₂ + V₂", "M₁V₂ = M₂V₁"], "a": 0, "e": "Number of moles of solute remains constant on dilution: M₁V₁ = M₂V₂."}, {"q": "What volume of 2 M HCl is needed to prepare 500 mL of 0.4 M HCl?", "ta": "500 mL அளவுள்ள 0.4 M HCl தயாரிக்கத் தேவைப்படும் 2 M HCl-இன் பருமன்:", "o": ["50 mL", "100 mL", "200 mL", "250 mL"], "a": 1, "e": "2 × V₁ = 0.4 × 500 ⇒ V₁ = 200 / 2 = 100 mL."}, {"q": "Mass of 1 mole of electrons (each 9.11 × 10⁻³¹ kg) is approximately:", "ta": "1 மோல் எலக்ட்ரான்களின் நிறை தோராயமாக:", "o": ["0.55 mg", "1 g", "9.11 g", "5.5 g"], "a": 0, "e": "6.022×10²³ × 9.11×10⁻²⁸ g ≈ 5.48 × 10⁻⁴ g ≈ 0.55 mg."}, {"q": "Total charge on 1 mole of electrons (1 Faraday) is approximately:", "ta": "1 மோல் எலக்ட்ரான்களின் மொத்த மின்னூட்டம் (1 ஃபாரடே) தோராயமாக:", "o": ["1.6 × 10⁻¹⁹ C", "96500 C", "6.022 × 10²³ C", "1000 C"], "a": 1, "e": "F = N_A × e = 6.022×10²³ × 1.602×10⁻¹⁹ ≈ 96485 C ≈ 96500 C."}, {"q": "Vapour density (VD) of a gas is related to its molar mass M as:", "ta": "வாயுவின் ஆவி அடர்த்தி (VD) மற்றும் மோலார் நிறை M இடையிலான தொடர்பு:", "o": ["M = VD", "M = 2 × VD", "M = VD / 2", "M = 22.4 × VD"], "a": 1, "e": "Molar mass M = 2 × Vapour Density."}, {"q": "A gas has vapour density 22. Its molar mass is:", "ta": "ஆவி அடர்த்தி 22 கொண்ட வாயுவின் மோலார் நிறை:", "o": ["11 g/mol", "22 g/mol", "44 g/mol", "88 g/mol"], "a": 2, "e": "M = 2 × 22 = 44 g/mol (e.g., CO₂ or N₂O)."}, {"q": "Which of the following is a homogeneous mixture?", "ta": "கீழ்க்கண்டவற்றுள் எது ஒருபடித்தான கலவை (Homogeneous mixture)?", "o": ["Sand in water", "Sugar dissolved in water", "Oil and water", "Smoke"], "a": 1, "e": "Sugar solution has uniform composition throughout."}, {"q": "Convert 25°C to Kelvin:", "ta": "25°C-ஐ கெல்வின் அளவாக மாற்றுக:", "o": ["248.15 K", "298.15 K", "273.15 K", "325 K"], "a": 1, "e": "K = °C + 273.15 = 25 + 273.15 = 298.15 K."}, {"q": "At what temperature do Celsius and Fahrenheit scales read the exact same numerical value?", "ta": "எந்த வெப்பநிலையில் செல்சியஸ் மற்றும் ஃபாரன்ஹீட் அளவுகோல்கள் ஒரே மதிப்பைக் காட்டும்?", "o": ["0°", "-40°", "-273°", "32°"], "a": 1, "e": "°F = (9/5)°C + 32; putting F = C gives -40°C = -40°F."}, {"q": "Mass of 22.4 L of O₂ gas at STP is:", "ta": "STP நிலையில் 22.4 L O₂ வாயுவின் நிறை:", "o": ["16 g", "32 g", "64 g", "8 g"], "a": 1, "e": "22.4 L at STP = 1 mole of O₂ = 32 g."}, {"q": "Mass of 11.2 L of CO₂ gas at STP is:", "ta": "STP நிலையில் 11.2 L CO₂ வாயுவின் நிறை:", "o": ["44 g", "22 g", "11 g", "88 g"], "a": 1, "e": "11.2 L = 0.5 mol CO₂ ⇒ 0.5 × 44 = 22 g."}, {"q": "How many grams of CaCO₃ (M = 100) are needed to produce 22 g of CO₂ on heating (CaCO₃ → CaO + CO₂)?", "ta": "CaCO₃ → CaO + CO₂ வினையில் 22 g CO₂ பெறத் தேவைப்படும் CaCO₃ நிறை:", "o": ["100 g", "50 g", "25 g", "200 g"], "a": 1, "e": "22 g CO₂ = 0.5 mol ⇒ needs 0.5 mol CaCO₃ = 50 g."}, {"q": "Equivalent weight of H₂SO₄ (M = 98, basicity = 2) is:", "ta": "H₂SO₄ (M = 98, காரத்துவம் = 2)-இன் சமான நிறை:", "o": ["98", "49", "32.6", "196"], "a": 1, "e": "Equivalent weight = Molar mass / n-factor = 98 / 2 = 49."}, {"q": "Normality (N) is related to Molarity (M) as:", "ta": "நார்மாலிட்டி (N) மற்றும் மோலாரிட்டி (M) இடையிலான தொடர்பு:", "o": ["N = M × n-factor", "N = M / n-factor", "N = M + n-factor", "N = M"], "a": 0, "e": "N = M × n-factor (e.g., 1 M H₂SO₄ = 2 N H₂SO₄)."}, {"q": "1 mole of CH₄ on complete combustion (CH₄ + 2O₂ → CO₂ + 2H₂O) produces how many grams of H₂O?", "ta": "1 மோல் CH₄ முழுமையாக எரியும்போது உருவாகும் நீரின் (H₂O) நிறை:", "o": ["18 g", "36 g", "44 g", "16 g"], "a": 1, "e": "1 mol CH₄ produces 2 mol H₂O = 2 × 18 = 36 g."}, {"q": "Which of the following is NOT a base SI unit?", "ta": "கீழ்க்கண்டவற்றுள் எது அடிப்படை SI அலகு அல்ல?", "o": ["Kelvin", "Ampere", "Candela", "Newton"], "a": 3, "e": "Newton (kg m s⁻²) is a derived SI unit."}, {"q": "The prefix 'nano' (n) represents a factor of:", "ta": "'நானோ' (nano) என்ற முன்னொட்டு குறிக்கும் பத்தின் அடுக்கு:", "o": ["10⁻⁶", "10⁻⁹", "10⁻¹²", "10⁻¹⁵"], "a": 1, "e": "nano = 10⁻⁹ (micro = 10⁻⁶, pico = 10⁻¹²)."}, {"q": "A compound has empirical formula CH₂O and molar mass 90 g/mol. Its molecular formula is:", "ta": "எளிய வாய்பாடு CH₂O மற்றும் மோலார் நிறை 90 g/mol கொண்ட சேர்மத்தின் மூலக்கூறு வாய்பாடு:", "o": ["C₂H₄O₂", "C₃H₆O₃", "C₆H₁₂O₆", "CH₂O"], "a": 1, "e": "Empirical mass = 30 ⇒ n = 90/30 = 3 ⇒ C₃H₆O₃."}, {"q": "Number of moles of oxygen atoms in 1 mole of Ca₃(PO₄)₂ is:", "ta": "1 மோல் Ca₃(PO₄)₂-இல் உள்ள ஆக்சிஜன் அணுக்களின் மோல்கள்:", "o": ["4", "8", "2", "6"], "a": 1, "e": "2 × 4 = 8 moles of O atoms."}, {"q": "If 500 mL of 1 M NaCl is mixed with 500 mL of 3 M NaCl, the final molarity is:", "ta": "500 mL 1 M NaCl மற்றும் 500 mL 3 M NaCl கலக்கப்பட்டால் இறுதி மோலாரிட்டி:", "o": ["2 M", "4 M", "1.5 M", "2.5 M"], "a": 0, "e": "M_f = (M₁V₁ + M₂V₂)/(V₁ + V₂) = (500 + 1500)/1000 = 2 M."}, {"q": "Precision refers to:", "ta": "துல்லியத்தன்மை (Precision) என்பது எதைக் குறிக்கிறது?", "o": ["Closeness of measurements to true value", "Closeness of repeated measurements to each other", "Number of zeros", "Mass of sample"], "a": 1, "e": "Precision = reproducibility among repeated readings; Accuracy = closeness to true value."}, {"q": "Dalton's atomic theory could NOT explain:", "ta": "டால்டனின் அணுக் கொள்கையால் விளக்க முடியாதது:", "o": ["Conservation of mass", "Multiple proportions", "Gay-Lussac's law of gaseous volumes", "Definite proportions"], "a": 2, "e": "Avogadro's law (molecules vs atoms) was needed to explain Gay-Lussac's law of combining volumes."}, {"q": "What is the mass of 0.5 mole of N₂ gas?", "ta": "0.5 மோல் N₂ வாயுவின் நிறை:", "o": ["7 g", "14 g", "28 g", "56 g"], "a": 1, "e": "M(N₂) = 28 g/mol ⇒ 0.5 × 28 = 14 g."}, {"q": "A solution is prepared by dissolving 18 g glucose (M=180) in 100 g water. Its molality is:", "ta": "100 g நீரில் 18 g குளுக்கோஸ் (M=180) கரைக்கப்பட்டால் அதன் மோலாலிட்டி:", "o": ["0.1 m", "1.0 m", "2.0 m", "0.5 m"], "a": 1, "e": "n = 18/180 = 0.1 mol; solvent = 0.1 kg ⇒ m = 0.1 / 0.1 = 1.0 m."}, {"q": "Mole fraction of solute in a 1 molal (1 m) aqueous solution is approximately:", "ta": "1 மோலால் (1 m) நீர்க்கரைசலில் கரைபொருளின் மோல் பின்னம் தோராயமாக:", "o": ["0.0177", "0.10", "0.50", "0.05"], "a": 0, "e": "1 / (1 + 55.55) = 1 / 56.55 ≈ 0.0177."}, {"q": "Parts per million (ppm) is used to express:", "ta": "ppm (மில்லியனில் பாகங்கள்) எதைக் குறிக்கப் பயன்படுகிறது?", "o": ["Very high concentrations", "Trace / very small concentrations", "Molar mass", "Pressure"], "a": 1, "e": "ppm = (mass of solute / mass of solution) × 10⁶, ideal for trace pollutants/hardness."}, {"q": "In 12.11 + 18.0 + 1.012 = 31.122, the correctly rounded answer by significant figure rules is:", "ta": "12.11 + 18.0 + 1.012 = 31.122 என்பதை முக்கிய இலக்க விதிப்படி சரியாகச் சுருக்கினால்:", "o": ["31.122", "31.12", "31.1", "31"], "a": 2, "e": "In addition, round to the fewest decimal places (18.0 has 1 decimal place) ⇒ 31.1."}, {"q": "Number of electrons in 1.6 g of CH₄ (M = 16, 10 e⁻ per molecule) is:", "ta": "1.6 g CH₄-இல் உள்ள எலக்ட்ரான்களின் எண்ணிக்கை:", "o": ["6.022 × 10²³", "6.022 × 10²²", "1.204 × 10²⁴", "3.011 × 10²³"], "a": 0, "e": "0.1 mol CH₄ × 10 e⁻/molecule = 1 mole of electrons = 6.022 × 10²³."}, {"q": "Which of the following is an element?", "ta": "கீழ்க்கண்டவற்றுள் எது ஒரு தனிமம் (Element)?", "o": ["Water", "Ozone (O₃)", "Ammonia", "Glucose"], "a": 1, "e": "Ozone (O₃) consists of only one type of atom (oxygen)."}, {"q": "Mass percentage of NaOH in a solution containing 10 g NaOH in 90 g water is:", "ta": "90 g நீரில் 10 g NaOH கரைந்த கரைசலில் NaOH-இன் நிறை சதவீதம்:", "o": ["10%", "11.1%", "9%", "20%"], "a": 0, "e": "[10 / (10 + 90)] × 100 = 10%."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const w = parseFloat(document.getElementById('c1W').value);
+  const M = parseFloat(document.getElementById('c1M').value);
+  const V = parseFloat(document.getElementById('c1V').value);
+  const n = w / M;
+  const mols = n / (V / 1000);
+  const stp = n * 22.4;
+  const hint = M === 18 ? ' (H₂O)' : (M === 40 ? ' (NaOH)' : (M === 44 ? ' (CO₂)' : (M === 98 ? ' (H₂SO₄)' : (M === 180 ? ' (Glucose)' : ''))));
+  document.getElementById('c1Wv').textContent = w + ' g';
+  document.getElementById('c1Mv').textContent = M + ' g/mol' + hint;
+  document.getElementById('c1Vv').textContent = V + ' mL';
+  document.getElementById('c1Mol').textContent = n.toFixed(2) + ' mol';
+  document.getElementById('c1Molar').textContent = mols.toFixed(2) + ' M';
+  document.getElementById('c1Stp').textContent = stp.toFixed(1) + ' L';
+  document.getElementById('c1Out1').textContent = `• Moles n = ${w} / ${M} = ${n.toFixed(3)} mol`;
+  document.getElementById('c1Out2').textContent = `• Molecules = ${(n * 6.022).toFixed(2)} × 10²³`;
+  document.getElementById('c1Out3').textContent = `• Molarity M = ${n.toFixed(2)} / ${(V/1000).toFixed(2)} L = ${mols.toFixed(2)} M`;
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

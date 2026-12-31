@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Hydrocarbons | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_09"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="9"/>
+<meta name="cg-ncert-en" content="Hydrocarbons"/>
+<meta name="cg-ncert-ta" content="ஹைட்ரோகார்பன்கள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 9 • NEET / JEE Bilingual</span>
+    <h1>Hydrocarbons</h1>
+    <div class="ta-sub">ஹைட்ரோகார்பன்கள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<div class="sim-controls">
+  <div class="sim-ctrl"><label>Choose Alkene Reaction Mode (புரொப்பீன் வினை):</label>
+    <select id="c9Rxn" onchange="updateSim()" style="width:100%;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;">
+      <option value="mark" selected>CH₃−CH=CH₂ + HBr (No Peroxide → Markovnikov)</option>
+      <option value="anti">CH₃−CH=CH₂ + HBr + R₂O₂ (Peroxide → Anti-Markovnikov)</option>
+      <option value="baeyer">CH₃−CH=CH₂ + Cold dil. KMnO₄ (Baeyer's Test)</option>
+      <option value="ozon">CH₃−CH=CH₂ + O₃, Zn/H₂O (Reductive Ozonolysis)</option>
+    </select>
+  </div>
+  <div class="sim-ctrl"><label>Hückel Aromaticity Check (π electrons): <span id="c9PiV">6</span></label>
+    <input type="range" id="c9Pi" min="2" max="14" step="2" value="6" oninput="updateSim()">
+  </div>
+</div>
+<div class="sim-stage">
+  <svg id="simSvg" viewBox="0 0 640 205" style="width:100%;max-width:640px;height:auto;">
+    <rect x="0" y="0" width="640" height="205" rx="12" fill="#0f172a"/>
+    <text x="24" y="30" fill="#fde047" font-size="14" font-weight="800">Hydrocarbon Reaction &amp; Hückel (4n+2) Aromaticity Lab</text>
+    <rect x="24" y="46" width="592" height="72" rx="10" fill="#1e293b" stroke="#38bdf8"/>
+    <text id="c9Prod" x="38" y="74" fill="#4ade80" font-size="16" font-weight="900">Major Product: CH₃−CH(Br)−CH₃ (2-Bromopropane)</text>
+    <text id="c9Mech" x="38" y="102" fill="#cbd5e1" font-size="12.5" font-weight="700">Mechanism: Electrophilic Addition via stable 2° Carbocation (Markovnikov Rule)</text>
+    <rect x="24" y="130" width="592" height="58" rx="10" fill="#1e293b" stroke="#a855f7"/>
+    <text id="c9Huck" x="38" y="156" fill="#fde047" font-size="15" font-weight="900">6 π electrons = 4(1) + 2 → ✅ AROMATIC (e.g., Benzene, C₅H₅⁻)</text>
+    <text id="c9Hsub" x="38" y="177" fill="#cbd5e1" font-size="12" font-weight="700">Condition: Cyclic + Planar + Completely Conjugated + (4n+2) π e⁻</text>
+  </svg>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Hydrocarbons Quick Revision (ஹைட்ரோகார்பன்கள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய வினைகள்:</strong><br/>
+  • <strong>Alkanes:</strong> Wurtz (<code>2RX + 2Na → R−R</code>) | Soda-lime decarboxylation | Aromatization (<code>n-hexane → Benzene</code>)<br/>
+  • <strong>Alkenes:</strong> Lindlar (<code>cis</code>) vs Na/liq.NH₃ (<code>trans</code>) | Markovnikov vs Peroxide (<code>HBr only</code>) | Baeyer's test &amp; Ozonolysis<br/>
+  • <strong>Alkynes:</strong> Terminal acidic H (AgNO₃ white / Cu₂Cl₂ red ppt) | <code>3C₂H₂ (red hot Fe) → C₆H₆</code><br/>
+  • <strong>Benzene:</strong> Hückel <code>(4n+2)π</code> | EAS (Nitration <code>NO₂⁺</code>, Friedel-Crafts) | Halogens: Deactivating yet <code>o,p-directing</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "The general molecular formula of alkanes (paraffins) is:", "ta": "ஆல்கேன்களின் (பாரஃபின்கள்) பொது மூலக்கூறு வாய்ப்பாடு:", "o": ["C_n H_(2n+2)", "C_n H_(2n)", "C_n H_(2n-2)", "C_n H_n"], "a": 0, "e": "Alkanes are saturated open-chain hydrocarbons with formula C_n H_(2n+2)."}, {"q": "In Wurtz reaction, alkyl halides react with sodium metal in dry ether to form:", "ta": "உர்ட்ஸ் (Wurtz) வினையில் ஆல்கைல் ஹாலைடுகள் உலர் ஈதரில் சோடியத்துடன் வினைபுரிந்து தருவது:", "o": ["Alkenes", "Higher symmetrical alkanes (even number of carbons)", "Alkynes", "Alcohols"], "a": 1, "e": "2 R−X + 2 Na → R−R + 2 NaX (best for symmetrical alkanes with even carbons; CH₄ cannot be prepared!)."}, {"q": "Which alkane CANNOT be prepared by Wurtz reaction or Kolbe's electrolysis?", "ta": "உர்ட்ஸ் வினை மற்றும் கோல்ப் மின்னாற்பகுப்பு இரண்டாலும் தயாரிக்க முடியாத ஆல்கேன்:", "o": ["Ethane", "Methane (CH₄)", "Butane", "Hexane"], "a": 1, "e": "Both Wurtz and Kolbe couple two alkyl radicals (R• + R• → R−R), requiring at least 2 carbons!"}, {"q": "Heating sodium acetate (CH₃COONa) with soda-lime (NaOH + CaO) gives:", "ta": "சோடியம் அசிட்டேட்டை சோடா-சுண்ணாம்புடன் (NaOH + CaO) வெப்பப்படுத்தும்போது கிடைப்பது:", "o": ["Ethane", "Methane (CH₄, one carbon less)", "Ethene", "Methanol"], "a": 1, "e": "Decarboxylation: CH₃COONa + NaOH → CH₄ + Na₂CO₃."}, {"q": "In Kolbe's electrolysis of aqueous CH₃COONa, ethane (C₂H₆) and CO₂ are liberated at the:", "ta": "நீர்த்த CH₃COONa-இன் கோல்ப் மின்னாற்பகுப்பில் ஈத்தேன் மற்றும் CO₂ எங்கு வெளிவருகின்றன?", "o": ["Cathode", "Anode (while H₂ is released at cathode)", "Both electrodes", "No gas evolved"], "a": 1, "e": "At anode: 2CH₃COO⁻ → C₂H₆ + 2CO₂ + 2e⁻; at cathode: H₂ is released and solution becomes alkaline."}, {"q": "As branching increases among isomeric alkanes (e.g., n-pentane → isopentane → neopentane), boiling point:", "ta": "மாற்றிய ஆல்கேன்களில் கிளைகள் அதிகரிக்கும்போது (n-பென்டேன் → நியோபென்டேன்) கொதிநிலை:", "o": ["Increases", "Decreases (smaller surface area, weaker van der Waals forces)", "Remains same", "Doubles"], "a": 1, "e": "More compact spherical shape reduces surface contact ⇒ weaker London dispersion forces ⇒ lower b.p."}, {"q": "Free-radical halogenation of alkanes (e.g., CH₄ + Cl₂ in UV light) follows the reactivity order:", "ta": "ஆல்கேன்களின் தனி உறுப்பு ஹாலஜனேற்ற வினையின் வினைத்திறன் வரிசை:", "o": ["I₂ > Br₂ > Cl₂ > F₂", "F₂ > Cl₂ > Br₂ > I₂", "Cl₂ > F₂ > Br₂ > I₂", "All equal"], "a": 1, "e": "F₂ is explosive; Cl₂ is fast; Br₂ is selective; I₂ is reversible (needs HIO₃/HNO₃ to remove HI)."}, {"q": "Among 1°, 2°, and 3° hydrogens of an alkane, the ease of abstraction in free-radical halogenation is:", "ta": "தனி உறுப்பு ஹாலஜனேற்றத்தில் 1°, 2°, 3° ஹைட்ரஜன்களின் வினைத்திறன் வரிசை:", "o": ["1° > 2° > 3°", "3° > 2° > 1° (more stable 3° radical)", "2° > 1° > 3°", "All equal"], "a": 1, "e": "3° free radical is most stable ⇒ 3° C−H bond breaks most easily."}, {"q": "Passing n-hexane over Cr₂O₃/Al₂O₃ at 773 K and 10–20 atm produces:", "ta": "n-ஹெக்சேனை Cr₂O₃/Al₂O₃ வினையூக்கியில் 773 K-இல் செலுத்தும்போது உருவாவது:", "o": ["Cyclohexane", "Benzene (Aromatization / Reforming)", "Methane", "Ethane"], "a": 1, "e": "Aromatization converts n-hexane → benzene (C₆H₆) + 4H₂; n-heptane → toluene."}, {"q": "Between the Staggered and Eclipsed conformations of ethane, which is MORE stable?", "ta": "ஈத்தேனின் எதிர்-மறை (Staggered) மற்றும் மறைந்த (Eclipsed) வச அமைப்புகளில் எது அதிக நிலைப்புத்தன்மை கொண்டது?", "o": ["Eclipsed", "Staggered (minimum torsional strain, 12.5 kJ/mol lower energy)", "Both equal", "Boat"], "a": 1, "e": "In staggered ethane (dihedral angle 60°), C−H electron clouds are farthest apart ⇒ minimum torsional strain."}, {"q": "The rotational energy barrier between staggered and eclipsed ethane is approximately:", "ta": "ஈத்தேனின் staggered மற்றும் eclipsed அமைப்புகளுக்கு இடையிலான ஆற்றல் தடை:", "o": ["12.5 kJ/mol", "125 kJ/mol", "0 kJ/mol", "500 kJ/mol"], "a": 0, "e": "12.5 kJ/mol is small enough for rapid rotation at room temperature."}, {"q": "Which alkene exhibits GEOMETRICAL (cis–trans) isomerism?", "ta": "கீழ்க்கண்ட எந்த ஆல்கீன் வடிவ (cis–trans) மாற்றியத்தைக் காட்டும்?", "o": ["Ethene (CH₂=CH₂)", "Propene (CH₃CH=CH₂)", "But-2-ene (CH₃CH=CHCH₃)", "2-methylpropene"], "a": 2, "e": "Each doubly bonded carbon must carry two DIFFERENT groups (a ≠ b) ⇒ But-2-ene shows cis and trans isomers!"}, {"q": "Between cis-but-2-ene and trans-but-2-ene, which has a HIGHER dipole moment and boiling point?", "ta": "cis-பியூட்-2-ஈன் மற்றும் trans-பியூட்-2-ஈன் ஆகியவற்றில் அதிக இருமுனைத் திருப்புத்திறன் & கொதிநிலை கொண்டது:", "o": ["trans-but-2-ene", "cis-but-2-ene (trans has μ = 0, higher melting point)", "Both zero", "Both equal"], "a": 1, "e": "cis-but-2-ene is polar (higher b.p.); trans-but-2-ene is symmetrical (μ = 0, packs better ⇒ higher m.p.)."}, {"q": "Partial reduction of an internal alkyne with H₂ over Lindlar's catalyst (Pd/CaCO₃ + quinoline) yields:", "ta": "உள் ஆல்கைனை லிண்ட்லார் வினையூக்கி (Pd/CaCO₃) கொண்டு பகுதி ஒடுக்கம் செய்யும்போது கிடைப்பது:", "o": ["Alkane", "cis-Alkene (syn addition)", "trans-Alkene", "Benzene"], "a": 1, "e": "Lindlar's catalyst gives cis-alkene; Na in liquid NH₃ (Birch reduction) gives trans-alkene!"}, {"q": "Reduction of an internal alkyne with Na / liquid NH₃ yields:", "ta": "உள் ஆல்கைனை Na / திரவ NH₃ கொண்டு ஒடுக்கம் செய்யும்போது கிடைப்பது:", "o": ["cis-Alkene", "trans-Alkene (anti addition)", "Alkane", "Alcohol"], "a": 1, "e": "Na/liq. NH₃ is stereoselective for trans-alkenes."}, {"q": "Dehydrohalogenation of 2-bromobutane with alcoholic KOH gives mainly:", "ta": "2-புரோமோபியூட்டேனை ஆல்கஹால் KOH உடன் வினைப்படுத்தும்போது முதன்மை விளைபொருள்:", "o": ["But-1-ene", "But-2-ene (Saytzeff / Zaitsev rule — more substituted alkene)", "Butane", "Butyne"], "a": 1, "e": "Saytzeff's rule: β-elimination predominantly forms the more substituted (more stable) alkene (but-2-ene)."}, {"q": "According to Markovnikov's rule, addition of HBr to propene (CH₃−CH=CH₂) gives mainly:", "ta": "மார்கோவ்னிகாஃப் விதிப்படி புரொப்பீனுடன் HBr சேரும்போது உருவாகும் முதன்மை விளைபொருள்:", "o": ["1-bromopropane", "2-bromopropane (via more stable 2° carbocation)", "1,2-dibromopropane", "Propane"], "a": 1, "e": "Negative part (Br⁻) adds to the C=C carbon carrying FEWER hydrogens (via 2° carbocation)."}, {"q": "Addition of HBr to propene in the presence of organic PEROXIDE (Kharasch effect) gives mainly:", "ta": "கரிம பெராக்சைடு முன்னிலையில் புரொப்பீனுடன் HBr சேரும்போது (காராஷ் விளைவு) கிடைப்பது:", "o": ["2-bromopropane", "1-bromopropane (Anti-Markovnikov, free radical mechanism)", "Propane", "Propan-2-ol"], "a": 1, "e": "Peroxide effect (free radical mechanism) works ONLY with HBr (NOT with HCl or HI!)."}, {"q": "Why does the peroxide (anti-Markovnikov) effect NOT operate with HCl or HI?", "ta": "பெராக்சைடு விளைவு HCl மற்றும் HI உடன் செயல்படாமல் இருப்பதற்குக் காரணம்:", "o": ["H−Cl bond is too strong (endothermic step); I• radicals combine to form I₂", "They are gases", "They are ionic", "No reason"], "a": 0, "e": "Only HBr has BOTH propagation steps exothermic in the free-radical chain mechanism!"}, {"q": "Cold dilute alkaline KMnO₄ (Baeyer's reagent) converts alkenes into:", "ta": "குளிர்ந்த நீர்த்த கார KMnO₄ (பேயர் வினைப்பொருள்) ஆல்கீன்களை எவ்வாறு மாற்றுகிறது?", "o": ["Carboxylic acids", "Vicinal diols / glycols (decolorizes purple KMnO₄ — test for unsaturation)", "Alkanes", "Alkynes"], "a": 1, "e": "Baeyer's test: purple KMnO₄ turns colorless/brown MnO₂ while forming cis-1,2-diol."}, {"q": "Reductive ozonolysis (O₃ followed by Zn/H₂O) of but-2-ene (CH₃CH=CHCH₃) yields:", "ta": "பியூட்-2-ஈனை ஒடுக்க ஓசோனேற்றம் (O₃, Zn/H₂O) செய்யும்போது கிடைப்பது:", "o": ["Formaldehyde only", "2 moles of ethanal (CH₃CHO)", "Acetone", "Ethanoic acid"], "a": 1, "e": "C=C cleaves cleanly into two C=O fragments ⇒ 2 CH₃CHO."}, {"q": "Reductive ozonolysis of 2-methylpropene, (CH₃)₂C=CH₂, produces:", "ta": "2-மெத்தில்புரொப்பீனை ஒடுக்க ஓசோனேற்றம் செய்யும்போது கிடைப்பவை:", "o": ["Propanone (acetone) + Methanal (HCHO)", "2 moles of ethanal", "Propanal + CO₂", "Ethane"], "a": 0, "e": "(CH₃)₂C=O (acetone) + O=CH₂ (methanal)."}, {"q": "Which reagent decolorizes reddish-brown Br₂ in CCl₄ (test for unsaturation)?", "ta": "CCl₄-இல் உள்ள சிவப்பு-பழுப்பு Br₂ நிறத்தை நீக்கும் (நிறைவுறாமை சோதனை) சேர்மங்கள்:", "o": ["Alkanes", "Alkenes and Alkynes", "Benzene (without catalyst)", "Methane"], "a": 1, "e": "Electrophilic anti-addition of Br₂ across C=C forms colorless vicinal dibromide."}, {"q": "Reaction of calcium carbide (CaC₂) with water produces:", "ta": "கால்சியம் கார்பைடு (CaC₂) நீருடன் வினைபுரியும்போது உருவாகும் வாயு:", "o": ["Methane", "Ethene", "Ethyne (acetylene, C₂H₂)", "Propane"], "a": 2, "e": "CaC₂ + 2H₂O → Ca(OH)₂ + C₂H₂↑."}, {"q": "Why are terminal alkynes (R−C≡C−H) weakly ACIDIC compared to alkenes and alkanes?", "ta": "முனைய ஆல்கைன்கள் (R−C≡C−H) ஆல்கீன், ஆல்கேன்களை விட அமிலத்தன்மை கொண்டிருக்கக் காரணம்:", "o": ["sp carbon has 50% s-character ⇒ highest electronegativity, stabilizes acetylide anion", "Higher molecular weight", "Triple bond is weak", "Hydrogen bonding"], "a": 0, "e": "Acidity order: HC≡CH (sp) > H₂C=CH₂ (sp²) > CH₃−CH₃ (sp³)."}, {"q": "Which reagent distinguishes a TERMINAL alkyne (but-1-yne) from an INTERNAL alkyne (but-2-yne)?", "ta": "முனைய ஆல்கைனை (பியூட்-1-ஐன்) உள் ஆல்கைனிலிருந்து (பியூட்-2-ஐன்) வேறுபடுத்தும் வினைப்பொருள்:", "o": ["Br₂/CCl₄", "Ammoniacal AgNO₃ (Tollens' reagent — white ppt) or ammoniacal Cu₂Cl₂ (red ppt)", "Baeyer's reagent", "H₂/Ni"], "a": 1, "e": "Only terminal alkynes have acidic ≡C−H that reacts with Ag⁺/Cu⁺ to form insoluble metal acetylides!"}, {"q": "Hydration of ethyne (C₂H₂) with dil. H₂SO₄ and HgSO₄ at 333 K produces:", "ta": "நீர்த்த H₂SO₄ மற்றும் HgSO₄ முன்னிலையில் ஈத்தைன் நீரேற்றம் அடைந்து தருவது:", "o": ["Ethanol", "Ethanal (acetaldehyde, via vinyl alcohol tautomerism)", "Acetone", "Acetic acid"], "a": 1, "e": "HC≡CH + H₂O → [CH₂=CH−OH] (unstable enol) ⇌ CH₃CHO (ethanal)."}, {"q": "Hydration of propyne (CH₃−C≡CH) with HgSO₄ / dil. H₂SO₄ gives:", "ta": "புரொப்பைனை HgSO₄ / நீர்த்த H₂SO₄ உடன் நீரேற்றம் செய்யும்போது கிடைப்பது:", "o": ["Propanal", "Propanone (acetone)", "Propan-1-ol", "Propanoic acid"], "a": 1, "e": "Markovnikov addition gives enol CH₃−C(OH)=CH₂, which tautomerizes to acetone (CH₃COCH₃)."}, {"q": "Passing ethyne (C₂H₂) through a red-hot iron tube at 873 K produces:", "ta": "873 K வெப்பநிலையில் செஞ்சூடான இரும்புக் குழாயில் ஈத்தைனைச் செலுத்தும்போது உருவாவது:", "o": ["Ethene", "Benzene (C₆H₆ — cyclic trimerization)", "Methane", "Toluene"], "a": 1, "e": "3 CH≡CH (red hot Fe, 873 K) → C₆H₆ (benzene)!"}, {"q": "Passing propyne (CH₃−C≡CH) through a red-hot iron tube yields:", "ta": "செஞ்சூடான இரும்புக் குழாயில் புரொப்பைனைச் செலுத்தும்போது உருவாவது:", "o": ["Benzene", "Mesitylene (1,3,5-trimethylbenzene)", "Toluene", "Xylene"], "a": 1, "e": "Cyclic trimerization of 3 propyne molecules forms 1,3,5-trimethylbenzene (mesitylene)."}, {"q": "According to Hückel's rule, a planar, cyclic, completely conjugated system is AROMATIC if it contains:", "ta": "ஹக்கல் விதிப்படி, சமதள, வளைய, முழு உடனிசைவு கொண்ட அமைப்பு அரோமாட்டிக் ஆக இருக்கத் தேவையான π எலக்ட்ரான்கள்:", "o": ["4n π electrons", "(4n + 2) π electrons (2, 6, 10, 14...)", "2n π electrons", "Odd number of π electrons"], "a": 1, "e": "Hückel rule: (4n + 2) π electrons (n = 0, 1, 2...). Benzene has 6 π e⁻ (n = 1)."}, {"q": "Which of the following ions/molecules is AROMATIC according to Hückel's rule?", "ta": "ஹக்கல் விதிப்படி கீழ்க்கண்டவற்றுள் எது அரோமாட்டிக்?", "o": ["Cyclobutadiene (4 π e⁻)", "Cyclopentadienyl anion (C₅H₅⁻, 6 π e⁻) & Tropylium cation (C₇H₇⁺, 6 π e⁻)", "Cyclooctatetraene (8 π e⁻)", "Cyclohexane"], "a": 1, "e": "Both C₅H₅⁻ and C₇H₇⁺ are planar, cyclic, conjugated with 6 π electrons ⇒ aromatic!"}, {"q": "All C−C bond lengths in benzene (C₆H₆) are equal (139 pm) because of:", "ta": "பென்சீனில் உள்ள அனைத்து C−C பிணைப்பு நீளங்களும் (139 pm) சமமாக இருக்கக் காரணம்:", "o": ["Single bonds only", "Complete delocalization of 6 π electrons (resonance)", "sp³ hybridization", "Hydrogen bonding"], "a": 1, "e": "139 pm is intermediate between C−C single (154 pm) and C=C double (134 pm) bonds."}, {"q": "Heating phenol (C₆H₅OH) with zinc dust yields:", "ta": "பீனாலை துத்தநாகத் தூளுடன் (Zn dust) வெப்பப்படுத்தும்போது கிடைப்பது:", "o": ["Toluene", "Benzene (C₆H₆ + ZnO)", "Cyclohexane", "Aniline"], "a": 1, "e": "C₆H₅OH + Zn → C₆H₆ + ZnO (classic lab preparation of benzene)."}, {"q": "The characteristic reaction of benzene and aromatic compounds is:", "ta": "பென்சீன் மற்றும் அரோமாட்டிக் சேர்மங்களின் சிறப்பியல்பு வினை:", "o": ["Nucleophilic substitution", "Electrophilic aromatic substitution (retains aromaticity!)", "Free-radical addition", "Elimination"], "a": 1, "e": "Substitution preserves the highly stable aromatic π sextet; addition would destroy aromaticity."}, {"q": "In nitration of benzene using conc. HNO₃ + conc. H₂SO₄, the attacking ELECTROPHILE is:", "ta": "அடர் HNO₃ + அடர் H₂SO₄ கொண்டு பென்சீனை நைட்ரோஏற்றம் செய்யும்போது தாக்கும் எலக்ட்ரான் கவர் பொருள்:", "o": ["NO₂⁻", "NO₂⁺ (Nitronium ion)", "NO⁺", "HSO₄⁻"], "a": 1, "e": "HNO₃ + 2H₂SO₄ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻."}, {"q": "In Friedel-Crafts alkylation (C₆H₆ + CH₃Cl / anhyd. AlCl₃), the product and electrophile are:", "ta": "ஃப்ரீடல்-கிராஃப்ட்ஸ் ஆல்கைலேற்றத்தில் (C₆H₆ + CH₃Cl / AlCl₃) உருவாகும் விளைபொருள் & எலக்ட்ரான் கவர் பொருள்:", "o": ["Toluene; CH₃⁺", "Chlorobenzene; Cl⁺", "Acetophenone; CH₃CO⁺", "Benzyl chloride"], "a": 0, "e": "Anhydrous AlCl₃ (Lewis acid) generates carbocation CH₃⁺, forming toluene."}, {"q": "In Friedel-Crafts acylation (C₆H₆ + CH₃COCl / anhyd. AlCl₃), the product is:", "ta": "ஃப்ரீடல்-கிராஃப்ட்ஸ் அசைலேற்றத்தில் (C₆H₆ + CH₃COCl / AlCl₃) கிடைக்கும் விளைபொருள்:", "o": ["Toluene", "Acetophenone (C₆H₅COCH₃)", "Benzoic acid", "Benzaldehyde"], "a": 1, "e": "Electrophile is acylium ion (CH₃C⁺=O), giving acetophenone cleanly without rearrangement!"}, {"q": "In sulphonation of benzene with fuming H₂SO₄ (oleum), the active electrophile is:", "ta": "புகையும் H₂SO₄ கொண்டு பென்சீனை சல்போனேற்றம் செய்யும்போது செயல்படும் எலக்ட்ரான் கவர் பொருள்:", "o": ["SO₄²⁻", "Neutral SO₃", "H₃O⁺", "H₂S"], "a": 1, "e": "Neutral electrophile SO₃ attacks benzene to form benzenesulphonic acid (C₆H₅SO₃H)."}, {"q": "Reaction of benzene with excess Cl₂ in presence of UV light (500 K, no catalyst) forms:", "ta": "புறஊதாக் கதிர் (UV) முன்னிலையில் பென்சீன் அதிகளவு Cl₂ உடன் வினைபுரிந்து தருவது:", "o": ["Chlorobenzene", "Benzene hexachloride — BHC / Gammaxane (C₆H₆Cl₆)", "Hexachlorobenzene (C₆Cl₆)", "Dichlorobenzene"], "a": 1, "e": "Free-radical addition of 3 Cl₂ gives C₆H₆Cl₆ (Gammaxane / Lindane)! (Dark + anhyd. AlCl₃ gives C₆Cl₆)."}, {"q": "Which of the following groups is ORTHO/PARA-DIRECTING and ACTIVATING toward electrophilic substitution?", "ta": "எலக்ட்ரான் கவர் பதிலீட்டில் ஆர்த்தோ/பாரா வழிநடத்தும் & கிளர்வுறும் (Activating) தொகுதி:", "o": ["−NO₂", "−OH (and −NH₂, −OCH₃, −CH₃)", "−CHO", "−COOH"], "a": 1, "e": "+R / +H groups increase electron density at ortho and para positions ⇒ activating o,p-directors."}, {"q": "Which of the following groups is META-DIRECTING and DEACTIVATING?", "ta": "மெட்டா (Meta) வழிநடத்தும் மற்றும் கிளர்வு நீக்கும் (Deactivating) தொகுதி:", "o": ["−OH", "−CH₃", "−NO₂ (and −CN, −CHO, −COOH, −SO₃H)", "−NH₂"], "a": 2, "e": "−R / −I groups pull electron density from o,p positions, leaving meta relatively richer ⇒ meta-directors."}, {"q": "Halogens (−F, −Cl, −Br, −I) attached to a benzene ring are uniquely:", "ta": "பென்சீன் வளையத்தில் உள்ள ஹாலஜன் தொகுதிகள் (−Cl, −Br) தனித்துவமாக எவ்வாறு செயல்படுகின்றன?", "o": ["Activating and meta-directing", "Deactivating (strong −I) yet ORTHO/PARA-directing (+R)", "Activating and o,p-directing", "Deactivating and meta-directing"], "a": 1, "e": "Classic NEET favorite! −I controls reactivity (deactivating), while +R controls orientation (o,p-directing)!"}, {"q": "Why does nitrobenzene NOT undergo Friedel-Crafts reaction?", "ta": "நைட்ரோபென்சீன் ஃப்ரீடல்-கிராஃப்ட்ஸ் வினைக்கு உட்படாததற்குக் காரணம்:", "o": ["−NO₂ strongly deactivates the benzene ring", "Nitrobenzene is a solid", "AlCl₃ evaporates", "It forms an alkane"], "a": 0, "e": "Strongly deactivating meta-directing groups (−NO₂) prevent Friedel-Crafts reaction."}, {"q": "Complete hydrogenation of benzene with H₂ / Ni at 473 K under pressure produces:", "ta": "பென்சீனை H₂ / Ni உடன் முழுமையாக ஹைட்ரஜனேற்றம் செய்யும்போது கிடைப்பது:", "o": ["Cyclohexene", "Cyclohexane (C₆H₁₂)", "n-hexane", "Ethane"], "a": 1, "e": "C₆H₆ + 3H₂ → C₆H₁₂ (cyclohexane)."}, {"q": "Ozonolysis of benzene (3O₃ followed by Zn/H₂O) gives 3 moles of:", "ta": "பென்சீனை ஒடுக்க ஓசோனேற்றம் செய்யும்போது கிடைக்கும் 3 மோல் விளைபொருள்:", "o": ["Formaldehyde", "Glyoxal (CHO−CHO)", "Oxalic acid", "Ethanal"], "a": 1, "e": "All three double bonds cleave to yield 3 moles of ethanedial (glyoxal, OHC−CHO)."}, {"q": "Which reaction converts n-butane into isobutane (2-methylpropane)?", "ta": "n-பியூட்டேனை ஐசோபியூட்டேனாக மாற்றும் வினை:", "o": ["Isomerization (anhyd. AlCl₃ + HCl)", "Ozonolysis", "Wurtz reaction", "Polymerization"], "a": 0, "e": "Heating n-alkanes with anhydrous AlCl₃ + HCl gas produces branched isomers (raises octane number)."}, {"q": "Reaction of methane with steam at 1273 K over Ni catalyst produces:", "ta": "1273 K-இல் Ni வினையூக்கி முன்னிலையில் மீத்தேன் நீராவியுடன் வினைபுரிந்து தருவது:", "o": ["CO₂ + H₂O", "CO + 3H₂ (Synthesis gas / industrial H₂)", "Methanol", "Formaldehyde"], "a": 1, "e": "CH₄ + H₂O → CO + 3H₂ (industrial production of dihydrogen)."}, {"q": "Controlled oxidation of methane with O₂ in presence of Cu at 523 K and 100 atm gives:", "ta": "Cu வினையூக்கி, 523 K, 100 atm-இல் மீத்தேனின் கட்டுப்படுத்தப்பட்ட ஆக்ஸிஜனேற்றம் தருவது:", "o": ["CO₂", "Methanol (CH₃OH)", "Formaldehyde (HCHO)", "Formic acid"], "a": 1, "e": "Cu/523 K/100 atm → CH₃OH; Mo₂O₃/Δ → HCHO!"}, {"q": "Controlled oxidation of methane with O₂ over Mo₂O₃ on heating gives:", "ta": "Mo₂O₃ வினையூக்கி முன்னிலையில் மீத்தேனை வெப்பப்படுத்தி ஆக்ஸிஜனேற்றம் செய்யும்போது கிடைப்பது:", "o": ["Methanol", "Methanal (Formaldehyde, HCHO)", "Ethanol", "CO₂"], "a": 1, "e": "CH₄ + O₂ (Mo₂O₃, Δ) → HCHO + H₂O."}, {"q": "Which alkene is formed as the MAJOR product when butan-2-ol is heated with conc. H₂SO₄?", "ta": "பியூட்டன்-2-ஆலை அடர் H₂SO₄ உடன் வெப்பப்படுத்தும்போது கிடைக்கும் முதன்மை ஆல்கீன்:", "o": ["But-1-ene", "But-2-ene (Saytzeff product)", "Butane", "Isobutene"], "a": 1, "e": "Acidic dehydration follows Saytzeff's rule ⇒ more substituted but-2-ene predominates."}, {"q": "Adding water (H₂O) to 2-methylpropene in presence of dil. H₂SO₄ gives:", "ta": "நீர்த்த H₂SO₄ முன்னிலையில் 2-மெத்தில்புரொப்பீனுடன் நீர் சேரும்போது உருவாவது:", "o": ["2-methylpropan-1-ol", "2-methylpropan-2-ol (tert-butyl alcohol, Markovnikov)", "Butan-1-ol", "Propan-2-ol"], "a": 1, "e": "Protonation gives stable 3° carbocation (CH₃)₃C⁺ ⇒ tert-butyl alcohol."}, {"q": "Which compound gives ONLY acetone (propanone) on reductive ozonolysis?", "ta": "ஒடுக்க ஓசோனேற்றத்தில் அசிட்டோனை (புரொப்பனோன்) மட்டுமே தரும் ஆல்கீன்:", "o": ["But-2-ene", "2,3-dimethylbut-2-ene", "Propene", "Ethene"], "a": 1, "e": "(CH₃)₂C=C(CH₃)₂ cleaves symmetrically to give 2 moles of (CH₃)₂C=O (acetone)."}, {"q": "The number of structural isomers possible for C₅H₁₂ (pentane) is:", "ta": "C₅H₁₂ (பென்டேன்)-இன் அமைப்பு மாற்றியங்களின் எண்ணிக்கை:", "o": ["2", "3 (n-pentane, isopentane, neopentane)", "4", "5"], "a": 1, "e": "3 isomers: n-pentane, 2-methylbutane (isopentane), and 2,2-dimethylpropane (neopentane)."}, {"q": "Reaction of CH₃CH₂Br with alcoholic KOH is an example of:", "ta": "CH₃CH₂Br உடன் ஆல்கஹால் KOH வினை எவ்வகை வினைக்கு உதாரணம்?", "o": ["Substitution", "β-Elimination (dehydrohalogenation → ethene)", "Addition", "Rearrangement"], "a": 1, "e": "Alcoholic KOH promotes elimination (alkene), whereas aqueous KOH promotes substitution (alcohol)!"}, {"q": "Polynuclear aromatic hydrocarbons (PAHs) like 1,2-benzanthracene and 1,2-benzpyrene are known to be:", "ta": "1,2-பென்சாந்த்ரசீன் மற்றும் 1,2-பென்ஸ்பைரீன் போன்ற பலவளைய அரோமாட்டிக் சேர்மங்கள்:", "o": ["Vitamins", "Carcinogenic (cancer-causing pollutants from incomplete combustion)", "Sweeteners", "Fertilizers"], "a": 1, "e": "NCERT highlight: PAHs formed by incomplete combustion of tobacco, coal, and petroleum are carcinogenic."}, {"q": "In Friedel-Crafts alkylation of benzene with 1-chloropropane (CH₃CH₂CH₂Cl) + AlCl₃, the MAJOR product is:", "ta": "பென்சீனை 1-குளோரோபுரொப்பேன் + AlCl₃ உடன் வினைப்படுத்தும்போது முதன்மை விளைபொருள்:", "o": ["n-propylbenzene", "Isopropylbenzene (cumene — due to 1° → 2° carbocation rearrangement!)", "Toluene", "Ethylbenzene"], "a": 1, "e": "1° propyl carbocation rearranges via 1,2-hydride shift to more stable 2° isopropyl carbocation ⇒ cumene!"}, {"q": "Reaction of vicinal dibromide (CH₂Br−CH₂Br) with zinc dust in alcohol yields:", "ta": "அருகமை டைபுரோமைடு (CH₂Br−CH₂Br) துத்தநாகத் தூளுடன் வினைபுரிந்து தருவது:", "o": ["Ethane", "Ethene (dehalogenation)", "Ethyne", "Ethanol"], "a": 1, "e": "Zn removes both Br atoms as ZnBr₂, forming ethene."}, {"q": "Which of the following is the correct order of reactivity toward electrophilic aromatic substitution?", "ta": "எலக்ட்ரான் கவர் அரோமாட்டிக் பதிலீட்டு வினைத்திறனின் சரியான வரிசை:", "o": ["Nitrobenzene > Benzene > Toluene", "Toluene > Benzene > Chlorobenzene > Nitrobenzene", "Chlorobenzene > Toluene > Benzene", "All equal"], "a": 1, "e": "−CH₃ activates (+H/+I) > H (benzene) > −Cl (deactivating) > −NO₂ (strongly deactivating)."}, {"q": "Ethene on heating at high temperature and pressure with traces of O₂ polymerizes to form:", "ta": "ஈத்தீனை அதிக வெப்பம் மற்றும் அழுத்தத்தில் பலபடியாக்கும்போது உருவாவது:", "o": ["PVC", "Polythene (Polyethylene)", "Teflon", "Bakelite"], "a": 1, "e": "n CH₂=CH₂ → −(CH₂−CH₂)_n− (Polythene)."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const mode = document.getElementById('c9Rxn').value;
+  const pi = parseInt(document.getElementById('c9Pi').value, 10);
+  document.getElementById('c9PiV').textContent = pi;
+  const prod = document.getElementById('c9Prod');
+  const mech = document.getElementById('c9Mech');
+  if (mode === 'mark') {
+    prod.textContent = 'Major Product: CH₃−CH(Br)−CH₃ (2-Bromopropane)';
+    mech.textContent = 'Mechanism: Electrophilic Addition via stable 2° Carbocation (Markovnikov Rule)';
+  } else if (mode === 'anti') {
+    prod.textContent = 'Major Product: CH₃−CH₂−CH₂Br (1-Bromopropane)';
+    mech.textContent = 'Mechanism: Free-Radical Addition via 2° Carbon Radical (Kharasch Peroxide Effect — HBr only!)';
+  } else if (mode === 'baeyer') {
+    prod.textContent = 'Product: CH₃−CH(OH)−CH₂OH (Propane-1,2-diol — Purple decolorizes)';
+    mech.textContent = 'Mechanism: Syn-hydroxylation by cold dilute alkaline KMnO₄ (Test for unsaturation)';
+  } else {
+    prod.textContent = 'Products: CH₃CHO (Ethanal) + HCHO (Methanal)';
+    mech.textContent = 'Mechanism: Cleavage of C=C double bond via ozonide + Zn/H₂O (Reductive Ozonolysis)';
+  }
+  const hk = document.getElementById('c9Huck');
+  if ((pi - 2) % 4 === 0) {
+    const n = (pi - 2) / 4;
+    const ex = pi === 2 ? 'Cyclopropenyl cation' : (pi === 6 ? 'Benzene, Pyridine, C₅H₅⁻' : (pi === 10 ? 'Naphthalene' : 'Anthracene / Phenanthrene'));
+    hk.setAttribute('fill', '#4ade80');
+    hk.textContent = `${pi} π electrons = 4(${n}) + 2 → ✅ AROMATIC (Ex: ${ex})`;
+  } else {
+    const n = pi / 4;
+    hk.setAttribute('fill', '#f87171');
+    hk.textContent = `${pi} π electrons = 4(${n}) → ❌ ANTI-AROMATIC (Unstable if planar, e.g., Cyclobutadiene / COT)`;
+  }
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

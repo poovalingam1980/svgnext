@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Equilibrium | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_06"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="6"/>
+<meta name="cg-ncert-en" content="Equilibrium"/>
+<meta name="cg-ncert-ta" content="சமநிலை"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 6 • NEET / JEE Bilingual</span>
+    <h1>Equilibrium</h1>
+    <div class="ta-sub">சமநிலை — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<div class="sim-controls">
+  <div class="sim-ctrl"><label>pK_a (Acid): <span id="c6PkaV">4.76</span></label><input type="range" id="c6Pka" min="2.0" max="9.5" step="0.05" value="4.76" oninput="updateSim()"></div>
+  <div class="sim-ctrl"><label>[Salt] / [Acid] Ratio: <span id="c6RatV">1.00</span></label><input type="range" id="c6Rat" min="0.1" max="10" step="0.1" value="1.0" oninput="updateSim()"></div>
+  <div class="sim-ctrl"><label>Q_c / K_c Ratio: <span id="c6QkV">1.00</span></label><input type="range" id="c6Qk" min="0.1" max="5.0" step="0.1" value="1.0" oninput="updateSim()"></div>
+</div>
+<div class="sim-stage">
+  <svg id="simSvg" viewBox="0 0 640 215" style="width:100%;max-width:640px;height:auto;">
+    <rect x="0" y="0" width="640" height="215" rx="12" fill="#0f172a"/>
+    <text x="24" y="30" fill="#fde047" font-size="14" font-weight="800">Buffer pH &amp; Equilibrium Direction Simulator (சமநிலை &amp; தாங்கல் pH)</text>
+    <!-- pH Scale Bar -->
+    <defs>
+      <linearGradient id="phGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#3b82f6"/>
+      </linearGradient>
+    </defs>
+    <rect x="24" y="48" width="592" height="22" rx="11" fill="url(#phGrad)"/>
+    <text x="28" y="85" fill="#fca5a5" font-size="11" font-weight="700">pH 0 (Acidic)</text>
+    <text x="295" y="85" fill="#86efac" font-size="11" font-weight="700">pH 7 (Neutral)</text>
+    <text x="545" y="85" fill="#93c5fd" font-size="11" font-weight="700">pH 14 (Basic)</text>
+    <circle id="c6Dot" cx="225" cy="59" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+    <!-- Output Cards -->
+    <rect x="24" y="102" width="286" height="96" rx="10" fill="#1e293b" stroke="#38bdf8"/>
+    <text x="38" y="124" fill="#38bdf8" font-size="12" font-weight="800">Henderson-Hasselbalch Buffer</text>
+    <text id="c6PhOut" x="38" y="152" fill="#ffffff" font-size="18" font-weight="900">pH = 4.76</text>
+    <text id="c6PohOut" x="38" y="174" fill="#cbd5e1" font-size="12" font-weight="700">pOH = 9.24 | [H⁺] = 1.74×10⁻⁵ M</text>
+    <text id="c6Cap" x="38" y="191" fill="#4ade80" font-size="11" font-weight="700">Max Buffer Capacity (pH = pK_a)</text>
+
+    <rect x="330" y="102" width="286" height="96" rx="10" fill="#1e293b" stroke="#a855f7"/>
+    <text x="344" y="124" fill="#c084fc" font-size="12" font-weight="800">Reaction Quotient (Q_c vs K_c)</text>
+    <text id="c6DirOut" x="344" y="152" fill="#fde047" font-size="16" font-weight="900">⚖️ At Equilibrium (Q_c = K_c)</text>
+    <text id="c6DgOut" x="344" y="176" fill="#cbd5e1" font-size="12" font-weight="700">ΔG = RT ln(Q/K) = 0.00 kJ/mol</text>
+  </svg>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Chemical &amp; Ionic Equilibrium (வேதி மற்றும் அயனிச் சமநிலை)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • <code>K_p = K_c (RT)^(Δn_g)</code> &nbsp;|&nbsp; <code>ΔG° = −2.303 RT log K</code> &nbsp;|&nbsp; <code>Q_c &lt; K_c → Forward</code>, <code>Q_c &gt; K_c → Backward</code><br/>
+  • <code>pH + pOH = pK_w = 14</code> (at 298 K) &nbsp;|&nbsp; <code>K_a × K_b = K_w</code> &nbsp;|&nbsp; Ostwald: <code>α = √(K_a/C)</code><br/>
+  • Buffer: <code>pH = pK_a + log([Salt]/[Acid])</code> &nbsp;|&nbsp; Solubility Product: AB (<code>S²</code>), AB₂ (<code>4S³</code>), AB₃ (<code>27S⁴</code>), A₃B₂ (<code>108S⁵</code>)
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Chemical equilibrium is dynamic in nature because at equilibrium:", "ta": "வேதிச் சமநிலை இயக்கத் தன்மை கொண்டது; ஏனெனில் சமநிலையில்:", "o": ["Both forward and reverse reactions stop", "Rate of forward reaction equals rate of reverse reaction", "Concentration of reactants equals products", "Temperature becomes zero"], "a": 1, "e": "At dynamic equilibrium, r_f = r_b (both continue at equal rates) and macroscopic properties remain constant."}, {"q": "The relation between equilibrium constants K_p and K_c is:", "ta": "சமநிலை மாறிலிகள் K_p மற்றும் K_c ஆகியவற்றுக்கு இடையிலான தொடர்பு:", "o": ["K_p = K_c (RT)^(Δn_g)", "K_c = K_p (RT)^(Δn_g)", "K_p = K_c / (RT)", "K_p = K_c + Δn_g RT"], "a": 0, "e": "K_p = K_c (RT)^(Δn_g), where Δn_g = (moles of gaseous products) − (moles of gaseous reactants)."}, {"q": "For which reaction is K_p = K_c?", "ta": "கீழ்க்கண்ட எந்த வினைக்கு K_p = K_c ஆக இருக்கும்?", "o": ["N₂(g) + 3H₂(g) ⇌ 2NH₃(g)", "PCl₅(g) ⇌ PCl₃(g) + Cl₂(g)", "H₂(g) + I₂(g) ⇌ 2HI(g)", "2SO₂(g) + O₂(g) ⇌ 2SO₃(g)"], "a": 2, "e": "For H₂(g) + I₂(g) ⇌ 2HI(g), Δn_g = 2 − (1+1) = 0 ⇒ K_p = K_c (RT)⁰ = K_c."}, {"q": "For N₂(g) + 3H₂(g) ⇌ 2NH₃(g), the value of Δn_g is:", "ta": "N₂(g) + 3H₂(g) ⇌ 2NH₃(g) வினைக்கு Δn_g மதிப்பு:", "o": ["+2", "−2", "0", "−1"], "a": 1, "e": "Δn_g = 2 − (1 + 3) = −2, so K_p = K_c (RT)⁻²."}, {"q": "If the equilibrium constant for A ⇌ B is K, then for the reverse reaction B ⇌ A it is:", "ta": "A ⇌ B வினையின் சமநிலை மாறிலி K எனில், எதிர்வினை B ⇌ A-இன் சமநிலை மாறிலி:", "o": ["−K", "1/K", "K²", "√K"], "a": 1, "e": "Reversing a reaction inverts the equilibrium constant: K_rev = 1/K."}, {"q": "If a chemical equation is multiplied by 2, the new equilibrium constant K' is:", "ta": "ஒரு வேதிச் சமன்பாட்டை 2-ஆல் பெருக்கினால், புதிய சமநிலை மாறிலி K':", "o": ["2K", "K/2", "K²", "√K"], "a": 2, "e": "Multiplying the equation by n raises K to the power n: K' = Kⁿ ⇒ K²."}, {"q": "In heterogeneous equilibrium CaCO₃(s) ⇌ CaO(s) + CO₂(g), the expression for K_p is:", "ta": "CaCO₃(s) ⇌ CaO(s) + CO₂(g) பலபடித்தான சமநிலையில் K_p-இன் கோவை:", "o": ["P_CO₂ · [CaO]/[CaCO₃]", "P_CO₂", "1/P_CO₂", "[CaO][CO₂]"], "a": 1, "e": "Active mass (concentration/activity) of pure solids and pure liquids is taken as unity (1) ⇒ K_p = P_CO₂."}, {"q": "Equilibrium constant K depends ONLY on:", "ta": "சமநிலை மாறிலி K எதை மட்டுமே சார்ந்துள்ளது?", "o": ["Initial concentrations", "Catalyst", "Temperature", "Pressure"], "a": 2, "e": "K is strictly a function of temperature (van't Hoff equation); catalysts and concentrations do not change K."}, {"q": "If Reaction Quotient Q_c < K_c, the reaction proceeds in the:", "ta": "வினை ஈவு Q_c < K_c எனில், வினை எந்தத் திசையில் நிகழும்?", "o": ["Reverse direction", "Forward direction (toward products)", "Already at equilibrium", "Stops completely"], "a": 1, "e": "Q_c < K_c means too few products; reaction moves forward until Q_c = K_c."}, {"q": "If Q_c > K_c, the reaction proceeds in the:", "ta": "Q_c > K_c எனில், வினை எந்தத் திசையில் நிகழும்?", "o": ["Forward direction", "Backward (reverse) direction", "No reaction", "Equilibrium"], "a": 1, "e": "Q_c > K_c means excess products; reaction shifts backward toward reactants."}, {"q": "What is the effect of adding a positive catalyst to a system at equilibrium?", "ta": "சமநிலையில் உள்ள அமைப்பில் வினையூக்கி சேர்ப்பதால் ஏற்படும் விளைவு:", "o": ["Increases K_c", "Shifts equilibrium forward", "Attains equilibrium faster without changing K or composition", "Decreases yield"], "a": 2, "e": "A catalyst lowers activation energy equally for forward and reverse reactions; equilibrium is reached faster with unchanged K."}, {"q": "According to Le Chatelier's principle, increasing pressure on N₂(g) + 3H₂(g) ⇌ 2NH₃(g) shifts equilibrium toward:", "ta": "லீ-சாட்லியர் கொள்கைப்படி N₂ + 3H₂ ⇌ 2NH₃ வினையில் அழுத்தத்தை அதிகரித்தால் சமநிலை எந்தப் பக்கம் நகரும்?", "o": ["Forward direction (more NH₃, fewer gas moles)", "Backward direction", "No shift", "Decomposition"], "a": 0, "e": "Increasing pressure shifts equilibrium toward the side with fewer moles of gas (4 mol → 2 mol)."}, {"q": "For an EXOTHERMIC reaction (ΔH < 0), increasing temperature shifts equilibrium toward:", "ta": "வெப்ப உமிழ் வினையில் (ΔH < 0) வெப்பநிலையை அதிகரித்தால் சமநிலை எத்திசையில் நகரும்?", "o": ["Forward direction", "Backward direction (K decreases)", "No change", "Higher yield"], "a": 1, "e": "Exothermic reactions release heat; adding heat (higher T) favors the reverse (endothermic) direction and decreases K."}, {"q": "Adding an inert gas at CONSTANT VOLUME to a gaseous equilibrium causes:", "ta": "மாறா கனஅளவில் மந்த வாயுவைச் சேர்ப்பதால் வாயுச் சமநிலையில் ஏற்படும் மாற்றம்:", "o": ["Forward shift", "Backward shift", "No change in equilibrium", "K increases"], "a": 2, "e": "At constant volume, partial pressures and molar concentrations of reacting gases remain unchanged ⇒ no shift!"}, {"q": "Adding an inert gas at CONSTANT PRESSURE shifts equilibrium toward the side with:", "ta": "மாறா அழுத்தத்தில் மந்த வாயுவைச் சேர்த்தால் சமநிலை எந்தப் பக்கம் நகரும்?", "o": ["Fewer moles of gas", "More moles of gas (volume increases)", "No change always", "Solid formation"], "a": 1, "e": "At constant P, volume increases, lowering partial pressures; system shifts toward MORE gas moles."}, {"q": "The relation between ΔG° and equilibrium constant K is:", "ta": "ΔG° மற்றும் சமநிலை மாறிலி K-க்கு இடையிலான தொடர்பு:", "o": ["ΔG° = −RT ln K = −2.303 RT log K", "ΔG° = +RT ln K", "ΔG° = K / RT", "ΔG° = RT / ln K"], "a": 0, "e": "If ΔG° < 0, K > 1 (spontaneous forward); if ΔG° > 0, K < 1."}, {"q": "If K_c > 10³, then at equilibrium:", "ta": "K_c > 10³ எனில் சமநிலையில்:", "o": ["Reactants predominate", "Products predominate (reaction proceeds nearly to completion)", "Equal amounts", "No products form"], "a": 1, "e": "Very large K_c means equilibrium lies far to the right (products dominate)."}, {"q": "According to Bronsted-Lowry concept, an ACID is a substance that:", "ta": "பிரான்ஸ்டெட்-லௌரி கொள்கைப்படி அமிலம் என்பது:", "o": ["Accepts a proton (H⁺)", "Donates a proton (H⁺)", "Donates an electron pair", "Produces OH⁻"], "a": 1, "e": "Bronsted acid = proton (H⁺) donor; Bronsted base = proton (H⁺) acceptor."}, {"q": "The conjugate base of H₂SO₄ is:", "ta": "H₂SO₄-இன் இணைக்காரம் (Conjugate base):", "o": ["H₃SO₄⁺", "HSO₄⁻", "SO₄²⁻", "OH⁻"], "a": 1, "e": "Remove ONE H⁺ from H₂SO₄ → HSO₄⁻ (conjugate base)."}, {"q": "The conjugate acid of NH₃ is:", "ta": "NH₃-இன் இணைஅமிலம் (Conjugate acid):", "o": ["NH₂⁻", "NH₄⁺", "N³⁻", "N₂H₄"], "a": 1, "e": "Add ONE H⁺ to NH₃ → NH₄⁺ (conjugate acid)."}, {"q": "Which species can act as BOTH a Bronsted acid and a Bronsted base (amphoteric/amphiprotic)?", "ta": "பிரான்ஸ்டெட் அமிலம் மற்றும் காரம் இரண்டாகவும் செயல்படும் (இருபண்பு) அயனி:", "o": ["H₂O, HCO₃⁻, HSO₄⁻, NH₃", "CO₃²⁻", "Cl⁻", "H₃O⁺"], "a": 0, "e": "Species like H₂O, HCO₃⁻, HSO₄⁻, H₂PO₄⁻ can both donate and accept H⁺."}, {"q": "According to Lewis concept, BF₃ and AlCl₃ are:", "ta": "லூயிஸ் கொள்கைப்படி BF₃ மற்றும் AlCl₃ ஆகியவை:", "o": ["Lewis bases", "Lewis acids (electron-pair acceptors)", "Neutral salts", "Bronsted acids"], "a": 1, "e": "Electron-deficient species with vacant orbitals (BF₃, AlCl₃, FeCl₃, H⁺) accept an electron pair ⇒ Lewis acids."}, {"q": "Which of the following is a Lewis BASE?", "ta": "கீழ்க்கண்டவற்றுள் எது லூயிஸ் காரம் (Lewis base)?", "o": ["BF₃", "NH₃ (and H₂O, OH⁻, CN⁻)", "AlCl₃", "Mg²⁺"], "a": 1, "e": "Species with lone electron pairs (NH₃, H₂O, OH⁻, F⁻) donate an electron pair ⇒ Lewis bases."}, {"q": "At 298 K (25°C), the ionic product of pure water K_w = [H₃O⁺][OH⁻] is:", "ta": "298 K (25°C)-இல் தூய நீரின் அயனிப் பெருக்கம் K_w மதிப்பு:", "o": ["1.0 × 10⁻⁷", "1.0 × 10⁻¹⁴", "1.0 × 10⁻¹²", "7.0"], "a": 1, "e": "At 298 K, [H⁺] = [OH⁻] = 10⁻⁷ M ⇒ K_w = 10⁻¹⁴ M² and pH + pOH = 14."}, {"q": "When temperature of pure water INCREASES above 25°C, K_w ______ and neutral pH becomes ______.", "ta": "தூய நீரின் வெப்பநிலை 25°C-ஐ விட அதிகரிக்கும்போது K_w ______ மற்றும் நடுநிலை pH ______.", "o": ["Increases, < 7 (still neutral!)", "Decreases, > 7", "Remains constant, 7", "Becomes zero"], "a": 0, "e": "Auto-ionization of water is endothermic ⇒ higher T increases K_w (> 10⁻¹⁴), so [H⁺] > 10⁻⁷ ⇒ neutral pH < 7!"}, {"q": "The pH of a 0.001 M HCl aqueous solution is:", "ta": "0.001 M HCl நீர்க்கரைசலின் pH மதிப்பு:", "o": ["1", "2", "3", "11"], "a": 2, "e": "HCl is a strong acid: [H⁺] = 10⁻³ M ⇒ pH = −log(10⁻³) = 3."}, {"q": "The pH of a 0.01 M NaOH solution at 25°C is:", "ta": "25°C-இல் 0.01 M NaOH கரைசலின் pH மதிப்பு:", "o": ["2", "12", "10", "13"], "a": 1, "e": "[OH⁻] = 10⁻² M ⇒ pOH = 2 ⇒ pH = 14 − 2 = 12."}, {"q": "The pH of a 10⁻⁸ M HCl solution at 25°C is approximately:", "ta": "25°C-இல் 10⁻⁸ M HCl கரைசலின் pH மதிப்பு தோராயமாக:", "o": ["8.0", "6.96 (just below 7)", "7.00", "6.00"], "a": 1, "e": "Classic NEET trap! Include water's [H⁺] = 10⁻⁷ M: total [H⁺] ≈ 1.1 × 10⁻⁷ M ⇒ pH ≈ 6.96 (acidic, never > 7!)."}, {"q": "For a conjugate acid-base pair in water at 298 K, the product K_a × K_b equals:", "ta": "298 K-இல் ஒரு இணை அமில-கார இணைக்கு K_a × K_b மதிப்பு:", "o": ["1", "K_w (10⁻¹⁴)", "14", "K_a / K_b"], "a": 1, "e": "K_a × K_b = K_w = 10⁻¹⁴ ⇒ pK_a + pK_b = pK_w = 14."}, {"q": "A stronger acid always has a ______ conjugate base.", "ta": "ஒரு வலிமை மிகுந்த அமிலம் எப்போதும் ______ இணைக்காரத்தைக் கொண்டிருக்கும்.", "o": ["Stronger", "Weaker", "Neutral", "Amphoteric"], "a": 1, "e": "Since K_a × K_b = K_w, large K_a implies very small K_b (weak conjugate base)."}, {"q": "According to Ostwald's Dilution Law for a weak electrolyte (α << 1), degree of dissociation α is:", "ta": "ஆஸ்ட்வால்ட் நீர்த்தல் விதிப்படி வலிமை குறைந்த மின்பகுளியின் பிரிகை வீதம் α:", "o": ["α = √(K_a / C)", "α = K_a × C", "α = C / K_a", "α = K_a² C"], "a": 0, "e": "K_a = Cα²/(1−α) ≈ Cα² ⇒ α = √(K_a/C). Dilution (lower C) increases α!"}, {"q": "For a weak monobasic acid HA of concentration C and dissociation constant K_a, [H⁺] ≈ :", "ta": "C செறிவு மற்றும் K_a கொண்ட வலிமை குறைந்த அமிலத்தில் [H⁺] செறிவு:", "o": ["√(K_a · C)", "K_a / C", "C / K_a", "K_a · C²"], "a": 0, "e": "[H⁺] = Cα = C√(K_a/C) = √(K_a · C), so pH = ½(pK_a − log C)."}, {"q": "For a polyprotic acid like H₃PO₄, the order of ionization constants is:", "ta": "H₃PO₄ போன்ற பலபுரோட்டான் அமிலத்தின் அயனியாக்க மாறிலிகளின் வரிசை:", "o": ["K_a1 < K_a2 < K_a3", "K_a1 > K_a2 > K_a3", "K_a1 = K_a2 = K_a3", "K_a2 > K_a1 > K_a3"], "a": 1, "e": "Removing H⁺ from an increasingly negative anion (H₂PO₄⁻, HPO₄²⁻) becomes progressively harder ⇒ K_a1 >> K_a2 >> K_a3."}, {"q": "Which of the following is the STRONGEST acid among HF, HCl, HBr, HI?", "ta": "HF, HCl, HBr, HI ஆகியவற்றில் மிக வலிமையான அமிலம் எது?", "o": ["HF", "HCl", "HBr", "HI"], "a": 3, "e": "Down group 17, H-X bond strength decreases rapidly (largest atom I), making HI the strongest acid."}, {"q": "The Common Ion Effect states that addition of a strong electrolyte with a common ion ______ the dissociation of a weak electrolyte.", "ta": "பொது அயனி விளைவுப்படி, பொது அயனி கொண்ட வலிமை மிகு மின்பகுளியைச் சேர்க்கும்போது வலிமை குறைந்த மின்பகுளியின் பிரிகை ______.", "o": ["Increases", "Suppresses (decreases)", "Has no effect on", "Doubles"], "a": 1, "e": "By Le Chatelier's principle, e.g. adding CH₃COONa suppresses ionization of CH₃COOH."}, {"q": "An ACIDIC buffer solution consists of a mixture of:", "ta": "ஒரு அமில தாங்கல் கரைசல் (Acidic buffer) எவற்றின் கலவையாகும்?", "o": ["Strong acid + strong base", "Weak acid + its salt with a strong base (e.g., CH₃COOH + CH₃COONa)", "Weak base + strong acid", "Two strong acids"], "a": 1, "e": "CH₃COOH + CH₃COONa resists pH change upon adding small amounts of acid or base."}, {"q": "Henderson-Hasselbalch equation for an acidic buffer is:", "ta": "அமில தாங்கல் கரைசலுக்கான ஹென்டர்சன்-ஹாசல்பாக் சமன்பாடு:", "o": ["pH = pK_a + log([Salt]/[Acid])", "pH = pK_a − log([Salt]/[Acid])", "pH = pK_b + log([Acid]/[Salt])", "pH = 14 − pK_a"], "a": 0, "e": "When [Salt] = [Acid], pH = pK_a (maximum buffer capacity!)."}, {"q": "A BASIC buffer solution is prepared by mixing:", "ta": "காரத் தாங்கல் கரைசல் (Basic buffer) எவற்றைக் கலந்து தயாரிக்கப்படுகிறது?", "o": ["NH₄OH + NH₄Cl", "HCl + NaCl", "CH₃COOH + NaCl", "NaOH + NaCl"], "a": 0, "e": "Weak base (NH₄OH) + its salt with strong acid (NH₄Cl); pOH = pK_b + log([Salt]/[Base])."}, {"q": "The aqueous solution of CH₃COONa (salt of weak acid + strong base) is:", "ta": "CH₃COONa (வலிமை குறைந்த அமிலம் + வலிமை மிகு காரம் உப்பு) நீர்க்கரைசல் எத்தன்மை உடையது?", "o": ["Acidic (pH < 7)", "Basic (pH > 7)", "Strictly neutral (pH = 7)", "Amphoteric"], "a": 1, "e": "Anionic hydrolysis of CH₃COO⁻ produces OH⁻ ions ⇒ basic solution (pH = 7 + ½pK_a + ½log C)."}, {"q": "The aqueous solution of NH₄Cl (salt of strong acid + weak base) is:", "ta": "NH₄Cl (வலிமை மிகு அமிலம் + வலிமை குறைந்த காரம் உப்பு) நீர்க்கரைசல்:", "o": ["Acidic (pH < 7)", "Basic (pH > 7)", "Neutral (pH = 7)", "Buffer"], "a": 0, "e": "Cationic hydrolysis of NH₄⁺ produces H₃O⁺ ⇒ acidic solution (pH = 7 − ½pK_b − ½log C)."}, {"q": "For a salt of weak acid and weak base (e.g., CH₃COONH₄), pH equals:", "ta": "வலிமை குறைந்த அமிலம் + வலிமை குறைந்த காரம் உப்பின் (CH₃COONH₄) pH மதிப்பு:", "o": ["7 + ½(pK_a − pK_b)", "7 − ½(pK_a + pK_b)", "pK_a − pK_b", "Always 7"], "a": 0, "e": "Independent of concentration C! pH = 7 + ½(pK_a − pK_b)."}, {"q": "The aqueous solution of NaCl (strong acid + strong base) does NOT undergo hydrolysis and has pH:", "ta": "NaCl நீர்க்கரைசல் நீராற்பகுப்பிற்கு உட்படாது; அதன் pH:", "o": ["< 7", "7 (neutral)", "> 7", "0"], "a": 1, "e": "Neither Na⁺ nor Cl⁻ hydrolyzes significantly ⇒ neutral pH = 7 at 25°C."}, {"q": "For a sparingly soluble AB₂ type salt (like CaF₂ or PbCl₂) with solubility S, K_sp equals:", "ta": "S கரைதிறன் கொண்ட AB₂ வகை உப்பிற்கு (CaF₂ / PbCl₂) கரைதிறன் பெருக்கம் K_sp:", "o": ["S²", "4S³", "27S⁴", "108S⁵"], "a": 1, "e": "AB₂ ⇌ A²⁺ (S) + 2B⁻ (2S) ⇒ K_sp = (S)(2S)² = 4S³."}, {"q": "For an AB₃ type salt (like Fe(OH)₃ or Al(OH)₃) with solubility S, K_sp equals:", "ta": "AB₃ வகை உப்பிற்கு (Fe(OH)₃) கரைதிறன் பெருக்கம் K_sp:", "o": ["S²", "4S³", "27S⁴", "108S⁵"], "a": 2, "e": "K_sp = (S)(3S)³ = 27S⁴."}, {"q": "For an A₂B₃ type salt like Ca₃(PO₄)₂ with solubility S, K_sp equals:", "ta": "Ca₃(PO₄)₂ போன்ற A₃B₂ வகை உப்பிற்கு K_sp:", "o": ["27S⁴", "108S⁵", "4S³", "36S⁵"], "a": 1, "e": "K_sp = (3S)³(2S)² = 27 × 4 × S⁵ = 108S⁵."}, {"q": "Precipitation of a sparingly soluble salt occurs ONLY when Ionic Product (Q_sp):", "ta": "குறைந்த கரைதிறன் உப்பு வீழ்படிவாக (Precipitation) அயனிப் பெருக்கம் Q_sp எப்படி இருக்க வேண்டும்?", "o": ["Q_sp < K_sp", "Q_sp = K_sp", "Q_sp > K_sp", "Q_sp = 0"], "a": 2, "e": "Q_sp > K_sp ⇒ supersaturated solution ⇒ precipitation occurs."}, {"q": "Solubility of AgCl in 0.1 M NaCl solution compared to pure water is:", "ta": "தூய நீருடன் ஒப்பிடும்போது 0.1 M NaCl கரைசலில் AgCl-இன் கரைதிறன்:", "o": ["Higher", "Much lower (due to Common Ion Effect of Cl⁻)", "Same", "Infinite"], "a": 1, "e": "Common Cl⁻ ion shifts AgCl(s) ⇌ Ag⁺ + Cl⁻ backward, drastically lowering solubility S = K_sp / 0.1."}, {"q": "In qualitative salt analysis, Group II cations (Cu²⁺, Pb²⁺) are precipitated as sulphides by passing H₂S in:", "ta": "பண்பறி பகுப்பாய்வில் தொகுதி II நேர் அயனிகளை சல்பைடுகளாக வீழ்படிவாக்க H₂S எதில் செலுத்தப்படுகிறது?", "o": ["Acidic medium (dil. HCl)", "Basic medium (NH₄OH)", "Neutral water", "Conc. NaOH"], "a": 0, "e": "H⁺ from HCl suppresses H₂S ionization (common ion effect), giving low [S²⁻] that precipitates only very low K_sp Group II sulphides."}, {"q": "Group IV cations (Zn²⁺, Mn²⁺, Ni²⁺, Co²⁺) are precipitated as sulphides by H₂S in presence of NH₄OH because:", "ta": "தொகுதி IV அயனிகளை சல்பைடுகளாக வீழ்படிவாக்க NH₄OH முன்னிலையில் H₂S செலுத்தக் காரணம்:", "o": ["OH⁻ removes H⁺ and increases [S²⁻] to exceed higher K_sp", "OH⁻ decreases [S²⁻]", "NH₄⁺ precipitates them", "H₂S becomes solid"], "a": 0, "e": "OH⁻ neutralizes H⁺ from H₂S, shifting ionization forward to raise [S²⁻] above Group IV K_sp."}, {"q": "If K_sp of AgCl is 1.6 × 10⁻¹⁰, its molar solubility in pure water is:", "ta": "AgCl-இன் K_sp = 1.6 × 10⁻¹⁰ எனில், தூய நீரில் அதன் மோலார் கரைதிறன்:", "o": ["1.6 × 10⁻⁵ M", "1.26 × 10⁻⁵ M", "4.0 × 10⁻⁵ M", "1.6 × 10⁻¹⁰ M"], "a": 1, "e": "S = √K_sp = √(1.6 × 10⁻¹⁰) = √1.6 × 10⁻⁵ ≈ 1.26 × 10⁻⁵ M."}, {"q": "In Haber's process (N₂ + 3H₂ ⇌ 2NH₃, ΔH = −92.4 kJ), maximum yield of NH₃ is favored by:", "ta": "ஹேபர் முறையில் (ΔH = −92.4 kJ) அதிகபட்ச NH₃ கிடைக்க உகந்த நிபந்தனைகள்:", "o": ["Low P, high T", "High P, optimum low T, Fe catalyst with Mo promoter", "Low P, low T", "No catalyst"], "a": 1, "e": "Exothermic (low T) + fewer gas moles (high P, ~200 atm, ~700 K with Fe catalyst)."}, {"q": "Human blood maintains a constant pH around 7.4 mainly due to which buffer system?", "ta": "மனித இரத்தத்தின் pH ~7.4 ஆக மாறாமல் இருக்க உதவும் முக்கிய தாங்கல் அமைப்பு:", "o": ["HCl / NaCl", "H₂CO₃ / HCO₃⁻ (Carbonic acid / Bicarbonate)", "NH₄OH / NH₄Cl", "NaOH / H₂O"], "a": 1, "e": "Carbonic acid–bicarbonate buffer maintains blood pH at 7.35–7.45."}, {"q": "If pH of a solution changes from 3 to 5, the [H⁺] ion concentration:", "ta": "ஒரு கரைசலின் pH 3-இலிருந்து 5-ஆக மாறினால் [H⁺] அயனிச் செறிவு:", "o": ["Increases 2 times", "Decreases 100 times", "Increases 100 times", "Decreases 2 times"], "a": 1, "e": "ΔpH = +2 ⇒ [H⁺] decreases by a factor of 10² = 100."}, {"q": "What is the pH of 0.005 M H₂SO₄ (assuming complete dissociation)?", "ta": "0.005 M H₂SO₄ (முழு அயனியாக்கம்) கரைசலின் pH மதிப்பு:", "o": ["2.3", "2.0", "3.0", "1.7"], "a": 1, "e": "H₂SO₄ is dibasic ⇒ [H⁺] = 2 × 0.005 = 0.01 M = 10⁻² M ⇒ pH = 2.0."}, {"q": "For the reaction PCl₅(g) ⇌ PCl₃(g) + Cl₂(g), if α is the degree of dissociation at total pressure P, then K_p equals:", "ta": "PCl₅(g) ⇌ PCl₃(g) + Cl₂(g) வினையில் பிரிகை வீதம் α மற்றும் மொத்த அழுத்தம் P எனில் K_p:", "o": ["α²P / (1 − α²)", "αP / (1 − α)", "α²P / (1 − α)", "P / α²"], "a": 0, "e": "Total moles = 1 + α; K_p = [α/(1+α) · P]² / [(1−α)/(1+α) · P] = α²P / (1 − α²)."}, {"q": "Which oxide is AMPHOTERIC in nature?", "ta": "கீழ்க்கண்டவற்றுள் எது இருபண்பு (Amphoteric) ஆக்சைடு?", "o": ["Na₂O", "CO₂", "Al₂O₃ (and ZnO)", "SO₃"], "a": 2, "e": "Al₂O₃ and ZnO react with both acids and bases."}, {"q": "An acidic buffer has pK_a = 4.76. What is its pH when [Salt] = 10 × [Acid]?", "ta": "pK_a = 4.76 கொண்ட அமில தாங்கல் கரைசலில் [Salt] = 10 × [Acid] எனில் அதன் pH:", "o": ["3.76", "4.76", "5.76", "6.76"], "a": 2, "e": "pH = pK_a + log(10) = 4.76 + 1 = 5.76."}, {"q": "When NaCl is added to a saturated solution of NaCl, or HCl gas is passed through saturated NaCl solution, pure NaCl precipitates due to:", "ta": "தெவிட்டிய NaCl கரைசலில் HCl வாயுவைச் செலுத்தும்போது தூய NaCl வீழ்படிவாகக் காரணம்:", "o": ["Hydrolysis", "Common ion effect (Cl⁻ increases Q_sp > K_sp)", "Oxidation", "Sublimation"], "a": 1, "e": "Common Cl⁻ ion exceeds K_sp of NaCl, precipitating pure NaCl (used in purification of common salt)."}, {"q": "The relation between ΔG and Q for a reaction at any instant is:", "ta": "எந்த ஒரு கணத்திலும் ΔG மற்றும் வினை ஈவு Q-க்கு இடையிலான தொடர்பு:", "o": ["ΔG = ΔG° + RT ln Q", "ΔG = ΔG° − RT ln Q", "ΔG = RT ln Q", "ΔG° = ΔG + Q"], "a": 0, "e": "At equilibrium ΔG = 0 and Q = K ⇒ ΔG° = −RT ln K."}, {"q": "Which of the following is NOT a Lewis acid?", "ta": "கீழ்க்கண்டவற்றுள் லூயிஸ் அமிலம் அல்லாதது எது?", "o": ["BF₃", "SiF₄", "CO (has lone pair on C — Lewis base)", "FeCl₃"], "a": 2, "e": "CO donates its lone pair on carbon (as in metal carbonyls) ⇒ Lewis base!"}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const pka = parseFloat(document.getElementById('c6Pka').value);
+  const rat = parseFloat(document.getElementById('c6Rat').value);
+  const qk = parseFloat(document.getElementById('c6Qk').value);
+  const ph = Math.max(0, Math.min(14, pka + Math.log10(rat)));
+  const poh = 14 - ph;
+  const hConc = Math.pow(10, -ph);
+  document.getElementById('c6PkaV').textContent = pka.toFixed(2);
+  document.getElementById('c6RatV').textContent = rat.toFixed(2);
+  document.getElementById('c6QkV').textContent = qk.toFixed(2);
+  document.getElementById('c6Dot').setAttribute('cx', (24 + (ph / 14) * 592).toFixed(1));
+  document.getElementById('c6PhOut').textContent = 'pH = ' + ph.toFixed(2);
+  document.getElementById('c6PohOut').textContent = 'pOH = ' + poh.toFixed(2) + ' | [H⁺] = ' + hConc.toExponential(2) + ' M';
+  document.getElementById('c6Cap').textContent = Math.abs(rat - 1) < 0.25 ? '✅ Max Buffer Capacity (pH ≈ pK_a)' : 'ℹ️ Buffer Zone (pK_a ± 1)';
+  const dg = 2.478 * Math.log(qk);
+  const dir = qk < 0.98 ? '➡️ Shifts Forward (Q_c < K_c)' : (qk > 1.02 ? '⬅️ Shifts Backward (Q_c > K_c)' : '⚖️ At Equilibrium (Q_c = K_c)');
+  document.getElementById('c6DirOut').textContent = dir;
+  document.getElementById('c6DgOut').textContent = 'ΔG (298 K) = ' + (dg >= 0 ? '+' : '') + dg.toFixed(2) + ' kJ/mol';
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

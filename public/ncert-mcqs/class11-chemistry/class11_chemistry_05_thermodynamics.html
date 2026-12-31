@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Chemical Thermodynamics | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_05"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="5"/>
+<meta name="cg-ncert-en" content="Chemical Thermodynamics"/>
+<meta name="cg-ncert-ta" content="வேதி வெப்ப இயக்கவியல்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 5 • NEET / JEE Bilingual</span>
+    <h1>Chemical Thermodynamics</h1>
+    <div class="ta-sub">வேதி வெப்ப இயக்கவியல் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#064e3b;">🧪 Gibbs Free Energy (ΔG = ΔH − TΔS) Spontaneity Simulator</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">ΔH (kJ/mol), ΔS (J/K·mol) மற்றும் வெப்பநிலை T (K) ஆகியவற்றை மாற்றி ΔG மதிப்பு மற்றும் வினை தன்னிச்சையாக (Spontaneous) நிகழுமா என்பதைக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Enthalpy ΔH: <span id="c5Hv">+40 kJ/mol</span></label>
+    <input type="range" id="c5H" min="-120" max="120" step="10" value="40" oninput="updateSim()"/>
+    <label>Entropy ΔS: <span id="c5Sv">+100 J/K·mol</span></label>
+    <input type="range" id="c5S" min="-200" max="200" step="10" value="100" oninput="updateSim()"/>
+    <label>Temperature T: <span id="c5Tv">500 K</span></label>
+    <input type="range" id="c5T" min="100" max="1000" step="20" value="500" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="c5G">-10.0 kJ</div><div class="l">ΔG = ΔH − TΔS</div></div>
+      <div class="sim-kpi"><div class="v" id="c5Verdict">✅ Spontaneous</div><div class="l">Feasibility</div></div>
+    </div>
+  </div>
+  <div style="background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px;font-size:13.5px;line-height:1.85;">
+    <div style="color:#5eead4;font-weight:800;margin-bottom:4px;">Thermodynamic Decision</div>
+    <div id="c5Rule">• ΔH &gt; 0, ΔS &gt; 0 → Spontaneous at HIGH T</div>
+    <div id="c5Teq">• Crossover Temp T_eq = ΔH/ΔS = 400 K</div>
+    <div id="c5Calc">• ΔG = 40 − (500 × 0.100) = -10.0 kJ/mol</div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Chemical Thermodynamics (வேதி வெப்ப இயக்கவியல்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • First Law (IUPAC Chemistry): <code>ΔU = q + w</code> &nbsp;|&nbsp; <code>w_irrev = −P_ext ΔV</code> &nbsp;|&nbsp; <code>w_rev = −2.303 nRT log(V₂/V₁)</code><br/>
+  • Enthalpy: <code>ΔH = ΔU + Δn_g RT</code> &nbsp;|&nbsp; <code>Δ_r H° = Σ Δ_f H°(P) − Σ Δ_f H°(R) = Σ BE(R) − Σ BE(P)</code><br/>
+  • Spontaneity: <code>ΔG = ΔH − TΔS &lt; 0</code> &nbsp;|&nbsp; Equilibrium: <code>ΔG° = −2.303 RT log K</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "A system that can exchange NEITHER matter NOR energy with its surroundings is called:", "ta": "சுற்றுப்புறத்துடன் பொருளையும் ஆற்றலையும் பரிமாறிக் கொள்ளாத அமைப்பு:", "o": ["Open system", "Closed system", "Isolated system", "Homogeneous system"], "a": 2, "e": "Isolated system (எ.கா: ideal thermos flask) exchanges neither matter nor energy."}, {"q": "A closed system can exchange with its surroundings:", "ta": "ஒரு மூடிய அமைப்பு (Closed system) சுற்றுப்புறத்துடன் எதைப் பரிமாறிக் கொள்ள முடியும்?", "o": ["Both matter and energy", "Energy only, not matter", "Matter only", "Neither"], "a": 1, "e": "Closed system allows heat/work transfer but no mass transfer."}, {"q": "In IUPAC chemistry sign convention, the First Law of Thermodynamics is written as:", "ta": "வேதியியல் IUPAC குறி மரபின்படி வெப்ப இயக்கவியலின் முதல் விதி:", "o": ["ΔU = q + w", "ΔU = q - w", "ΔU = w - q", "ΔU = q × w"], "a": 0, "e": "In Chemistry IUPAC convention, work done ON system is positive (+w), so ΔU = q + w."}, {"q": "Work done during irreversible expansion against constant external pressure P_ext is:", "ta": "மாறா வெளி அழுத்தம் P_ext-க்கு எதிராக மீளா விரிவின்போது செய்யப்படும் வேலை (வேதியியல் குறி மரபு):", "o": ["w = +P_ext ΔV", "w = -P_ext ΔV", "w = nRT ln(V₂/V₁)", "w = 0"], "a": 1, "e": "Expansion (ΔV > 0) means work done BY system ⇒ w = -P_ext ΔV < 0."}, {"q": "Enthalpy H is defined as:", "ta": "என்தால்பி H என்பதன் வரையறை:", "o": ["H = U - PV", "H = U + PV", "H = U + TS", "H = G + TS"], "a": 1, "e": "H = U + PV; at constant pressure, ΔH = q_p."}, {"q": "Relation between ΔH and ΔU for a gaseous chemical reaction is:", "ta": "வாயு நிலை வேதிவினைக்கு ΔH மற்றும் ΔU இடையிலான தொடர்பு:", "o": ["ΔH = ΔU + Δn_g RT", "ΔH = ΔU - Δn_g RT", "ΔH = ΔU × RT", "ΔH = ΔU / RT"], "a": 0, "e": "ΔH = ΔU + Δn_g RT, where Δn_g = moles of gaseous products - moles of gaseous reactants."}, {"q": "For the reaction H₂(g) + Cl₂(g) → 2HCl(g), which relation holds?", "ta": "H₂(g) + Cl₂(g) → 2HCl(g) வினைக்குப் பொருந்தும் தொடர்பு:", "o": ["ΔH > ΔU", "ΔH < ΔU", "ΔH = ΔU", "ΔH = 0"], "a": 2, "e": "Δn_g = 2 - (1 + 1) = 0 ⇒ ΔH = ΔU."}, {"q": "For N₂(g) + 3H₂(g) → 2NH₃(g), the value of Δn_g is:", "ta": "N₂(g) + 3H₂(g) → 2NH₃(g) வினைக்கு Δn_g மதிப்பு:", "o": ["+2", "-2", "-1", "0"], "a": 1, "e": "Δn_g = 2 - (1 + 3) = -2 ⇒ ΔH < ΔU."}, {"q": "For an EXOTHERMIC reaction (heat released), ΔH is:", "ta": "வெப்ப உமிழ் வினைக்கு (Exothermic) ΔH மதிப்பு:", "o": ["Positive (> 0)", "Negative (< 0)", "Zero", "Infinite"], "a": 1, "e": "Exothermic reactions release heat, so H_products < H_reactants ⇒ ΔH < 0."}, {"q": "Standard enthalpy of formation Δ_f H° of an element in its most stable reference state (e.g., O₂(g), C(graphite)) is:", "ta": "தனிமத்தின் மிக நிலைப்புத்தன்மை கொண்ட இயல்பு நிலையில் (O₂, கிராஃபைட்) அதன் திட்ட உருவாதல் என்தால்பி Δ_f H°:", "o": ["1 kJ/mol", "0", "100 kJ/mol", "-1 kJ/mol"], "a": 1, "e": "By convention, Δ_f H° = 0 for all elements in their reference states (C-graphite, NOT diamond!)."}, {"q": "Hess's Law of Constant Heat Summation is a direct consequence of:", "ta": "ஹெஸ்ஸின் மாறா வெப்பக் கூட்டுதல் விதி எதன் நேரடி விளைவாகும்?", "o": ["Enthalpy being a state function (First Law)", "Entropy increase", "Boyle's law", "Zero-point energy"], "a": 0, "e": "Total ΔH is identical whether a reaction occurs in one step or multiple steps."}, {"q": "Enthalpy of neutralization of ANY strong acid with ANY strong base in dilute aqueous solution is approximately:", "ta": "வலிமைமிகு அமிலம் மற்றும் வலிமைமிகு காரத்தின் நடுநிலையாக்கல் என்தால்பி எப்போதும் தோராயமாக:", "o": ["-57.1 kJ/mol", "+57.1 kJ/mol", "-13.7 kJ/mol", "0"], "a": 0, "e": "H⁺(aq) + OH⁻(aq) → H₂O(l) has ΔH° ≈ -57.1 kJ/mol (-13.7 kcal/mol)."}, {"q": "Enthalpy of neutralization of a WEAK acid (like CH₃COOH) with NaOH is numerically LESS than 57.1 kJ/mol because:", "ta": "வலிமை குறைந்த அமிலத்தின் நடுநிலையாக்கல் என்தால்பி 57.1 kJ/mol-ஐ விடக் குறைவாக இருக்கக் காரணம்:", "o": ["Part of heat is absorbed to ionize the weak acid", "No water is formed", "Reaction is endothermic", "NaOH does not dissociate"], "a": 0, "e": "Some released heat is consumed as enthalpy of ionization of the weak acid."}, {"q": "Gibbs free energy G is defined as:", "ta": "கிப்ஸ் கட்டிலா ஆற்றல் G என்பதன் வரையறை:", "o": ["G = H + TS", "G = H - TS", "G = U - TS", "G = H / T"], "a": 1, "e": "G = H - TS ⇒ at constant T and P, ΔG = ΔH - TΔS."}, {"q": "At constant temperature and pressure, a process is SPONTANEOUS if:", "ta": "மாறா வெப்பநிலை மற்றும் அழுத்தத்தில் ஒரு நிகழ்வு தன்னிச்சையாக (Spontaneous) நிகழ நிபந்தனை:", "o": ["ΔG > 0", "ΔG < 0", "ΔG = 0", "ΔH > 0"], "a": 1, "e": "ΔG < 0 ⇒ spontaneous; ΔG = 0 ⇒ equilibrium; ΔG > 0 ⇒ non-spontaneous."}, {"q": "A reaction is spontaneous at ALL temperatures when:", "ta": "எல்லா வெப்பநிலைகளிலும் ஒரு வினை தன்னிச்சையாக நிகழ நிபந்தனை:", "o": ["ΔH < 0 and ΔS > 0", "ΔH > 0 and ΔS < 0", "ΔH > 0 and ΔS > 0", "ΔH < 0 and ΔS < 0"], "a": 0, "e": "ΔG = ΔH - TΔS is always negative when ΔH < 0 and ΔS > 0!"}, {"q": "A reaction is NON-SPONTANEOUS at ALL temperatures when:", "ta": "எல்லா வெப்பநிலைகளிலும் ஒரு வினை தன்னிச்சையற்றதாக இருக்க நிபந்தனை:", "o": ["ΔH < 0 and ΔS > 0", "ΔH > 0 and ΔS < 0", "ΔH > 0 and ΔS > 0", "ΔH < 0 and ΔS < 0"], "a": 1, "e": "When ΔH > 0 and ΔS < 0, ΔG = (+) - T(-) is always positive."}, {"q": "When BOTH ΔH > 0 and ΔS > 0, the reaction becomes spontaneous at:", "ta": "ΔH > 0 மற்றும் ΔS > 0 இரண்டும் நேர்மறையாக இருந்தால், வினை எப்போது தன்னிச்சையாக நிகழும்?", "o": ["Low temperature", "High temperature (T > ΔH/ΔS)", "All temperatures", "Never"], "a": 1, "e": "TΔS must exceed ΔH ⇒ T > ΔH/ΔS (high T)."}, {"q": "When BOTH ΔH < 0 and ΔS < 0, the reaction is spontaneous at:", "ta": "ΔH < 0 மற்றும் ΔS < 0 இரண்டும் எதிர்மறையாக இருந்தால், வினை எப்போது தன்னிச்சையாக நிகழும்?", "o": ["Low temperature (T < ΔH/ΔS)", "High temperature", "Never", "Only at 0 K"], "a": 0, "e": "|ΔH| must exceed |TΔS| ⇒ low temperature."}, {"q": "Relation between standard Gibbs free energy change ΔG° and equilibrium constant K is:", "ta": "திட்ட கிப்ஸ் கட்டிலா ஆற்றல் மாற்றம் ΔG° மற்றும் சமநிலை மாறிலி K இடையிலான தொடர்பு:", "o": ["ΔG° = -RT ln K", "ΔG° = +RT ln K", "ΔG° = -RT / K", "ΔG° = K ln(RT)"], "a": 0, "e": "ΔG° = -RT ln K = -2.303 RT log₁₀ K."}, {"q": "If equilibrium constant K > 1, then ΔG° is:", "ta": "சமநிலை மாறிலி K > 1 எனில், ΔG° மதிப்பு:", "o": ["Positive", "Negative", "Zero", "Infinite"], "a": 1, "e": "ln K > 0 ⇒ ΔG° = -RT ln K < 0 (products favoured)."}, {"q": "If ΔG° = 0 for a reaction, then equilibrium constant K equals:", "ta": "ஒரு வினைக்கு ΔG° = 0 எனில், சமநிலை மாறிலி K:", "o": ["0", "1", "e", "∞"], "a": 1, "e": "0 = -RT ln K ⇒ ln K = 0 ⇒ K = 1."}, {"q": "Entropy S is a measure of:", "ta": "என்ட்ரோபி (S) என்பது எதன் அளவீடாகும்?", "o": ["Heat content", "Randomness or disorder of a system", "Internal energy", "Pressure"], "a": 1, "e": "Higher disorder (Gas > Liquid > Solid) means higher entropy S."}, {"q": "In which of the following processes does entropy DECREASE (ΔS < 0)?", "ta": "கீழ்க்கண்ட எந்த நிகழ்வில் என்ட்ரோபி குறையும் (ΔS < 0)?", "o": ["Melting of ice", "Vaporization of water", "Crystallization of sugar from solution", "Dissolving salt in water"], "a": 2, "e": "Crystallization orders random dissolved ions/molecules into a rigid crystal ⇒ ΔS < 0."}, {"q": "For 2Cl(g) → Cl₂(g), the signs of ΔH and ΔS are:", "ta": "2Cl(g) → Cl₂(g) வினையில் ΔH மற்றும் ΔS-இன் குறிகள்:", "o": ["ΔH < 0, ΔS < 0", "ΔH > 0, ΔS > 0", "ΔH < 0, ΔS > 0", "ΔH > 0, ΔS < 0"], "a": 0, "e": "Bond formation releases energy (ΔH < 0) and 2 gas atoms become 1 gas molecule (ΔS < 0)."}, {"q": "Third Law of Thermodynamics states that the entropy of a perfectly crystalline solid at 0 K is:", "ta": "வெப்ப இயக்கவியலின் மூன்றாம் விதிப்படி 0 K-இல் தூய படிகத் திண்மத்தின் என்ட்ரோபி:", "o": ["Infinite", "Zero", "R", "1 J/K"], "a": 1, "e": "At T = 0 K, perfect order ⇒ S = 0."}, {"q": "Heat capacity at constant pressure (C_p) and constant volume (C_v) for 1 mole of ideal gas satisfy:", "ta": "1 மோல் நல்லியல்பு வாயுவிற்கு C_p மற்றும் C_v தொடர்பு:", "o": ["C_p - C_v = R", "C_p + C_v = R", "C_p / C_v = R", "C_v - C_p = R"], "a": 0, "e": "C_p - C_v = R (for n moles: C_p - C_v = nR)."}, {"q": "Δ_r H° of a reaction in terms of bond enthalpies is:", "ta": "பிணைப்பு என்தால்பிகளின் அடிப்படையில் வினை என்தால்பி Δ_r H°:", "o": ["Σ BE(reactants) - Σ BE(products)", "Σ BE(products) - Σ BE(reactants)", "Σ BE(products) + Σ BE(reactants)", "0"], "a": 0, "e": "Careful! With Δ_f H° it is Products - Reactants, but with Bond Enthalpies it is Reactants - Products!"}, {"q": "Δ_r H° of a reaction in terms of standard enthalpies of formation Δ_f H° is:", "ta": "திட்ட உருவாதல் என்தால்பிகளின் அடிப்படையில் Δ_r H°:", "o": ["Σ Δ_f H°(products) - Σ Δ_f H°(reactants)", "Σ Δ_f H°(reactants) - Σ Δ_f H°(products)", "Ratio of both", "Always zero"], "a": 0, "e": "Δ_r H° = Σ Δ_f H°(products) - Σ Δ_f H°(reactants)."}, {"q": "A bomb calorimeter measures heat of reaction at constant volume, which directly gives:", "ta": "குண்டு கலோரிமீட்டர் (Bomb calorimeter) மாறாப் பருமனில் அளவிடும் வெப்பம் நேரடியாக எதைத் தரும்?", "o": ["ΔH", "ΔU", "ΔG", "ΔS"], "a": 1, "e": "Constant volume q_v = ΔU."}, {"q": "Which of the following is an INTENSIVE property?", "ta": "கீழ்க்கண்டவற்றுள் பொருண்மை சாராப் பண்பு (Intensive property) எது?", "o": ["Enthalpy", "Entropy", "Molar heat capacity (and T, P, density)", "Volume"], "a": 2, "e": "Ratio of two extensive properties (e.g., H/n, C/n, m/V) is always intensive!"}, {"q": "Enthalpy of combustion Δ_c H° is ALWAYS:", "ta": "எரிதல் என்தால்பி Δ_c H° எப்போதும்:", "o": ["Positive", "Negative (exothermic)", "Zero", "Variable sign"], "a": 1, "e": "Combustion always releases heat ⇒ Δ_c H° < 0."}, {"q": "Born-Haber cycle is used to determine the ______ of ionic solids.", "ta": "பார்ன்-ஹேபர் சுழற்சி (Born-Haber cycle) அயனித் திண்மங்களின் எதைக் கணக்கிடப் பயன்படுகிறது?", "o": ["Boiling point", "Lattice enthalpy", "Viscosity", "pH"], "a": 1, "e": "Born-Haber cycle applies Hess's law to calculate lattice enthalpy indirectly."}, {"q": "Reversible isothermal work done on n moles of ideal gas expanding from V₁ to V₂ (IUPAC chemistry sign) is:", "ta": "மீள்தகு சமவெப்ப விரிவில் n மோல் வாயுவின் வேலை (வேதியியல் குறி மரபு):", "o": ["-2.303 nRT log(V₂/V₁)", "+2.303 nRT log(V₂/V₁)", "-PΔV", "0"], "a": 0, "e": "w_rev = -nRT ln(V₂/V₁) = -2.303 nRT log₁₀(V₂/V₁)."}, {"q": "For isothermal free expansion of an ideal gas into vacuum (P_ext = 0):", "ta": "வெற்றிடத்தில் (P_ext = 0) நல்லியல்பு வாயு சமவெப்ப தடையற்ற விரிவடையும்போது:", "o": ["w = 0, q = 0, ΔU = 0", "w > 0, q < 0", "ΔU > 0", "ΔH > 0"], "a": 0, "e": "P_ext = 0 ⇒ w = 0; isothermal ideal gas ⇒ ΔU = 0 ⇒ q = 0."}, {"q": "For a reaction with ΔH = 40 kJ/mol and ΔS = 100 J K⁻¹ mol⁻¹, the equilibrium temperature T (where ΔG = 0) is:", "ta": "ΔH = 40 kJ/mol மற்றும் ΔS = 100 J K⁻¹ mol⁻¹ கொண்ட வினையில் ΔG = 0 ஆகும் வெப்பநிலை T:", "o": ["40 K", "400 K", "0.4 K", "4000 K"], "a": 1, "e": "T = ΔH / ΔS = 40,000 J / 100 J K⁻¹ = 400 K."}, {"q": "At 500 K, the above reaction (ΔH = 40 kJ/mol, ΔS = 100 J/K·mol) is:", "ta": "500 K வெப்பநிலையில் மேற்கண்ட வினை:", "o": ["Spontaneous (ΔG = -10 kJ/mol)", "Non-spontaneous", "At equilibrium", "Impossible"], "a": 0, "e": "ΔG = 40 - 500(0.1) = -10 kJ/mol < 0 ⇒ spontaneous."}, {"q": "Entropy of vaporization Δ_vap S at boiling point T_b is:", "ta": "கொதிநிலை T_b-இல் ஆவியாதல் என்ட்ரோபி Δ_vap S:", "o": ["Δ_vap H / T_b", "Δ_vap H × T_b", "T_b / Δ_vap H", "0"], "a": 0, "e": "Phase transitions occur reversibly at equilibrium: ΔS = ΔH_trans / T_trans."}, {"q": "Trouton's rule states that for most non-associated liquids, Δ_vap S° is approximately:", "ta": "டிரௌட்டன் விதிப்படி பெரும்பாலான திரவங்களின் ஆவியாதல் என்ட்ரோபி Δ_vap S° தோராயமாக:", "o": ["88 J K⁻¹ mol⁻¹", "10 J K⁻¹ mol⁻¹", "200 J K⁻¹ mol⁻¹", "0"], "a": 0, "e": "Trouton's rule: Δ_vap H / T_b ≈ 88 J K⁻¹ mol⁻¹ (~21 cal K⁻¹ mol⁻¹)."}, {"q": "If 701 J of heat is absorbed by a system and 394 J of work is done BY the system, ΔU is:", "ta": "அமைப்பு 701 J வெப்பத்தை உறிஞ்சி 394 J வேலை செய்தால், ΔU மதிப்பு:", "o": ["+307 J", "+1095 J", "-307 J", "-1095 J"], "a": 0, "e": "q = +701 J, w = -394 J ⇒ ΔU = 701 - 394 = +307 J."}, {"q": "Enthalpy of solution Δ_sol H° equals:", "ta": "கரைசல் என்தால்பி Δ_sol H° எதற்குச் சமம்?", "o": ["Δ_lattice H° + Δ_hyd H°", "Δ_lattice H° - Δ_hyd H°", "Δ_hyd H° / Δ_lattice H°", "Always zero"], "a": 0, "e": "By Hess's law: Δ_sol H° = Δ_lattice H° (+) + Δ_hyd H° (-)."}, {"q": "For the reaction CaCO₃(s) → CaO(s) + CO₂(g), Δn_g equals:", "ta": "CaCO₃(s) → CaO(s) + CO₂(g) வினைக்கு Δn_g மதிப்பு:", "o": ["0", "+1", "-1", "+2"], "a": 1, "e": "Only gaseous species count in Δn_g! Products: 1 (CO₂); Reactants: 0 ⇒ Δn_g = +1."}, {"q": "At 298 K, if ΔU = -10 kJ and Δn_g = -1, then ΔH is approximately (RT ≈ 2.5 kJ):", "ta": "298 K-இல் ΔU = -10 kJ மற்றும் Δn_g = -1 எனில், ΔH தோராயமாக (RT ≈ 2.5 kJ):", "o": ["-12.5 kJ", "-7.5 kJ", "-10 kJ", "+12.5 kJ"], "a": 0, "e": "ΔH = ΔU + Δn_g RT = -10 + (-1)(2.5) = -12.5 kJ."}, {"q": "Which of the following is NOT a state function?", "ta": "கீழ்க்கண்டவற்றுள் நிலைச் சார்பு (State function) அல்லாதது எது?", "o": ["Enthalpy (H)", "Gibbs energy (G)", "Entropy (S)", "Work (w)"], "a": 3, "e": "Work (w) and heat (q) are path functions; U, H, S, G are state functions."}, {"q": "For a spontaneous process in an isolated system, the Second Law requires:", "ta": "தனிமைப்படுத்தப்பட்ட அமைப்பில் தன்னிச்சை நிகழ்விற்கு இரண்டாம் விதி கூறுவது:", "o": ["ΔS_total > 0", "ΔS_total < 0", "ΔS_total = 0", "ΔH = 0"], "a": 0, "e": "Total entropy of universe (system + surroundings) always increases for spontaneous processes."}, {"q": "Which allotrope of carbon is taken as the reference state (Δ_f H° = 0)?", "ta": "கார்பனின் எந்தப் புறவேற்றுமை வடிவத்திற்கு Δ_f H° = 0 எனக் கொள்ளப்படுகிறது?", "o": ["Diamond", "Graphite", "Fullerene (C₆₀)", "Charcoal"], "a": 1, "e": "Graphite is thermodynamically most stable at 298 K, 1 bar ⇒ Δ_f H° = 0."}, {"q": "Which allotrope of sulphur is taken as the reference state (Δ_f H° = 0)?", "ta": "சல்பரின் எந்த வடிவத்திற்கு Δ_f H° = 0 எனக் கொள்ளப்படுகிறது?", "o": ["Monoclinic sulphur", "Rhombic sulphur", "Plastic sulphur", "S₂ gas"], "a": 1, "e": "Rhombic sulphur is the standard reference state of sulphur."}, {"q": "Heat capacity C of a substance is related to specific heat capacity c and mass m as:", "ta": "வெப்ப ஏற்புத்திறன் C, தன்வெப்ப ஏற்புத்திறன் c மற்றும் நிறை m இடையிலான தொடர்பு:", "o": ["C = m × c", "C = c / m", "C = m / c", "C = m + c"], "a": 0, "e": "q = C ΔT = m c ΔT ⇒ C = m c."}, {"q": "Molar enthalpy of sublimation Δ_sub H° equals:", "ta": "பதங்கமாதல் என்தால்பி Δ_sub H° எதற்குச் சமம்?", "o": ["Δ_fus H° + Δ_vap H°", "Δ_vap H° - Δ_fus H°", "Δ_fus H° × Δ_vap H°", "0"], "a": 0, "e": "By Hess's law: Solid → Liquid → Gas equals Solid → Gas directly."}, {"q": "Work done in expanding 2 L of gas to 10 L against constant external pressure of 1 atm is:", "ta": "1 atm மாறா வெளி அழுத்தத்திற்கு எதிராக 2 L வாயு 10 L ஆக விரிவடையும்போது செய்யப்படும் வேலை:", "o": ["-8 L·atm", "+8 L·atm", "-10 L·atm", "-2 L·atm"], "a": 0, "e": "w = -P_ext(V₂ - V₁) = -1 × (10 - 2) = -8 L·atm."}, {"q": "1 L·atm is approximately equal to how many Joules?", "ta": "1 L·atm என்பது தோராயமாக எத்தனை ஜூல்கள் (J)?", "o": ["4.184 J", "101.3 J", "8.314 J", "1000 J"], "a": 1, "e": "1 L·atm = 10⁻³ m³ × 101325 Pa = 101.325 J."}, {"q": "For an ideal gas, internal energy U is a function of ______ only.", "ta": "நல்லியல்பு வாயுவிற்கு அக ஆற்றல் U என்பது ______-இன் சார்பு மட்டுமே.", "o": ["Pressure", "Volume", "Temperature", "Molar mass"], "a": 2, "e": "For an ideal gas, U depends solely on absolute temperature T."}, {"q": "If a reaction is reversed, its ΔH value:", "ta": "ஒரு வேதிவினையைத் தலைகீழாக மாற்றினால் அதன் ΔH மதிப்பு:", "o": ["Remains same", "Changes sign (negated)", "Becomes zero", "Doubles"], "a": 1, "e": "Reversing a reaction reverses the sign of ΔH."}, {"q": "If a chemical equation is multiplied by 2, its ΔH is:", "ta": "ஒரு வேதிச் சமன்பாட்டை 2-ஆல் பெருக்கினால் அதன் ΔH:", "o": ["Unchanged", "Multiplied by 2", "Squared", "Halved"], "a": 1, "e": "Enthalpy is an extensive property, so ΔH scales proportionally with stoichiometric coefficients."}, {"q": "Enthalpy of atomization of CH₄(g) is 1665 kJ/mol. The mean C-H bond enthalpy is:", "ta": "CH₄(g)-இன் அணுவாக்கல் என்தால்பி 1665 kJ/mol எனில், சராசரி C-H பிணைப்பு என்தால்பி:", "o": ["1665 kJ/mol", "416.25 kJ/mol", "832.5 kJ/mol", "333 kJ/mol"], "a": 1, "e": "4 C-H bonds ⇒ mean bond enthalpy = 1665 / 4 = 416.25 kJ/mol."}, {"q": "At equilibrium, ΔG (not ΔG°) is ALWAYS equal to:", "ta": "சமநிலையில் ΔG (ΔG° அல்ல) எப்போதும் எதற்குச் சமம்?", "o": ["1", "0", "-RT ln K", "ΔH"], "a": 1, "e": "At equilibrium, ΔG = 0 (whereas ΔG° = -RT ln K need not be zero!)."}, {"q": "Which of the following has ΔS > 0?", "ta": "கீழ்க்கண்டவற்றுள் எதற்கு ΔS > 0 (என்ட்ரோபி அதிகரிப்பு)?", "o": ["H₂O(l) → H₂O(s)", "CaCO₃(s) → CaO(s) + CO₂(g)", "N₂(g) + 3H₂(g) → 2NH₃(g)", "H₂O(g) → H₂O(l)"], "a": 1, "e": "Solid producing a gas (Δn_g = +1) dramatically increases disorder ⇒ ΔS > 0."}, {"q": "In an adiabatic process, q = 0, therefore by First Law:", "ta": "வெப்பமாறா நிகழ்வில் q = 0 என்பதால் முதல் விதிப்படி:", "o": ["ΔU = w", "ΔU = 0", "w = 0", "ΔH = 0"], "a": 0, "e": "ΔU = q + w = w_ad."}, {"q": "Standard state pressure defined by IUPAC is:", "ta": "IUPAC வரையறுத்துள்ள திட்ட நிலை அழுத்தம்:", "o": ["1 bar", "10 bar", "1 Pa", "760 bar"], "a": 0, "e": "Standard state is 1 bar pressure at specified temperature (usually 298 K)."}, {"q": "The maximum non-expansion (useful) work obtainable from a process at constant T and P equals:", "ta": "மாறா T மற்றும் P-இல் ஒரு நிகழ்விலிருந்து பெறக்கூடிய அதிகபட்ச பயனுள்ள வேலை எதற்குச் சமம்?", "o": ["-ΔG", "-ΔH", "TΔS", "ΔU"], "a": 0, "e": "-ΔG = w_useful,max (e.g., electrical work in a galvanic cell: ΔG = -nFE)."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const H = parseFloat(document.getElementById('c5H').value);
+  const S = parseFloat(document.getElementById('c5S').value);
+  const T = parseFloat(document.getElementById('c5T').value);
+  const G = H - T * (S / 1000);
+  document.getElementById('c5Hv').textContent = (H >= 0 ? '+' : '') + H + ' kJ/mol';
+  document.getElementById('c5Sv').textContent = (S >= 0 ? '+' : '') + S + ' J/K·mol';
+  document.getElementById('c5Tv').textContent = T + ' K';
+  document.getElementById('c5G').textContent = G.toFixed(1) + ' kJ';
+  const v = G < -0.05 ? '✅ Spontaneous' : (G > 0.05 ? '❌ Non-Spontaneous' : '⚖️ Equilibrium');
+  document.getElementById('c5Verdict').textContent = v;
+  let rule = '';
+  if (H <= 0 && S >= 0) rule = '• ΔH < 0, ΔS > 0 → Always Spontaneous at ALL T!';
+  else if (H >= 0 && S <= 0) rule = '• ΔH > 0, ΔS < 0 → Always Non-Spontaneous at ALL T!';
+  else if (H > 0 && S > 0) rule = '• ΔH > 0, ΔS > 0 → Spontaneous at HIGH T (T > T_eq)';
+  else rule = '• ΔH < 0, ΔS < 0 → Spontaneous at LOW T (T < T_eq)';
+  const teq = (S !== 0 && (H / S) > 0) ? Math.round((H * 1000) / S) + ' K' : 'None';
+  document.getElementById('c5Rule').textContent = rule;
+  document.getElementById('c5Teq').textContent = '• Equilibrium Temp T_eq = ' + teq;
+  document.getElementById('c5Calc').textContent = `• ΔG = ${H} − (${T} × ${(S/1000).toFixed(2)}) = ${G.toFixed(1)} kJ/mol`;
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

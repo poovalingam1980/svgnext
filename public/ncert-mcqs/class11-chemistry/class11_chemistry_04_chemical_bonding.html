@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Chemical Bonding & Molecular Structure | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_04"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="4"/>
+<meta name="cg-ncert-en" content="Chemical Bonding & Molecular Structure"/>
+<meta name="cg-ncert-ta" content="வேதிப் பிணைப்பு & மூலக்கூறு அமைப்பு"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 4 • NEET / JEE Bilingual</span>
+    <h1>Chemical Bonding & Molecular Structure</h1>
+    <div class="ta-sub">வேதிப் பிணைப்பு & மூலக்கூறு அமைப்பு — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<h3 style="margin:0 0 8px;color:#064e3b;">🧪 VSEPR Hybridization &amp; Molecular Geometry Explorer</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#475569;">பிணைப்பு இணைகள் (Bond Pairs) மற்றும் தனித்த இணைகள் (Lone Pairs) ஆகியவற்றைத் தேர்ந்தெடுத்து இனக்கலப்பு, வடிவம் மற்றும் NCERT உதாரண மூலக்கூறுகளை உடனடியாகக் காண்க.</p>
+<div class="sim-grid">
+  <div class="sim-ctrl">
+    <label>Bond Pairs (பிணைப்பு இணைகள்): <span id="c4Bpv">4</span></label>
+    <input type="range" id="c4Bp" min="2" max="6" step="1" value="4" oninput="updateSim()"/>
+    <label>Lone Pairs (தனித்த இணைகள்): <span id="c4Lpv">0</span></label>
+    <input type="range" id="c4Lp" min="0" max="3" step="1" value="0" oninput="updateSim()"/>
+    <div class="sim-kpi-row">
+      <div class="sim-kpi"><div class="v" id="c4Hyb">sp³</div><div class="l">Hybridization</div></div>
+      <div class="sim-kpi"><div class="v" id="c4Sn">4</div><div class="l">Steric Number</div></div>
+    </div>
+  </div>
+  <div style="background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px;font-size:13.5px;line-height:1.9;">
+    <div style="color:#5eead4;font-weight:800;margin-bottom:4px;">VSEPR Prediction</div>
+    <div id="c4Shape">Shape: Tetrahedral (நான்முகி)</div>
+    <div id="c4Ang">Bond Angle: 109.5°</div>
+    <div id="c4Ex">Examples: CH₄, NH₄⁺, CCl₄</div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. VSEPR, MOT &amp; Dipole Moment (வேதிப் பிணைப்பு)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய சூத்திரங்கள்:</strong><br/>
+  • VSEPR Repulsion: <code>lp-lp &gt; lp-bp &gt; bp-bp</code><br/>
+  • MOT Bond Order: <code>BO = (N_b − N_a)/2</code> &nbsp;|&nbsp; <code>O₂⁺ (2.5) &gt; O₂ (2.0) &gt; O₂⁻ (1.5) &gt; O₂²⁻ (1.0)</code><br/>
+  • Paramagnetic: <code>O₂, B₂, O₂⁺, O₂⁻, NO</code> &nbsp;|&nbsp; Diamagnetic: <code>N₂, C₂, F₂, O₂²⁻, CO</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "According to VSEPR theory, the order of repulsion between electron pairs is:", "ta": "VSEPR கொள்கைப்படி எலக்ட்ரான் இணைகளுக்கு இடையிலான விலக்கு விசையின் வரிசை:", "o": ["bp-bp > lp-bp > lp-lp", "lp-lp > lp-bp > bp-bp", "lp-bp > lp-lp > bp-bp", "All equal"], "a": 1, "e": "Lone pair-lone pair repulsion is strongest because lone pairs occupy more space near the central atom."}, {"q": "Hybridization and geometry of CH₄ (methane) are:", "ta": "மீத்தேன் (CH₄)-இன் இனக்கலப்பு மற்றும் வடிவம்:", "o": ["sp², trigonal planar", "sp³, tetrahedral (109.5°)", "sp, linear", "sp³d, trigonal bipyramidal"], "a": 1, "e": "4 bond pairs + 0 lone pairs ⇒ sp³ tetrahedral (109.5°)."}, {"q": "Shape and bond angle of NH₃ (ammonia) are:", "ta": "அம்மோனியா (NH₃)-இன் வடிவம் மற்றும் பிணைப்புக் கோணம்:", "o": ["Tetrahedral, 109.5°", "Trigonal pyramidal, ~107°", "Trigonal planar, 120°", "Bent, 104.5°"], "a": 1, "e": "sp³ with 3 bp + 1 lp ⇒ lp-bp repulsion compresses angle from 109.5° to 107° (pyramidal)."}, {"q": "Shape and bond angle of H₂O (water) are:", "ta": "நீர் (H₂O)-இன் வடிவம் மற்றும் பிணைப்புக் கோணம்:", "o": ["Linear, 180°", "Bent (V-shaped), ~104.5°", "Pyramidal, 107°", "Tetrahedral, 109.5°"], "a": 1, "e": "sp³ with 2 bp + 2 lp ⇒ stronger lp-lp repulsion compresses angle to 104.5°."}, {"q": "Hybridization and shape of BF₃ are:", "ta": "BF₃-இன் இனக்கலப்பு மற்றும் வடிவம்:", "o": ["sp², trigonal planar (120°)", "sp³, pyramidal", "sp, linear", "sp³d, T-shaped"], "a": 0, "e": "3 bond pairs + 0 lone pairs ⇒ sp² trigonal planar (120°)."}, {"q": "Hybridization and shape of PCl₅ are:", "ta": "PCl₅-இன் இனக்கலப்பு மற்றும் வடிவம்:", "o": ["sp³d, trigonal bipyramidal", "sp³d², octahedral", "sp³, tetrahedral", "sp², planar"], "a": 0, "e": "5 bond pairs + 0 lone pairs ⇒ sp³d trigonal bipyramidal (axial bonds are longer than equatorial!)."}, {"q": "Hybridization and shape of SF₆ are:", "ta": "SF₆-இன் இனக்கலப்பு மற்றும் வடிவம்:", "o": ["sp³d, see-saw", "sp³d², octahedral (90°)", "sp³d³, pentagonal bipyramidal", "sp³, tetrahedral"], "a": 1, "e": "6 bond pairs + 0 lone pairs ⇒ sp³d² octahedral."}, {"q": "Shape of SF₄ (4 bond pairs + 1 lone pair) is:", "ta": "SF₄ (4 பிணைப்பு இணை + 1 தனித்த இணை)-இன் வடிவம்:", "o": ["Tetrahedral", "Square planar", "See-saw", "T-shaped"], "a": 2, "e": "sp³d with 1 equatorial lone pair gives See-saw shape."}, {"q": "Shape of ClF₃ (3 bond pairs + 2 lone pairs) is:", "ta": "ClF₃ (3 பிணைப்பு இணை + 2 தனித்த இணை)-இன் வடிவம்:", "o": ["Trigonal planar", "Pyramidal", "T-shaped", "Linear"], "a": 2, "e": "sp³d with 2 equatorial lone pairs gives T-shaped geometry."}, {"q": "Shape of XeF₄ (4 bond pairs + 2 lone pairs) is:", "ta": "XeF₄ (4 பிணைப்பு இணை + 2 தனித்த இணை)-இன் வடிவம்:", "o": ["Tetrahedral", "Square planar", "See-saw", "Octahedral"], "a": 1, "e": "sp³d² with 2 trans lone pairs gives Square Planar shape."}, {"q": "Shape of XeF₂ (2 bond pairs + 3 lone pairs) is:", "ta": "XeF₂ (2 பிணைப்பு இணை + 3 தனித்த இணை)-இன் வடிவம்:", "o": ["Bent", "Linear (180°)", "T-shaped", "Pyramidal"], "a": 1, "e": "sp³d with 3 equatorial lone pairs leaves 2 axial bonds ⇒ Linear (180°)."}, {"q": "Shape of BrF₅ (5 bond pairs + 1 lone pair) is:", "ta": "BrF₅ (5 பிணைப்பு இணை + 1 தனித்த இணை)-இன் வடிவம்:", "o": ["Trigonal bipyramidal", "Square pyramidal", "Octahedral", "Pentagonal planar"], "a": 1, "e": "sp³d² with 1 lone pair gives Square Pyramidal shape."}, {"q": "Which molecule has ZERO net dipole moment (μ = 0) despite having polar bonds?", "ta": "முனைவுப் பிணைப்புகள் இருந்தும் நிகர இருமுனைத் திருப்புத்திறன் சுழியாக (μ = 0) உள்ள மூலக்கூறு:", "o": ["NH₃", "H₂O", "CO₂ (and BF₃, CCl₄, SF₆)", "NF₃"], "a": 2, "e": "Symmetrical linear CO₂ cancels bond dipoles equally in opposite directions ⇒ μ = 0."}, {"q": "Why is the dipole moment of NH₃ (1.47 D) GREATER than that of NF₃ (0.23 D)?", "ta": "NH₃-இன் இருமுனைத் திருப்புத்திறன் NF₃-ஐ விட அதிகமாக இருக்கக் காரணம்:", "o": ["In NH₃, orbital lone-pair dipole and N-H bond dipoles ADD; in NF₃ they OPPOSE", "F is less electronegative than H", "NF₃ is planar", "NH₃ is ionic"], "a": 0, "e": "Classic NCERT/NEET question! In NH₃ all dipoles point upward; in NF₃ N-F dipoles oppose the lone pair."}, {"q": "According to Fajan's rules, covalent character in an ionic bond INCREASES when:", "ta": "ஃபஜான் விதிகளின்படி, அயனிப் பிணைப்பில் சகப்பிணைப்புப் பண்பு எப்போது அதிகரிக்கும்?", "o": ["Small cation and large anion", "Large cation and small anion", "Small charge on ions", "Noble gas configuration"], "a": 0, "e": "Small, highly charged cation (high polarizing power) + large anion (high polarizability) ⇒ more covalent."}, {"q": "Among LiCl, NaCl, KCl, RbCl, which has the HIGHEST covalent character?", "ta": "LiCl, NaCl, KCl, RbCl ஆகியவற்றில் மிக அதிக சகப்பிணைப்புப் பண்பு கொண்டது:", "o": ["LiCl", "NaCl", "KCl", "RbCl"], "a": 0, "e": "Li⁺ is the smallest cation ⇒ highest polarizing power ⇒ LiCl is most covalent."}, {"q": "A sigma (σ) bond is formed by which type of orbital overlap?", "ta": "சிக்மா (σ) பிணைப்பு எவ்வகை ஆர்பிட்டால் மேற்பொருந்துதலால் உருவாகிறது?", "o": ["Sideways (lateral) overlap", "Head-on (axial) overlap", "Zero overlap", "Only d-orbitals"], "a": 1, "e": "Head-on/axial overlap produces strong σ bonds; sideways overlap produces π bonds."}, {"q": "How many σ and π bonds are present in ethyne (acetylene, H-C≡C-H)?", "ta": "அசிட்டிலீன் (H-C≡C-H) மூலக்கூறில் உள்ள σ மற்றும் π பிணைப்புகளின் எண்ணிக்கை:", "o": ["3 σ, 2 π", "2 σ, 3 π", "5 σ, 0 π", "4 σ, 1 π"], "a": 0, "e": "Two C-H (2 σ) + one C≡C (1 σ + 2 π) = 3 σ and 2 π bonds."}, {"q": "How many σ and π bonds are present in ethene (C₂H₄)?", "ta": "ஈத்தீன் (C₂H₄) மூலக்கூறில் உள்ள σ மற்றும் π பிணைப்புகள்:", "o": ["4 σ, 2 π", "5 σ, 1 π", "6 σ, 1 π", "4 σ, 1 π"], "a": 1, "e": "Four C-H (4 σ) + one C=C (1 σ + 1 π) = 5 σ and 1 π."}, {"q": "How many σ and π bonds are present in benzene (C₆H₆)?", "ta": "பென்சீன் (C₆H₆) மூலக்கூறில் உள்ள σ மற்றும் π பிணைப்புகள்:", "o": ["6 σ, 3 π", "12 σ, 3 π", "9 σ, 3 π", "12 σ, 6 π"], "a": 1, "e": "6 C-C σ + 6 C-H σ = 12 σ bonds and 3 π bonds."}, {"q": "According to Molecular Orbital Theory (MOT), Bond Order equals:", "ta": "மூலக்கூறு ஆர்பிட்டால் கொள்கைப்படி (MOT) பிணைப்புத் தரம் (Bond Order):", "o": ["(N_b - N_a) / 2", "(N_b + N_a) / 2", "N_b - N_a", "N_a - N_b"], "a": 0, "e": "Bond Order = (Bonding e⁻ - Antibonding e⁻) / 2."}, {"q": "According to MOT, which diatomic molecule is PARAMAGNETIC despite having an even number of electrons (16 e⁻)?", "ta": "இரட்டை எண்ணிக்கை எலக்ட்ரான்கள் (16 e⁻) இருந்தும் பாரா காந்தத்தன்மை கொண்ட ஈரணு மூலக்கூறு:", "o": ["N₂", "O₂", "F₂", "C₂"], "a": 1, "e": "O₂ has 2 unpaired electrons in degenerate π*2p orbitals ⇒ paramagnetic!"}, {"q": "Bond order of N₂ (14 electrons) and CO (14 electrons) is:", "ta": "N₂ (14 e⁻) மற்றும் CO (14 e⁻) ஆகியவற்றின் பிணைப்புத் தரம்:", "o": ["1", "2", "3", "2.5"], "a": 2, "e": "14-electron isoelectronic species (N₂, CO, CN⁻, NO⁺) all have Bond Order = 3.0!"}, {"q": "Bond order of O₂, O₂⁺, O₂⁻, O₂²⁻ follows the decreasing order:", "ta": "O₂, O₂⁺, O₂⁻, O₂²⁻ ஆகியவற்றின் பிணைப்புத் தரம் குறையும் வரிசை:", "o": ["O₂⁺ (2.5) > O₂ (2.0) > O₂⁻ (1.5) > O₂²⁻ (1.0)", "O₂²⁻ > O₂⁻ > O₂ > O₂⁺", "O₂ > O₂⁺ > O₂⁻ > O₂²⁻", "All equal"], "a": 0, "e": "Removing antibonding e⁻ increases BO (O₂⁺ = 2.5); adding antibonding e⁻ decreases BO (O₂⁻ = 1.5, O₂²⁻ = 1.0)."}, {"q": "Which of the following species has the SHORTEST bond length?", "ta": "கீழ்க்கண்டவற்றுள் மிகக் குறுகிய பிணைப்பு நீளம் கொண்டது எது?", "o": ["O₂⁺", "O₂", "O₂⁻", "O₂²⁻"], "a": 0, "e": "Bond length is inversely proportional to Bond Order ⇒ O₂⁺ (BO = 2.5) has shortest bond."}, {"q": "Which species does NOT exist according to MOT (Bond Order = 0)?", "ta": "MOT-இன் படி பிணைப்புத் தரம் சுழியாகி (BO = 0) உருவாகாத மூலக்கூறு எது?", "o": ["H₂", "He₂ (and Be₂, Ne₂)", "Li₂", "B₂"], "a": 1, "e": "In He₂ (4 e⁻), N_b = 2, N_a = 2 ⇒ BO = 0, so He₂ does not exist."}, {"q": "According to MOT, C₂ (12 electrons) has a double bond consisting of:", "ta": "MOT-இன் படி C₂ (12 e⁻) மூலக்கூறில் உள்ள இரட்டைப் பிணைப்பு எவற்றால் ஆனது?", "o": ["1 σ and 1 π bond", "2 π bonds (no σ bond!)", "2 σ bonds", "1 σ and 2 π bonds"], "a": 1, "e": "Famous NCERT fact: Both bonding pairs in C₂ are in π2p_x and π2p_y orbitals!"}, {"q": "Which of the following is PARAMAGNETIC according to MOT?", "ta": "MOT-இன் படி கீழ்க்கண்டவற்றுள் எது பாரா காந்தத்தன்மை கொண்டது?", "o": ["N₂", "C₂", "B₂ (10 e⁻)", "F₂"], "a": 2, "e": "B₂ has 2 unpaired electrons in π2p_x¹ π2p_y¹ ⇒ paramagnetic."}, {"q": "Hydrogen bonding is strongest in which of the following?", "ta": "கீழ்க்கண்டவற்றுள் எதில் ஹைட்ரஜன் பிணைப்பு மிக வலிமையானது?", "o": ["HCl", "HF", "H₂S", "CH₄"], "a": 1, "e": "H-bonding occurs with highly electronegative small atoms F, O, N; HF forms the strongest H-bond."}, {"q": "Why is the boiling point of H₂O (100°C) much higher than H₂S (-60°C)?", "ta": "H₂O-இன் கொதிநிலை (100°C) H₂S-ஐ (-60°C) விட மிக அதிகமாக இருக்கக் காரணம்:", "o": ["H₂O has higher molar mass", "Intermolecular hydrogen bonding in H₂O", "H₂S is ionic", "H₂O is linear"], "a": 1, "e": "Strong intermolecular H-bonds hold H₂O molecules together."}, {"q": "Intramolecular hydrogen bonding is present in:", "ta": "மூலக்கூறினுள் (Intramolecular) ஹைட்ரஜன் பிணைப்பு எதில் உள்ளது?", "o": ["p-nitrophenol", "o-nitrophenol", "Water", "Ethanol"], "a": 1, "e": "In o-nitrophenol, -OH and -NO₂ are adjacent, forming intramolecular H-bonding (making it steam-volatile!)."}, {"q": "Formal charge on an atom in a Lewis structure is given by:", "ta": "லூயிஸ் அமைப்பில் ஒரு அணுவின் முறைசார் மின்சுமை (Formal charge):", "o": ["V - L - (1/2)S", "V + L + S", "V - L - S", "L - V"], "a": 0, "e": "FC = Valence e⁻ (V) - Non-bonding e⁻ (L) - (1/2) Shared bonding e⁻ (S)."}, {"q": "In ozone (O₃), the formal charges on the three oxygen atoms are:", "ta": "ஓசோன் (O₃) மூலக்கூறில் உள்ள மூன்று ஆக்சிஜன் அணுக்களின் முறைசார் மின்சுமைகள்:", "o": ["0, 0, 0", "+1, 0, -1", "+2, -1, -1", "+1, +1, -2"], "a": 1, "e": "Central O = +1, double-bonded O = 0, single-bonded O = -1 (net = 0)."}, {"q": "In carbonate ion (CO₃²⁻), the C-O bond order due to resonance is:", "ta": "கார்பனேட் அயனியில் (CO₃²⁻) உடனிசைவு (Resonance) காரணமாக C-O பிணைப்புத் தரம்:", "o": ["1.0", "1.33 (4/3)", "1.5", "2.0"], "a": 1, "e": "Total bonds (4) shared equally over 3 C-O positions ⇒ 4/3 = 1.33."}, {"q": "Which molecule is an example of an INCOMPLETE octet (electron-deficient)?", "ta": "முழுமையடையா எண்மம் (Incomplete octet) கொண்ட சேர்மத்திற்கு உதாரணம்:", "o": ["SF₆", "BF₃ (and BeCl₂, AlCl₃)", "PCl₅", "CH₄"], "a": 1, "e": "Boron in BF₃ has only 6 valence electrons around it."}, {"q": "Which molecule is an example of an EXPANDED octet (hypervalent)?", "ta": "விரிவடைந்த எண்மம் (Expanded octet) கொண்ட சேர்மம்:", "o": ["NH₃", "H₂O", "SF₆ (12 e⁻) & PCl₅ (10 e⁻)", "CO₂"], "a": 2, "e": "S in SF₆ has 12 valence electrons using 3d orbitals."}, {"q": "Which of the following is an ODD-ELECTRON molecule?", "ta": "ஒற்றைப்படை எலக்ட்ரான் (Odd-electron) கொண்ட மூலக்கூறு எது?", "o": ["CO₂", "NO (and NO₂)", "SO₂", "CH₄"], "a": 1, "e": "NO has 7 + 8 = 15 electrons (odd) ⇒ paramagnetic."}, {"q": "Bond order of NO⁺ (14 e⁻) is:", "ta": "NO⁺ (14 e⁻) அயனியின் பிணைப்புத் தரம்:", "o": ["2.0", "2.5", "3.0", "1.5"], "a": 2, "e": "NO⁺ is isoelectronic with N₂ (14 e⁻) ⇒ BO = 3.0."}, {"q": "Hybridization of carbon atoms in diamond and graphite are respectively:", "ta": "வைரம் மற்றும் கிராஃபைட்டில் உள்ள கார்பன் அணுக்களின் இனக்கலப்புகள் முறையே:", "o": ["sp³ and sp²", "sp² and sp³", "sp and sp²", "sp³ and sp"], "a": 0, "e": "Diamond = 3D sp³ tetrahedral; Graphite = 2D layered sp² hexagonal."}, {"q": "Hybridization of central iodine in I₃⁻ ion is:", "ta": "I₃⁻ அயனியில் மைய அயோடின் அணுவின் இனக்கலப்பு:", "o": ["sp", "sp²", "sp³", "sp³d (linear)"], "a": 3, "e": "I₃⁻ has 2 bond pairs + 3 lone pairs = 5 steric number ⇒ sp³d, linear shape!"}, {"q": "In PCl₅ (trigonal bipyramidal), axial P-Cl bonds are longer than equatorial P-Cl bonds because:", "ta": "PCl₅-இல் அச்சு (Axial) பிணைப்புகள் நடுவரை (Equatorial) பிணைப்புகளை விட நீளமாக இருக்கக் காரணம்:", "o": ["Axial bonds experience more 90° bp-bp repulsions", "Equatorial bonds are ionic", "Axial bonds are π bonds", "Cl atoms are heavier at poles"], "a": 0, "e": "Axial pairs suffer three 90° repulsions vs only two 90° repulsions for equatorial pairs."}, {"q": "Which pair of species has the EXACT same shape (isostructural)?", "ta": "கீழ்க்கண்ட எந்த இணை ஒரே வடிவத்தை (Isostructural) கொண்டுள்ளது?", "o": ["CO₂ and SO₂", "NH₄⁺ and CH₄", "BF₃ and NH₃", "SF₄ and CH₄"], "a": 1, "e": "Both CH₄ and NH₄⁺ have 4 bp + 0 lp ⇒ tetrahedral (109.5°)."}, {"q": "Bond angle in SO₂ (sp², 2 bp + 1 lp) is approximately:", "ta": "SO₂ (sp², 2 பிணைப்பு இணை + 1 தனித்த இணை)-இன் பிணைப்புக் கோணம்:", "o": ["180°", "120°", "119.5° (slightly < 120°)", "90°"], "a": 2, "e": "Lone pair slightly compresses the 120° trigonal planar angle to ~119.5° (bent shape)."}, {"q": "Which of the following has the HIGHEST lattice enthalpy?", "ta": "கீழ்க்கண்டவற்றுள் மிக அதிக படிகக்கூடு ஆற்றல் (Lattice enthalpy) கொண்டது:", "o": ["NaCl", "MgO", "KCl", "NaF"], "a": 1, "e": "Lattice energy ∝ (q₁q₂)/r; Mg²⁺O²⁻ has charges (+2)(-2) = 4× higher than (+1)(-1) ⇒ highest!"}, {"q": "Order of % s-character in sp, sp², sp³ hybrid orbitals is:", "ta": "sp, sp², sp³ இனக்கலப்பு ஆர்பிட்டால்களில் s-பண்பு சதவீதம்:", "o": ["50% > 33.3% > 25%", "25% > 33.3% > 50%", "33% > 50% > 25%", "All 50%"], "a": 0, "e": "Higher s-character means shorter, stronger bonds and higher electronegativity of carbon."}, {"q": "Order of C-C bond length in ethane, ethene, and ethyne is:", "ta": "ஈத்தேன், ஈத்தீன், ஈத்தைன் ஆகியவற்றின் C-C பிணைப்பு நீள வரிசை:", "o": ["Ethyne > Ethene > Ethane", "Ethane > Ethene > Ethyne", "Ethene > Ethane > Ethyne", "All equal"], "a": 1, "e": "Single (154 pm) > Double (134 pm) > Triple (120 pm)."}, {"q": "Which molecule is PLANAR?", "ta": "கீழ்க்கண்டவற்றுள் எது சமதள (Planar) மூலக்கூறு?", "o": ["CH₄", "NH₃", "XeF₄ (and BF₃, C₂H₄)", "PCl₅"], "a": 2, "e": "XeF₄ is square planar; all 5 atoms lie in one plane."}, {"q": "Resonance always ______ the energy of a molecule and ______ its stability.", "ta": "உடனிசைவு (Resonance) எப்போதும் மூலக்கூறின் ஆற்றலை ______ மற்றும் நிலைப்புத்தன்மையை ______.", "o": ["Increases, decreases", "Lowers, increases", "Does not change, lowers", "Zeroes, doubles"], "a": 1, "e": "Resonance hybrid is always lower in energy (more stable) than any single canonical form."}, {"q": "The unit of dipole moment (Debye, D) in SI units is approximately:", "ta": "இருமுனைத் திருப்புத்திறனின் அலகு 1 டிபை (Debye) SI அலகில்:", "o": ["3.335 × 10⁻³⁰ C m", "1.6 × 10⁻¹⁹ C m", "6.022 × 10²³ C m", "1 C m"], "a": 0, "e": "1 D = 3.33564 × 10⁻³⁰ C m."}, {"q": "In water (ice), each H₂O molecule forms how many hydrogen bonds in its tetrahedral crystal lattice?", "ta": "பனிக்கட்டியில் ஒவ்வொரு H₂O மூலக்கூறும் எத்தனை ஹைட்ரஜன் பிணைப்புகளை உருவாக்குகிறது?", "o": ["1", "2", "4", "6"], "a": 2, "e": "2 via its H atoms + 2 via its O lone pairs = 4 H-bonds (creating open cage structure ⇒ ice floats!)."}, {"q": "Which of the following does NOT form a hydrogen bond?", "ta": "கீழ்க்கண்டவற்றுள் ஹைட்ரஜன் பிணைப்பை உருவாக்காதது எது?", "o": ["NH₃", "H₂O", "HF", "CH₄"], "a": 3, "e": "Carbon has low electronegativity (2.5), so C-H does not form H-bonds."}, {"q": "Number of lone pairs on the central atom of XeOF₄ is:", "ta": "XeOF₄ மூலக்கூறில் மைய Xe அணுவில் உள்ள தனித்த எலக்ட்ரான் இணைகளின் எண்ணிக்கை:", "o": ["0", "1", "2", "3"], "a": 1, "e": "Xe (8 valence e⁻) uses 2 for =O and 4 for 4 -F ⇒ 2 e⁻ left = 1 lone pair (square pyramidal)."}, {"q": "Hybridization of carbon in CO₂ is:", "ta": "CO₂ மூலக்கூறில் கார்பனின் இனக்கலப்பு:", "o": ["sp", "sp²", "sp³", "sp³d"], "a": 0, "e": "O=C=O has 2 σ bonds + 0 lp ⇒ sp linear."}, {"q": "Which bond is the MOST polar?", "ta": "கீழ்க்கண்ட பிணைப்புகளில் மிக அதிக முனைவுத்தன்மை கொண்டது:", "o": ["C-H", "N-H", "O-H", "F-H"], "a": 3, "e": "Largest electronegativity difference ΔEN is between F (4.0) and H (2.1)."}, {"q": "The bond order of O₂²⁻ (peroxide ion, 18 e⁻) is:", "ta": "பெராக்சைடு அயனி (O₂²⁻, 18 e⁻)-இன் பிணைப்புத் தரம்:", "o": ["2.0", "1.5", "1.0", "0.5"], "a": 2, "e": "O₂²⁻ is isoelectronic with F₂ (18 e⁻) ⇒ BO = 1.0 (diamagnetic)."}, {"q": "Which of the following is DIAMAGNETIC?", "ta": "கீழ்க்கண்டவற்றுள் டயா காந்தத்தன்மை (Diamagnetic) கொண்டது எது?", "o": ["O₂", "O₂⁺", "O₂⁻", "O₂²⁻ (and N₂)"], "a": 3, "e": "O₂²⁻ has all 18 electrons paired ⇒ diamagnetic."}, {"q": "Shape of IF₇ (7 bond pairs + 0 lone pairs) is:", "ta": "IF₇ (7 பிணைப்பு இணை + 0 தனித்த இணை)-இன் வடிவம்:", "o": ["Octahedral", "Pentagonal bipyramidal", "Square pyramidal", "Tetrahedral"], "a": 1, "e": "sp³d³ hybridization with 7 bp ⇒ pentagonal bipyramidal."}, {"q": "In H₂O₂ (hydrogen peroxide), the geometry is:", "ta": "ஹைட்ரஜன் பெராக்சைடு (H₂O₂)-இன் வடிவம்:", "o": ["Planar", "Linear", "Non-planar (open book structure)", "Tetrahedral"], "a": 2, "e": "H₂O₂ has a non-planar open-book structure due to lone-pair repulsion on adjacent oxygens."}, {"q": "According to MOT, s-p mixing causes σ2p_z to have HIGHER energy than π2p_x, π2p_y for molecules up to:", "ta": "MOT-இன் படி எந்த மூலக்கூறு வரை σ2p_z ஆற்றல் π2p_x, π2p_y-ஐ விட அதிகமாக இருக்கும்?", "o": ["N₂ (≤ 14 electrons)", "O₂ (16 electrons)", "F₂ (18 electrons)", "Ne₂ (20 electrons)"], "a": 0, "e": "For ≤ 14 e⁻ (B₂, C₂, N₂): π2p < σ2p; for > 14 e⁻ (O₂, F₂): σ2p < π2p!"}, {"q": "Maximum number of 90° bond angles in SF₆ (octahedral) is:", "ta": "SF₆ (எண்முகி) மூலக்கூறில் உள்ள 90° பிணைப்புக் கோணங்களின் எண்ணிக்கை:", "o": ["4", "6", "8", "12"], "a": 3, "e": "An octahedron has 12 edges = 12 ninety-degree F-S-F angles."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  let bp = parseInt(document.getElementById('c4Bp').value, 10);
+  let lp = parseInt(document.getElementById('c4Lp').value, 10);
+  if (bp + lp > 6) { lp = Math.max(0, 6 - bp); document.getElementById('c4Lp').value = lp; }
+  const sn = bp + lp;
+  const hybMap = {2:'sp',3:'sp²',4:'sp³',5:'sp³d',6:'sp³d²'};
+  const tbl = {
+    '2,0':['Linear (நேர்க்கோடு)','180°','BeCl₂, CO₂, C₂H₂'],
+    '3,0':['Trigonal Planar (சமதள முக்கோணம்)','120°','BF₃, BCl₃, CO₃²⁻'],
+    '2,1':['Bent / V-shape (வளைந்த வடிவம்)','~119.5°','SO₂, O₃'],
+    '4,0':['Tetrahedral (நான்முகி)','109.5°','CH₄, NH₄⁺, CCl₄'],
+    '3,1':['Trigonal Pyramidal (முக்கோண பிரமிடு)','~107°','NH₃, PCl₃, H₃O⁺'],
+    '2,2':['Bent / V-shape (வளைந்த வடிவம்)','~104.5°','H₂O, H₂S, OF₂'],
+    '5,0':['Trigonal Bipyramidal (முக்கோண இருபிரமிடு)','90°, 120°','PCl₅, PF₅'],
+    '4,1':['See-Saw (சீ-சா)','<90°, <120°','SF₄'],
+    '3,2':['T-Shaped (T-வடிவம்)','<90°','ClF₃, BrF₃'],
+    '2,3':['Linear (நேர்க்கோடு)','180°','XeF₂, I₃⁻'],
+    '6,0':['Octahedral (எண்முகி)','90°','SF₆'],
+    '5,1':['Square Pyramidal (சதுர பிரமிடு)','<90°','BrF₅, XeOF₄'],
+    '4,2':['Square Planar (சதுர சமதளம்)','90°','XeF₄, ICl₄⁻']
+  };
+  const info = tbl[`${bp},${lp}`] || ['Special Geometry','Varies','Consult NCERT Table 4.7'];
+  document.getElementById('c4Bpv').textContent = bp;
+  document.getElementById('c4Lpv').textContent = lp;
+  document.getElementById('c4Hyb').textContent = hybMap[sn] || 'sp³d³';
+  document.getElementById('c4Sn').textContent = sn;
+  document.getElementById('c4Shape').textContent = 'Shape: ' + info[0];
+  document.getElementById('c4Ang').textContent = 'Bond Angle: ' + info[1];
+  document.getElementById('c4Ex').textContent = 'Examples: ' + info[2];
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>

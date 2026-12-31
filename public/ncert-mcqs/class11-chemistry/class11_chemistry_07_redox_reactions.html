@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+<title>Class 11 Chemistry — Redox Reactions | NCERT NEET/JEE Notes, Simulator &amp; MCQs</title>
+<link rel="manifest" href="../../manifest.json"/>
+<meta name="theme-color" content="#064e3b"/>
+<meta name="cg-ncert-id" content="c11_c_07"/>
+<meta name="cg-ncert-class" content="11"/>
+<meta name="cg-ncert-subj" content="chemistry"/>
+<meta name="cg-ncert-ch" content="7"/>
+<meta name="cg-ncert-en" content="Redox Reactions"/>
+<meta name="cg-ncert-ta" content="ஆக்ஸிஜனேற்ற-ஒடுக்க வினைகள்"/>
+<meta name="cg-ncert-mcqs" content="60"/>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --primary: #0284c7; --primary-dark: #0369a1; --indigo: #4f46e5;
+    --green: #059669; --red: #dc2626; --amber: #d97706; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+  .hero .tag { font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+  .hero .ta-sub { font-size: 0.96rem; color: #e0f2fe; font-weight: 600; }
+  .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1; min-width: 190px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 800; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .quiz-toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 52px; z-index: 50; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .stat-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-submit { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #0f172a; }
+  .btn-lang { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  #scoreBox {
+    display: none; background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    border: 2px solid #10b981; box-shadow: 0 8px 20px rgba(16,185,129,0.12);
+  }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .f-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .f-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-card.is-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
+  .q-card.is-wrong { border-left: 5px solid var(--red); background: #fef2f2; }
+  .q-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .q-ta { font-size: 14px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+  .opt-lbl {
+    display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-size: 14px;
+    transition: background 0.12s;
+  }
+  .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+  .opt-lbl.opt-right { background: #dcfce7 !important; border-color: #22c55e !important; font-weight: 700; }
+  .opt-lbl.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+  .q-fb { margin-top: 8px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: none; }
+  .q-fb.ok { background: #dcfce7; color: #166534; }
+  .q-fb.err { background: #fee2e2; color: #991b1b; }
+  .sim-card, .notes-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .sim-ctrl { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sim-ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #1e293b; margin: 10px 0 4px; }
+  .sim-ctrl input[type=range] { width: 100%; accent-color: #0284c7; }
+  .sim-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sim-kpi { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; text-align: center; }
+  .sim-kpi .v { font-size: 1.12rem; font-weight: 800; color: #1e3a8a; }
+  .sim-kpi .l { font-size: 11.5px; color: #475569; font-weight: 700; }
+  .sec-h3 { color: #0c4a6e; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; margin: 22px 0 10px; font-size: 1.08rem; }
+  .note-ul { margin: 6px 0 12px 20px; padding: 0; }
+  .note-ul li { margin-bottom: 6px; font-size: 14.2px; }
+  .note-callout { padding: 10px 14px; border-radius: 10px; margin: 12px 0 8px; font-size: 13.8px; }
+  .box-formula { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  .box-alert { background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; }
+  .box-example { background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Class 11 NCERT Chemistry • Chapter 7 • NEET / JEE Bilingual</span>
+    <h1>Redox Reactions</h1>
+    <div class="ta-sub">ஆக்ஸிஜனேற்ற-ஒடுக்க வினைகள் — 60 இருமொழி (தமிழ் + English) MCQs + ஊடாடும் ஆய்வகம் + முழுப் பாடக்குறிப்புகள்</div>
+  </header>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabQuizBtn" onclick="switchMode('quiz')">📝 Online MCQ தேர்வு (60 வினாக்கள்)</button>
+    <button type="button" class="mode-btn" id="tabSimBtn" onclick="switchMode('sim')">🧪 ஊடாடும் ஆய்வகம் (Simulator)</button>
+    <button type="button" class="mode-btn" id="tabNotesBtn" onclick="switchMode('notes')">📘 பாடக்குறிப்புகள் &amp; சூத்திரங்கள்</button>
+  </div>
+
+  <section id="panelQuiz" class="panel active">
+    <div class="quiz-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="stat-pill" id="attCount">பதிலளித்தவை: 0 / 60</span>
+        <span class="stat-pill" id="timerPill">⏱️ 00:00</span>
+        <button type="button" class="btn btn-lang" id="langBtn" onclick="cycleLang()">🌐 தமிழ் + English</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-submit" onclick="submitQuiz()">✅ விடைகளைச் சரிபார் (Submit)</button>
+        <button type="button" class="btn btn-reset" onclick="resetQuiz()">🔄 மீண்டும் தொடங்கு</button>
+      </div>
+    </div>
+    <div id="scoreBox"></div>
+    <div id="quizQuestions"></div>
+  </section>
+
+  <section id="panelSim" class="panel">
+    <div class="sim-card">
+      
+<div class="sim-controls">
+  <div class="sim-ctrl"><label>Anode Half-Cell (Left): </label>
+    <select id="c7An" onchange="updateSim()" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;">
+      <option value="-3.05|Li⁺/Li">Li⁺ / Li (−3.05 V)</option>
+      <option value="-2.36|Mg²⁺/Mg">Mg²⁺ / Mg (−2.36 V)</option>
+      <option value="-0.76|Zn²⁺/Zn" selected>Zn²⁺ / Zn (−0.76 V)</option>
+      <option value="-0.44|Fe²⁺/Fe">Fe²⁺ / Fe (−0.44 V)</option>
+      <option value="0.00|H⁺/H₂">H⁺ / H₂ (0.00 V)</option>
+      <option value="0.34|Cu²⁺/Cu">Cu²⁺ / Cu (+0.34 V)</option>
+    </select>
+  </div>
+  <div class="sim-ctrl"><label>Cathode Half-Cell (Right): </label>
+    <select id="c7Ca" onchange="updateSim()" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;">
+      <option value="-0.76|Zn²⁺/Zn">Zn²⁺ / Zn (−0.76 V)</option>
+      <option value="0.00|H⁺/H₂">H⁺ / H₂ (0.00 V)</option>
+      <option value="0.34|Cu²⁺/Cu" selected>Cu²⁺ / Cu (+0.34 V)</option>
+      <option value="0.80|Ag⁺/Ag">Ag⁺ / Ag (+0.80 V)</option>
+      <option value="1.36|Cl₂/Cl⁻">Cl₂ / Cl⁻ (+1.36 V)</option>
+      <option value="2.87|F₂/F⁻">F₂ / F⁻ (+2.87 V)</option>
+    </select>
+  </div>
+  <div class="sim-ctrl"><label>Electrons (n): <span id="c7Nv">2</span></label><input type="range" id="c7N" min="1" max="6" step="1" value="2" oninput="updateSim()"></div>
+</div>
+<div class="sim-stage">
+  <svg id="simSvg" viewBox="0 0 640 205" style="width:100%;max-width:640px;height:auto;">
+    <rect x="0" y="0" width="640" height="205" rx="12" fill="#0f172a"/>
+    <text x="24" y="30" fill="#fde047" font-size="14" font-weight="800">Galvanic Cell E°_cell &amp; Spontaneity Lab (கால்வானிக் மின்கல ஆய்வகம்)</text>
+    <!-- Anode Box -->
+    <rect x="24" y="50" width="175" height="90" rx="10" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+    <text x="36" y="72" fill="#fb923c" font-size="12" font-weight="800">ANODE (−) Oxidation</text>
+    <text id="c7AnTxt" x="36" y="98" fill="#ffffff" font-size="15" font-weight="900">Zn²⁺/Zn</text>
+    <text id="c7AnV" x="36" y="122" fill="#cbd5e1" font-size="13" font-weight="700">E° = −0.76 V</text>
+    <!-- Electron Flow Arrow -->
+    <line x1="205" y1="88" x2="435" y2="88" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6,4"/>
+    <text x="260" y="78" fill="#38bdf8" font-size="12" font-weight="800">e⁻ flow (Anode → Cathode)</text>
+    <rect x="255" y="102" width="130" height="36" rx="8" fill="#0284c7"/>
+    <text id="c7Emf" x="270" y="125" fill="#ffffff" font-size="15" font-weight="900">+1.10 V</text>
+    <!-- Cathode Box -->
+    <rect x="441" y="50" width="175" height="90" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+    <text x="453" y="72" fill="#4ade80" font-size="12" font-weight="800">CATHODE (+) Reduction</text>
+    <text id="c7CaTxt" x="453" y="98" fill="#ffffff" font-size="15" font-weight="900">Cu²⁺/Cu</text>
+    <text id="c7CaV" x="453" y="122" fill="#cbd5e1" font-size="13" font-weight="700">E° = +0.34 V</text>
+    <!-- Result Bar -->
+    <rect x="24" y="152" width="592" height="38" rx="9" fill="#1e293b" stroke="#475569"/>
+    <text id="c7Res" x="38" y="176" fill="#4ade80" font-size="13" font-weight="800">✅ Spontaneous! ΔG° = −nFE° = −212.3 kJ/mol</text>
+  </svg>
+</div>
+
+    </div>
+  </section>
+
+  <section id="panelNotes" class="panel">
+    <div class="notes-card">
+      
+<h3 class="sec-h3">1. Redox Reactions &amp; Electrode Potentials (ஆக்ஸிஜனேற்ற-ஒடுக்க வினைகள்)</h3>
+<div class="note-callout box-formula">
+  <strong>முக்கிய விதிகள் &amp; விதிவிலக்குகள்:</strong><br/>
+  • <strong>OIL RIG</strong>: Oxidation = Loss of e⁻ (ON ↑) | Reduction = Gain of e⁻ (ON ↓)<br/>
+  • Special ONs: <code>CrO₅</code> (Cr = +6), <code>H₂SO₅</code> (S = +6), <code>Na₂S₄O₆</code> (S = +2.5 avg: +5,0,0,+5), <code>KO₂</code> (O = −½), <code>OF₂</code> (O = +2)<br/>
+  • <code>KMnO₄</code> n-factor: Acidic = <code>5</code> (Mn²⁺) | Neutral = <code>3</code> (MnO₂) | Strong Base = <code>1</code> (MnO₄²⁻)<br/>
+  • Galvanic Cell: <code>E°_cell = E°_cathode − E°_anode</code> &nbsp;|&nbsp; <code>ΔG° = −nFE°_cell</code>
+</div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "In electronic terms, OXIDATION is defined as:", "ta": "எலக்ட்ரான் கொள்கைப்படி ஆக்ஸிஜனேற்றம் (Oxidation) என்பது:", "o": ["Gain of electrons", "Loss of electrons (OIL — Oxidation Is Loss)", "Decrease in oxidation number", "Gain of hydrogen"], "a": 1, "e": "OIL RIG: Oxidation Is Loss of electrons (increase in oxidation number); Reduction Is Gain of electrons."}, {"q": "An OXIDISING AGENT (oxidant) is a substance that:", "ta": "ஆக்ஸிஜனேற்றி (Oxidising agent) என்பது:", "o": ["Loses electrons and gets oxidized", "Accepts electrons and gets reduced", "Never changes oxidation state", "Donates protons"], "a": 1, "e": "An oxidant oxidizes another species by accepting electrons, so it itself gets REDUCED."}, {"q": "A REDUCING AGENT (reductant) is a substance that:", "ta": "ஒடுக்கி (Reducing agent) என்பது:", "o": ["Donates electrons and gets oxidized", "Accepts electrons and gets reduced", "Increases its own mass", "Only contains oxygen"], "a": 0, "e": "A reductant donates electrons (reducing the other species) and gets OXIDIZED."}, {"q": "What is the oxidation number of ANY element in its free (uncombined) state (e.g., O₂, S₈, P₄, Fe)?", "ta": "தனித்த நிலையில் உள்ள எந்த ஒரு தனிமத்தின் (O₂, S₈, P₄, Fe) ஆக்ஸிஜனேற்ற எண்:", "o": ["+1", "−1", "0", "+2"], "a": 2, "e": "Every element in its free/elemental form has oxidation number = 0."}, {"q": "What is the oxidation number of Fluorine (F) in ALL its compounds?", "ta": "அனைத்து சேர்மங்களிலும் ஃப்ளூரின் (F)-இன் ஆக்ஸிஜனேற்ற எண்:", "o": ["+1", "−1", "0", "+7"], "a": 1, "e": "Fluorine is the most electronegative element, so its oxidation state is ALWAYS −1 in compounds."}, {"q": "What is the oxidation number of oxygen in hydrogen peroxide (H₂O₂) and Na₂O₂?", "ta": "ஹைட்ரஜன் பெராக்சைடு (H₂O₂) மற்றும் Na₂O₂-இல் ஆக்சிஜனின் ஆக்ஸிஜனேற்ற எண்:", "o": ["−2", "−1", "−1/2", "+2"], "a": 1, "e": "In peroxides (O-O linkage), each oxygen has oxidation number −1."}, {"q": "What is the oxidation number of oxygen in potassium superoxide (KO₂)?", "ta": "பொட்டாசியம் சூப்பராக்சைடில் (KO₂) ஆக்சிஜனின் ஆக்ஸிஜனேற்ற எண்:", "o": ["−2", "−1", "−1/2", "+1"], "a": 2, "e": "K is +1 ⇒ +1 + 2x = 0 ⇒ x = −1/2 (superoxide ion O₂⁻)."}, {"q": "What is the oxidation number of oxygen in OF₂ (oxygen difluoride)?", "ta": "OF₂ மூலக்கூறில் ஆக்சிஜனின் ஆக்ஸிஜனேற்ற எண்:", "o": ["−2", "−1", "+1", "+2"], "a": 3, "e": "F is always −1 ⇒ x + 2(−1) = 0 ⇒ x = +2! (In O₂F₂, O is +1)."}, {"q": "What is the oxidation number of hydrogen in metal hydrides like NaH and CaH₂?", "ta": "NaH மற்றும் CaH₂ போன்ற உலோக ஹைட்ரைடுகளில் ஹைட்ரஜனின் ஆக்ஸிஜனேற்ற எண்:", "o": ["+1", "−1", "0", "+2"], "a": 1, "e": "Metals are electropositive (+1/+2), so hydrogen takes −1 in metal hydrides."}, {"q": "What is the oxidation number of Mn in KMnO₄?", "ta": "KMnO₄-இல் மாங்கனீஸ் (Mn)-இன் ஆக்ஸிஜனேற்ற எண்:", "o": ["+4", "+6", "+7", "+2"], "a": 2, "e": "+1 + x + 4(−2) = 0 ⇒ x = +7."}, {"q": "What is the oxidation number of Cr in K₂Cr₂O₇?", "ta": "K₂Cr₂O₇-இல் குரோமியம் (Cr)-இன் ஆக்ஸிஜனேற்ற எண்:", "o": ["+3", "+5", "+6", "+7"], "a": 2, "e": "2(+1) + 2x + 7(−2) = 0 ⇒ 2x = +12 ⇒ x = +6."}, {"q": "What is the oxidation number of Cr in CrO₅ (butterfly structure with two peroxide linkages)?", "ta": "CrO₅ (வண்ணத்துப்பூச்சி அமைப்பு) மூலக்கூறில் Cr-இன் ஆக்ஸிஜனேற்ற எண்:", "o": ["+10", "+6", "+5", "+3"], "a": 1, "e": "Famous NCERT/NEET question! CrO₅ has two -O-O- peroxide rings (4 O at −1) and 1 =O (at −2) ⇒ x = +6!"}, {"q": "What is the oxidation number of S in Caro's acid (H₂SO₅, peroxomonosulphuric acid)?", "ta": "காரோவின் அமிலத்தில் (H₂SO₅) சல்பர் (S)-இன் ஆக்ஸிஜனேற்ற எண்:", "o": ["+8", "+6", "+4", "+7"], "a": 1, "e": "H₂SO₅ has one peroxide bond (−O−O−), so 2(+1) + x + 3(−2) + 2(−1) = 0 ⇒ x = +6 (max for S!)."}, {"q": "What is the oxidation number of S in Marshall's acid (H₂S₂O₈)?", "ta": "மார்ஷல் அமிலத்தில் (H₂S₂O₈) சல்பரின் ஆக்ஸிஜனேற்ற எண்:", "o": ["+7", "+6", "+5", "+8"], "a": 1, "e": "One central -O-O- peroxide linkage (2 O at −1, 6 O at −2) ⇒ each S is +6."}, {"q": "What is the AVERAGE oxidation number of S in sodium tetrathionate (Na₂S₄O₆)?", "ta": "சோடியம் டெட்ராதயோனேட்டில் (Na₂S₄O₆) சல்பரின் சராசரி ஆக்ஸிஜனேற்ற எண்:", "o": ["+2", "+2.5 (+5/2)", "+4", "+6"], "a": 1, "e": "2(+1) + 4x + 6(−2) = 0 ⇒ x = +2.5 (specifically two terminal S are +5 and two central S are 0!)."}, {"q": "In Fe₃O₄ (magnetite, FeO·Fe₂O₃), the average oxidation state of Fe is:", "ta": "Fe₃O₄ (மேக்னடைட்) சேர்மத்தில் Fe-இன் சராசரி ஆக்ஸிஜனேற்ற நிலை:", "o": ["+2", "+3", "+8/3 (+2.67)", "+4"], "a": 2, "e": "3x + 4(−2) = 0 ⇒ x = +8/3 (one Fe²⁺ and two Fe³⁺)."}, {"q": "In carbon suboxide (C₃O₂), the oxidation states of the three carbon atoms are:", "ta": "கார்பன் சப்ஆக்சைடில் (C₃O₂) உள்ள மூன்று கார்பன் அணுக்களின் ஆக்ஸிஜனேற்ற நிலைகள்:", "o": ["+2, 0, +2", "+4, +4, +4", "+1, +2, +1", "0, 0, 0"], "a": 0, "e": "O=C=C=C=O: two terminal carbons are +2 each, central carbon is 0 (average = +4/3)."}, {"q": "In bleaching powder Ca(OCl)Cl, the oxidation states of the two chlorine atoms are:", "ta": "சலவைத் தூள் Ca(OCl)Cl-இல் உள்ள இரு குளோரின் அணுக்களின் ஆக்ஸிஜனேற்ற நிலைகள்:", "o": ["0 and 0", "+1 and −1", "+2 and −2", "+3 and −1"], "a": 1, "e": "Cl⁻ has −1 and OCl⁻ has Cl = +1."}, {"q": "In tribromooctaoxide (Br₃O₈), the oxidation states of the three Br atoms are:", "ta": "Br₃O₈ மூலக்கூறில் உள்ள மூன்று Br அணுக்களின் ஆக்ஸிஜனேற்ற நிலைகள்:", "o": ["+6, +4, +6", "+5, +5, +6", "+7, +2, +7", "+4, +4, +4"], "a": 0, "e": "Two terminal Br atoms are +6 each and central Br is +4 (average = +16/3)."}, {"q": "In KI₃ (potassium triiodide, K⁺ I₃⁻), the average oxidation state of iodine is:", "ta": "KI₃ சேர்மத்தில் அயோடினின் சராசரி ஆக்ஸிஜனேற்ற எண்:", "o": ["−1", "−1/3", "+1", "0"], "a": 1, "e": "I₃⁻ is formed from I₂ (0, 0) + I⁻ (−1) ⇒ average = −1/3."}, {"q": "What is the oxidation number of N in NH₄NO₃ (ammonium nitrate)?", "ta": "அம்மோனியம் நைட்ரேட்டில் (NH₄NO₃) உள்ள இரு நைட்ரஜன் அணுக்களின் ஆக்ஸிஜனேற்ற எண்கள்:", "o": ["+1 and +1", "−3 (in NH₄⁺) and +5 (in NO₃⁻)", "−2 and +4", "0 and +5"], "a": 1, "e": "Split into NH₄⁺ (N = −3) and NO₃⁻ (N = +5)."}, {"q": "A DISPROPORTIONATION reaction is a redox reaction in which:", "ta": "விகிதச்சிதைவு (Disproportionation) வினை என்பது:", "o": ["Two elements combine", "The SAME element is simultaneously oxidized and reduced", "Only oxidation occurs", "No electron transfer occurs"], "a": 1, "e": "An element in an intermediate oxidation state splits into a higher and a lower oxidation state."}, {"q": "Which of the following is an example of a DISPROPORTIONATION reaction?", "ta": "கீழ்க்கண்டவற்றுள் எது விகிதச்சிதைவு வினைக்கு உதாரணம்?", "o": ["2H₂O₂ → 2H₂O + O₂", "CaCO₃ → CaO + CO₂", "Zn + CuSO₄ → ZnSO₄ + Cu", "HCl + NaOH → NaCl + H₂O"], "a": 0, "e": "In 2H₂O₂ → 2H₂O + O₂, oxygen (−1) is both reduced to −2 (H₂O) and oxidized to 0 (O₂)!"}, {"q": "Which halogen does NOT undergo disproportionation in alkaline medium?", "ta": "கார ஊடகத்தில் விகிதச்சிதைவு வினைக்கு உட்படாத ஹாலஜன் எது?", "o": ["F₂", "Cl₂", "Br₂", "I₂"], "a": 0, "e": "Fluorine (F₂) is the strongest oxidant and NEVER shows a positive oxidation state, so it cannot disproportionate!"}, {"q": "When P₄ reacts with warm aqueous NaOH (P₄ + 3OH⁻ + 3H₂O → PH₃ + 3H₂PO₂⁻), phosphorus undergoes:", "ta": "P₄ + 3OH⁻ + 3H₂O → PH₃ + 3H₂PO₂⁻ வினையில் பாஸ்பரஸ்:", "o": ["Only oxidation", "Only reduction", "Disproportionation (0 → −3 and +1)", "Neutralization"], "a": 2, "e": "P goes from 0 to −3 in PH₃ (reduced) and 0 to +1 in H₂PO₂⁻ (oxidized)."}, {"q": "Which of the following species CANNOT undergo disproportionation?", "ta": "கீழ்க்கண்டவற்றுள் எது விகிதச்சிதைவு வினைக்கு உட்பட முடியாது?", "o": ["ClO⁻", "ClO₂⁻", "ClO₃⁻", "ClO₄⁻"], "a": 3, "e": "In ClO₄⁻, Cl is already at its MAXIMUM oxidation state (+7), so it cannot be further oxidized!"}, {"q": "Which of the following can act ONLY as a reducing agent (cannot be reduced further)?", "ta": "கீழ்க்கண்டவற்றுள் ஒடுக்கியாக மட்டுமே செயல்படக் கூடியது:", "o": ["SO₂", "H₂S (S is at minimum −2)", "H₂SO₄", "HNO₃"], "a": 1, "e": "S in H₂S is at its lowest oxidation state (−2), so it can only lose electrons (act as reductant)."}, {"q": "Which of the following can act ONLY as an oxidising agent?", "ta": "கீழ்க்கண்டவற்றுள் ஆக்ஸிஜனேற்றியாக மட்டுமே செயல்படக் கூடியது:", "o": ["H₂O₂", "SO₂", "KMnO₄ (Mn is at max +7)", "HNO₂"], "a": 2, "e": "Mn in KMnO₄ is at its maximum (+7) state, so it can only gain electrons (act as oxidant)."}, {"q": "Which substance can act as BOTH an oxidising agent and a reducing agent?", "ta": "ஆக்ஸிஜனேற்றி மற்றும் ஒடுக்கி இரண்டாகவும் செயல்படும் சேர்மம்:", "o": ["H₂O₂ (and SO₂, HNO₂, O₃)", "KMnO₄", "H₂S", "F₂"], "a": 0, "e": "O in H₂O₂ (−1), S in SO₂ (+4), N in HNO₂ (+3) are in intermediate states ⇒ act as both."}, {"q": "In ACIDIC medium, MnO₄⁻ is reduced to Mn²⁺. Its n-factor (electrons gained per mole) is:", "ta": "அமில ஊடகத்தில் MnO₄⁻ ஆனது Mn²⁺ ஆக ஒடுக்கப்படும்போது அதன் n-காரணி:", "o": ["1", "3", "5", "7"], "a": 2, "e": "Mn(+7) → Mn(+2): gain of 5 electrons ⇒ Eq. wt = M/5."}, {"q": "In NEUTRAL or faintly alkaline medium, MnO₄⁻ is reduced to MnO₂. Its n-factor is:", "ta": "நடுநிலை அல்லது மென்கார ஊடகத்தில் MnO₄⁻ ஆனது MnO₂ ஆக ஒடுக்கப்படும்போது n-காரணி:", "o": ["1", "3", "5", "2"], "a": 1, "e": "Mn(+7) → Mn(+4): gain of 3 electrons ⇒ Eq. wt = M/3."}, {"q": "In STRONGLY alkaline medium, MnO₄⁻ is reduced to MnO₄²⁻. Its n-factor is:", "ta": "வலிமையான கார ஊடகத்தில் MnO₄⁻ ஆனது MnO₄²⁻ ஆக ஒடுக்கப்படும்போது n-காரணி:", "o": ["1", "3", "5", "4"], "a": 0, "e": "Mn(+7) → Mn(+6): gain of 1 electron ⇒ Eq. wt = M/1 = M."}, {"q": "In acidic medium, Cr₂O₇²⁻ is reduced to 2Cr³⁺. The n-factor of K₂Cr₂O₇ is:", "ta": "அமில ஊடகத்தில் Cr₂O₇²⁻ ஆனது 2Cr³⁺ ஆக ஒடுக்கப்படும்போது K₂Cr₂O₇-இன் n-காரணி:", "o": ["3", "6", "2", "4"], "a": 1, "e": "Two Cr atoms go from +6 to +3 each ⇒ 2 × 3 = 6 electrons gained ⇒ Eq. wt = M/6."}, {"q": "How many moles of KMnO₄ are required to completely oxidize 1 mole of FeC₂O₄ (ferrous oxalate) in acidic medium?", "ta": "அமில ஊடகத்தில் 1 மோல் FeC₂O₄-ஐ முழுமையாக ஆக்ஸிஜனேற்றம் செய்யத் தேவைப்படும் KMnO₄ மோல்கள்:", "o": ["1/5", "3/5", "2/5", "1"], "a": 1, "e": "Fe²⁺ → Fe³⁺ (1 e⁻) + C₂O₄²⁻ → 2CO₂ (2 e⁻) = total 3 e⁻ per FeC₂O₄; KMnO₄ takes 5 e⁻ ⇒ 3/5 mol!"}, {"q": "How many moles of K₂Cr₂O₇ are needed to oxidize 1 mole of FeSO₄ in acidic medium?", "ta": "அமில ஊடகத்தில் 1 மோல் FeSO₄-ஐ ஆக்ஸிஜனேற்றம் செய்யத் தேவைப்படும் K₂Cr₂O₇ மோல்கள்:", "o": ["1/6", "1/3", "1/2", "6"], "a": 0, "e": "Fe²⁺ loses 1 e⁻; Cr₂O₇²⁻ gains 6 e⁻ ⇒ 1/6 mol of K₂Cr₂O₇."}, {"q": "In the reaction Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s), which species is oxidized?", "ta": "Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s) வினையில் எது ஆக்ஸிஜனேற்றம் அடைகிறது?", "o": ["Cu²⁺", "Zn", "Cu", "Zn²⁺"], "a": 1, "e": "Zn loses 2 electrons to become Zn²⁺ (0 → +2) ⇒ Zn is oxidized."}, {"q": "In a Daniell cell (Zn | Zn²⁺ || Cu²⁺ | Cu), oxidation occurs at the:", "ta": "டேனியல் மின்கலத்தில் (Zn | Zn²⁺ || Cu²⁺ | Cu) ஆக்ஸிஜனேற்றம் எங்கு நிகழ்கிறது?", "o": ["Anode (Zn electrode, negative)", "Cathode (Cu electrode, positive)", "Salt bridge", "Electrolyte only"], "a": 0, "e": "LOAN: Left – Oxidation – Anode – Negative!"}, {"q": "What is the standard EMF (E°_cell) of a Daniell cell given E°(Zn²⁺/Zn) = −0.76 V and E°(Cu²⁺/Cu) = +0.34 V?", "ta": "E°(Zn²⁺/Zn) = −0.76 V, E°(Cu²⁺/Cu) = +0.34 V எனில் டேனியல் மின்கலத்தின் E°_cell:", "o": ["+0.42 V", "+1.10 V", "−1.10 V", "−0.42 V"], "a": 1, "e": "E°_cell = E°_cathode − E°_anode = +0.34 − (−0.76) = +1.10 V."}, {"q": "The standard electrode potential of Standard Hydrogen Electrode (SHE) at all temperatures is assigned as:", "ta": "திட்ட ஹைட்ரஜன் மின்முனையின் (SHE) திட்ட மின்முனை மின்னழுத்தம்:", "o": ["+1.00 V", "0.00 V", "−1.00 V", "+0.76 V"], "a": 1, "e": "By IUPAC convention, E°(H⁺/H₂) = 0.00 V."}, {"q": "A MORE NEGATIVE standard reduction potential (E°) indicates that the metal is a:", "ta": "மிக அதிக எதிர்மறை திட்ட ஒடுக்க மின்னழுத்தம் (E°) கொண்ட உலோகம்:", "o": ["Stronger reducing agent (loses e⁻ easily, e.g., Li)", "Stronger oxidising agent", "Noble metal", "Non-metal"], "a": 0, "e": "Li⁺/Li has E° = −3.05 V ⇒ Li is the strongest reducing agent in aqueous solution!"}, {"q": "Which species is the STRONGEST oxidising agent in the electrochemical series?", "ta": "மின்வேதித் தொடரில் மிக வலிமையான ஆக்ஸிஜனேற்றி எது?", "o": ["Li⁺", "F₂ (E° = +2.87 V)", "Cl₂", "Au³⁺"], "a": 1, "e": "F₂/F⁻ has the highest positive E° = +2.87 V ⇒ F₂ is the strongest oxidizing agent."}, {"q": "Which metal CANNOT displace H₂ gas from dilute HCl?", "ta": "கீழ்க்கண்ட எந்த உலோகம் நீர்த்த HCl-இலிருந்து H₂ வாயுவை இடப்பெயர்ச்சி செய்ய முடியாது?", "o": ["Zn", "Fe", "Cu (and Ag, Au — positive E°)", "Mg"], "a": 2, "e": "Metals below hydrogen in the series (positive E°: Cu, Ag, Hg, Au) cannot reduce H⁺ to H₂."}, {"q": "Can a CuSO₄ solution be stored in a zinc (Zn) vessel?", "ta": "CuSO₄ கரைசலை துத்தநாக (Zn) பாத்திரத்தில் சேமித்து வைக்க முடியுமா?", "o": ["Yes, no reaction occurs", "No, Zn displaces Cu²⁺ (E°_cell = +1.10 V > 0)", "Yes, if cooled", "Only in dark"], "a": 1, "e": "Zn is more reactive (lower E° = −0.76 V) than Cu (+0.34 V), so Zn dissolves and ruins the vessel."}, {"q": "In Stock notation, Fe₂O₃ is written as:", "ta": "ஸ்டாக் குறியீட்டில் (Stock notation) Fe₂O₃ எவ்வாறு எழுதப்படுகிறது?", "o": ["Iron(II) oxide", "Iron(III) oxide", "Iron(I) oxide", "Diiron oxide"], "a": 1, "e": "In Fe₂O₃, Fe has +3 oxidation state ⇒ Iron(III) oxide."}, {"q": "In Stock notation, SnCl₄ is written as:", "ta": "ஸ்டாக் குறியீட்டில் SnCl₄ எவ்வாறு எழுதப்படுகிறது?", "o": ["Tin(II) chloride", "Tin(IV) chloride", "Tin(III) chloride", "Stannous chloride"], "a": 1, "e": "Sn is +4 in SnCl₄ ⇒ Tin(IV) chloride."}, {"q": "In the reaction: 2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻, the indicator used to detect the end point is:", "ta": "2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻ வினையில் இறுதிப் புள்ளியை அறியப் பயன்படும் நிறங்காட்டி:", "o": ["Phenolphthalein", "Starch (gives intense blue color with I₂)", "Methyl orange", "Litmus"], "a": 1, "e": "Starch forms a deep blue complex with I₂, which disappears sharply at the end point."}, {"q": "Which titration is called a SELF-INDICATOR titration?", "ta": "சுய நிறங்காட்டி (Self-indicator) தரம் பார்த்தலுக்கு உதாரணம்:", "o": ["Acid-base titration", "KMnO₄ titration against oxalic acid / Fe²⁺", "Iodometric titration", "EDTA titration"], "a": 1, "e": "MnO₄⁻ itself is intense purple and turns colorless (Mn²⁺); one extra drop gives permanent pale pink."}, {"q": "In a galvanic cell, what is the main function of the SALT BRIDGE?", "ta": "கால்வானிக் மின்கலத்தில் உப்புப் பாலத்தின் (Salt bridge) முக்கியப் பணி:", "o": ["Produces electrons", "Completes internal circuit & maintains electrical neutrality", "Oxidizes the anode", "Increases cell voltage"], "a": 1, "e": "Salt bridge (KCl/KNO₃ in agar) allows ion migration to maintain electrical neutrality in both half-cells."}, {"q": "When balancing a redox equation in ACIDIC medium by half-reaction method, oxygen atoms are balanced by adding:", "ta": "அமில ஊடகத்தில் அரை-வினை முறையில் ஆக்சிஜன் அணுக்களைச் சமன் செய்ய சேர்க்கப்படுவது:", "o": ["OH⁻", "H₂O (and H⁺ for hydrogen)", "O₂", "e⁻"], "a": 1, "e": "Add H₂O to the oxygen-deficient side, then H⁺ to the other side, then electrons for charge."}, {"q": "In the balanced equation: a MnO₄⁻ + b Fe²⁺ + c H⁺ → a Mn²⁺ + b Fe³⁺ + (c/2) H₂O, the values of a, b, c are:", "ta": "a MnO₄⁻ + b Fe²⁺ + c H⁺ → a Mn²⁺ + b Fe³⁺ + (c/2) H₂O சமன்பாட்டில் a, b, c மதிப்புகள்:", "o": ["1, 5, 8", "1, 3, 4", "2, 5, 16", "1, 6, 14"], "a": 0, "e": "MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O ⇒ a=1, b=5, c=8."}, {"q": "In the balanced equation: Cr₂O₇²⁻ + 6Fe²⁺ + 14H⁺ → 2Cr³⁺ + 6Fe³⁺ + 7H₂O, total electrons transferred are:", "ta": "Cr₂O₇²⁻ + 6Fe²⁺ + 14H⁺ → 2Cr³⁺ + 6Fe³⁺ + 7H₂O வினையில் பரிமாறப்படும் மொத்த எலக்ட்ரான்கள்:", "o": ["3", "6", "12", "14"], "a": 1, "e": "6Fe²⁺ → 6Fe³⁺ + 6e⁻ and Cr₂O₇²⁻ + 6e⁻ → 2Cr³⁺ ⇒ 6 electrons."}, {"q": "Which of the following is NOT a redox reaction?", "ta": "கீழ்க்கண்டவற்றுள் எது ஆக்ஸிஜனேற்ற-ஒடுக்க (Redox) வினை அல்ல?", "o": ["2Mg + O₂ → 2MgO", "CaCO₃ → CaO + CO₂", "Zn + 2HCl → ZnCl₂ + H₂", "Cl₂ + 2OH⁻ → Cl⁻ + ClO⁻ + H₂O"], "a": 1, "e": "In CaCO₃ → CaO + CO₂, oxidation states remain Ca(+2), C(+4), O(−2) unchanged ⇒ non-redox!"}, {"q": "What is the oxidation number of S in S₂O₃²⁻ (thiosulphate ion)?", "ta": "தயோசல்பேட் அயனியில் (S₂O₃²⁻) சல்பரின் சராசரி ஆக்ஸிஜனேற்ற எண்:", "o": ["+2", "+4", "+6", "−2"], "a": 0, "e": "2x + 3(−2) = −2 ⇒ 2x = +4 ⇒ x = +2 (actually central S is +6 and terminal S is −2!)."}, {"q": "What is the oxidation number of P in H₃PO₂ (hypophosphorous acid)?", "ta": "ஹைப்போபாஸ்பரஸ் அமிலத்தில் (H₃PO₂) பாஸ்பரஸின் ஆக்ஸிஜனேற்ற எண்:", "o": ["+1", "+3", "+5", "−3"], "a": 0, "e": "3(+1) + x + 2(−2) = 0 ⇒ x = +1 (monobasic strong reducing agent)."}, {"q": "What is the oxidation number of Fe in K₄[Fe(CN)₆]?", "ta": "K₄[Fe(CN)₆] அணைவுச் சேர்மத்தில் Fe-இன் ஆக்ஸிஜனேற்ற எண்:", "o": ["+2", "+3", "+4", "0"], "a": 0, "e": "4(+1) + x + 6(−1) = 0 ⇒ x = +2."}, {"q": "What is the oxidation number of Ni in [Ni(CO)₄]?", "ta": "[Ni(CO)₄] சேர்மத்தில் நிக்கலின் (Ni) ஆக்ஸிஜனேற்ற எண்:", "o": ["+2", "+4", "0", "−2"], "a": 2, "e": "CO is a neutral ligand (0) ⇒ Ni = 0."}, {"q": "For a spontaneous redox reaction in a galvanic cell, E°_cell must be ______ and ΔG° must be ______.", "ta": "கால்வானிக் மின்கலத்தில் தன்னிச்சையான வினைக்கு E°_cell ______ மற்றும் ΔG° ______ ஆக இருக்க வேண்டும்.", "o": ["Positive (> 0), Negative (< 0)", "Negative, Positive", "Zero, Zero", "Positive, Positive"], "a": 0, "e": "ΔG° = −nFE°_cell ⇒ E°_cell > 0 makes ΔG° < 0 (spontaneous)."}, {"q": "When Cl₂ reacts with HOT and concentrated NaOH, the products formed are:", "ta": "குளோரின் (Cl₂) சூடான அடர் NaOH உடன் வினைபுரியும்போது உருவாகும் விளைபொருட்கள்:", "o": ["NaCl + NaOCl", "NaCl + NaClO₃ + H₂O", "Only NaCl", "NaClO₄ + H₂"], "a": 1, "e": "Cold dil. NaOH gives NaCl + NaOCl; HOT conc. NaOH gives NaCl (−1) + NaClO₃ (+5)!"}, {"q": "What is the oxidation state of C in glucose (C₆H₁₂O₆) and formaldehyde (HCHO)?", "ta": "குளுக்கோஸ் (C₆H₁₂O₆) மற்றும் ஃபார்மால்டிஹைடில் (HCHO) கார்பனின் ஆக்ஸிஜனேற்ற எண்:", "o": ["+4", "−4", "0", "+2"], "a": 2, "e": "6x + 12(+1) + 6(−2) = 0 ⇒ x = 0."}, {"q": "In the reaction 3Br₂ + 6CO₃²⁻ + 3H₂O → 5Br⁻ + BrO₃⁻ + 6HCO₃⁻, bromine is:", "ta": "3Br₂ + 6CO₃²⁻ + 3H₂O → 5Br⁻ + BrO₃⁻ + 6HCO₃⁻ வினையில் புரோமின்:", "o": ["Only oxidized", "Only reduced", "Both oxidized (+5) and reduced (−1)", "Unchanged"], "a": 2, "e": "Disproportionation of Br₂ (0) to Br⁻ (−1) and BrO₃⁻ (+5)."}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+let submitted = false;
+let secElapsed = 0;
+let langMode = 'both'; // 'both' | 'ta' | 'en'
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchMode(m) {
+  ['quiz','sim','notes'].forEach(k => {
+    const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const b = document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
+    if (p) p.classList.toggle('active', k === m);
+    if (b) b.classList.toggle('active', k === m);
+  });
+  if (m === 'sim' && typeof updateSim === 'function') updateSim();
+}
+
+function cycleLang() {
+  langMode = langMode === 'both' ? 'ta' : (langMode === 'ta' ? 'en' : 'both');
+  const btn = document.getElementById('langBtn');
+  if (btn) btn.textContent = langMode === 'both' ? '🌐 தமிழ் + English' : (langMode === 'ta' ? '🌐 தமிழ் மட்டும்' : '🌐 English Only');
+  document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+  document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+}
+
+setInterval(() => {
+  if (submitted) return;
+  secElapsed++;
+  const m = String(Math.floor(secElapsed / 60)).padStart(2, '0');
+  const s = String(secElapsed % 60).padStart(2, '0');
+  const tp = document.getElementById('timerPill');
+  if (tp) tp.textContent = '⏱️ ' + m + ':' + s;
+}, 1000);
+
+function updateAttempted() {
+  const n = document.querySelectorAll('#quizQuestions input[type="radio"]:checked').length;
+  const el = document.getElementById('attCount');
+  if (el) el.textContent = 'பதிலளித்தவை: ' + n + ' / ' + QUESTIONS.length;
+}
+
+function renderQuiz() {
+  const box = document.getElementById('quizQuestions');
+  box.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard_${i}" data-status="unanswered">
+      <div class="q-head"><span style="color:#0284c7;">Q${i+1}.</span> <span class="q-en-txt">${esc(q.q)}</span></div>
+      <div class="q-ta">${esc(q.ta)}</div>
+      ${q.o.map((opt, j) => `
+        <label class="opt-lbl" id="lbl_${i}_${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="updateAttempted()"/>
+          <span><strong>(${LETTERS[j]})</strong> ${esc(opt)}</span>
+        </label>
+      `).join('')}
+      <div class="q-fb" id="fb_${i}"></div>
+    </div>
+  `).join('');
+  if (langMode !== 'both') {
+    document.querySelectorAll('.q-en-txt').forEach(el => el.style.display = langMode === 'ta' ? 'none' : '');
+    document.querySelectorAll('.q-ta').forEach(el => el.style.display = langMode === 'en' ? 'none' : '');
+  }
+}
+
+function submitQuiz() {
+  submitted = true;
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById('qcard_' + i);
+    const fb = document.getElementById('fb_' + i);
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    card.classList.remove('is-correct', 'is-wrong');
+    for (let j = 0; j < 4; j++) {
+      const lb = document.getElementById('lbl_' + i + '_' + j);
+      if (lb) lb.classList.remove('opt-right', 'opt-wrong');
+    }
+    const rightLbl = document.getElementById('lbl_' + i + '_' + q.a);
+    if (rightLbl) rightLbl.classList.add('opt-right');
+    if (!sel) {
+      skipped++;
+      card.dataset.status = 'skipped';
+      fb.className = 'q-fb err';
+      fb.innerHTML = '⏭️ பதிலளிக்கவில்லை — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+    } else {
+      const chosen = parseInt(sel.value, 10);
+      if (chosen === q.a) {
+        correct++;
+        card.dataset.status = 'correct';
+        card.classList.add('is-correct');
+        fb.className = 'q-fb ok';
+        fb.innerHTML = '✅ சரியான விடை! 💡 விளக்கம்: ' + esc(q.e);
+      } else {
+        wrong++;
+        card.dataset.status = 'wrong';
+        card.classList.add('is-wrong');
+        const wLbl = document.getElementById('lbl_' + i + '_' + chosen);
+        if (wLbl) wLbl.classList.add('opt-wrong');
+        fb.className = 'q-fb err';
+        fb.innerHTML = '❌ தவறு — சரியான விடை: <strong>(' + LETTERS[q.a] + ') ' + esc(q.o[q.a]) + '</strong><br>💡 விளக்கம்: ' + esc(q.e);
+      }
+    }
+    fb.style.display = 'block';
+  });
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct * 100) / total);
+  const grade = pct >= 80 ? '🌟 மிகச் சிறப்பு!' : (pct >= 60 ? '👍 நன்று!' : '💪 மேலும் பயிற்சி தேவை!');
+  const sb = document.getElementById('scoreBox');
+  sb.style.display = 'block';
+  sb.innerHTML = `
+    <div style="font-size:1.15rem;font-weight:800;color:#065f46;margin-bottom:4px;">${grade} Score: ${correct} / ${total} (${pct}%)</div>
+    <div style="font-size:13.5px;color:#334155;">✅ சரி: <strong>${correct}</strong> &nbsp;|&nbsp; ❌ தவறு: <strong>${wrong}</strong> &nbsp;|&nbsp; ⏭️ விடுபட்டவை: <strong>${skipped}</strong></div>
+    <div class="filter-bar">
+      <button type="button" class="f-btn active" onclick="filterRes('all', this)">📋 அனைத்தும் (${total})</button>
+      <button type="button" class="f-btn" onclick="filterRes('wrong', this)">❌ தவறானவை (${wrong})</button>
+      <button type="button" class="f-btn" onclick="filterRes('skipped', this)">⏭️ விடுபட்டவை (${skipped})</button>
+      <button type="button" class="f-btn" onclick="filterRes('correct', this)">✅ சரியானவை (${correct})</button>
+    </div>
+  `;
+  sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRes(mode, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  QUESTIONS.forEach((_, i) => {
+    const card = document.getElementById('qcard_' + i);
+    card.style.display = (mode === 'all' || card.dataset.status === mode) ? '' : 'none';
+  });
+}
+
+function resetQuiz() {
+  submitted = false;
+  secElapsed = 0;
+  document.getElementById('scoreBox').style.display = 'none';
+  renderQuiz();
+  updateAttempted();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function updateSim() {
+  const [eAn, lAn] = document.getElementById('c7An').value.split('|');
+  const [eCa, lCa] = document.getElementById('c7Ca').value.split('|');
+  const n = parseInt(document.getElementById('c7N').value, 10);
+  const vAn = parseFloat(eAn), vCa = parseFloat(eCa);
+  const emf = vCa - vAn;
+  const dg = -n * 96.485 * emf;
+  document.getElementById('c7Nv').textContent = n;
+  document.getElementById('c7AnTxt').textContent = lAn;
+  document.getElementById('c7AnV').textContent = 'E° = ' + (vAn >= 0 ? '+' : '') + vAn.toFixed(2) + ' V';
+  document.getElementById('c7CaTxt').textContent = lCa;
+  document.getElementById('c7CaV').textContent = 'E° = ' + (vCa >= 0 ? '+' : '') + vCa.toFixed(2) + ' V';
+  document.getElementById('c7Emf').textContent = (emf >= 0 ? '+' : '') + emf.toFixed(2) + ' V';
+  const el = document.getElementById('c7Res');
+  if (emf > 0.001) {
+    el.setAttribute('fill', '#4ade80');
+    el.textContent = `✅ Spontaneous! E°_cell = +${emf.toFixed(2)} V | ΔG° = −nFE° = ${dg.toFixed(1)} kJ/mol`;
+  } else if (emf < -0.001) {
+    el.setAttribute('fill', '#f87171');
+    el.textContent = `❌ Non-Spontaneous! E°_cell = ${emf.toFixed(2)} V | ΔG° = +${Math.abs(dg).toFixed(1)} kJ/mol`;
+  } else {
+    el.setAttribute('fill', '#fde047');
+    el.textContent = '⚖️ Zero EMF (E°_cell = 0.00 V, ΔG° = 0)';
+  }
+}
+
+renderQuiz();
+</script>
+<script src="../ncert-tracker.js?v=5.04" defer></script>
+</body>
+</html>
