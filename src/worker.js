@@ -7335,6 +7335,48 @@ async function handleAdminCleanupR2Duplicates(request, env) {
   }
 }
 
+
+async function handleAdminCleanupTestExams(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!verifyAdmin(request, env)) return jsonResponse({ ok: false, error: "Unauthorized admin." }, 401);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database not bound." }, 503);
+
+  const testIds = ["SVG_10_MATH_PILOT_01", "SVG_10_MATH_TEST_02", "SVG_10_SCI_PILOT_01", "SVG_10_SOC_PILOT_01"];
+  const ph = testIds.map(() => "?").join(",");
+  try {
+    const atts = (await env.DB.prepare(`SELECT attempt_id FROM edesc_attempts WHERE exam_id IN (${ph})`).bind(...testIds).all().catch(() => ({ results: [] }))).results || [];
+    let r2Deleted = 0;
+    for (const a of atts) {
+      const files = (await env.DB.prepare(`SELECT r2_key FROM edesc_answer_files WHERE attempt_id = ?`).bind(a.attempt_id).all().catch(() => ({ results: [] }))).results || [];
+      if (env.EDESC_R2) {
+        for (const f of files) {
+          if (f && f.r2_key) { try { await env.EDESC_R2.delete(f.r2_key); r2Deleted++; } catch {} }
+        }
+      }
+      for (const delSql of [
+        `DELETE FROM edesc_ai_chats WHERE attempt_id = ?`,
+        `DELETE FROM edesc_teacher_approvals WHERE attempt_id = ?`,
+        `DELETE FROM edesc_ai_evaluations WHERE attempt_id = ?`,
+        `DELETE FROM edesc_answer_files WHERE attempt_id = ?`,
+        `DELETE FROM edesc_responses WHERE attempt_id = ?`,
+        `DELETE FROM edesc_attempts WHERE attempt_id = ?`
+      ]) {
+        await env.DB.prepare(delSql).bind(a.attempt_id).run().catch(() => {});
+      }
+    }
+    await env.DB.prepare(`DELETE FROM edesc_questions WHERE exam_id IN (${ph})`).bind(...testIds).run().catch(() => {});
+    await env.DB.prepare(`DELETE FROM edesc_exams WHERE exam_id IN (${ph})`).bind(...testIds).run().catch(() => {});
+    return jsonResponse({
+      ok: true,
+      removed_exams: testIds.length,
+      removed_attempts: atts.length,
+      removed_r2_files: r2Deleted
+    });
+  } catch (e) {
+    return jsonResponse({ ok: false, error: "சோதனைத் தேர்வு நீக்கப் பிழை: " + (e.message || e) }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -7370,6 +7412,7 @@ export default {
         if (p === "/api/ceo/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "ceo");
         if (p === "/api/admin/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "admin");
         if (p === "/api/admin/cleanup-r2-duplicates") return await handleAdminCleanupR2Duplicates(request, env);
+        if (p === "/api/admin/cleanup-test-exams") return await handleAdminCleanupTestExams(request, env);
         if (p === "/api/admin/edesc-daily-report") return await handleAdminEdescDailyReport(request, env);
         if (p === "/api/ceo/teachers-directory") return await handleCeoTeachersDirectory(request, env);
         if (p === "/api/admin/impersonate-teacher") return await handleAdminImpersonateTeacher(request, env);

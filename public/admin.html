@@ -445,6 +445,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
           <button type="button" class="btn btn-soft" id="btnPreviewR2Dup" onclick="previewR2DuplicateImages()">🔍 இரட்டைப் படங்களை ஆய்வு செய் (Preview)</button>
           <button type="button" class="btn btn-red" id="btnCleanR2Dup" onclick="runR2DuplicateCleanup()">🧹 PDF தவிர்த்து இரட்டைப் படங்களை R2-இலிருந்து நீக்கு</button>
+          <button type="button" class="btn btn-red" id="btnCleanTestExams" style="background:#7c2d12;" onclick="runCleanupHiddenTestExams()">🗑️ சோதனைத் தேர்வுப் பதிவுகளை D1/R2-இலிருந்து நீக்கு</button>
         </div>
         <div id="r2CleanupBox" style="display:none;background:#fff;border:1.5px solid #fb923c;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12.5px;color:#7c2d12;font-weight:700;"></div>
       </div>
@@ -2397,6 +2398,28 @@ async function runAdminClass10PortalSync() {
     if (titleEl) titleEl.textContent = '❌ இறக்குமதியில் பிழை: ' + (err.message || err);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🔄 10-ஆம் வகுப்பு மாணவர்கள் + கணித ஆசிரியர் இறக்குமதி'; }
+  }
+}
+
+async function runCleanupHiddenTestExams() {
+  if (!confirm('கணிதம் மாதிரித்தேர்வு-1 மற்றும் சமூக அறிவியல் மாதிரித்தேர்வு-1 ஆகியவற்றைத் தவிர்த்து, மறைக்கப்பட்ட 4 சோதனைத் தேர்வுகளின் (Pilot/Test02) பழைய D1 & R2 பதிவுகளை முழுமையாக நீக்கவா?')) return;
+  const btn = document.getElementById('btnCleanTestExams');
+  const box = document.getElementById('r2CleanupBox');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ சோதனைத் தேர்வுகள் நீக்கப்படுகின்றன...'; }
+  if (box) { box.style.display = 'block'; box.textContent = '⏳ பழைய சோதனைத் தேர்வுப் பதிவுகள் D1 & R2-இலிருந்து நீக்கப்படுகின்றன...'; }
+  try {
+    const r = await fetch('/api/admin/cleanup-test-exams', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({})
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Cleanup failed');
+    if (box) box.innerHTML = `✅ சோதனைத் தேர்வுகள் முழுமையாக நீக்கப்பட்டன! நீக்கப்பட்ட தேர்வுகள்: <strong>${d.removed_exams}</strong> • பழைய முயற்சிகள்: <strong>${d.removed_attempts}</strong> • R2 கோப்புகள்: <strong>${d.removed_r2_files}</strong>`;
+  } catch (e) {
+    if (box) box.textContent = '❌ பிழை: ' + (e.message || e);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🗑️ சோதனைத் தேர்வுப் பதிவுகளை D1/R2-இலிருந்து நீக்கு'; }
   }
 }
 

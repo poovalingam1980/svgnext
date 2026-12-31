@@ -275,7 +275,7 @@
       <div class="card">
         <h3 style="margin:0 0 12px;color:var(--pri);font-size:1rem;">📚 விரைவு உயர்கல்வி &amp; பயிற்சி இணைப்புகள்</h3>
         <div class="ql-grid">
-          <a class="ql-card" href="#" onclick="launchStudentExam('SVG_10_MATH_PILOT_01');return false;">
+          <a class="ql-card" href="#" onclick="launchStudentExam('SVG_10_MATH_PRE_HY_01');return false;">
             <span class="ql-title">✍️ E-Descriptive Exam</span>
             <span class="ql-sub">10-ஆம் வகுப்பு கணிதம் • AI Step-Marks &amp; ஆசிரியர் மதிப்பீடு</span>
           </a>
@@ -664,7 +664,7 @@ window.addEventListener('message', (ev) => {
   if (act === 'pause') {
     try {
       const emis = (DASH_DATA && DASH_DATA.student && (DASH_DATA.student.emis_id || DASH_DATA.student.mobile)) || '';
-      if (emis) localStorage.setItem('cg_edesc_paused_' + emis, JSON.stringify({ exam_id: ev.data.exam_id || 'SVG_10_MATH_PILOT_01', remSecs: ev.data.remSecs || 0, at: Date.now() }));
+      if (emis) localStorage.setItem('cg_edesc_paused_' + emis, JSON.stringify({ exam_id: ev.data.exam_id || 'SVG_10_MATH_PRE_HY_01', remSecs: ev.data.remSecs || 0, at: Date.now() }));
     } catch (e) {}
     closeExamOverlay(true);
     showToast('⏸️ தேர்வு இடைநிறுத்தப்பட்டது. மீண்டும் தேர்வை கிளிக் செய்து தொடரலாம்.');
@@ -726,7 +726,7 @@ function showEdescIneligibleNotice(msg) {
   alert(msg || fallback);
 }
 
-async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01', resumeReviewAttemptId = '') {
+async function launchStudentExam(examId = 'SVG_10_MATH_PRE_HY_01', resumeReviewAttemptId = '') {
   const elig = DASH_DATA && DASH_DATA.edesc_eligibility;
   if (elig && elig.eligible === false) {
     showEdescIneligibleNotice(elig.message_ta);
@@ -761,7 +761,7 @@ async function launchStudentExam(examId = 'SVG_10_MATH_PILOT_01', resumeReviewAt
         ov.style.display = 'flex';
         return;
       }
-      window.location.href = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PILOT_01') + resumeQs;
+      window.location.href = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PRE_HY_01') + resumeQs;
       return;
     }
   } catch (e) {}
@@ -865,10 +865,6 @@ function setStudentSubjectFilter(code, btn) {
 const STU_EXAM_CATALOG = [
   { exam_id: 'SVG_10_MATH_PRE_HY_01', exam_no: 'மாதிரி-1', subject_code: 'MAT', hidden: false, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — மாதிரித் தேர்வு - 1 (Model Test - 1)', marks: 100, mins: 180 },
   { exam_id: 'SVG_10_SOC_PRE_HY_01', exam_no: 'மாதிரி-1', subject_code: 'SOC', hidden: false, icon: '🌍', accent: '#b45309', bg: 'linear-gradient(135deg,#fff 0%,#fffbeb 100%)', border: '#fcd34d', subject_ta: '10-ஆம் வகுப்பு சமூக அறிவியல் — மாதிரித் தேர்வு - 1 (Model Test - 1)', marks: 100, mins: 180 },
-  { exam_id: 'SVG_10_MATH_PILOT_01', exam_no: '#01', subject_code: 'MAT', hidden: true, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு இயற்கணிதம் (Class 10 Algebra)', marks: 25, mins: 45 },
-  { exam_id: 'SVG_10_MATH_TEST_02', exam_no: '#02', subject_code: 'MAT', hidden: true, icon: '📐', accent: '#1e3a8a', bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)', border: '#93c5fd', subject_ta: '10-ஆம் வகுப்பு கணிதம் — தேர்வு 2 (முழுப் பாடத்திட்டம்)', marks: 100, mins: 180 },
-  { exam_id: 'SVG_10_SCI_PILOT_01', exam_no: '#03', subject_code: 'SCI', hidden: true, icon: '🔬', accent: '#0f766e', bg: 'linear-gradient(135deg,#fff 0%,#f0fdfa 100%)', border: '#5eead4', subject_ta: '10-ஆம் வகுப்பு அறிவியல் — மாதிரித் தேர்வு 1 (Science)', marks: 25, mins: 45 },
-  { exam_id: 'SVG_10_SOC_PILOT_01', exam_no: '#04', subject_code: 'SOC', hidden: true, icon: '🌍', accent: '#b45309', bg: 'linear-gradient(135deg,#fff 0%,#fffbeb 100%)', border: '#fcd34d', subject_ta: '10-ஆம் வகுப்பு சமூக அறிவியல் — மாதிரித் தேர்வு 1 (Social Science)', marks: 25, mins: 45 }
 ];
 
 function renderEdescList() {
@@ -1034,8 +1030,8 @@ loadStudentDashboard();
 <script>
 let _cachedPilotQuestions = null;
 const _stuExamBankCache = {};
-async function getPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
-  const eid = examId || 'SVG_10_MATH_PILOT_01';
+async function getPilotQuestions(examId = 'SVG_10_MATH_PRE_HY_01') {
+  const eid = examId || 'SVG_10_MATH_PRE_HY_01';
   if (_stuExamBankCache[eid]) return _stuExamBankCache[eid];
   const url = eid === 'SVG_10_MATH_PRE_HY_01' ? '/class10_maths_pre_hy.json?v=5.42'
     : eid === 'SVG_10_SOC_PRE_HY_01' ? '/class10_social_pre_hy.json?v=5.51'
