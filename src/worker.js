@@ -7377,14 +7377,160 @@ async function handleAdminCleanupTestExams(request, env) {
   }
 }
 
+
+function resolvePyqBucket(env, key) {
+  const k = String(key || "").replace(/^\/+/, "");
+  if (k.startsWith("jee-main-")) return { bucket: env.PYQ_JEE_MAIN, name: "pyq-jee-main", key: k };
+  if (k.startsWith("jee-adv-")) return { bucket: env.PYQ_JEE_ADV, name: "pyq-jee-adv", key: k };
+  if (k.startsWith("neet-")) return { bucket: env.PYQ_NEET, name: "pyq-neet", key: k };
+  return { bucket: null, name: "", key: k };
+}
+
+async function handlePyqCbtImageRequest(request, env, ctx) {
+  const url = new URL(request.url);
+  const relKey = decodeURIComponent(url.pathname.replace(/^\/pyq-cbt\//, ""));
+  if (!relKey || relKey.includes("..")) return new Response("Invalid path", { status: 400 });
+
+  // 1. Check Cloudflare Edge Cache first
+  const cache = caches.default;
+  const cacheKey = new Request(url.toString(), { method: "GET" });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  // 2. Try R2 bucket first
+  const info = resolvePyqBucket(env, relKey);
+  if (info.bucket) {
+    try {
+      const obj = await info.bucket.get(info.key);
+      if (obj) {
+        const hdrs = new Headers();
+        obj.writeHttpMetadata(hdrs);
+        if (!hdrs.get("Content-Type")) {
+          hdrs.set("Content-Type", info.key.endsWith(".png") ? "image/png" : (info.key.endsWith(".jpg") || info.key.endsWith(".jpeg") ? "image/jpeg" : "image/webp"));
+        }
+        hdrs.set("Cache-Control", "public, max-age=31536000, immutable");
+        hdrs.set("X-PYQ-Source", "R2:" + info.name);
+        const resp = new Response(obj.body, { status: 200, headers: hdrs });
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+        return resp;
+      }
+    } catch {}
+  }
+
+  // 3. Fallback to Static ASSETS (keeps site 100% live before/during migration)
+  if (env.ASSETS) return await env.ASSETS.fetch(request);
+  return new Response("Not found", { status: 404 });
+}
+
+async function countR2BucketObjects(bucket) {
+  if (!bucket) return -1;
+  let total = 0;
+  let cursor = undefined;
+  let guard = 0;
+  while (guard < 20) {
+    guard++;
+    const res = await bucket.list({ limit: 1000, cursor });
+    total += (res.objects || []).length;
+    if (!res.truncated || !res.cursor) break;
+    cursor = res.cursor;
+  }
+  return total;
+}
+
+async function handleAdminMigratePyqToR2(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405);
+  if (!verifyAdmin(request, env)) return jsonResponse({ ok: false, error: "Unauthorized admin." }, 401);
+
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const action = String(body.action || "migrate").trim();
+  const origin = new URL(request.url).origin;
+
+  // Load manifest from ASSETS
+  let manifest = { "jee-main": [], "jee-adv": [], "neet": [] };
+  if (env.ASSETS) {
+    try {
+      const mr = await env.ASSETS.fetch(new Request(origin + "/pyq_r2_manifest.json"));
+      if (mr.ok) manifest = await mr.json();
+    } catch {}
+  }
+
+  if (action === "status") {
+    const [jmCount, jaCount, neetCount] = await Promise.all([
+      countR2BucketObjects(env.PYQ_JEE_MAIN),
+      countR2BucketObjects(env.PYQ_JEE_ADV),
+      countR2BucketObjects(env.PYQ_NEET)
+    ]);
+    return jsonResponse({
+      ok: true,
+      buckets: {
+        "jee-main": { bound: !!env.PYQ_JEE_MAIN, r2_count: jmCount, expected: (manifest["jee-main"] || []).length },
+        "jee-adv": { bound: !!env.PYQ_JEE_ADV, r2_count: jaCount, expected: (manifest["jee-adv"] || []).length },
+        "neet": { bound: !!env.PYQ_NEET, r2_count: neetCount, expected: (manifest["neet"] || []).length }
+      }
+    });
+  }
+
+  const bKey = String(body.bucket || "").trim();
+  const bucketMap = {
+    "jee-main": { b: env.PYQ_JEE_MAIN, name: "pyq-jee-main" },
+    "jee-adv": { b: env.PYQ_JEE_ADV, name: "pyq-jee-adv" },
+    "neet": { b: env.PYQ_NEET, name: "pyq-neet" }
+  };
+  const target = bucketMap[bKey];
+  if (!target) return jsonResponse({ ok: false, error: "Invalid bucket. Use jee-main, jee-adv, or neet." }, 400);
+  if (!target.b) return jsonResponse({ ok: false, error: `R2 bucket '${target.name}' is not bound in wrangler.jsonc.` }, 503);
+
+  const list = Array.isArray(manifest[bKey]) ? manifest[bKey] : [];
+  const total = list.length;
+  const offset = Math.max(0, Number(body.offset || 0));
+  const limit = Math.min(25, Math.max(5, Number(body.limit || 15)));
+  const slice = list.slice(offset, offset + limit);
+
+  let copied = 0, skipped = 0, failed = 0;
+  for (const key of slice) {
+    try {
+      const exists = await target.b.head(key);
+      if (exists) { skipped++; continue; }
+      const assetResp = await env.ASSETS.fetch(new Request(origin + "/pyq-cbt/" + key));
+      if (!assetResp.ok) { failed++; continue; }
+      const buf = await assetResp.arrayBuffer();
+      const ct = assetResp.headers.get("Content-Type") || "image/webp";
+      await target.b.put(key, buf, {
+        httpMetadata: { contentType: ct, cacheControl: "public, max-age=31536000, immutable" }
+      });
+      copied++;
+    } catch {
+      failed++;
+    }
+  }
+
+  const processed = Math.min(total, offset + slice.length);
+  return jsonResponse({
+    ok: true,
+    bucket: bKey,
+    bucket_name: target.name,
+    copied,
+    skipped,
+    failed,
+    processed_so_far: processed,
+    total,
+    next_offset: processed,
+    done: processed >= total
+  });
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
     const p = url.pathname;
     const corsHdrs = buildDynamicCeosvgCors(request);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHdrs });
+    }
+    if (p.startsWith("/pyq-cbt/") && (request.method === "GET" || request.method === "HEAD")) {
+      return await handlePyqCbtImageRequest(request, env, ctx);
     }
     if (p.startsWith("/api/")) {
       const apiResp = await (async () => {
@@ -7413,6 +7559,7 @@ export default {
         if (p === "/api/admin/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "admin");
         if (p === "/api/admin/cleanup-r2-duplicates") return await handleAdminCleanupR2Duplicates(request, env);
         if (p === "/api/admin/cleanup-test-exams") return await handleAdminCleanupTestExams(request, env);
+        if (p === "/api/admin/migrate-pyq-to-r2") return await handleAdminMigratePyqToR2(request, env);
         if (p === "/api/admin/edesc-daily-report") return await handleAdminEdescDailyReport(request, env);
         if (p === "/api/ceo/teachers-directory") return await handleCeoTeachersDirectory(request, env);
         if (p === "/api/admin/impersonate-teacher") return await handleAdminImpersonateTeacher(request, env);
