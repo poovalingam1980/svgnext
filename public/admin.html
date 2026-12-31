@@ -2255,7 +2255,7 @@ async function loadAdminEdesc() {
   if (tb) tb.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:#64748b;">ஏற்றப்படுகிறது...</td></tr>';
   loadAdminEdescCleanupStats();
   try {
-    const r = await fetch('/api/edesc/attempts?exam_id=SVG_10_MATH_PILOT_01');
+    const r = await fetch('/api/edesc/attempts?exam_id=SVG_10_MATH_PRE_HY_01');
     const d = await r.json();
     _admEdescRows = (d && d.ok && Array.isArray(d.attempts)) ? d.attempts : [];
     renderAdminEdesc();

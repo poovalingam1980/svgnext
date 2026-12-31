@@ -720,10 +720,10 @@ async function loadCeoEdescData() {
 </div>
 <script>
 const _ceoExamBankCache = {};
-async function getCeoPilotQuestions(examId = 'SVG_10_MATH_PILOT_01') {
-  const eid = examId || 'SVG_10_MATH_PILOT_01';
+async function getCeoPilotQuestions(examId = 'SVG_10_MATH_PRE_HY_01') {
+  const eid = examId || 'SVG_10_MATH_PRE_HY_01';
   if (_ceoExamBankCache[eid]) return _ceoExamBankCache[eid];
-  const url = eid === 'SVG_10_MATH_PRE_HY_01' ? '/class10_maths_pre_hy.json?v=5.42' : (eid === 'SVG_10_SOC_PRE_HY_01' ? '/class10_social_pre_hy.json?v=5.51' : (eid === 'SVG_10_MATH_TEST_02' ? '/class10_maths_test02.json?v=5.21' : '/class10_maths_pilot.json?v=5.23'));
+  const url = eid === 'SVG_10_SOC_PRE_HY_01' ? '/class10_social_pre_hy.json?v=5.59' : '/class10_maths_pre_hy.json?v=5.59';
   try {
     const r = await fetch(url);
     if (r.ok) {
