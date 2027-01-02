@@ -182,7 +182,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-soft" onclick="loadAdminEdesc()">🔄 புதுப்பி</button>
-          <a href="https://exam.ceosvg.in/" target="_blank" class="btn btn-green" style="text-decoration:none;">🚀 E-Descriptive தளம் திற</a>
+          <button type="button" class="btn btn-green" onclick="openAdminEdescPortal()">🚀 E-Descriptive தளம் திற</button>
         </div>
       </div>
       <div id="edAdmKpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;"></div>
@@ -194,8 +194,8 @@
               <th>மாணவர் &amp; EMIS</th>
               <th>பள்ளி &amp; வட்டாரம்</th>
               <th>MCQ (/14)</th>
-              <th>AI (/11)</th>
-              <th>ஆசிரியர் இறுதி (/11)</th>
+              <th>AI மதிப்பீடு</th>
+              <th>ஆசிரியர் இறுதி</th>
               <th>மொத்தம் &amp; %</th>
               <th>தொடக்கம் / நிறைவு &amp; நேரம்</th>
               <th>நிலை (Status)</th>
@@ -2394,6 +2394,32 @@ function _fmtDurTa(sec) {
   if (h > 0) return `${h} ம ${m} நி`;
   if (m > 0) return `${m} நி ${rem} வி`;
   return `${rem} வி`;
+}
+
+
+async function openAdminEdescPortal() {
+  const k = getKey();
+  if (!k) { alert('முதலில் நிர்வாகி கடவுச்சொல்லுடன் உள்நுழையவும்.'); return; }
+  const win = window.open('about:blank', '_blank');
+  try {
+    const r = await fetch('/api/sso/exam-handoff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': k },
+      body: JSON.stringify({})
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d && d.ok && d.exam_sso) {
+      const target = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso);
+      if (win) win.location.href = target;
+      else window.open(target, '_blank');
+      return;
+    }
+    if (win) win.close();
+    alert('⚠️ E-Descriptive SSO இணைப்பு தோல்வி: ' + ((d && d.error) || 'மீண்டும் முயற்சிக்கவும்.'));
+  } catch (e) {
+    if (win) win.close();
+    alert('⚠️ இணையப் பிழை. மீண்டும் முயற்சிக்கவும்.');
+  }
 }
 
 async function loadAdminEdesc() {

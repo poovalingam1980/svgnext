@@ -1200,7 +1200,14 @@ async function handleExamSsoHandoff(request, env) {
   const rawTok = getBearerToken(request);
   let body = {};
   try { body = await request.json(); } catch {}
-  const sess = await verifySessionToken(rawTok || String(body.token || ""), secret);
+  let sess = await verifySessionToken(rawTok || String(body.token || ""), secret);
+  if (!sess) {
+    const reqAdmKey = String(request.headers.get("x-admin-key") || body.admin_key || "").trim();
+    const expectedAdmKey = getAdminKey(env);
+    if (reqAdmKey && expectedAdmKey && reqAdmKey === expectedAdmKey) {
+      sess = { role: "ADMIN", display_name: "District Admin", name: "District Admin", username: "admin" };
+    }
+  }
   if (!sess) return jsonResponse({ ok: false, error: "Valid cg.ceosvg.in session required." }, 401);
 
   const roleUp = String(sess.role || "STUDENT").toUpperCase();
