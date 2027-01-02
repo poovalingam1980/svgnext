@@ -414,7 +414,7 @@ body.theme-cyber-dark .card-title small,body.theme-cyber-dark .card-summary,body
 <script type="application/ld+json" id="portalJsonLd">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://cg.ceosvg.in/#organization","name":"Chief Educational Office, Sivagangai District","alternateName":"முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம்","url":"https://cg.ceosvg.in/","logo":"https://cg.ceosvg.in/icon-512.png","telephone":"+91-4575-240408","address":{"@type":"PostalAddress","addressLocality":"Sivagangai","addressRegion":"Tamilnadu","postalCode":"630562","addressCountry":"IN"}},{"@type":"WebSite","@id":"https://cg.ceosvg.in/#website","url":"https://cg.ceosvg.in/","name":"உயர்கல்வி வழிகாட்டி (v4.25) | முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம்","description":"சிவகங்கை மாவட்டப் பள்ளிக் கல்வித்துறையின் உயர்கல்வி & தொழில் வழிகாட்டி (cg.ceosvg.in): NEET, JEE, CUET, TNEA, அரசுத் தேர்வுகள், 7.5% இடஒதுக்கீடு & கட்-ஆஃப் கருவிகள்.","inLanguage":["ta","en"],"dateModified":"2026-12-17","publisher":{"@id":"https://cg.ceosvg.in/#organization"}}]}</script>
 
 <style id="v579-gateway-redesign">
-/* === v5.93 International Editorial Gateway Cards — Calm, Compact, Modern === */
+/* === v5.94 International Editorial Gateway Cards — Calm, Compact, Modern === */
 #cardsGrid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -729,7 +729,7 @@ body.a11y-high-contrast #cardsGrid .btn-link {
 
 
 <style id="v584-editorial-polish">
-/* === v5.93 Modern International Editorial Polish for Lower Homepage Sections === */
+/* === v5.94 Modern International Editorial Polish for Lower Homepage Sections === */
 
 /* 1. CEO Greeting Message — Luminous Editorial Quote Card */
 #ceoGreetingMessageSec {
@@ -954,7 +954,7 @@ body.a11y-high-contrast #portalThirukkuralBox * {
 
 
 <style id="v586-flash-board-modern">
-/* === v5.93 Compact Board Countdown Strip (+2 & 10th) === */
+/* === v5.94 Compact Board Countdown Strip (+2 & 10th) === */
 .v586-board-strip {
   display: grid !important;
   grid-template-columns: 1fr auto 1fr !important;
@@ -1029,7 +1029,7 @@ body.a11y-high-contrast #portalThirukkuralBox * {
 .v586-board-10 .v586-t-unit { background: #f0fdf4 !important; border-color: #dcfce7 !important; color: #166534 !important; }
 .v586-board-10 .v586-t-unit b { color: #14532d !important; }
 
-/* === v5.93 Unified Modern 2027 FLASH NEWS & Countdown Hub === */
+/* === v5.94 Unified Modern 2027 FLASH NEWS & Countdown Hub === */
 .v586-flash-hub {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
@@ -1327,7 +1327,7 @@ body.a11y-high-contrast .v586-flash-hub * {
 
 
 <style id="v587-visual-hierarchy-scoreboard">
-/* === v5.93 Visual Distinction: 1) Navy Board Strip | 2) Ice-Indigo Broadcast Hub | 3) White Gateways === */
+/* === v5.94 Visual Distinction: 1) Navy Board Strip | 2) Ice-Indigo Broadcast Hub | 3) White Gateways === */
 
 /* 1. Public Exam Countdown Strip -> Executive Deep Slate-Navy Bar */
 .v586-board-strip {
@@ -1505,9 +1505,42 @@ body.theme-cyber-dark .v587-sc-page { color: #e2e8f0 !important; }
 </style>
 
 
-<style id="v593-cinematic-vortex-style">
-#v586FlashCardsGrid {
-  perspective: 1400px !important;
+<style id="v594-modern-2027-motion">
+/* 2027 MODERN FLAGSHIP MOTION — SPATIAL GLASS-MORPH + CHOREOGRAPHED STAGGER + PROGRESS RAIL */
+#heroGeminiLiveAlerts {
+  position: relative !important;
+  overflow: hidden !important;
+}
+#heroGeminiLiveAlerts::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563eb, #06b6d4, #6366f1, #0ea5e9, #2563eb);
+  background-size: 240% 100%;
+  animation: v594AuroraBar 8s linear infinite;
+  pointer-events: none;
+}
+@keyframes v594AuroraBar {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 240% 50%; }
+}
+.v586-live-dot {
+  position: relative !important;
+}
+.v586-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(220, 38, 38, 0.55);
+  animation: v594RadarPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes v594RadarPulse {
+  0%   { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
 }
 .v586-notice-card {
   position: relative !important;
@@ -1515,13 +1548,15 @@ body.theme-cyber-dark .v587-sc-page { color: #e2e8f0 !important; }
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  min-height: 152px !important;
+  min-height: 154px !important;
   border-radius: 14px !important;
-  transition: box-shadow 0.3s ease, border-color 0.3s ease !important;
+  will-change: transform, opacity, filter !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
 }
 .v586-notice-card:hover {
+  transform: translateY(-3px) !important;
   border-color: #93c5fd !important;
-  box-shadow: 0 8px 22px rgba(30, 58, 138, 0.10) !important;
+  box-shadow: 0 12px 28px rgba(30, 58, 138, 0.11), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
 }
 .v586-notice-name {
   font-size: 0.93rem !important;
@@ -1542,108 +1577,122 @@ body.theme-cyber-dark .v587-sc-page { color: #e2e8f0 !important; }
   border-radius: 6px !important;
   font-variant-numeric: tabular-nums !important;
 }
-/* CINEMATIC SLOW-MOTION 3D VORTEX WAVE INSIDE EACH CARD (v5.93) */
-.v592-vortex-active {
-  background: #0f172a !important;
-  border-color: #6366f1 !important;
-  box-shadow: 0 12px 30px rgba(30, 58, 138, 0.20) !important;
-}
-.v592-vortex-active > :not(.v592-vortex-stage) {
-  visibility: hidden !important;
-}
-.v592-vortex-stage {
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 20 !important;
-  pointer-events: none !important;
-  perspective: 960px !important;
-  transform-style: preserve-3d !important;
-  overflow: hidden !important;
-  border-radius: inherit !important;
-  background: radial-gradient(ellipse at 50% 45%, #1e3a8a 0%, #0f172a 78%, #020617 100%) !important;
-}
-.v592-vortex-stage::before {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  z-index: 30;
-  pointer-events: none;
-  background: linear-gradient(108deg, transparent 36%, rgba(199, 210, 254, 0.28) 49%, rgba(255, 255, 255, 0.42) 52%, rgba(147, 197, 253, 0.18) 56%, transparent 68%);
-  transform: translateX(-115%);
-  animation: v593LightSweep 2150ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
-}
-@keyframes v593LightSweep {
-  0%   { transform: translateX(-115%); opacity: 0; }
-  18%  { opacity: 1; }
-  85%  { opacity: 0.9; }
-  100% { transform: translateX(120%); opacity: 0; }
-}
-.v592-vtile {
-  position: absolute !important;
-  transform-style: preserve-3d !important;
-  will-change: transform, filter !important;
-  animation: v593CinematicVortex 1450ms cubic-bezier(0.25, 0.82, 0.28, 1) forwards !important;
-  animation-delay: var(--v-delay, 0ms) !important;
-}
-.v592-vface {
-  position: absolute !important;
-  inset: 0 !important;
-  overflow: hidden !important;
-  backface-visibility: hidden !important;
-  -webkit-backface-visibility: hidden !important;
-  background: #ffffff !important;
-}
-body.theme-cyber-dark .v592-vface {
-  background: #0f172a !important;
-}
-.v592-vface-back {
-  transform: rotateY(180deg) !important;
-}
-.v592-vslice {
-  position: absolute !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  pointer-events: none !important;
-}
-@keyframes v593CinematicVortex {
+
+/* Spatial Glass-Morph Outgoing Card */
+@keyframes v594SpatialOut {
   0% {
-    transform: translate3d(0px, 0px, 0px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1);
-    filter: brightness(1);
-    box-shadow: 0 0 0 rgba(15, 23, 42, 0);
-  }
-  22% {
-    transform: translate3d(var(--vx1, 6px), var(--vy1, -6px), 22px) rotateY(36deg) rotateX(var(--vrx, 14deg)) rotateZ(var(--vrz, -6deg)) scale(0.92);
-    filter: brightness(1.04);
-    box-shadow: 0 10px 20px rgba(2, 6, 23, 0.34);
-  }
-  50% {
-    transform: translate3d(var(--vx2, -8px), var(--vy2, 8px), var(--vz2, -52px)) rotateY(96deg) rotateX(var(--vrx2, -16deg)) rotateZ(var(--vrz2, 9deg)) scale(0.83);
-    filter: brightness(0.86);
-    box-shadow: 0 16px 28px rgba(2, 6, 23, 0.52);
-  }
-  78% {
-    transform: translate3d(calc(var(--vx1, 6px) * -0.18), calc(var(--vy1, -6px) * -0.18), 10px) rotateY(166deg) rotateX(4deg) rotateZ(-2deg) scale(0.97);
-    filter: brightness(1.03);
-    box-shadow: 0 5px 12px rgba(30, 58, 138, 0.20);
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+    filter: blur(0px);
   }
   100% {
-    transform: translate3d(0px, 0px, 0px) rotateY(180deg) rotateX(0deg) rotateZ(0deg) scale(1);
-    filter: brightness(1);
-    box-shadow: 0 0 0 rgba(15, 23, 42, 0);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+    filter: blur(4px);
   }
 }
-@keyframes v593CardSettleGlow {
-  0%   { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18); }
-  100% { border-color: #dbeafe; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
+/* Spatial Glass-Morph Incoming Card */
+@keyframes v594SpatialIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.965);
+    filter: blur(4px);
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16), 0 14px 30px rgba(37, 99, 235, 0.12);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.005);
+    filter: blur(0px);
+    border-color: #93c5fd;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.10);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+    filter: blur(0px);
+    border-color: #dbeafe;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
 }
-.v593-settled {
-  animation: v593CardSettleGlow 0.65s ease-out forwards !important;
+/* Aurora Top Edge Sheen on Incoming Card */
+@keyframes v594CardSheen {
+  0%   { transform: translateX(-110%) skewX(-18deg); opacity: 0; }
+  25%  { opacity: 0.75; }
+  100% { transform: translateX(135%) skewX(-18deg); opacity: 0; }
 }
+/* Choreographed Inner Micro-Stagger */
+@keyframes v594ItemRise {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.v594-spatial-out {
+  animation: v594SpatialOut 440ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+.v594-spatial-in {
+  animation: v594SpatialIn 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+.v594-spatial-in::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.08) 45%, rgba(14, 165, 233, 0.14) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+  animation: v594CardSheen 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.v594-spatial-in .v586-notice-top {
+  animation: v594ItemRise 480ms cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
+}
+.v594-spatial-in .v586-notice-name,
+.v594-spatial-in .v586-notice-body {
+  animation: v594ItemRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+.v594-spatial-in .v586-notice-bottom {
+  animation: v594ItemRise 540ms cubic-bezier(0.16, 1, 0.3, 1) 190ms both;
+}
+
+/* Active Next-Up Slot Live Progress Rail */
+.v594-slot-rail {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4, #6366f1);
+  border-radius: 0 2px 2px 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+}
+.v586-notice-card.v594-next-up .v594-slot-rail {
+  opacity: 0.92;
+  animation: v594RailFill 4800ms linear forwards;
+}
+#heroGeminiLiveAlerts:hover .v586-notice-card.v594-next-up .v594-slot-rail,
+#heroGeminiLiveAlerts.v594-is-paused .v586-notice-card.v594-next-up .v594-slot-rail {
+  animation-play-state: paused !important;
+}
+@keyframes v594RailFill {
+  0%   { width: 0%; }
+  100% { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .v592-vtile { animation: none !important; transform: rotateY(180deg) !important; }
-  .v592-vortex-stage::before { animation: none !important; display: none !important; }
+  #heroGeminiLiveAlerts::before,
+  .v586-live-dot::after,
+  .v594-spatial-out,
+  .v594-spatial-in,
+  .v594-spatial-in::before,
+  .v594-spatial-in .v586-notice-top,
+  .v594-spatial-in .v586-notice-name,
+  .v594-spatial-in .v586-notice-body,
+  .v594-spatial-in .v586-notice-bottom,
+  .v594-slot-rail {
+    animation: none !important;
+  }
 }
 body.theme-cyber-dark .v588-rank-num {
   background: #1e1b4b !important;
@@ -1943,7 +1992,7 @@ body.theme-cyber-dark .v588-rank-num {
 
   // One-slot-at-a-time state
   var SLOT_COUNT = 4;
-  var STEP_INTERVAL_MS = 5200; // Rotate 1 card every 3.5s while the other 3 stay steady
+  var STEP_INTERVAL_MS = 4800; // Rotate 1 card every 3.5s while the other 3 stay steady
   var _slotIndices = [0, 1, 2, 3];
   var _nextSlotToRotate = 0;
   var _nextQueueCursor = 4;
@@ -2199,7 +2248,8 @@ body.theme-cyber-dark .v588-rank-num {
           '<a class="v586-btn-guide" href="' + esc(ex.guideUrl || "01_01_master_schedule.html") + '">வழிகாட்டி</a>' +
           actionBtn +
         '</div>' +
-      '</div>'
+      '</div>' +
+      '<span class="v594-slot-rail" aria-hidden="true"></span>'
     );
   }
 
@@ -2242,6 +2292,7 @@ body.theme-cyber-dark .v588-rank-num {
     }
 
     updateIndicator(list.length);
+    if (!_expanded && list.length > SLOT_COUNT) markNextSlotRail(grid);
 
     if (footer && expBtn) {
       if (list.length > SLOT_COUNT) {
@@ -2287,96 +2338,33 @@ body.theme-cyber-dark .v588-rank-num {
     _slotIndices[slotIdx] = newItemIdx;
     _nextSlotToRotate = (slotIdx + 1) % _slotIndices.length;
 
-    // TRUE MS POWERPOINT 3D TILE-GRID VORTEX TRANSITION INSIDE THIS 1 CARD
+    // 2027 MODERN SPATIAL GLASS-MORPH + CHOREOGRAPHED MICRO-STAGGER ON THIS 1 SLOT
     var newHTML = buildCardInnerHTML(list[newItemIdx], newItemIdx);
-    var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || cardEl.getAttribute("data-vortex-busy") === "1") {
-      cardEl.innerHTML = newHTML;
-      updateIndicator(list.length);
-      return;
-    }
-
-    var oldHTML = cardEl.innerHTML;
-    var rect = cardEl.getBoundingClientRect();
-    var W = Math.max(120, Math.round(rect.width));
-    var H = Math.max(100, Math.round(rect.height));
-    var cs = window.getComputedStyle(cardEl);
-    var padTop = cs.paddingTop || "12px";
-    var padRight = cs.paddingRight || "14px";
-    var padBottom = cs.paddingBottom || "12px";
-    var padLeft = cs.paddingLeft || "14px";
-
-    var COLS = 8;
-    var ROWS = 3;
-    var tileW = W / COLS;
-    var tileH = H / ROWS;
-
-    var stage = document.createElement("div");
-    stage.className = "v592-vortex-stage";
-
-    var maxDelay = 0;
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        var tile = document.createElement("div");
-        tile.className = "v592-vtile";
-        var leftPx = c * tileW;
-        var topPx = r * tileH;
-        tile.style.left = leftPx + "px";
-        tile.style.top = topPx + "px";
-        tile.style.width = (tileW + 0.6) + "px";
-        tile.style.height = (tileH + 0.6) + "px";
-
-        // Sweeping PowerPoint Vortex wave from left-to-right with spiral vertical offset
-        var delay = Math.round(c * 105 + Math.abs(r - 1) * 70 + ((c + r) % 2) * 24);
-        if (delay > maxDelay) maxDelay = delay;
-        var cx = (c - (COLS - 1) / 2);
-        var cy = (r - (ROWS - 1) / 2);
-        var vx1 = Math.round(cx * 5 + (r % 2 === 0 ? 7 : -7));
-        var vy1 = Math.round(cy * 9 + (c % 2 === 0 ? -8 : 8));
-        var vz1 = Math.round(-45 + ((c * 13 + r * 17) % 55));
-        var vx2 = Math.round(-cx * 6 + (r % 2 === 0 ? -9 : 9));
-        var vy2 = Math.round(-cy * 8 + (c % 2 === 0 ? 9 : -9));
-        var vz2 = Math.round(18 + ((c * 11 + r * 19) % 36));
-        var vrx = ((r - 1) * 18 + (c % 2 === 0 ? 12 : -12)) + "deg";
-        var vrx2 = (-(r - 1) * 16 + (c % 2 === 0 ? -10 : 10)) + "deg";
-        var vrz = (cx * -4 + (r % 2 === 0 ? -9 : 9)) + "deg";
-        var vrz2 = (cx * 4 + (r % 2 === 0 ? 8 : -8)) + "deg";
-
-        tile.style.setProperty("--v-delay", delay + "ms");
-        tile.style.setProperty("--vx1", vx1 + "px");
-        tile.style.setProperty("--vy1", vy1 + "px");
-        tile.style.setProperty("--vz1", vz1 + "px");
-        tile.style.setProperty("--vx2", vx2 + "px");
-        tile.style.setProperty("--vy2", vy2 + "px");
-        tile.style.setProperty("--vz2", vz2 + "px");
-        tile.style.setProperty("--vrx", vrx);
-        tile.style.setProperty("--vrx2", vrx2);
-        tile.style.setProperty("--vrz", vrz);
-        tile.style.setProperty("--vrz2", vrz2);
-
-        var sliceStyle = "left:" + (-leftPx) + "px;top:" + (-topPx) + "px;width:" + W + "px;height:" + H + "px;padding:" + padTop + " " + padRight + " " + padBottom + " " + padLeft + ";";
-        tile.innerHTML =
-          '<div class="v592-vface v592-vface-front"><div class="v592-vslice" style="' + sliceStyle + '">' + oldHTML + '</div></div>' +
-          '<div class="v592-vface v592-vface-back"><div class="v592-vslice" style="' + sliceStyle + '">' + newHTML + '</div></div>';
-        stage.appendChild(tile);
-      }
-    }
-
-    cardEl.setAttribute("data-vortex-busy", "1");
-    cardEl.style.height = H + "px";
-    cardEl.classList.add("v592-vortex-active");
-    cardEl.appendChild(stage);
-
+    cardEl.classList.remove("v594-spatial-in", "v594-next-up");
+    cardEl.classList.add("v594-spatial-out");
     setTimeout(function() {
       cardEl.innerHTML = newHTML;
-      cardEl.classList.remove("v592-vortex-active");
-      cardEl.classList.remove("v593-settled");
+      cardEl.classList.remove("v594-spatial-out");
       void cardEl.offsetWidth;
-      cardEl.classList.add("v593-settled");
-      cardEl.style.height = "";
-      cardEl.removeAttribute("data-vortex-busy");
+      cardEl.classList.add("v594-spatial-in");
       updateIndicator(list.length);
-    }, maxDelay + 1490);
+      markNextSlotRail(grid);
+    }, 430);
+  }
+
+  function markNextSlotRail(grid) {
+    if (!grid) grid = document.getElementById("v586FlashCardsGrid");
+    if (!grid) return;
+    var cards = grid.querySelectorAll(".v586-notice-card");
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.remove("v594-next-up");
+    }
+    if (_expanded || _slotIndices.length < 2) return;
+    var nextCard = grid.querySelector('.v586-notice-card[data-slot="' + _nextSlotToRotate + '"]');
+    if (nextCard) {
+      void nextCard.offsetWidth;
+      nextCard.classList.add("v594-next-up");
+    }
   }
 
   function startStepTimer() {
@@ -2437,6 +2425,8 @@ body.theme-cyber-dark .v588-rank-num {
       pauseBtn.dataset.bound = "1";
       pauseBtn.addEventListener("click", function() {
         _paused = !_paused;
+      var hubEl = document.getElementById("heroGeminiLiveAlerts");
+      if (hubEl) hubEl.classList.toggle("v594-is-paused", _paused);
         pauseBtn.textContent = _paused ? "▶" : "⏸";
         pauseBtn.title = _paused ? "சுழற்சியைத் தொடர" : "சுழற்சியை நிறுத்த";
       });
@@ -3013,7 +3003,7 @@ body.theme-cyber-dark .v588-rank-num {
           © 2027 Chief Educational Office, Sivagangai. All Rights Reserved. • வழிகாட்டுதல் நோக்கங்களுக்காக மட்டுமே.
         </p>
         <p style="font-size: 0.82rem !important; color: #fde047 !important; margin-top: 4px !important; font-weight: 700 !important;">
-          📅 பதிப்பு: v5.93 • <span class="auto-last-updated-label">கடைசியாகப் புதுப்பிக்கப்பட்டது: </span><span id="portalLastUpdatedDate">2 ஜனவரி 2027</span>
+          📅 பதிப்பு: v5.94 • <span class="auto-last-updated-label">கடைசியாகப் புதுப்பிக்கப்பட்டது: </span><span id="portalLastUpdatedDate">2 ஜனவரி 2027</span>
         </p>
       </footer>
 
