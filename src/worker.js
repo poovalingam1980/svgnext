@@ -7499,14 +7499,35 @@ async function handleEdescApi(request, env, path) {
   if (path === "/api/edesc/attempts" && request.method === "GET") {
     const schoolUdise = String(url.searchParams.get("school_udise") || "").trim();
     const publishedOnly = url.searchParams.get("published_only") === "1";
-    let sql = `SELECT a.*, (SELECT COUNT(*) FROM edesc_answer_files f WHERE f.attempt_id = a.attempt_id) AS file_count FROM edesc_attempts a WHERE 1=1`;
+    let sql = `SELECT a.*,
+      COALESCE(NULLIF(sc.school_name_en, ''), NULLIF(sc.school_name_ta, ''), a.school_udise, '') AS school_name,
+      COALESCE(NULLIF(a.block_name, ''), NULLIF(sc.block_name, ''), '') AS resolved_block,
+      (SELECT COUNT(*) FROM edesc_answer_files f WHERE f.attempt_id = a.attempt_id) AS file_count
+      FROM edesc_attempts a
+      LEFT JOIN schools sc ON sc.udise = a.school_udise
+      WHERE 1=1`;
     const binds = [];
     if (schoolUdise) { sql += ` AND a.school_udise = ?`; binds.push(schoolUdise); }
     if (publishedOnly) { sql += ` AND a.status IN ('TEACHER_VERIFIED','PUBLISHED')`; }
-    sql += ` ORDER BY a.rowid DESC LIMIT 100`;
+    sql += ` ORDER BY a.rowid DESC LIMIT 300`;
     const stmt = env.DB.prepare(sql);
     const res = binds.length ? await stmt.bind(...binds).all() : await stmt.all();
-    return jsonResponse({ ok: true, attempts: res.results || [] });
+    const parseUtc = (ts) => {
+      if (!ts) return 0;
+      const s = String(ts).trim();
+      const iso = s.includes("T") ? (s.endsWith("Z") ? s : s + "Z") : s.replace(" ", "T") + "Z";
+      const ms = Date.parse(iso);
+      return isNaN(ms) ? 0 : ms;
+    };
+    const list = (res.results || []).map(row => {
+      const stored = Math.max(0, Number(row.time_taken_sec || 0));
+      const t1 = parseUtc(row.started_at);
+      const t2 = parseUtc(row.submitted_at);
+      let wall = (t1 > 0 && t2 > t1) ? Math.floor((t2 - t1) / 1000) : 0;
+      if (wall > 86400) wall = 0;
+      return { ...row, computed_time_sec: wall > 0 ? Math.max(stored, wall) : stored };
+    });
+    return jsonResponse({ ok: true, attempts: list });
   }
 
   // 7) GET /api/edesc/attempt-detail?attempt_id=... — Full R2 files + MCQ responses + AI evals + Teacher approvals + Audit logs

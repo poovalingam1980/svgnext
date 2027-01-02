@@ -131,11 +131,12 @@
                 <th>MCQ (/14)</th>
                 <th>இறுதி விரிவுரை</th>
                 <th>மொத்தம் &amp; %</th>
+                <th>தொடக்கம் / நிறைவு &amp; நேரம்</th>
                 <th>நிலை (Status)</th>
                 <th>செயல்</th>
               </tr>
             </thead>
-            <tbody id="edBody"><tr><td colspan="7" style="text-align:center;color:#64748b;padding:22px;">ஏற்றப்படுகிறது...</td></tr></tbody>
+            <tbody id="edBody"><tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px;">ஏற்றப்படுகிறது...</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -326,13 +327,47 @@
       }
     }
 
+
+function _fmtIstDt(ts) {
+  if (!ts) return '—';
+  const s = String(ts).trim();
+  const iso = s.includes('T') ? (s.endsWith('Z') || /[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z') : s.replace(' ', 'T') + 'Z';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return s.slice(0, 16);
+  try {
+    return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+  } catch (e) { return s.slice(0, 16); }
+}
+function _calcDurSec(r) {
+  const stored = Math.max(0, Number(r.computed_time_sec || r.time_taken_sec || 0));
+  const parseU = (ts) => {
+    if (!ts) return 0;
+    const s = String(ts).trim();
+    const iso = s.includes('T') ? (s.endsWith('Z') ? s : s + 'Z') : s.replace(' ', 'T') + 'Z';
+    const ms = Date.parse(iso);
+    return isNaN(ms) ? 0 : ms;
+  };
+  const t1 = parseU(r.started_at), t2 = parseU(r.submitted_at);
+  let wall = (t1 > 0 && t2 > t1) ? Math.floor((t2 - t1) / 1000) : 0;
+  if (wall > 86400) wall = 0;
+  return wall > 0 ? Math.max(stored, wall) : stored;
+}
+function _fmtDurTa(sec) {
+  const s = Math.max(0, Math.floor(Number(sec || 0)));
+  if (!s) return '—';
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), rem = s % 60;
+  if (h > 0) return `${h} ம ${m} நி`;
+  if (m > 0) return `${m} நி ${rem} வி`;
+  return `${rem} வி`;
+}
+
     function renderEdescTable() {
       const rows = (TDATA && TDATA.edesc_attempts) || [];
       const q = (document.getElementById('edSearch')?.value || '').trim().toLowerCase();
       const filtered = rows.filter(r => !q || [r.student_name, r.student_emis, r.status, r.retake_status].some(v => String(v || '').toLowerCase().includes(q)));
       const tb = document.getElementById('edBody');
       if (!filtered.length) {
-        tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:22px;">இதுவரை E-Descriptive தேர்வு பதிவுகள் இல்லை.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px;">இதுவரை E-Descriptive தேர்வு பதிவுகள் இல்லை.</td></tr>';
         return;
       }
       const stMap = {
@@ -359,6 +394,11 @@
           <td style="font-weight:800;">${mcq}</td>
           <td style="font-weight:800;color:#0f766e;">${fin}</td>
           <td style="font-weight:900;color:#1e3a8a;">${tot} / ${maxM} <span style="font-size:0.74rem;color:${pct>=60?'#059669':'#d97706'};">(${pct}%)</span></td>
+          <td style="white-space:nowrap;font-size:0.74rem;line-height:1.4;">
+            <div>▶ <strong>${_fmtIstDt(r.started_at)}</strong></div>
+            <div style="color:#475569;">⏹ ${r.submitted_at ? _fmtIstDt(r.submitted_at) : '—'}</div>
+            <div style="color:#0f766e;font-weight:800;">⏱ ${r.status === 'IN_PROGRESS' ? 'எழுதுகிறார்...' : _fmtDurTa(_calcDurSec(r))}</div>
+          </td>
           <td>${stMap[r.status] || esc(r.status)}</td>
           <td style="white-space:nowrap;">${actBtns}</td>
         </tr>`;
