@@ -8531,6 +8531,105 @@ async function callGeminiTextV580(apiKey, { systemInstruction, userPrompt, useSe
   return { ok: false, error: lastErr || "Generation service unavailable." };
 }
 
+const MASTER_FLASH_NEWS_BATCHES_V581 = [
+  {
+    key: "eng_arch_sci",
+    label: "Engineering, Architecture & Science Research (15)",
+    exams: [
+      "NEET-UG 2027 (NTA)",
+      "JEE Main 2027 Session 1 & Session 2 (NTA)",
+      "JEE Main Paper 2 B.Arch & B.Plan 2027 (NTA)",
+      "JEE Advanced 2027 (IIT)",
+      "NATA 2027 (Council of Architecture)",
+      "IAT - IISER Aptitude Test 2027",
+      "NEST 2027 (NISER / UM-DAE CEBS)",
+      "CMI Entrance Examination 2027 (Chennai Mathematical Institute)",
+      "ISI Admission Test 2027 (Indian Statistical Institute)",
+      "BITSAT 2027 (BITS Pilani)",
+      "VITEEE 2027 (VIT)",
+      "SRMJEEE 2027 (SRM)",
+      "AEEE 2027 (Amrita Vishwa Vidyapeetham)",
+      "COMEDK UGET 2027 (Karnataka)",
+      "MET 2027 (Manipal Academy of Higher Education)"
+    ]
+  },
+  {
+    key: "med_cuet_agri_tech",
+    label: "Central Univ, Nursing, Agriculture, Forensics, Aviation & Marine (11)",
+    exams: [
+      "CUET-UG 2027 (NTA)",
+      "AIIMS B.Sc Nursing & Paramedical 2027 (AIIMS Delhi)",
+      "MNS B.Sc Nursing 2027 (Military Nursing Service - Armed Forces)",
+      "ICAR AIEEA UG 2027 (NTA / ICAR)",
+      "NFSU NFAT 2027 (National Forensic Sciences University)",
+      "RIE CEE 2027 (NCERT Regional Institute of Education)",
+      "GSV Admission 2027 (Gati Shakti Vishwavidyalaya - Central Railway Univ)",
+      "CIPET JEE / Admission 2027 (Plastics Engg & Tech)",
+      "NCHMCT JEE 2027 (Hotel Management - NTA)",
+      "IMU-CET 2027 (Indian Maritime University)",
+      "IGRUA CPL Entrance Exam 2027 (Commercial Pilot License)"
+    ]
+  },
+  {
+    key: "law_design_mgmt_def_comm",
+    label: "Law, Design, Management, Defence & Commerce (19)",
+    exams: [
+      "CLAT 2027 (Consortium of NLUs)",
+      "AILET 2027 (NLU Delhi)",
+      "SLAT 2027 (Symbiosis Law)",
+      "MH CET Law 5-Year 2027 (Maharashtra)",
+      "UCEED 2027 (IIT Bombay B.Des)",
+      "NIFT Entrance Exam 2027 (NTA / NIFT)",
+      "NID DAT 2027 (National Institute of Design)",
+      "FDDI AIST 2027 (Footwear Design & Development Institute)",
+      "IPMAT Indore 2027 (IIM Indore)",
+      "IPMAT Rohtak 2027 (IIM Rohtak)",
+      "JIPMAT 2027 (IIM Bodh Gaya & Jammu - NTA)",
+      "SET 2027 (Symbiosis Entrance Test)",
+      "NMIMS NPAT 2027 (SVKM NMIMS)",
+      "UPSC NDA & NA Exam (I & II) 2027",
+      "Indian Navy 10+2 B.Tech Cadet Entry Scheme 2027",
+      "Indian Army 10+2 TES (Technical Entry Scheme) 2027",
+      "ICAI CA Foundation 2027",
+      "ICSI CSEET 2027 (Company Secretary)",
+      "ICMAI CMA Foundation 2027"
+    ]
+  },
+  {
+    key: "tn_state_merit",
+    label: "Tamil Nadu State Higher Education Admissions (6)",
+    exams: [
+      "TNEA 2027 (Tamil Nadu Engineering Admissions - DoTE)",
+      "TNGASA 2027 (Tamil Nadu Govt Arts & Science Colleges Admissions)",
+      "TN Medical & Paramedical Selection 2027 (MBBS / BDS / B.Sc Nursing / Allied Health - tnmedicalselection.net)",
+      "TNAU UG Admission 2027 (Tamil Nadu Agricultural University)",
+      "TANUVAS UG Admission 2027 (Tamil Nadu Veterinary & Animal Sciences University)",
+      "TNDALU 5-Year Integrated LL.B Admission 2027 (TN Dr. Ambedkar Law University)"
+    ]
+  }
+];
+
+function resolveMasterGuideUrlV581(idOrName, fallbackUrl) {
+  const s = String(idOrName || "").toLowerCase();
+  if (/neet|aiims|mns|tn-?med|paramed|nursing/.test(s)) return "01_02_medical_neet_ug.html";
+  if (/tnea/.test(s)) return "02_01_tnea_engineering.html";
+  if (/tngasa/.test(s)) return "02_07_arts_humanities.html";
+  if (/tnau/.test(s)) return "02_03_agriculture_fisheries.html";
+  if (/tanuvas/.test(s)) return "02_02_veterinary_allied_health.html";
+  if (/tndalu/.test(s)) return "02_04_law_admissions.html";
+  if (/jee|bitsat|viteee|srmjeee|aeee|comedk|met|manipal|cipet|gsv|gati/.test(s)) return "01_03_engineering_jee.html";
+  if (/iiser|iat|nest|cmi|isi/.test(s)) return "01_04_science_research_iiser.html";
+  if (/cuet|icar|nfsu|nfat|rie|ncert/.test(s)) return "01_05_central_universities_cuet.html";
+  if (/clat|ailet|slat|mh-?cet-?law|law/.test(s)) return "01_06_law_clat_nlu.html";
+  if (/nata|uceed|nift|nid|fddi|b\.arch/.test(s)) return "01_07_design_architecture_nata_nift.html";
+  if (/ipmat|jipmat|set|npat|nmims|ca-?foundation|cseet|cma-?foundation/.test(s)) return "01_08_management_iim_ipm.html";
+  if (/nchmct|hotel/.test(s)) return "01_09_hotel_management_nchmct.html";
+  if (/imu|maritime/.test(s)) return "01_10_maritime_merchant_navy.html";
+  if (/nda|navy|army|tes/.test(s)) return "01_11_defence_armed_forces.html";
+  if (/igrua|pilot|cpl/.test(s)) return "01_12_pilot_careers_cpl_and_iaf_fighter.html";
+  return fallbackUrl && /^[a-z0-9_.\-#/]+$/i.test(fallbackUrl) ? fallbackUrl : "01_01_master_schedule.html";
+}
+
 async function handleFlashNewsLive(request, env) {
   if (request.method !== "GET") {
     return jsonResponse({ ok: false, error: "GET required." }, 405);
@@ -8538,8 +8637,8 @@ async function handleFlashNewsLive(request, env) {
   const url = new URL(request.url);
   const forceRefresh = url.searchParams.get("refresh") === "1";
   const nowSec = Math.floor(Date.now() / 1000);
-  const CACHE_TTL_SEC = 6 * 3600;       // 6 hours normal cache
-  const REFRESH_COOLDOWN_SEC = 300;     // 5 min cooldown on manual refresh to protect free tier
+  const CACHE_TTL_SEC = 12 * 3600;      // 12 hours normal cache across all 51 monitored exams
+  const REFRESH_COOLDOWN_SEC = 600;     // 10 min cooldown on manual refresh to protect free tier
 
   if (env.DB) await ensureV580SupportSchemas(env.DB);
 
@@ -8563,6 +8662,7 @@ async function handleFlashNewsLive(request, env) {
     return jsonResponse({
       ok: true,
       source: "cache",
+      monitored_total: 51,
       updated_at: cachedUpdatedAt,
       items: cachedItems
     });
@@ -8573,67 +8673,98 @@ async function handleFlashNewsLive(request, env) {
     return jsonResponse({
       ok: true,
       source: cachedItems.length ? "cache" : "static_fallback",
+      monitored_total: 51,
       configured: false,
       items: cachedItems
     });
   }
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const prompt = [
-    `Today's date is ${todayIso}.`,
-    `Find officially announced 2027 Indian UG higher education entrance exam & admission notifications (after Class 12) whose online application registration is currently open or opening soon (such as JEE Main 2027, NEET UG 2027, CUET UG 2027, IISER IAT 2027, NEST 2027, NIFT 2027, NID DAT 2027, UCEED 2027, CLAT 2027, AILET 2027, VITEEE 2027, NDA 2027, NCHMCT JEE 2027, IMU-CET 2027, TNEA 2027, TNGASA 2027).`,
-    `Return ONLY a valid JSON array (no markdown fences, no commentary) of up to 12 objects with exact fields:`,
-    `id (short lowercase slug like "jee-main-2027-s1"),`,
-    `nameTa (concise Tamil + English title, e.g., "JEE Main 2027 (Session 1) — பொறியியல் நுழைவுத்தேர்வு"),`,
-    `body (conducting authority, e.g., "NTA"),`,
-    `appStartDate (YYYY-MM-DD),`,
-    `appEndDate (YYYY-MM-DD),`,
-    `examDate (YYYY-MM-DD),`,
-    `officialUrl (verified https official website URL),`,
-    `guideUrl (matching portal guide page like "01_02_medical_neet_ug.html", "01_03_engineering_jee.html", "01_05_central_universities_cuet.html", or "01_00_entrance_main.html"),`,
-    `isNewRelease (boolean).`,
-    `Include ONLY exams with confirmed dates where appEndDate >= "${todayIso}".`
-  ].join(" ");
 
-  const res = await callGeminiTextV580(apiKey, {
-    userPrompt: prompt,
-    useSearch: true,
-    temperature: 0.1,
-    jsonMode: false
+  // Run 4 parallel batches covering ALL 45 Master Schedule exams + 6 TN State Admission portals (51 total)
+  const batchPromises = MASTER_FLASH_NEWS_BATCHES_V581.map(async (batch) => {
+    const prompt = [
+      `Today's date is ${todayIso}.`,
+      `Check ONLY the following Indian after-Class-12 UG entrance exams / admissions for officially announced 2027 (or ongoing 2026-27 cycle) online registration dates:`,
+      batch.exams.join("; ") + ".",
+      `Include ONLY exams whose official notification has been released AND whose application last date (appEndDate) OR exam date (examDate) is >= "${todayIso}".`,
+      `Do NOT invent tentative or unannounced dates.`,
+      `Return ONLY a valid JSON array (no markdown fences, no commentary) of objects with exact fields:`,
+      `id (lowercase slug e.g. "neet-ug-2027"),`,
+      `nameTa (concise Tamil + English title e.g. "NEET UG 2027 — மருத்துவ நுழைவுத்தேர்வு"),`,
+      `body (conducting authority e.g. "NTA"),`,
+      `appStartDate (YYYY-MM-DD),`,
+      `appEndDate (YYYY-MM-DD),`,
+      `examDate (YYYY-MM-DD; if merit-based with no written exam, set to expected counselling/rank date YYYY-MM-DD),`,
+      `officialUrl (verified https official portal URL),`,
+      `isNewRelease (boolean, true if announced recently).`
+    ].join(" ");
+
+    const res = await callGeminiTextV580(apiKey, {
+      userPrompt: prompt,
+      useSearch: true,
+      temperature: 0.1,
+      jsonMode: false
+    });
+    if (!res.ok) return { ok: false, items: [], model: "" };
+    const parsed = extractJsonArrayFromText(res.text);
+    return { ok: true, items: parsed, model: res.model || "" };
   });
 
-  if (res.ok) {
-    const parsed = extractJsonArrayFromText(res.text);
-    const valid = parsed
-      .filter((x) => x && x.id && x.nameTa && /^\d{4}-\d{2}-\d{2}$/.test(String(x.appEndDate || "")) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.examDate || "")))
-      .slice(0, 15)
-      .map((x) => ({
-        id: String(x.id).trim().slice(0, 64),
+  const settled = await Promise.allSettled(batchPromises);
+  const byId = new Map();
+  let modelUsed = "";
+  for (const s of settled) {
+    if (s.status !== "fulfilled" || !s.value || !s.value.ok) continue;
+    if (s.value.model) modelUsed = s.value.model;
+    for (const x of s.value.items) {
+      if (!x || !x.id || !x.nameTa) continue;
+      const endD = String(x.appEndDate || "").trim();
+      const exD = String(x.examDate || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(endD) || !/^\d{4}-\d{2}-\d{2}$/.test(exD)) continue;
+      if (endD < todayIso && exD < todayIso) continue;
+      const slug = String(x.id).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-").slice(0, 64);
+      if (!slug || byId.has(slug)) continue;
+      const startD = /^\d{4}-\d{2}-\d{2}$/.test(String(x.appStartDate || "")) ? String(x.appStartDate) : todayIso;
+      byId.set(slug, {
+        id: slug,
         nameTa: String(x.nameTa).trim().slice(0, 180),
         body: String(x.body || "Official").trim().slice(0, 80),
-        appStartDate: /^\d{4}-\d{2}-\d{2}$/.test(String(x.appStartDate || "")) ? String(x.appStartDate) : todayIso,
-        appEndDate: String(x.appEndDate),
-        examDate: String(x.examDate),
-        officialUrl: /^https?:\/\//i.test(String(x.officialUrl || "")) ? String(x.officialUrl) : "https://cg.ceosvg.in/01_00_entrance_main.html",
-        guideUrl: String(x.guideUrl || "01_00_entrance_main.html").trim(),
+        appStartDate: startD,
+        appEndDate: endD,
+        examDate: exD,
+        officialUrl: /^https?:\/\//i.test(String(x.officialUrl || "")) ? String(x.officialUrl) : "https://cg.ceosvg.in/01_01_master_schedule.html",
+        guideUrl: resolveMasterGuideUrlV581(slug + " " + String(x.nameTa || ""), String(x.guideUrl || "")),
         isNewRelease: Boolean(x.isNewRelease)
-      }));
-
-    if (valid.length > 0) {
-      if (env.DB) {
-        try {
-          await env.DB.prepare(
-            "INSERT INTO flash_news_ai_cache (id, items_json, updated_at, model_used) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET items_json = excluded.items_json, updated_at = excluded.updated_at, model_used = excluded.model_used"
-          ).bind(JSON.stringify(valid), nowSec, res.model || "").run();
-        } catch (e) {}
-      }
-      return jsonResponse({ ok: true, source: "live", updated_at: nowSec, items: valid });
+      });
     }
+  }
+
+  const valid = Array.from(byId.values())
+    .sort((a, b) => a.appEndDate.localeCompare(b.appEndDate))
+    .slice(0, 51);
+
+  if (valid.length > 0) {
+    if (env.DB) {
+      try {
+        await env.DB.prepare(
+          "INSERT INTO flash_news_ai_cache (id, items_json, updated_at, model_used) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET items_json = excluded.items_json, updated_at = excluded.updated_at, model_used = excluded.model_used"
+        ).bind(JSON.stringify(valid), nowSec, modelUsed).run();
+      } catch (e) {}
+    }
+    return jsonResponse({
+      ok: true,
+      source: "live",
+      monitored_total: 51,
+      updated_at: nowSec,
+      items: valid
+    });
   }
 
   return jsonResponse({
     ok: true,
     source: cachedItems.length ? "cache_fallback" : "static_fallback",
+    monitored_total: 51,
     items: cachedItems
   });
 }
