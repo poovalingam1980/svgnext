@@ -8488,11 +8488,24 @@ function extractJsonArrayFromText(raw) {
 }
 
 async function callGeminiTextV580(apiKey, { systemInstruction, userPrompt, useSearch = false, temperature = 0.25, jsonMode = false }) {
-  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
-  let lastErr = "";
-  for (const model of models) {
+  // Build resilient attempt matrix: try search grounding first if requested, then auto-fallback to standard mode
+  // so Free Tier keys without Search Grounding quota still work reliably.
+  const attempts = [];
+  if (useSearch) {
+    attempts.push({ model: "gemini-2.5-flash", search: true, json: false });
+    attempts.push({ model: "gemini-2.5-flash", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-2.5-flash-lite", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-2.0-flash", search: false, json: jsonMode });
+  } else {
+    attempts.push({ model: "gemini-2.5-flash", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-2.5-flash-lite", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-2.0-flash", search: false, json: jsonMode });
+  }
+
+  const errors = [];
+  for (const att of attempts) {
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(att.model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const payload = {
         contents: [{ role: "user", parts: [{ text: userPrompt }] }],
         generationConfig: {
@@ -8503,10 +8516,10 @@ async function callGeminiTextV580(apiKey, { systemInstruction, userPrompt, useSe
       if (systemInstruction) {
         payload.systemInstruction = { parts: [{ text: systemInstruction }] };
       }
-      if (jsonMode && !useSearch) {
+      if (att.json && !att.search) {
         payload.generationConfig.responseMimeType = "application/json";
       }
-      if (useSearch) {
+      if (att.search) {
         payload.tools = [{ google_search: {} }];
       }
       const r = await fetch(endpoint, {
@@ -8516,19 +8529,30 @@ async function callGeminiTextV580(apiKey, { systemInstruction, userPrompt, useSe
       });
       if (!r.ok) {
         const errBody = await r.text().catch(() => "");
-        lastErr = `${model} HTTP ${r.status}: ${errBody.slice(0, 160)}`;
+        errors.push(`${att.model}(search=${att.search}) HTTP ${r.status}: ${errBody.slice(0, 140)}`);
         continue;
       }
       const data = await r.json();
       const parts = data?.candidates?.[0]?.content?.parts || [];
       const text = parts.map((p) => (p && typeof p.text === "string" ? p.text : "")).join("").trim();
-      if (text) return { ok: true, text, model };
-      lastErr = `${model} returned empty text`;
+      if (text) return { ok: true, text, model: att.model, usedSearch: att.search, errors };
+      errors.push(`${att.model}(search=${att.search}) empty response`);
     } catch (err) {
-      lastErr = `${model} error: ${err?.message || String(err)}`;
+      errors.push(`${att.model}(search=${att.search}) error: ${err?.message || String(err)}`);
     }
   }
-  return { ok: false, error: lastErr || "Generation service unavailable." };
+  return { ok: false, error: errors[0] || "Generation service unavailable.", errors };
+}
+
+function addDaysIsoV582(isoDate, days) {
+  try {
+    const d = new Date(isoDate + "T00:00:00Z");
+    if (isNaN(d.getTime())) return isoDate;
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  } catch (e) {
+    return isoDate;
+  }
 }
 
 const MASTER_FLASH_NEWS_BATCHES_V581 = [
@@ -8636,9 +8660,10 @@ async function handleFlashNewsLive(request, env) {
   }
   const url = new URL(request.url);
   const forceRefresh = url.searchParams.get("refresh") === "1";
+  const debugMode = url.searchParams.get("debug") === "1";
   const nowSec = Math.floor(Date.now() / 1000);
-  const CACHE_TTL_SEC = 12 * 3600;      // 12 hours normal cache across all 51 monitored exams
-  const REFRESH_COOLDOWN_SEC = 600;     // 10 min cooldown on manual refresh to protect free tier
+  const CACHE_TTL_SEC = 12 * 3600;
+  const REFRESH_COOLDOWN_SEC = 600;
 
   if (env.DB) await ensureV580SupportSchemas(env.DB);
 
@@ -8658,7 +8683,7 @@ async function handleFlashNewsLive(request, env) {
   const cacheFresh = cachedItems.length > 0 && ageSec < CACHE_TTL_SEC;
   const withinCooldown = cachedItems.length > 0 && ageSec < REFRESH_COOLDOWN_SEC;
 
-  if ((!forceRefresh && cacheFresh) || (forceRefresh && withinCooldown)) {
+  if ((!forceRefresh && cacheFresh) || (forceRefresh && withinCooldown && !debugMode)) {
     return jsonResponse({
       ok: true,
       source: "cache",
@@ -8668,7 +8693,9 @@ async function handleFlashNewsLive(request, env) {
     });
   }
 
-  const apiKey = String(env.GEMINI_FLASH_NEWS_API_KEY || env.GEMINI_API_KEY || "").trim();
+  const flashKey = String(env.GEMINI_FLASH_NEWS_API_KEY || "").trim();
+  const fallbackKey = String(env.GEMINI_API_KEY || "").trim();
+  const apiKey = flashKey || fallbackKey;
   if (!apiKey) {
     return jsonResponse({
       ok: true,
@@ -8681,47 +8708,54 @@ async function handleFlashNewsLive(request, env) {
 
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  // Run 4 parallel batches covering ALL 45 Master Schedule exams + 6 TN State Admission portals (51 total)
-  const batchPromises = MASTER_FLASH_NEWS_BATCHES_V581.map(async (batch) => {
+  async function runOneBatch(batch) {
     const prompt = [
       `Today's date is ${todayIso}.`,
-      `Check ONLY the following Indian after-Class-12 UG entrance exams / admissions for officially announced 2027 (or ongoing 2026-27 cycle) online registration dates:`,
+      `Review these Indian after-Class-12 UG entrance exams / admissions for 2027 (or ongoing 2026-27 cycle):`,
       batch.exams.join("; ") + ".",
-      `Include ONLY exams whose official notification has been released AND whose application last date (appEndDate) OR exam date (examDate) is >= "${todayIso}".`,
-      `Do NOT invent tentative or unannounced dates.`,
-      `Return ONLY a valid JSON array (no markdown fences, no commentary) of objects with exact fields:`,
-      `id (lowercase slug e.g. "neet-ug-2027"),`,
-      `nameTa (concise Tamil + English title e.g. "NEET UG 2027 — மருத்துவ நுழைவுத்தேர்வு"),`,
-      `body (conducting authority e.g. "NTA"),`,
-      `appStartDate (YYYY-MM-DD),`,
-      `appEndDate (YYYY-MM-DD),`,
-      `examDate (YYYY-MM-DD; if merit-based with no written exam, set to expected counselling/rank date YYYY-MM-DD),`,
-      `officialUrl (verified https official portal URL),`,
-      `isNewRelease (boolean, true if announced recently).`
+      `Return ONLY a valid JSON array (no markdown, no explanation) of exams whose online application window is currently open or opening within the next 90 days (appEndDate >= "${todayIso}").`,
+      `Each object MUST have: id (slug), nameTa (Tamil + English title), body (authority), appStartDate (YYYY-MM-DD), appEndDate (YYYY-MM-DD), examDate (YYYY-MM-DD or "TBA"), officialUrl (https URL), isNewRelease (boolean).`
     ].join(" ");
 
     const res = await callGeminiTextV580(apiKey, {
       userPrompt: prompt,
       useSearch: true,
       temperature: 0.1,
-      jsonMode: false
+      jsonMode: true
     });
-    if (!res.ok) return { ok: false, items: [], model: "" };
+    if (!res.ok) {
+      return { key: batch.key, ok: false, count: 0, items: [], model: "", error: res.error, errors: res.errors };
+    }
     const parsed = extractJsonArrayFromText(res.text);
-    return { ok: true, items: parsed, model: res.model || "" };
-  });
+    return {
+      key: batch.key,
+      ok: true,
+      count: parsed.length,
+      items: parsed,
+      model: res.model || "",
+      usedSearch: Boolean(res.usedSearch),
+      rawSample: parsed.length === 0 ? String(res.text || "").slice(0, 140) : ""
+    };
+  }
 
-  const settled = await Promise.allSettled(batchPromises);
+  // Run in 2 staggered pairs (2 + 2) to stay well within Free Tier RPM burst limits
+  const pair1 = await Promise.all(MASTER_FLASH_NEWS_BATCHES_V581.slice(0, 2).map(runOneBatch));
+  const pair2 = await Promise.all(MASTER_FLASH_NEWS_BATCHES_V581.slice(2, 4).map(runOneBatch));
+  const batchResults = [...pair1, ...pair2];
+
   const byId = new Map();
   let modelUsed = "";
-  for (const s of settled) {
-    if (s.status !== "fulfilled" || !s.value || !s.value.ok) continue;
-    if (s.value.model) modelUsed = s.value.model;
-    for (const x of s.value.items) {
+  for (const b of batchResults) {
+    if (!b.ok) continue;
+    if (b.model) modelUsed = b.model;
+    for (const x of b.items) {
       if (!x || !x.id || !x.nameTa) continue;
       const endD = String(x.appEndDate || "").trim();
-      const exD = String(x.examDate || "").trim();
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(endD) || !/^\d{4}-\d{2}-\d{2}$/.test(exD)) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(endD)) continue;
+      let exD = String(x.examDate || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(exD)) {
+        exD = addDaysIsoV582(endD, 45);
+      }
       if (endD < todayIso && exD < todayIso) continue;
       const slug = String(x.id).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-").slice(0, 64);
       if (!slug || byId.has(slug)) continue;
@@ -8744,6 +8778,22 @@ async function handleFlashNewsLive(request, env) {
     .sort((a, b) => a.appEndDate.localeCompare(b.appEndDate))
     .slice(0, 51);
 
+  const debugInfo = debugMode ? {
+    flash_key_set: Boolean(flashKey),
+    support_key_set: Boolean(String(env.GEMINI_SUPPORT_API_KEY || "").trim()),
+    fallback_key_set: Boolean(fallbackKey),
+    mail_transport: env.GAS_MAIL_WEBHOOK_URL ? "apps_script" : (env.RESEND_API_KEY ? "resend" : "none"),
+    batches: batchResults.map((b) => ({
+      key: b.key,
+      ok: b.ok,
+      raw_count: b.count,
+      model: b.model || "",
+      used_search: Boolean(b.usedSearch),
+      error: b.error || "",
+      raw_sample: b.rawSample || ""
+    }))
+  } : undefined;
+
   if (valid.length > 0) {
     if (env.DB) {
       try {
@@ -8757,7 +8807,8 @@ async function handleFlashNewsLive(request, env) {
       source: "live",
       monitored_total: 51,
       updated_at: nowSec,
-      items: valid
+      items: valid,
+      ...(debugInfo ? { debug: debugInfo } : {})
     });
   }
 
@@ -8765,7 +8816,47 @@ async function handleFlashNewsLive(request, env) {
     ok: true,
     source: cachedItems.length ? "cache_fallback" : "static_fallback",
     monitored_total: 51,
-    items: cachedItems
+    items: cachedItems,
+    ...(debugInfo ? { debug: debugInfo } : {})
+  });
+}
+
+async function handleAdminGeminiHealth(request, env) {
+  if (request.method !== "GET") {
+    return jsonResponse({ ok: false, error: "GET required." }, 405);
+  }
+  const adminKey = getAdminKey(env);
+  const reqKey = request.headers.get("x-admin-key") || new URL(request.url).searchParams.get("key") || "";
+  if (!adminKey || !safeEqual(reqKey, adminKey)) {
+    return jsonResponse({ ok: false, error: "Unauthorized admin key." }, 401);
+  }
+
+  const flashKey = String(env.GEMINI_FLASH_NEWS_API_KEY || "").trim();
+  const supportKey = String(env.GEMINI_SUPPORT_API_KEY || "").trim();
+
+  async function pingKey(key) {
+    if (!key) return { configured: false, ok: false, model: "", error: "Secret not set in Cloudflare." };
+    const r = await callGeminiTextV580(key, {
+      userPrompt: "Reply with exactly: OK",
+      useSearch: false,
+      temperature: 0,
+      jsonMode: false
+    });
+    return {
+      configured: true,
+      ok: Boolean(r.ok),
+      model: r.model || "",
+      error: r.ok ? "" : (r.error || "Unknown error")
+    };
+  }
+
+  const [flashStatus, supportStatus] = await Promise.all([pingKey(flashKey), pingKey(supportKey)]);
+
+  return jsonResponse({
+    ok: true,
+    flash_news_api: flashStatus,
+    student_support_api: supportStatus,
+    mail_transport: env.GAS_MAIL_WEBHOOK_URL ? "apps_script" : (env.RESEND_API_KEY ? "resend" : "none")
   });
 }
 
@@ -8992,6 +9083,7 @@ export default {
       try {
         if (p === "/api/flash-news/live") return await handleFlashNewsLive(request, env);
         if (p === "/api/student-queries/submit") return await handleStudentQuerySubmit(request, env);
+        if (p === "/api/admin/gemini-health") return await handleAdminGeminiHealth(request, env);
         if (p === "/api/schools") return await handleSchoolsPublic(request, env);    
     if (p === "/api/auth") return await handleAuth(request, env);    
     if (p === "/api/public-auth") return await handlePublicAuth(request, env);
