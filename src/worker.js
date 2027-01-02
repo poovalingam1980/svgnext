@@ -8647,6 +8647,51 @@ const MASTER_FLASH_NEWS_BATCHES_V581 = [
   }
 ];
 
+
+// Authoritative verified 2027 dates so closed exams are NEVER misreported as open when Search Grounding is unavailable
+const VERIFIED_2027_EXAM_OVERRIDES_V587 = {
+  "jee-main-2027-session-1": { appStartDate: "2026-10-24", appEndDate: "2026-11-26", examDate: "2027-01-20", nameTa: "JEE Main 2027 Session 1 — பொறியியல் நுழைவுத்தேர்வு (ஜனவரி அமர்வு)", officialUrl: "https://jeemain.nta.nic.in/", guideUrl: "01_03_engineering_jee.html" },
+  "jee-main-2027-s1":        { appStartDate: "2026-10-24", appEndDate: "2026-11-26", examDate: "2027-01-20", nameTa: "JEE Main 2027 Session 1 — பொறியியல் நுழைவுத்தேர்வு (ஜனவரி அமர்வு)", officialUrl: "https://jeemain.nta.nic.in/", guideUrl: "01_03_engineering_jee.html" },
+  "jee-main-paper-2-2027":   { appStartDate: "2026-10-24", appEndDate: "2026-11-26", examDate: "2027-01-28", nameTa: "JEE Main Paper 2 (B.Arch & B.Plan) 2027 — Session 1", officialUrl: "https://jeemain.nta.nic.in/", guideUrl: "01_07_design_architecture_nata_nift.html" },
+  "nift-2027":               { appStartDate: "2026-10-16", appEndDate: "2026-11-29", examDate: "2027-01-10", nameTa: "NIFT 2027 — தேசிய ஆடை வடிவமைப்பு நுழைவுத்தேர்வு (B.Des / B.FTech)", officialUrl: "https://exams.nta.nic.in/niftee/", guideUrl: "01_07_design_architecture_nata_nift.html" },
+  "uceed-2027":              { appStartDate: "2026-10-01", appEndDate: "2026-10-31", examDate: "2027-01-17", nameTa: "IIT UCEED 2027 — ஐஐடி இளங்கலை வடிவமைப்பு (B.Des)", officialUrl: "https://www.uceed.iitb.ac.in/", guideUrl: "01_07_design_architecture_nata_nift.html" },
+  "upsc-nda-1-2027":         { appStartDate: "2026-12-11", appEndDate: "2026-12-31", examDate: "2027-04-13", nameTa: "UPSC NDA & NA (I) 2027 — முப்படை அதிகாரிகள் நுழைவுத்தேர்வு", officialUrl: "https://upsconline.nic.in/", guideUrl: "01_11_defence_armed_forces.html" }
+};
+
+const VERIFIED_OPEN_ADDITIONS_V587 = [
+  {
+    id: "jee-main-2027-session-2",
+    nameTa: "JEE Main 2027 (Session 2) — NIT / IIIT / IIT பொறியியல் (ஏப்ரல் அமர்வு)",
+    body: "NTA (தேசியத் தேர்வு முகமை)",
+    appStartDate: "2027-01-05",
+    appEndDate: "2027-02-03",
+    examDate: "2027-04-02",
+    officialUrl: "https://jeemain.nta.nic.in/",
+    guideUrl: "01_03_engineering_jee.html",
+    isNewRelease: true
+  }
+];
+
+function applyVerified2027OverridesV587(items, todayIso) {
+  const map = new Map();
+  for (const it of (items || [])) {
+    if (!it || !it.id) continue;
+    const slug = String(it.id).toLowerCase();
+    const ov = VERIFIED_2027_EXAM_OVERRIDES_V587[slug]
+      || (/jee-?main.*(s1|session-?1|paper-?2)/.test(slug) ? VERIFIED_2027_EXAM_OVERRIDES_V587["jee-main-2027-session-1"] : null)
+      || (/^nift/.test(slug) ? VERIFIED_2027_EXAM_OVERRIDES_V587["nift-2027"] : null);
+    const merged = ov ? { ...it, ...ov } : it;
+    if (merged.appEndDate < todayIso && merged.examDate < todayIso) continue;
+    map.set(slug, merged);
+  }
+  for (const add of VERIFIED_OPEN_ADDITIONS_V587) {
+    if (!map.has(add.id) && add.appEndDate >= todayIso) {
+      map.set(add.id, add);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => String(a.appEndDate || "").localeCompare(String(b.appEndDate || "")));
+}
+
 function resolveMasterGuideUrlV581(idOrName, fallbackUrl) {
   const s = String(idOrName || "").toLowerCase();
   if (/neet|aiims|mns|tn-?med|paramed|nursing/.test(s)) return "01_02_medical_neet_ug.html";
@@ -8703,7 +8748,7 @@ async function handleFlashNewsLive(request, env) {
       source: "cache",
       monitored_total: 51,
       updated_at: cachedUpdatedAt,
-      items: cachedItems
+      items: applyVerified2027OverridesV587(cachedItems, new Date().toISOString().slice(0, 10))
     });
   }
 
@@ -8788,9 +8833,7 @@ async function handleFlashNewsLive(request, env) {
     }
   }
 
-  const valid = Array.from(byId.values())
-    .sort((a, b) => a.appEndDate.localeCompare(b.appEndDate))
-    .slice(0, 51);
+  const valid = applyVerified2027OverridesV587(Array.from(byId.values()), todayIso).slice(0, 51);
 
   const debugInfo = debugMode ? {
     flash_key_set: Boolean(flashKey),
