@@ -414,7 +414,7 @@ body.theme-cyber-dark .card-title small,body.theme-cyber-dark .card-summary,body
 <script type="application/ld+json" id="portalJsonLd">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://cg.ceosvg.in/#organization","name":"Chief Educational Office, Sivagangai District","alternateName":"முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம்","url":"https://cg.ceosvg.in/","logo":"https://cg.ceosvg.in/icon-512.png","telephone":"+91-4575-240408","address":{"@type":"PostalAddress","addressLocality":"Sivagangai","addressRegion":"Tamilnadu","postalCode":"630562","addressCountry":"IN"}},{"@type":"WebSite","@id":"https://cg.ceosvg.in/#website","url":"https://cg.ceosvg.in/","name":"உயர்கல்வி வழிகாட்டி (v4.25) | முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம்","description":"சிவகங்கை மாவட்டப் பள்ளிக் கல்வித்துறையின் உயர்கல்வி & தொழில் வழிகாட்டி (cg.ceosvg.in): NEET, JEE, CUET, TNEA, அரசுத் தேர்வுகள், 7.5% இடஒதுக்கீடு & கட்-ஆஃப் கருவிகள்.","inLanguage":["ta","en"],"dateModified":"2026-12-17","publisher":{"@id":"https://cg.ceosvg.in/#organization"}}]}</script>
 
 <style id="v579-gateway-redesign">
-/* === v5.91 International Editorial Gateway Cards — Calm, Compact, Modern === */
+/* === v5.92 International Editorial Gateway Cards — Calm, Compact, Modern === */
 #cardsGrid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -729,7 +729,7 @@ body.a11y-high-contrast #cardsGrid .btn-link {
 
 
 <style id="v584-editorial-polish">
-/* === v5.91 Modern International Editorial Polish for Lower Homepage Sections === */
+/* === v5.92 Modern International Editorial Polish for Lower Homepage Sections === */
 
 /* 1. CEO Greeting Message — Luminous Editorial Quote Card */
 #ceoGreetingMessageSec {
@@ -954,7 +954,7 @@ body.a11y-high-contrast #portalThirukkuralBox * {
 
 
 <style id="v586-flash-board-modern">
-/* === v5.91 Compact Board Countdown Strip (+2 & 10th) === */
+/* === v5.92 Compact Board Countdown Strip (+2 & 10th) === */
 .v586-board-strip {
   display: grid !important;
   grid-template-columns: 1fr auto 1fr !important;
@@ -1029,7 +1029,7 @@ body.a11y-high-contrast #portalThirukkuralBox * {
 .v586-board-10 .v586-t-unit { background: #f0fdf4 !important; border-color: #dcfce7 !important; color: #166534 !important; }
 .v586-board-10 .v586-t-unit b { color: #14532d !important; }
 
-/* === v5.91 Unified Modern 2027 FLASH NEWS & Countdown Hub === */
+/* === v5.92 Unified Modern 2027 FLASH NEWS & Countdown Hub === */
 .v586-flash-hub {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
@@ -1327,7 +1327,7 @@ body.a11y-high-contrast .v586-flash-hub * {
 
 
 <style id="v587-visual-hierarchy-scoreboard">
-/* === v5.91 Visual Distinction: 1) Navy Board Strip | 2) Ice-Indigo Broadcast Hub | 3) White Gateways === */
+/* === v5.92 Visual Distinction: 1) Navy Board Strip | 2) Ice-Indigo Broadcast Hub | 3) White Gateways === */
 
 /* 1. Public Exam Countdown Strip -> Executive Deep Slate-Navy Bar */
 .v586-board-strip {
@@ -1505,17 +1505,13 @@ body.theme-cyber-dark .v587-sc-page { color: #e2e8f0 !important; }
 </style>
 
 
-<style id="v591-ppt-vortex-style">
+<style id="v592-ppt-tile-vortex-style">
 #v586FlashCardsGrid {
   perspective: 1200px !important;
-  transform-style: preserve-3d !important;
 }
 .v586-notice-card {
   position: relative !important;
   overflow: hidden !important;
-  backface-visibility: hidden !important;
-  transform-style: preserve-3d !important;
-  will-change: transform, opacity !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
@@ -1546,74 +1542,79 @@ body.theme-cyber-dark .v587-sc-page { color: #e2e8f0 !important; }
   border-radius: 6px !important;
   font-variant-numeric: tabular-nums !important;
 }
-/* MS PowerPoint-Inspired 3D VORTEX Transition */
-@keyframes v591VortexOut {
-  0%   {
-    opacity: 1;
-    transform: perspective(950px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1) translateZ(0px);
-    filter: blur(0px);
+/* TRUE MS POWERPOINT 3D TILE-GRID VORTEX TRANSITION INSIDE EACH CARD */
+.v592-vortex-active {
+  background: #0f172a !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18) !important;
+}
+.v592-vortex-active > :not(.v592-vortex-stage) {
+  visibility: hidden !important;
+}
+.v592-vortex-stage {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+  perspective: 820px !important;
+  transform-style: preserve-3d !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%) !important;
+}
+.v592-vtile {
+  position: absolute !important;
+  transform-style: preserve-3d !important;
+  will-change: transform !important;
+  animation: v592TileVortexFlip 680ms cubic-bezier(0.42, 0, 0.22, 1) forwards !important;
+  animation-delay: var(--v-delay, 0ms) !important;
+}
+.v592-vface {
+  position: absolute !important;
+  inset: 0 !important;
+  overflow: hidden !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+  background: #ffffff !important;
+}
+body.theme-cyber-dark .v592-vface {
+  background: #0f172a !important;
+}
+.v592-vface-back {
+  transform: rotateY(180deg) !important;
+}
+.v592-vslice {
+  position: absolute !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  pointer-events: none !important;
+}
+@keyframes v592TileVortexFlip {
+  0% {
+    transform: translate3d(0px, 0px, 0px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
-  45%  {
-    opacity: 0.78;
-    transform: perspective(950px) rotateY(38deg) rotateX(10deg) rotateZ(-9deg) scale(0.86) translateZ(-45px);
-    filter: blur(0.6px);
+  28% {
+    transform: translate3d(var(--vx1, 6px), var(--vy1, -6px), var(--vz1, -35px)) rotateY(52deg) rotateX(var(--vrx, 16deg)) rotateZ(var(--vrz, -8deg)) scale(0.86);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+  }
+  52% {
+    transform: translate3d(var(--vx2, -8px), var(--vy2, 8px), var(--vz2, 30px)) rotateY(112deg) rotateX(var(--vrx2, -14deg)) rotateZ(var(--vrz2, 10deg)) scale(0.82);
+    box-shadow: 0 12px 22px rgba(0, 0, 0, 0.55);
+  }
+  82% {
+    transform: translate3d(calc(var(--vx1, 6px) * -0.15), calc(var(--vy1, -6px) * -0.15), 6px) rotateY(172deg) rotateX(3deg) rotateZ(-2deg) scale(0.98);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
   }
   100% {
-    opacity: 0;
-    transform: perspective(950px) rotateY(96deg) rotateX(18deg) rotateZ(-24deg) scale(0.58) translateZ(-150px);
-    filter: blur(2.6px);
+    transform: translate3d(0px, 0px, 0px) rotateY(180deg) rotateX(0deg) rotateZ(0deg) scale(1);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
-}
-@keyframes v591VortexIn {
-  0%   {
-    opacity: 0;
-    transform: perspective(950px) rotateY(-96deg) rotateX(-16deg) rotateZ(24deg) scale(0.58) translateZ(-150px);
-    filter: blur(2.6px);
-    border-color: #6366f1;
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.22);
-  }
-  58%  {
-    opacity: 1;
-    transform: perspective(950px) rotateY(7deg) rotateX(2deg) rotateZ(-2deg) scale(1.015) translateZ(8px);
-    filter: blur(0px);
-    border-color: #818cf8;
-    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.16);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(950px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1) translateZ(0px);
-    filter: blur(0px);
-    border-color: #dbeafe;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-  }
-}
-@keyframes v591VortexShimmer {
-  0%   { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.35); }
-  45%  { opacity: 0.42; transform: translate(-50%, -50%) rotate(180deg) scale(1.15); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(360deg) scale(1.65); }
-}
-.v591-vortex-out {
-  animation: v591VortexOut 0.36s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards !important;
-}
-.v591-vortex-in {
-  animation: v591VortexIn 0.64s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-}
-.v591-vortex-in::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240px;
-  height: 240px;
-  pointer-events: none;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0deg, rgba(99, 102, 241, 0.28) 70deg, rgba(14, 165, 233, 0.22) 140deg, transparent 220deg);
-  animation: v591VortexShimmer 0.62s ease-out forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .v591-vortex-out, .v591-vortex-in, .v591-vortex-in::after {
-    animation: none !important;
-  }
+  .v592-vtile { animation: none !important; transform: rotateY(180deg) !important; }
 }
 body.theme-cyber-dark .v588-rank-num {
   background: #1e1b4b !important;
@@ -2257,16 +2258,93 @@ body.theme-cyber-dark .v588-rank-num {
     _slotIndices[slotIdx] = newItemIdx;
     _nextSlotToRotate = (slotIdx + 1) % _slotIndices.length;
 
-    // MS PowerPoint-Style 3D Vortex Transition on ONLY this 1 slot
-    cardEl.classList.remove("v591-vortex-in");
-    cardEl.classList.add("v591-vortex-out");
-    setTimeout(function() {
-      cardEl.innerHTML = buildCardInnerHTML(list[newItemIdx], newItemIdx);
-      cardEl.classList.remove("v591-vortex-out");
-      void cardEl.offsetWidth; // restart vortex animation cleanly
-      cardEl.classList.add("v591-vortex-in");
+    // TRUE MS POWERPOINT 3D TILE-GRID VORTEX TRANSITION INSIDE THIS 1 CARD
+    var newHTML = buildCardInnerHTML(list[newItemIdx], newItemIdx);
+    var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || cardEl.getAttribute("data-vortex-busy") === "1") {
+      cardEl.innerHTML = newHTML;
       updateIndicator(list.length);
-    }, 350);
+      return;
+    }
+
+    var oldHTML = cardEl.innerHTML;
+    var rect = cardEl.getBoundingClientRect();
+    var W = Math.max(120, Math.round(rect.width));
+    var H = Math.max(100, Math.round(rect.height));
+    var cs = window.getComputedStyle(cardEl);
+    var padTop = cs.paddingTop || "12px";
+    var padRight = cs.paddingRight || "14px";
+    var padBottom = cs.paddingBottom || "12px";
+    var padLeft = cs.paddingLeft || "14px";
+
+    var COLS = 6;
+    var ROWS = 3;
+    var tileW = W / COLS;
+    var tileH = H / ROWS;
+
+    var stage = document.createElement("div");
+    stage.className = "v592-vortex-stage";
+
+    var maxDelay = 0;
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var tile = document.createElement("div");
+        tile.className = "v592-vtile";
+        var leftPx = c * tileW;
+        var topPx = r * tileH;
+        tile.style.left = leftPx + "px";
+        tile.style.top = topPx + "px";
+        tile.style.width = (tileW + 0.6) + "px";
+        tile.style.height = (tileH + 0.6) + "px";
+
+        // Sweeping PowerPoint Vortex wave from left-to-right with spiral vertical offset
+        var delay = Math.round(c * 52 + Math.abs(r - 1) * 42 + ((c + r) % 2) * 18);
+        if (delay > maxDelay) maxDelay = delay;
+        var cx = (c - (COLS - 1) / 2);
+        var cy = (r - (ROWS - 1) / 2);
+        var vx1 = Math.round(cx * 5 + (r % 2 === 0 ? 7 : -7));
+        var vy1 = Math.round(cy * 9 + (c % 2 === 0 ? -8 : 8));
+        var vz1 = Math.round(-45 + ((c * 13 + r * 17) % 55));
+        var vx2 = Math.round(-cx * 6 + (r % 2 === 0 ? -9 : 9));
+        var vy2 = Math.round(-cy * 8 + (c % 2 === 0 ? 9 : -9));
+        var vz2 = Math.round(18 + ((c * 11 + r * 19) % 36));
+        var vrx = ((r - 1) * 18 + (c % 2 === 0 ? 12 : -12)) + "deg";
+        var vrx2 = (-(r - 1) * 16 + (c % 2 === 0 ? -10 : 10)) + "deg";
+        var vrz = (cx * -4 + (r % 2 === 0 ? -9 : 9)) + "deg";
+        var vrz2 = (cx * 4 + (r % 2 === 0 ? 8 : -8)) + "deg";
+
+        tile.style.setProperty("--v-delay", delay + "ms");
+        tile.style.setProperty("--vx1", vx1 + "px");
+        tile.style.setProperty("--vy1", vy1 + "px");
+        tile.style.setProperty("--vz1", vz1 + "px");
+        tile.style.setProperty("--vx2", vx2 + "px");
+        tile.style.setProperty("--vy2", vy2 + "px");
+        tile.style.setProperty("--vz2", vz2 + "px");
+        tile.style.setProperty("--vrx", vrx);
+        tile.style.setProperty("--vrx2", vrx2);
+        tile.style.setProperty("--vrz", vrz);
+        tile.style.setProperty("--vrz2", vrz2);
+
+        var sliceStyle = "left:" + (-leftPx) + "px;top:" + (-topPx) + "px;width:" + W + "px;height:" + H + "px;padding:" + padTop + " " + padRight + " " + padBottom + " " + padLeft + ";";
+        tile.innerHTML =
+          '<div class="v592-vface v592-vface-front"><div class="v592-vslice" style="' + sliceStyle + '">' + oldHTML + '</div></div>' +
+          '<div class="v592-vface v592-vface-back"><div class="v592-vslice" style="' + sliceStyle + '">' + newHTML + '</div></div>';
+        stage.appendChild(tile);
+      }
+    }
+
+    cardEl.setAttribute("data-vortex-busy", "1");
+    cardEl.style.height = H + "px";
+    cardEl.classList.add("v592-vortex-active");
+    cardEl.appendChild(stage);
+
+    setTimeout(function() {
+      cardEl.innerHTML = newHTML;
+      cardEl.classList.remove("v592-vortex-active");
+      cardEl.style.height = "";
+      cardEl.removeAttribute("data-vortex-busy");
+      updateIndicator(list.length);
+    }, maxDelay + 710);
   }
 
   function startStepTimer() {
@@ -2903,7 +2981,7 @@ body.theme-cyber-dark .v588-rank-num {
           © 2027 Chief Educational Office, Sivagangai. All Rights Reserved. • வழிகாட்டுதல் நோக்கங்களுக்காக மட்டுமே.
         </p>
         <p style="font-size: 0.82rem !important; color: #fde047 !important; margin-top: 4px !important; font-weight: 700 !important;">
-          📅 பதிப்பு: v5.91 • <span class="auto-last-updated-label">கடைசியாகப் புதுப்பிக்கப்பட்டது: </span><span id="portalLastUpdatedDate">2 ஜனவரி 2027</span>
+          📅 பதிப்பு: v5.92 • <span class="auto-last-updated-label">கடைசியாகப் புதுப்பிக்கப்பட்டது: </span><span id="portalLastUpdatedDate">2 ஜனவரி 2027</span>
         </p>
       </footer>
 
