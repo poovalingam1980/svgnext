@@ -8681,11 +8681,17 @@ function applyVerified2027OverridesV587(items, todayIso) {
       || (/jee-?main.*(s1|session-?1|paper-?2)/.test(slug) ? VERIFIED_2027_EXAM_OVERRIDES_V587["jee-main-2027-session-1"] : null)
       || (/^nift/.test(slug) ? VERIFIED_2027_EXAM_OVERRIDES_V587["nift-2027"] : null);
     const merged = ov ? { ...it, ...ov } : it;
-    if (merged.appEndDate < todayIso && merged.examDate < todayIso) continue;
+    const st = String(merged.appStartDate || "").trim();
+    const en = String(merged.appEndDate || "").trim();
+    const ex = String(merged.examDate || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(st) || !/^\d{4}-\d{2}-\d{2}$/.test(en)) continue;
+    // STRICT GATE: Never show unannounced/future notifications whose registration hasn't started yet!
+    if (st > todayIso) continue;
+    if (en < todayIso && ex < todayIso) continue;
     map.set(slug, merged);
   }
   for (const add of VERIFIED_OPEN_ADDITIONS_V587) {
-    if (!map.has(add.id) && add.appEndDate >= todayIso) {
+    if (!map.has(add.id) && add.appStartDate <= todayIso && add.appEndDate >= todayIso) {
       map.set(add.id, add);
     }
   }
@@ -8772,7 +8778,7 @@ async function handleFlashNewsLive(request, env) {
       `Today's date is ${todayIso}.`,
       `Review these Indian after-Class-12 UG entrance exams / admissions for 2027 (or ongoing 2026-27 cycle):`,
       batch.exams.join("; ") + ".",
-      `Return ONLY a valid JSON array (no markdown, no explanation) of exams whose online application window is currently open or opening within the next 90 days (appEndDate >= "${todayIso}").`,
+      `STRICT RULE: Return ONLY exams whose official notification has ALREADY been published AND whose online registration has ALREADY STARTED on or before "${todayIso}" (appStartDate <= "${todayIso}") AND either registration is open today (appEndDate >= "${todayIso}") or exam is upcoming (examDate >= "${todayIso}"). DO NOT include future or unannounced exams (such as NEET UG, CUET UG, TNEA, TNGASA, TNAU, TANUVAS, TNDALU, AIIMS, ICAR, etc. if their official registration has NOT started by "${todayIso}"). Return ONLY a valid JSON array (no markdown, no explanation).`,
       `Each object MUST have: id (slug), nameTa (Tamil + English title), body (authority), appStartDate (YYYY-MM-DD), appEndDate (YYYY-MM-DD), examDate (YYYY-MM-DD or "TBA"), officialUrl (https URL), isNewRelease (boolean).`
     ].join(" ");
 
@@ -8818,7 +8824,8 @@ async function handleFlashNewsLive(request, env) {
       if (endD < todayIso && exD < todayIso) continue;
       const slug = String(x.id).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-").slice(0, 64);
       if (!slug || byId.has(slug)) continue;
-      const startD = /^\d{4}-\d{2}-\d{2}$/.test(String(x.appStartDate || "")) ? String(x.appStartDate) : todayIso;
+      const startD = String(x.appStartDate || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startD) || startD > todayIso) continue;
       byId.set(slug, {
         id: slug,
         nameTa: String(x.nameTa).trim().slice(0, 180),
