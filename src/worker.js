@@ -4730,6 +4730,230 @@ async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
 }
 
 // v5.53: CEO Teachers Directory (ID & PIN) + CSV Export
+
+// ============================================================================
+// v5.70: CEO Day-wise Multi-Subject E-Descriptive Summary & School Drill-Down
+// ============================================================================
+function classifyEdescSubjectV570(examId, examTitle) {
+  const raw = `${String(examId || "")} ${String(examTitle || "")}`.toUpperCase();
+  const is12 = /\b12\b|CLASS[\s_-]*12|HSC|\+2/.test(raw);
+  const stdPrefix = is12 ? "12" : "10";
+  if (/MATH|MAT_|_MAT\b|கணிதம்/.test(raw)) {
+    return { key: `${stdPrefix}_MAT`, labelTa: `${stdPrefix} கணிதம்`, labelEn: `Class ${stdPrefix} Maths`, order: is12 ? 11 : 1 };
+  }
+  if (/SOC|SOCIAL|சமூக/.test(raw)) {
+    return { key: `${stdPrefix}_SOC`, labelTa: `${stdPrefix} சமூக அறிவியல்`, labelEn: `Class ${stdPrefix} Social`, order: is12 ? 12 : 2 };
+  }
+  if (/SCI|SCIENCE|அறிவியல்/.test(raw)) {
+    return { key: `${stdPrefix}_SCI`, labelTa: `${stdPrefix} அறிவியல்`, labelEn: `Class ${stdPrefix} Science`, order: is12 ? 13 : 3 };
+  }
+  if (/TAM|TAMIL|தமிழ்/.test(raw)) {
+    return { key: `${stdPrefix}_TAM`, labelTa: `${stdPrefix} தமிழ்`, labelEn: `Class ${stdPrefix} Tamil`, order: is12 ? 14 : 4 };
+  }
+  if (/ENG|ENGLISH|ஆங்கிலம்/.test(raw)) {
+    return { key: `${stdPrefix}_ENG`, labelTa: `${stdPrefix} ஆங்கிலம்`, labelEn: `Class ${stdPrefix} English`, order: is12 ? 15 : 5 };
+  }
+  if (/PHY|PHYSICS|இயற்பியல்/.test(raw)) {
+    return { key: `${stdPrefix}_PHY`, labelTa: `${stdPrefix} இயற்பியல்`, labelEn: `Class ${stdPrefix} Physics`, order: 16 };
+  }
+  if (/CHEM|CHEMISTRY|வேதியியல்/.test(raw)) {
+    return { key: `${stdPrefix}_CHEM`, labelTa: `${stdPrefix} வேதியியல்`, labelEn: `Class ${stdPrefix} Chemistry`, order: 17 };
+  }
+  if (/BIO|BIOLOGY|உயிரியல்/.test(raw)) {
+    return { key: `${stdPrefix}_BIO`, labelTa: `${stdPrefix} உயிரியல்`, labelEn: `Class ${stdPrefix} Biology`, order: 18 };
+  }
+  const cleanKey = String(examId || "OTHER").toUpperCase().replace(/[^A-Z0-9_]/g, "_").slice(0, 24);
+  const cleanLbl = String(examTitle || examId || "பிற பாடம்").trim().slice(0, 32);
+  return { key: cleanKey, labelTa: cleanLbl, labelEn: cleanLbl, order: 99 };
+}
+
+function toIstDateStrV570(tsStr) {
+  const s = String(tsStr || "").trim();
+  if (!s) return "";
+  let d = null;
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(s)) {
+    const iso = s.includes("T") ? (s.endsWith("Z") || /[+-]\d{2}:?\d{2}$/.test(s) ? s : s + "Z") : s.replace(" ", "T") + "Z";
+    d = new Date(iso);
+  } else {
+    d = new Date(s);
+  }
+  if (!d || isNaN(d.getTime())) return s.slice(0, 10);
+  const ist = new Date(d.getTime() + 330 * 60000);
+  return ist.toISOString().slice(0, 10);
+}
+
+function emptyStatBucketV570() {
+  return { appeared: 0, ai_accepted: 0, teacher_escalated: 0, dropped: 0, eval_count: 0, pct_sum: 0 };
+}
+
+function addAttemptToBucketV570(b, row) {
+  b.appeared++;
+  const st = String(row.status || "").toUpperCase();
+  const rev = String(row.student_review_status || "").toUpperCase();
+  const isDropped = (st === "IN_PROGRESS" || st === "PAUSED" || st === "ABANDONED" || st === "");
+  const isEscalated = (st === "ESCALATED_TO_TEACHER" || rev === "ESCALATED_TO_TEACHER");
+  const isAiAccepted = (!isEscalated && !isDropped && (rev === "ACCEPTED_AI" || st === "PUBLISHED"));
+
+  if (isDropped) b.dropped++;
+  else if (isEscalated) b.teacher_escalated++;
+  else if (isAiAccepted) b.ai_accepted++;
+
+  if (!isDropped) {
+    const maxS = Number(row.max_score || 0);
+    const totS = Number(row.total_score || 0);
+    if (maxS > 0 && (totS > 0 || st === "PUBLISHED" || st === "AI_EVALUATED" || st === "ESCALATED_TO_TEACHER")) {
+      const pct = Math.min(100, Math.max(0, (totS / maxS) * 100));
+      b.eval_count++;
+      b.pct_sum += pct;
+    }
+  }
+}
+
+function finalizeBucketV570(b) {
+  return {
+    appeared: b.appeared,
+    ai_accepted: b.ai_accepted,
+    teacher_escalated: b.teacher_escalated,
+    dropped: b.dropped,
+    avg_pct: b.eval_count > 0 ? Number((b.pct_sum / b.eval_count).toFixed(1)) : null
+  };
+}
+
+async function handleCeoEdescDaywiseSummary(request, env) {
+  try {
+    if (!env.DB) return jsonResponse({ ok: false, error: "D1 DB not bound." }, 503);
+    const adminKey = getAdminKey(env);
+    const reqKey = request.headers.get("x-admin-key") || "";
+    const isAdm = Boolean(adminKey && reqKey && safeEqual(reqKey, adminKey));
+    if (!isAdm) {
+      const session = await verifySessionToken(getBearerToken(request), getAuthSecret(env));
+      if (!session || session.role !== "ceo") {
+        return jsonResponse({ ok: false, error: "CEO login required." }, 401);
+      }
+    }
+
+    await ensureEdescSchema(env.DB);
+    const url = new URL(request.url);
+    const filterDate = String(url.searchParams.get("date") || "").trim();
+    const filterSubject = String(url.searchParams.get("subject") || "").trim().toUpperCase();
+
+    // Ensure baseline subjects (10 Maths & 10 Social) always appear + any future exam subjects dynamically
+    const subjMap = new Map();
+    subjMap.set("10_MAT", { key: "10_MAT", labelTa: "10 கணிதம்", labelEn: "Class 10 Maths", order: 1 });
+    subjMap.set("10_SOC", { key: "10_SOC", labelTa: "10 சமூக அறிவியல்", labelEn: "Class 10 Social", order: 2 });
+
+    const examRows = (await env.DB.prepare("SELECT exam_id, title FROM edesc_exams").all().catch(() => ({ results: [] }))).results || [];
+    const examTitleMap = new Map();
+    for (const ex of examRows) {
+      examTitleMap.set(String(ex.exam_id || ""), String(ex.title || ""));
+      const meta = classifyEdescSubjectV570(ex.exam_id, ex.title);
+      if (!subjMap.has(meta.key)) subjMap.set(meta.key, meta);
+    }
+
+    const attRows = (await env.DB.prepare(
+      `SELECT a.attempt_id, a.exam_id, a.school_udise,
+              COALESCE(NULLIF(sc.uno,''), '') AS uno,
+              COALESCE(NULLIF(sc.school_name_en,''), NULLIF(a.school_name,''), a.school_udise) AS school_name_en,
+              COALESCE(NULLIF(sc.school_name_ta,''), '') AS school_name_ta,
+              COALESCE(NULLIF(sc.block_name,''), NULLIF(a.block_name,''), '-') AS block_name,
+              a.started_at, a.submitted_at, a.total_score, a.max_score, a.status,
+              COALESCE(a.student_review_status, '') AS student_review_status
+       FROM edesc_attempts a
+       LEFT JOIN schools sc ON sc.udise = a.school_udise`
+    ).all().catch(() => ({ results: [] }))).results || [];
+
+    // Mode B: School-wise Drill-Down for a specific Date (or ALL) + Subject
+    if (filterSubject) {
+      const schBuckets = new Map();
+      const totalB = emptyStatBucketV570();
+      for (const r of attRows) {
+        const meta = classifyEdescSubjectV570(r.exam_id, examTitleMap.get(String(r.exam_id || "")) || "");
+        if (meta.key !== filterSubject) continue;
+        const dStr = toIstDateStrV570(r.submitted_at || r.started_at);
+        if (filterDate && filterDate !== "ALL" && dStr !== filterDate) continue;
+        const ud = String(r.school_udise || "UNKNOWN").trim();
+        if (!schBuckets.has(ud)) {
+          schBuckets.set(ud, {
+            udise: ud,
+            uno: String(r.uno || ""),
+            block_name: String(r.block_name || "-"),
+            school_name_en: String(r.school_name_en || ud),
+            school_name_ta: String(r.school_name_ta || ""),
+            bucket: emptyStatBucketV570()
+          });
+        }
+        addAttemptToBucketV570(schBuckets.get(ud).bucket, r);
+        addAttemptToBucketV570(totalB, r);
+      }
+
+      const schools = Array.from(schBuckets.values())
+        .map(item => ({
+          udise: item.udise,
+          uno: item.uno,
+          block_name: item.block_name,
+          school_name_en: item.school_name_en,
+          school_name_ta: item.school_name_ta,
+          ...finalizeBucketV570(item.bucket)
+        }))
+        .sort((a, b) => (b.appeared - a.appeared) || ((b.avg_pct || 0) - (a.avg_pct || 0)) || a.school_name_en.localeCompare(b.school_name_en));
+
+      const sMeta = subjMap.get(filterSubject) || { key: filterSubject, labelTa: filterSubject, labelEn: filterSubject };
+      return jsonResponse({
+        ok: true,
+        date: filterDate || "ALL",
+        subject: sMeta,
+        summary: finalizeBucketV570(totalB),
+        schools
+      });
+    }
+
+    // Mode A: Day-wise Multi-Subject Summary Table
+    const dateMap = new Map();
+    const totalsMap = new Map();
+
+    for (const r of attRows) {
+      const meta = classifyEdescSubjectV570(r.exam_id, examTitleMap.get(String(r.exam_id || "")) || "");
+      if (!subjMap.has(meta.key)) subjMap.set(meta.key, meta);
+      const dStr = toIstDateStrV570(r.submitted_at || r.started_at);
+      if (!dStr) continue;
+
+      if (!dateMap.has(dStr)) dateMap.set(dStr, new Map());
+      const dSubj = dateMap.get(dStr);
+      if (!dSubj.has(meta.key)) dSubj.set(meta.key, emptyStatBucketV570());
+      addAttemptToBucketV570(dSubj.get(meta.key), r);
+
+      if (!totalsMap.has(meta.key)) totalsMap.set(meta.key, emptyStatBucketV570());
+      addAttemptToBucketV570(totalsMap.get(meta.key), r);
+    }
+
+    const subjects = Array.from(subjMap.values()).sort((a, b) => (a.order - b.order) || a.labelTa.localeCompare(b.labelTa));
+    const sortedDates = Array.from(dateMap.keys()).sort((a, b) => b.localeCompare(a));
+
+    const dates = sortedDates.map(dStr => {
+      const dSubj = dateMap.get(dStr);
+      const bySubject = {};
+      for (const s of subjects) {
+        bySubject[s.key] = finalizeBucketV570(dSubj.get(s.key) || emptyStatBucketV570());
+      }
+      return { date: dStr, subjects: bySubject };
+    });
+
+    const totals = {};
+    for (const s of subjects) {
+      totals[s.key] = finalizeBucketV570(totalsMap.get(s.key) || emptyStatBucketV570());
+    }
+
+    return jsonResponse({
+      ok: true,
+      subjects,
+      dates,
+      totals
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: "Daywise summary error: " + (err && err.message ? err.message : String(err)) }, 500);
+  }
+}
+
 async function handleCeoTeachersDirectory(request, env) {
   if (!env.DB) return jsonResponse({ ok: false, error: "D1 DB not bound." }, 503);
   const url = new URL(request.url);
@@ -7822,6 +8046,7 @@ export default {
         if (p === "/api/admin/migrate-pyq-to-r2") return await handleAdminMigratePyqToR2(request, env);
         if (p === "/api/admin/edesc-daily-report") return await handleAdminEdescDailyReport(request, env);
         if (p === "/api/ceo/teachers-directory") return await handleCeoTeachersDirectory(request, env);
+        if (p === "/api/ceo/edesc-daywise-summary") return await handleCeoEdescDaywiseSummary(request, env);
         if (p === "/api/admin/impersonate-teacher") return await handleAdminImpersonateTeacher(request, env);
         if (p === "/api/ceo/sync-class10-portal-students") return await handleCeoSyncClass10PortalStudents(request, env);
         if (p === "/api/ceo/sync-class12-portal-students") return await handleCeoSyncClass12PortalStudents(request, env);    
