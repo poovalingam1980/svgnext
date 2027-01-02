@@ -8488,36 +8488,39 @@ function extractJsonArrayFromText(raw) {
 }
 
 async function callGeminiTextV580(apiKey, { systemInstruction, userPrompt, useSearch = false, temperature = 0.25, jsonMode = false }) {
-  // Build resilient attempt matrix: try search grounding first if requested, then auto-fallback to standard mode
-  // so Free Tier keys without Search Grounding quota still work reliably.
+  // Active 2027 Gemini API models for new AI Studio keys (gemini-2.5-flash / 2.0-flash return 404 for new keys)
   const attempts = [];
   if (useSearch) {
-    attempts.push({ model: "gemini-2.5-flash", search: true, json: false });
-    attempts.push({ model: "gemini-2.5-flash", search: false, json: jsonMode });
-    attempts.push({ model: "gemini-2.5-flash-lite", search: false, json: jsonMode });
-    attempts.push({ model: "gemini-2.0-flash", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-3.5-flash-lite", search: true, json: false });
+    attempts.push({ model: "gemini-3.8-flash", search: true, json: false });
+    attempts.push({ model: "gemini-3.5-flash-lite", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-3.8-flash", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-3.6-flash", search: false, json: jsonMode });
   } else {
-    attempts.push({ model: "gemini-2.5-flash", search: false, json: jsonMode });
-    attempts.push({ model: "gemini-2.5-flash-lite", search: false, json: jsonMode });
-    attempts.push({ model: "gemini-2.0-flash", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-3.5-flash-lite", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-3.8-flash", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-3.6-flash", search: false, json: jsonMode });
+    attempts.push({ model: "gemini-3.1-flash-lite", search: false, json: jsonMode });
   }
 
   const errors = [];
   for (const att of attempts) {
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(att.model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const genCfg = { maxOutputTokens: 2048 };
+      // Omit temperature on 3.6/3.8+ where temperature is deprecated
+      if (!/^gemini-3\.[68]/.test(att.model) && typeof temperature === "number") {
+        genCfg.temperature = temperature;
+      }
+      if (att.json && !att.search) {
+        genCfg.responseMimeType = "application/json";
+      }
       const payload = {
         contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature,
-          maxOutputTokens: 2048
-        }
+        generationConfig: genCfg
       };
       if (systemInstruction) {
         payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-      }
-      if (att.json && !att.search) {
-        payload.generationConfig.responseMimeType = "application/json";
       }
       if (att.search) {
         payload.tools = [{ google_search: {} }];
