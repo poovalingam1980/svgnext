@@ -426,7 +426,7 @@ async function loadCeoDaywiseSummary() {
     _ceoDaywiseData = d;
     renderCeoDaywiseTable(d);
   } catch (err) {
-    if (tbody) tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:20px;color:#dc2626;">❌ ${escapeHtml(err.message || String(err))}</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:20px;color:#dc2626;">❌ ${esc(err.message || String(err))}</td></tr>`;
   }
 }
 
@@ -465,7 +465,7 @@ function renderCeoDaywiseTable(d) {
   subjects.forEach((s, idx) => {
     const c = palette[idx % palette.length];
     const bg = bgPal[idx % bgPal.length];
-    h1 += `<th colspan="5" style="background:${c};color:#fff;text-align:center;border:1px solid #cbd5e1;font-size:0.86rem;">${escapeHtml(s.labelTa)}</th>`;
+    h1 += `<th colspan="5" style="background:${c};color:#fff;text-align:center;border:1px solid #cbd5e1;font-size:0.86rem;">${esc(s.labelTa)}</th>`;
     h2 += `
       <th style="background:${bg};color:${c};text-align:center;font-size:0.74rem;border:1px solid #cbd5e1;">தேர்வு எழுதியவர்கள்</th>
       <th style="background:${bg};color:${c};text-align:center;font-size:0.74rem;border:1px solid #cbd5e1;">AI ஏற்றுக்கொண்டவர்கள்</th>
@@ -486,11 +486,11 @@ function renderCeoDaywiseTable(d) {
 
   let bodyHtml = '';
   dates.forEach(row => {
-    bodyHtml += `<tr><td style="font-weight:800;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;white-space:nowrap;">${escapeHtml(fmtDateTaV570(row.date))}</td>`;
+    bodyHtml += `<tr><td style="font-weight:800;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;white-space:nowrap;">${esc(fmtDateTaV570(row.date))}</td>`;
     subjects.forEach(s => {
       const m = (row.subjects && row.subjects[s.key]) || { appeared: 0, ai_accepted: 0, teacher_escalated: 0, dropped: 0, avg_pct: null };
       const appBtn = m.appeared > 0
-        ? `<button type="button" onclick="openDaywiseSchoolDrill('${escapeHtml(row.date)}','${escapeHtml(s.key)}')" title="பள்ளி வாரியான விவரம் பார்க்க கிளிக் செய்க" style="background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;padding:3px 11px;font-weight:800;cursor:pointer;font-size:0.82rem;text-decoration:underline;">${m.appeared}</button>`
+        ? `<button type="button" onclick="openDaywiseSchoolDrill('${esc(row.date)}','${esc(s.key)}')" title="பள்ளி வாரியான விவரம் பார்க்க கிளிக் செய்க" style="background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;padding:3px 11px;font-weight:800;cursor:pointer;font-size:0.82rem;text-decoration:underline;">${m.appeared}</button>`
         : `<span style="color:#94a3b8;">0</span>`;
       bodyHtml += `
         <td style="text-align:center;border:1px solid #e2e8f0;">${appBtn}</td>
@@ -508,7 +508,7 @@ function renderCeoDaywiseTable(d) {
   subjects.forEach(s => {
     const m = totals[s.key] || { appeared: 0, ai_accepted: 0, teacher_escalated: 0, dropped: 0, avg_pct: null };
     const appBtn = m.appeared > 0
-      ? `<button type="button" onclick="openDaywiseSchoolDrill('ALL','${escapeHtml(s.key)}')" title="அனைத்து நாட்களின் பள்ளி வாரியான விவரம் பார்க்க கிளிக் செய்க" style="background:#1d4ed8;color:#fff;border:none;border-radius:999px;padding:3px 12px;font-weight:800;cursor:pointer;font-size:0.82rem;">${m.appeared}</button>`
+      ? `<button type="button" onclick="openDaywiseSchoolDrill('ALL','${esc(s.key)}')" title="அனைத்து நாட்களின் பள்ளி வாரியான விவரம் பார்க்க கிளிக் செய்க" style="background:#1d4ed8;color:#fff;border:none;border-radius:999px;padding:3px 12px;font-weight:800;cursor:pointer;font-size:0.82rem;">${m.appeared}</button>`
       : `<span style="color:#94a3b8;">0</span>`;
     footHtml += `
       <td style="text-align:center;border:1px solid #cbd5e1;">${appBtn}</td>
@@ -549,7 +549,7 @@ async function openDaywiseSchoolDrill(dateStr, subjectKey) {
     if (subEl) subEl.textContent = `நாள்: ${fmtDateTaV570(d.date)} • பங்கேற்ற பள்ளிகள்: ${(d.schools || []).length}`;
     renderDaywiseSchoolsTable();
   } catch (err) {
-    if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:#dc2626;">❌ ${escapeHtml(err.message || String(err))}</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:#dc2626;">❌ ${esc(err.message || String(err))}</td></tr>`;
   }
 }
 
@@ -578,8 +578,8 @@ function renderDaywiseSchoolsTable() {
     tDrop += Number(s.dropped || 0);
     return `<tr>
       <td style="text-align:center;">${i + 1}</td>
-      <td>${escapeHtml(s.block_name || '-')}</td>
-      <td><strong>${escapeHtml(s.school_name_en || s.udise)}</strong>${s.school_name_ta ? `<div style="font-size:0.75rem;color:#475569;">${escapeHtml(s.school_name_ta)}</div>` : ''}<div style="font-size:0.72rem;color:#64748b;">UDISE: ${escapeHtml(s.udise)}${s.uno ? ' • U.No: ' + escapeHtml(s.uno) : ''}</div></td>
+      <td>${esc(s.block_name || '-')}</td>
+      <td><strong>${esc(s.school_name_en || s.udise)}</strong>${s.school_name_ta ? `<div style="font-size:0.75rem;color:#475569;">${esc(s.school_name_ta)}</div>` : ''}<div style="font-size:0.72rem;color:#64748b;">UDISE: ${esc(s.udise)}${s.uno ? ' • U.No: ' + esc(s.uno) : ''}</div></td>
       <td style="text-align:center;font-weight:800;color:#1d4ed8;">${s.appeared}</td>
       <td style="text-align:center;font-weight:700;color:#15803d;">${s.ai_accepted}</td>
       <td style="text-align:center;font-weight:700;color:#b45309;">${s.teacher_escalated}</td>

@@ -4833,6 +4833,7 @@ async function handleCeoEdescDaywiseSummary(request, env) {
     }
 
     await ensureEdescSchema(env.DB);
+    await env.DB.prepare("ALTER TABLE edesc_attempts ADD COLUMN student_review_status TEXT DEFAULT ''").run().catch(() => {});
     const url = new URL(request.url);
     const filterDate = String(url.searchParams.get("date") || "").trim();
     const filterSubject = String(url.searchParams.get("subject") || "").trim().toUpperCase();
@@ -4842,25 +4843,25 @@ async function handleCeoEdescDaywiseSummary(request, env) {
     subjMap.set("10_MAT", { key: "10_MAT", labelTa: "10 கணிதம்", labelEn: "Class 10 Maths", order: 1 });
     subjMap.set("10_SOC", { key: "10_SOC", labelTa: "10 சமூக அறிவியல்", labelEn: "Class 10 Social", order: 2 });
 
-    const examRows = (await env.DB.prepare("SELECT exam_id, title FROM edesc_exams").all().catch(() => ({ results: [] }))).results || [];
+    const examRows = (await env.DB.prepare("SELECT * FROM edesc_exams").all().catch(() => ({ results: [] }))).results || [];
     const examTitleMap = new Map();
     for (const ex of examRows) {
-      examTitleMap.set(String(ex.exam_id || ""), String(ex.title || ""));
-      const meta = classifyEdescSubjectV570(ex.exam_id, ex.title);
+      const exTitle = String(ex.title || ex.exam_title || ex.name || "");
+      examTitleMap.set(String(ex.exam_id || ""), exTitle);
+      const meta = classifyEdescSubjectV570(ex.exam_id, exTitle);
       if (!subjMap.has(meta.key)) subjMap.set(meta.key, meta);
     }
 
-    const attRows = (await env.DB.prepare(
-      `SELECT a.attempt_id, a.exam_id, a.school_udise,
+    const attRes = await env.DB.prepare(
+      `SELECT a.*,
               COALESCE(NULLIF(sc.uno,''), '') AS uno,
               COALESCE(NULLIF(sc.school_name_en,''), NULLIF(a.school_name,''), a.school_udise) AS school_name_en,
               COALESCE(NULLIF(sc.school_name_ta,''), '') AS school_name_ta,
-              COALESCE(NULLIF(sc.block_name,''), NULLIF(a.block_name,''), '-') AS block_name,
-              a.started_at, a.submitted_at, a.total_score, a.max_score, a.status,
-              COALESCE(a.student_review_status, '') AS student_review_status
+              COALESCE(NULLIF(sc.block_name,''), NULLIF(a.block_name,''), '-') AS block_name
        FROM edesc_attempts a
        LEFT JOIN schools sc ON sc.udise = a.school_udise`
-    ).all().catch(() => ({ results: [] }))).results || [];
+    ).all();
+    const attRows = (attRes && attRes.results) || [];
 
     // Mode B: School-wise Drill-Down for a specific Date (or ALL) + Subject
     if (filterSubject) {
