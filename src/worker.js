@@ -1,3 +1,7 @@
+function getAdminKey(env) {
+  return String((env && env.ADMIN_KEY) || "").trim();
+}
+
 // ============================================================================
 // Cloudflare Worker + Static Assets — cg.ceosvg.in (v4.95)
 // 5-Role RBAC System: Student (10-digit EMIS), School (11-digit UDISE),
