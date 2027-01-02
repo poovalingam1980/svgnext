@@ -473,60 +473,6 @@
         </div>
       </div>
 
-      <div class="upload-card" style="background:#fff7ed;border-color:#fdba74;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-          <h3 style="margin:0;color:#9a3412;">🧹 R2 இரட்டைப் படக் கோப்புகள் சுத்திகரிப்பு (PDF கோப்புகள் பாதுகாக்கப்படும்)</h3>
-        </div>
-        <p style="margin:0 0 10px;font-size:12.5px;color:#9a3412;line-height:1.5;">
-          ஏற்கனவே முழு <b>PDF விடைத்தாள்</b> சேமிக்கப்பட்ட மாணவர் பதிவுகளில், கூடுதலாக R2-இல் சேமிக்கப்பட்ட பழைய தனித்தனி JPEG பக்கப் படங்களை மட்டும் பாதுகாப்பாக நீக்கலாம். (PDF இல்லாத எந்தப் பதிவின் படங்களும் நீக்கப்படாது.)
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <button type="button" class="btn btn-soft" id="btnPreviewR2Dup" onclick="previewR2DuplicateImages()">🔍 இரட்டைப் படங்களை ஆய்வு செய் (Preview)</button>
-          <button type="button" class="btn btn-red" id="btnCleanR2Dup" onclick="runR2DuplicateCleanup()">🧹 PDF தவிர்த்து இரட்டைப் படங்களை R2-இலிருந்து நீக்கு</button>
-          <button type="button" class="btn btn-red" id="btnCleanTestExams" style="background:#7c2d12;" onclick="runCleanupHiddenTestExams()">🗑️ சோதனைத் தேர்வுப் பதிவுகளை D1/R2-இலிருந்து நீக்கு</button>
-        </div>
-        <div id="r2CleanupBox" style="display:none;background:#fff;border:1.5px solid #fb923c;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12.5px;color:#7c2d12;font-weight:700;"></div>
-      </div>
-
-      <div class="upload-card" style="background:#f5f3ff;border-color:#c4b5fd;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-          <h3 style="margin:0;color:#4c1d95;">☁️ PYQ வினாப்படங்கள் → 3 R2 பக்கெட்டுகள் நகர்வு (One-Click R2 Migration)</h3>
-        </div>
-        <p style="margin:0 0 10px;font-size:12.5px;color:#5b21b6;line-height:1.5;">
-          <code>public/pyq-cbt/</code>-இல் உள்ள <b>1,468 வினாப்படங்களை</b> (27.85 MB) எவ்வித rclone/CLI-உம் இன்றி நேரடியாக <b>pyq-jee-main (675)</b>, <b>pyq-jee-adv (300)</b>, <b>pyq-neet (493)</b> ஆகிய 3 R2 பக்கெட்டுகளுக்கு நகர்த்தலாம்.
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <button type="button" class="btn btn-primary" id="btnMigJM" style="background:#1d4ed8;" onclick="runPyqR2Migration('jee-main', this)">🚀 JEE Main → pyq-jee-main (675)</button>
-          <button type="button" class="btn btn-primary" id="btnMigJA" style="background:#7c3aed;" onclick="runPyqR2Migration('jee-adv', this)">🚀 JEE Adv → pyq-jee-adv (300)</button>
-          <button type="button" class="btn btn-green" id="btnMigNEET" style="background:#0f766e;" onclick="runPyqR2Migration('neet', this)">🚀 NEET → pyq-neet (493)</button>
-          <button type="button" class="btn btn-soft" id="btnCheckPyqR2" onclick="checkPyqR2Status()">🔍 3 R2 பக்கெட் நிலை சரிபார்</button>
-        </div>
-        <div id="pyqMigBox" style="display:none;background:#fff;border:1.5px solid #8b5cf6;border-radius:10px;padding:10px 12px;margin-top:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
-            <strong id="pyqMigTitle" style="color:#4c1d95;font-size:12.5px;">⏳ நகர்வு தயாராகிறது...</strong>
-            <span id="pyqMigPct" style="font-size:12px;font-weight:900;color:#4c1d95;">0%</span>
-          </div>
-          <div style="width:100%;height:8px;background:#ede9fe;border-radius:999px;overflow:hidden;margin-bottom:5px;">
-            <div id="pyqMigBar" style="width:0%;height:100%;background:linear-gradient(90deg,#7c3aed,#2563eb);transition:width 0.25s;"></div>
-          </div>
-          <div id="pyqMigStats" style="font-size:12px;color:#334155;font-weight:700;">தொடங்குகிறது...</div>
-        </div>
-      </div>
-
-      <div class="upload-card" style="background:#ecfdf5;border-color:#6ee7b7;">
-        <h3 style="margin:0 0 6px;color:#065f46;">📥 Bulk Upload Unique No, HM Name, WhatsApp &amp; School Email (.xlsx / .csv)</h3>
-        <p style="margin:0 0 10px;font-size:12.5px;color:#047857;line-height:1.5;">
-          பள்ளிகளின் <b>UNIQUE_NO</b> (தனி எண்), <b>UDISE_NO</b>, <b>HM_Name</b> (தலைமையாசிரியர் பெயர்), <b>HM_Mobile / HM_WhatsApp</b>, <b>School_Gmail_Old / School_Email</b> ஆகியவற்றை கொண்ட Excel (.xlsx) அல்லது CSV கோப்பை பதிவேற்றம் செய்து ஒரே கிளிக்கில் D1 தரவுத்தளத்துடன் இணைக்கலாம். (அலைபேசி எண்கள் பொதுத் தளத்தில் வெளியிடப்படாமல் பாதுகாப்பான D1 தரவுத்தளத்தில் மட்டுமே சேமிக்கப்படும்.)
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <input type="file" id="contactsFileInput" accept=".xlsx,.csv" class="inp" style="max-width:340px;background:#fff;padding:7px 10px;"/>
-          <button type="button" class="btn btn-green" id="btnUploadContacts" onclick="uploadSchoolContactsFile()">📤 Upload &amp; Link Contacts</button>
-          <button type="button" class="btn btn-soft" onclick="downloadContactsTemplateCsv()">📋 Sample CSV Template</button>
-        </div>
-        <div id="contactsUploadMsg" class="msg" style="color:#065f46;margin-top:8px;"></div>
-        <div id="contactsUploadWarnings" style="display:none;margin-top:8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:12px;color:#92400e;max-height:160px;overflow:auto;"></div>
-      </div>
-
       <details style="margin-bottom:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;">
         <summary style="cursor:pointer;font-weight:800;color:#1e3a8a;font-size:13.5px;">📤 Schools Master CSV Upload / 1-Click Load 309 Schools / ➕ Add Single School • பள்ளிகள் முதன்மைப் பட்டியல்</summary>
         <div style="margin-top:12px;">
@@ -569,7 +515,7 @@
       </div>
       
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;">
-            <button type="button" class="btn btn-primary" id="btnAutoSendCreds" onclick="autoSendGeneratedCreds()">🚀 Auto-Send All via Apps Script (Email உள்ள பள்ளிகளுக்கு)</button>
+            
             <span id="autoSendCredsStatus" style="font-size:12.5px;font-weight:700;color:#0f766e;"></span>
           </div>
           <div class="tbl-wrap" style="max-height:380px;margin-bottom:20px;">
@@ -1945,12 +1891,18 @@ async function runAdminPortalEmailSync() {
 
   try {
     while (true) {
-      const res = await fetch('/api/admin/sync-portal-emails', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
-        body: JSON.stringify({ action: 'sync', offset, limit: 20 })
-      });
-      const d = await res.json();
+      let res, rawTxt, d;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        res = await fetch('/api/admin/sync-portal-emails', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+          body: JSON.stringify({ action: 'sync', offset, limit: 6 })
+        });
+        rawTxt = await res.text();
+        try { d = JSON.parse(rawTxt); break; } catch {
+          if (attempt === 1) throw new Error(`HTTP ${res.status}: ${rawTxt.slice(0, 120)}`);
+        }
+      }
       if (!d.ok) throw new Error(d.error || 'இறக்குமதி தோல்வியடைந்தது.');
       totSchUpd += Number(d.schools_updated || 0);
       totTchUpd += Number(d.teachers_updated || 0);
