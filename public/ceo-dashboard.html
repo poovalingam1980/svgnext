@@ -160,6 +160,7 @@
     <div class="tabs no-print">
       <button type="button" class="tab-btn active" id="tabBtnDaywise" onclick="switchTab('daywise', this); loadCeoDaywiseSummary();" data-i18n="tab_daywise">📅 Day-wise E-Descriptive Summary</button>
       <button type="button" class="tab-btn" id="tabBtnEdesc" onclick="switchTab('edesc', this); loadCeoEdescData();" data-i18n="tab_edesc">📝 Scripts &amp; Approvals</button>
+      <button type="button" class="tab-btn" id="tabBtnCeoExams" onclick="switchTab('ceo_exams', this); renderCeoExamCards();" data-i18n="tab_ceo_exams">📋 Exams &amp; Question Papers</button>
       <button type="button" class="tab-btn" id="tabBtnSchools" onclick="switchTab('schools', this)" data-i18n="tab_schools">🏫 HSS Schools</button>
       <button type="button" class="tab-btn" id="tabBtnBlocks" onclick="switchTab('blocks', this)" data-i18n="tab_blocks">📍 Blocks</button>
       <button type="button" class="tab-btn" id="tabBtnSubjects" onclick="switchTab('subjects', this)" data-i18n="tab_subjects">📊 NCERT Subjects</button>
@@ -370,6 +371,30 @@
         </table>
       </div>
     </div>
+    <!-- TAB: CEO STUDENT EXAM TESTBENCH & QUESTION PAPER / ANSWER KEY DOWNLOADS (v5.90) -->
+    <div id="panel_ceo_exams" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;color:#1e3a8a;font-size:1.02rem;">📋 மாணவர் தேர்வுகள் — நேரடி சோதனை &amp; வினாத்தாள் / விடைக்குறிப்பு பதிவிறக்கம்</h3>
+          <div style="font-size:0.8rem;color:#475569;margin-top:3px;">மாணவர்களுக்குப் பதிவேற்றப்பட்டுள்ள தேர்வுகளை மாணவர்கள் எழுதுவது போலவே தேர்வெழுதி சோதிக்கலாம் (மாவட்ட அறிக்கையில் சேர்க்கப்படாது) • வினாத்தாள் மற்றும் விடைக்குறிப்புகளை PDF / HTML ஆகப் பதிவிறக்கம் செய்யலாம்.</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div id="ceoSubjectFilterBar" style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" data-subj="ALL" onclick="setCeoExamSubjectFilter('ALL', this)">📚 அனைத்தும்</button>
+            <button type="button" class="btn btn-soft btn-sm" data-subj="MAT" onclick="setCeoExamSubjectFilter('MAT', this)">📐 கணிதம்</button>
+            <button type="button" class="btn btn-soft btn-sm" data-subj="SCI" onclick="setCeoExamSubjectFilter('SCI', this)">🔬 அறிவியல்</button>
+            <button type="button" class="btn btn-soft btn-sm" data-subj="SOC" onclick="setCeoExamSubjectFilter('SOC', this)">🌍 சமூக அறிவியல்</button>
+          </div>
+          <select id="ceoPaperLangMode" title="பதிவிறக்க மொழி" style="padding:6px 10px;border:1.5px solid #93c5fd;border-radius:8px;font-family:inherit;font-size:0.8rem;font-weight:700;color:#1e3a8a;background:#eff6ff;">
+            <option value="bi">🌐 இருமொழி (தமிழ் + English)</option>
+            <option value="ta">🌐 தமிழ் மட்டும் (Tamil Only)</option>
+            <option value="en">🌐 English Only</option>
+          </select>
+        </div>
+      </div>
+      <div id="ceoExamBoxGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;"></div>
+    </div>
+
     <!-- TAB 4: E-DESCRIPTIVE (10TH MATHS — ALL STATE BOARD HS + HSS SCHOOLS & SCRIPTS) -->
     <div id="panel_edesc" class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -474,7 +499,7 @@ const CEO_I18N = {
     btn_home: '🏠 Home', btn_print: '🖨️ Print', btn_logout: 'Logout',
     kpi_hss: 'State Board HSS', kpi_active: 'Active Schools', kpi_zero: 'Not Started',
     kpi_students: 'Students', kpi_mcq: 'MCQ Attempts', kpi_avg: 'District Avg',
-    tab_daywise: '📅 Day-wise E-Descriptive Summary', tab_edesc: '📝 Scripts & Approvals',
+    tab_daywise: '📅 Day-wise E-Descriptive Summary', tab_edesc: '📝 Scripts & Approvals', tab_ceo_exams: '📋 Exams & Question Papers',
     tab_schools: '🏫 HSS Schools', tab_blocks: '📍 Blocks', tab_subjects: '📊 NCERT Subjects',
     dw_title: '📅 Day-wise E-Descriptive Exam Summary',
     dw_hint: 'Tap any <b>Appeared</b> count to open the full School-wise Report. Tap a School to view Student-wise marks.',
@@ -493,7 +518,7 @@ const CEO_I18N = {
     btn_home: '🏠 முகப்பு', btn_print: '🖨️ அச்சிடு', btn_logout: 'வெளியேறு',
     kpi_hss: 'மேல்நிலைப்பள்ளிகள்', kpi_active: 'செயலில் உள்ளவை', kpi_zero: 'தொடங்காதவை',
     kpi_students: 'மாணவர்கள்', kpi_mcq: 'MCQ முயற்சிகள்', kpi_avg: 'மாவட்ட சராசரி',
-    tab_daywise: '📅 நாள் வாரியான மின்-விரிவரை அறிக்கை', tab_edesc: '📝 விடைத்தாள்கள்',
+    tab_daywise: '📅 நாள் வாரியான மின்-விரிவரை அறிக்கை', tab_edesc: '📝 விடைத்தாள்கள்', tab_ceo_exams: '📋 தேர்வுகள் & வினாத்தாள்கள்',
     tab_schools: '🏫 மேல்நிலைப்பள்ளிகள்', tab_blocks: '📍 ஒன்றியங்கள்', tab_subjects: '📊 NCERT பாடங்கள்',
     dw_title: '📅 நாள் வாரியான மின்-விரிவரைத்தேர்வு சுருக்க அறிக்கை',
     dw_hint: 'எந்த நாளிலும் <b>தேர்வு எழுதியவர்கள்</b> எண்ணிக்கையை கிளிக் செய்தால் பள்ளி வாரியான அறிக்கை திறக்கும். பள்ளியை கிளிக் செய்தால் மாணவர் மதிப்பெண்கள் தோன்றும்.',
@@ -1652,11 +1677,357 @@ function downloadCeoTeachersCsv() {
   window.location.href = `/api/ceo/teachers-directory?subject=${encodeURIComponent(subj)}&format=csv&token=${encodeURIComponent(sess.token)}`;
 }
 
+
+// ============================================================================
+// v5.90: CEO EXAMS TAB — STUDENT EXAM SIMULATION + QUESTION PAPER & ANSWER KEY
+// ============================================================================
+const CEO_EXAM_CATALOG = [
+  {
+    exam_id: 'SVG_10_MATH_PRE_HY_01',
+    exam_no: 'மாதிரி-1',
+    subject_code: 'MAT',
+    icon: '📐',
+    accent: '#1e3a8a',
+    bg: 'linear-gradient(135deg,#fff 0%,#eff6ff 100%)',
+    border: '#93c5fd',
+    subject_ta: '10-ஆம் வகுப்பு கணிதம் — மாதிரித் தேர்வு - 1 (Model Test - 1)',
+    subject_en: 'Class X Mathematics — Model Test - 1',
+    marks: 100,
+    mins: 180,
+    total_q: 44,
+    pattern_ta: 'Part I: 14×1 • Part II: 10×2 (Q.28 கட்டாயம்) • Part III: 10×5 (Q.42 கட்டாயம்) • Part IV: 2×8',
+    json_local: '/exam_papers/class10_maths_pre_hy.json?v=5.90',
+    json_remote: 'https://exam.ceosvg.in/class10_maths_pre_hy.json?v=1.84'
+  },
+  {
+    exam_id: 'SVG_10_SOC_PRE_HY_01',
+    exam_no: 'மாதிரி-1',
+    subject_code: 'SOC',
+    icon: '🌍',
+    accent: '#b45309',
+    bg: 'linear-gradient(135deg,#fff 0%,#fffbeb 100%)',
+    border: '#fcd34d',
+    subject_ta: '10-ஆம் வகுப்பு சமூக அறிவியல் — மாதிரித் தேர்வு - 1 (Model Test - 1)',
+    subject_en: 'Class X Social Science — Model Test - 1',
+    marks: 100,
+    mins: 180,
+    total_q: 44,
+    pattern_ta: 'Part I: 14×1 • Part II: 10×2 (Q.28 கட்டாயம்) • Part III: 10×5 (Q.42 கட்டாயம்) • Part IV: 2×8',
+    json_local: '/exam_papers/class10_social_pre_hy.json?v=5.90',
+    json_remote: 'https://exam.ceosvg.in/class10_social_pre_hy.json?v=1.84'
+  }
+];
+let _ceoExamSubjectFilter = 'ALL';
+const _ceoPaperCache = {};
+
+function setCeoExamSubjectFilter(code, btn) {
+  _ceoExamSubjectFilter = code || 'ALL';
+  const bar = document.getElementById('ceoSubjectFilterBar');
+  if (bar) {
+    bar.querySelectorAll('button').forEach(b => {
+      const active = b.getAttribute('data-subj') === _ceoExamSubjectFilter;
+      b.classList.toggle('btn-primary', active);
+      b.classList.toggle('btn-soft', !active);
+    });
+  }
+  renderCeoExamCards();
+}
+
+function renderCeoExamCards() {
+  const grid = document.getElementById('ceoExamBoxGrid');
+  if (!grid) return;
+  const list = _ceoExamSubjectFilter === 'ALL'
+    ? CEO_EXAM_CATALOG
+    : CEO_EXAM_CATALOG.filter(e => e.subject_code === _ceoExamSubjectFilter);
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;padding:24px;text-align:center;color:#64748b;font-weight:700;">இந்தப் பாடத்திற்கான வினாத்தாள்கள் இன்னும் பதிவேற்றப்படவில்லை.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(ex => `
+    <div style="border:2px solid ${ex.border};border-radius:16px;padding:16px;background:${ex.bg};box-shadow:0 6px 18px rgba(30,58,138,0.08);display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span style="background:${ex.accent};color:#fff;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:900;">தேர்வு எண்: ${esc(ex.exam_no)}</span>
+          <span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:800;">🧪 CEO சோதனை தயார்</span>
+        </div>
+        <div style="font-size:1rem;font-weight:900;color:#0f172a;margin-bottom:5px;line-height:1.4;">${ex.icon} ${esc(ex.subject_ta)}</div>
+        <div style="font-size:0.8rem;color:#334155;margin-bottom:6px;">மொத்த மதிப்பெண்: <strong>${ex.marks}</strong> • கால அளவு: <strong>${ex.mins} நிமிடங்கள்</strong> • வினாக்கள்: <strong>${ex.total_q}</strong></div>
+        <div style="font-size:0.75rem;color:#475569;background:rgba(255,255,255,0.75);border:1px solid #e2e8f0;border-radius:8px;padding:6px 9px;line-height:1.45;">${esc(ex.pattern_ta)}</div>
+      </div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-primary" style="width:100%;background:#0f766e;border-color:#0f766e;font-weight:800;" onclick="launchCeoTestExam('${esc(ex.exam_id)}')">▶️ மாணவர் போல தேர்வெழுதி சோதி (Take Test Exam)</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-soft btn-sm" style="border:1.5px solid #93c5fd;color:#1e3a8a;font-weight:800;padding:8px 10px;" onclick="openCeoPaperDocument('${esc(ex.exam_id)}','question',this)">📄 வினாத்தாள் பதிவிறக்கு</button>
+          <button type="button" class="btn btn-soft btn-sm" style="border:1.5px solid #86efac;color:#166534;background:#f0fdf4;font-weight:800;padding:8px 10px;" onclick="openCeoPaperDocument('${esc(ex.exam_id)}','answer_key',this)">🔑 விடைக்குறிப்பு பதிவிறக்கு</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function launchCeoTestExam(examId) {
+  const ov = document.getElementById('ceoExamOverlay');
+  const fr = document.getElementById('ceoExamFrame');
+  if (!ov || !fr) return;
+  const sess = (typeof getSess === 'function') ? getSess() : null;
+  let targetUrl = 'https://exam.ceosvg.in/?embed=1&ceo_test=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PRE_HY_01');
+  if (sess && sess.token) {
+    try {
+      const r = await fetch('/api/sso/exam-handoff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.token },
+        body: JSON.stringify({})
+      });
+      const d = await r.json();
+      if (r.ok && d && d.ok && d.exam_sso) {
+        targetUrl = 'https://exam.ceosvg.in/?exam_sso=' + encodeURIComponent(d.exam_sso) + '&embed=1&ceo_test=1&exam_id=' + encodeURIComponent(examId || 'SVG_10_MATH_PRE_HY_01');
+      }
+    } catch (e) {}
+  }
+  fr.src = targetUrl;
+  ov.style.display = 'flex';
+}
+
+async function fetchCeoExamQuestions(ex) {
+  if (_ceoPaperCache[ex.exam_id]) return _ceoPaperCache[ex.exam_id];
+  const urls = [ex.json_local, ex.json_remote].filter(Boolean);
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r.ok) {
+        const data = await r.json();
+        const arr = Array.isArray(data) ? data : (Array.isArray(data && data.questions) ? data.questions : []);
+        if (arr.length) {
+          _ceoPaperCache[ex.exam_id] = arr;
+          return arr;
+        }
+      }
+    } catch (e) {}
+  }
+  throw new Error('வினாத்தாள் தரவைப் பெற முடியவில்லை.');
+}
+
+function buildCeoPaperHtml(ex, questions, mode, langMode) {
+  const isKey = (mode === 'answer_key');
+  const showTa = (langMode !== 'en');
+  const showEn = (langMode !== 'ta');
+  const hEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const docTitle = isKey
+    ? `${ex.subject_ta} — விடைக்குறிப்பு & மதிப்பெண் திட்டம் (Answer Key)`
+    : `${ex.subject_ta} — வினாத்தாள் (Question Paper)`;
+  const fileName = `${ex.exam_id}_${isKey ? 'Answer_Key' : 'Question_Paper'}.html`;
+
+  const secMeta = [
+    { key: 'A', titleTa: 'பகுதி – I (சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக — 14 × 1 = 14 மதிப்பெண்கள்)', titleEn: 'PART – I (Choose the correct answer — 14 × 1 = 14 Marks)' },
+    { key: 'B', titleTa: 'பகுதி – II (ஏதேனும் 10 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 28 கட்டாயம் — 10 × 2 = 20 மதிப்பெண்கள்)', titleEn: 'PART – II (Answer any 10 questions. Question No. 28 is compulsory — 10 × 2 = 20 Marks)' },
+    { key: 'C', titleTa: 'பகுதி – III (ஏதேனும் 10 வினாக்களுக்கு விடையளிக்கவும். வினா எண் 42 கட்டாயம் — 10 × 5 = 50 மதிப்பெண்கள்)', titleEn: 'PART – III (Answer any 10 questions. Question No. 42 is compulsory — 10 × 5 = 50 Marks)' },
+    { key: 'D', titleTa: 'பகுதி – IV (அனைத்து வினாக்களுக்கும் விடையளிக்கவும் — 2 × 8 = 16 மதிப்பெண்கள்)', titleEn: 'PART – IV (Answer all questions — 2 × 8 = 16 Marks)' }
+  ];
+
+  const letters = ['a', 'b', 'c', 'd'];
+  let bodySections = '';
+
+  if (isKey) {
+    const mcqs = questions.filter(q => q.sec === 'A');
+    if (mcqs.length) {
+      bodySections += `<div class="quick-key-box">
+        <div class="qk-title">⚡ பகுதி – I (MCQ) சுருக்க விடைக்குறிப்பு (Quick Answer Key)</div>
+        <div class="qk-grid">${mcqs.map(q => {
+          const ansIdx = Number(q.ans);
+          const opt = (q.opts || [])[ansIdx] || {};
+          const optTxt = showTa && showEn
+            ? `${hEsc(opt.ta || '')}${opt.en && opt.en !== opt.ta ? ' / ' + hEsc(opt.en) : ''}`
+            : hEsc(showTa ? (opt.ta || opt.en || '') : (opt.en || opt.ta || ''));
+          return `<div class="qk-item"><strong>Q.${q.qNo}:</strong> <span class="qk-ans">(${letters[ansIdx] || '?'})</span> ${optTxt}</div>`;
+        }).join('')}</div>
+      </div>`;
+    }
+  }
+
+  for (const sm of secMeta) {
+    const qs = questions.filter(q => q.sec === sm.key);
+    if (!qs.length) continue;
+    bodySections += `<div class="sec-hdr">
+      ${showTa ? `<div class="sec-ta">${hEsc(sm.titleTa)}</div>` : ''}
+      ${showEn ? `<div class="sec-en">${hEsc(sm.titleEn)}</div>` : ''}
+    </div>`;
+
+    for (const q of qs) {
+      const compBadge = q.compulsory ? `<span class="comp-tag">★ கட்டாய வினா / Compulsory</span>` : '';
+      const qHtmlTa = showTa && q.ta ? `<div class="q-ta">${hEsc(q.ta)}</div>` : '';
+      const qHtmlEn = showEn && q.en ? `<div class="q-en">${hEsc(q.en)}</div>` : '';
+      const svgHtml = q.svg ? `<div class="q-svg">${q.svg}</div>` : '';
+
+      let detailHtml = '';
+      if (q.type === 'MCQ' && Array.isArray(q.opts)) {
+        const ansIdx = Number(q.ans);
+        detailHtml = `<div class="opts-grid">${q.opts.map((o, idx) => {
+          const isCorr = isKey && idx === ansIdx;
+          const tTa = showTa && o.ta ? hEsc(o.ta) : '';
+          const tEn = showEn && o.en && (!showTa || o.en !== o.ta) ? hEsc(o.en) : '';
+          const txt = [tTa, tEn].filter(Boolean).join(' / ');
+          return `<div class="opt-item${isCorr ? ' opt-correct' : ''}"><strong>(${letters[idx] || idx + 1})</strong> ${txt}${isCorr ? ' ✅' : ''}</div>`;
+        }).join('')}</div>`;
+        if (isKey && (q.expTa || q.expEn)) {
+          detailHtml += `<div class="exp-box"><strong>💡 விளக்கம் / Explanation:</strong> ${showTa && q.expTa ? `<div>${hEsc(q.expTa)}</div>` : ''}${showEn && q.expEn ? `<div class="exp-en">${hEsc(q.expEn)}</div>` : ''}</div>`;
+        }
+      } else if (isKey && Array.isArray(q.rubric) && q.rubric.length) {
+        detailHtml = `<table class="rubric-tbl">
+          <thead><tr><th style="width:52px;">படி</th><th>மாதிரி விடை / மதிப்பெண் விதி (Model Answer &amp; Marking Key)</th><th style="width:74px;text-align:center;">மதிப்பெண்</th></tr></thead>
+          <tbody>${q.rubric.map((rb, idx) => `
+            <tr>
+              <td style="text-align:center;font-weight:700;">${rb.step || (idx + 1)}</td>
+              <td>${showTa && rb.ta ? `<div>${hEsc(rb.ta)}</div>` : ''}${showEn && rb.en ? `<div class="rb-en">${hEsc(rb.en)}</div>` : ''}</td>
+              <td style="text-align:center;font-weight:800;color:#166534;">+${rb.marks || 0}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+      }
+
+      bodySections += `<div class="q-block">
+        <div class="q-top">
+          <span class="q-no">${q.qNo}.</span>
+          <div class="q-body">${qHtmlTa}${qHtmlEn}${compBadge}</div>
+          <span class="q-marks">[${q.marks} ${q.marks > 1 ? 'மதிப்பெண்' : 'மதிப்பெண்'}]</span>
+        </div>
+        ${svgHtml}
+        ${detailHtml}
+      </div>`;
+    }
+  }
+
+  return `<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${hEsc(docTitle)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 12mm 13mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans Tamil', 'Inter', system-ui, sans-serif; color: #0f172a; background: #f1f5f9; line-height: 1.5; font-size: 13px; }
+  .toolbar { position: sticky; top: 0; z-index: 99; background: #0f172a; color: #fff; padding: 10px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+  .tb-btn { border: none; border-radius: 8px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tb-print { background: #10b981; color: #fff; }
+  .tb-dl { background: #2563eb; color: #fff; }
+  .tb-close { background: #475569; color: #fff; }
+  .page { max-width: 210mm; margin: 16px auto 32px; background: #fff; padding: 18px 22px; border-radius: 10px; box-shadow: 0 6px 24px rgba(15,23,42,0.1); }
+  .gov-hdr { text-align: center; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 14px; }
+  .gov-top { font-size: 12px; font-weight: 700; color: #1e3a8a; letter-spacing: 0.2px; }
+  .gov-sub { font-size: 11px; font-weight: 700; color: #475569; margin-top: 2px; }
+  .exam-title { font-size: 15.5px; font-weight: 800; color: #0f172a; margin: 6px 0 4px; }
+  .doc-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: ${isKey ? '#dcfce7' : '#dbeafe'}; color: ${isKey ? '#166534' : '#1e3a8a'}; border: 1px solid ${isKey ? '#86efac' : '#93c5fd'}; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #1e293b; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
+  .sec-hdr { background: #f8fafc; border-left: 4px solid #1e3a8a; padding: 7px 11px; margin: 16px 0 10px; page-break-after: avoid; }
+  .sec-ta { font-weight: 800; color: #0f172a; font-size: 13px; }
+  .sec-en { font-weight: 700; color: #475569; font-size: 11.8px; margin-top: 2px; }
+  .q-block { padding: 8px 0 10px; border-bottom: 1px solid #e2e8f0; break-inside: avoid; }
+  .q-top { display: flex; gap: 8px; align-items: flex-start; }
+  .q-no { font-weight: 800; color: #1e3a8a; min-width: 26px; }
+  .q-body { flex: 1; }
+  .q-ta { font-weight: 600; color: #0f172a; }
+  .q-en { color: #334155; font-size: 12.2px; margin-top: 2px; }
+  .q-marks { font-size: 11.5px; font-weight: 700; color: #475569; white-space: nowrap; }
+  .comp-tag { display: inline-block; margin-top: 3px; background: #fef3c7; color: #92400e; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+  .q-svg { margin: 8px 0 4px 28px; max-width: 420px; }
+  .q-svg svg { max-width: 100%; height: auto; }
+  .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; margin: 6px 0 2px 28px; font-size: 12.4px; }
+  .opt-item { padding: 3px 6px; border-radius: 5px; }
+  .opt-correct { background: #dcfce7; color: #14532d; font-weight: 700; border: 1px solid #86efac; }
+  .exp-box { margin: 6px 0 2px 28px; background: #f0fdf4; border-left: 3px solid #16a34a; padding: 6px 10px; font-size: 12px; color: #14532d; border-radius: 4px; }
+  .exp-en { color: #166534; margin-top: 2px; font-size: 11.5px; }
+  .rubric-tbl { width: calc(100% - 28px); margin: 7px 0 2px 28px; border-collapse: collapse; font-size: 12px; }
+  .rubric-tbl th, .rubric-tbl td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; vertical-align: top; }
+  .rubric-tbl th { background: #f1f5f9; color: #1e3a8a; font-weight: 800; }
+  .rb-en { color: #475569; font-size: 11.4px; margin-top: 2px; }
+  .quick-key-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .qk-title { font-weight: 800; color: #166534; margin-bottom: 6px; font-size: 12.8px; }
+  .qk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; font-size: 12px; }
+  .qk-ans { color: #15803d; font-weight: 800; }
+  .footer-note { text-align: center; font-size: 11px; color: #64748b; margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none !important; }
+    .page { margin: 0; padding: 0; box-shadow: none; border-radius: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div style="font-weight:800;font-size:13.5px;">${isKey ? '🔑 விடைக்குறிப்பு (Answer Key)' : '📄 வினாத்தாள் (Question Paper)'} — ${hEsc(ex.subject_ta)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="tb-btn tb-print" onclick="window.print()">🖨️ PDF ஆக சேமி / அச்சிடு (Save as PDF)</button>
+      <button class="tb-btn tb-dl" onclick="downloadSelfHtml()">⬇️ HTML பதிவிறக்கு</button>
+      <button class="tb-btn tb-close" onclick="window.close()">✕ மூடு</button>
+    </div>
+  </div>
+  <div class="page">
+    <div class="gov-hdr">
+      <div class="gov-top">தமிழ்நாடு பள்ளிக்கல்வித்துறை • முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம்</div>
+      <div class="gov-sub">CHIEF EDUCATIONAL OFFICE, SIVAGANGAI DISTRICT • SIVAGANGAI E-DESCRIPTIVE PORTAL</div>
+      <div class="exam-title">${hEsc(ex.subject_ta)}</div>
+      <div class="doc-badge">${isKey ? '🔑 விடைக்குறிப்பு & மதிப்பெண் திட்டம் (OFFICIAL ANSWER KEY & MARKING SCHEME)' : '📄 மாணவர் வினாத்தாள் (OFFICIAL QUESTION PAPER)'}</div>
+      <div class="meta-row">
+        <span>நேரம் / Time: 3.00 மணி நேரம் (180 நிமிடங்கள்)</span>
+        <span>மொத்த மதிப்பெண்கள் / Max Marks: ${ex.marks}</span>
+      </div>
+    </div>
+    ${bodySections}
+    <div class="footer-note">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம் (cg.ceosvg.in) • வழிகாட்டுதல் &amp; மதிப்பீட்டு நோக்கங்களுக்காக</div>
+  </div>
+  <script>
+    function downloadSelfHtml() {
+      const html = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = ${JSON.stringify(fileName)};
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+  <\/script>
+</body>
+</html>`;
+}
+
+async function openCeoPaperDocument(examId, mode, btnEl) {
+  const ex = CEO_EXAM_CATALOG.find(x => x.exam_id === examId);
+  if (!ex) return;
+  const orig = btnEl ? btnEl.textContent : '';
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ தயாராகிறது...'; }
+  try {
+    const qs = await fetchCeoExamQuestions(ex);
+    const langMode = (document.getElementById('ceoPaperLangMode') && document.getElementById('ceoPaperLangMode').value) || 'bi';
+    const docHtml = buildCeoPaperHtml(ex, qs, mode, langMode);
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.open();
+      win.document.write(docHtml);
+      win.document.close();
+    } else {
+      // Popup blocked fallback: direct file download
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${ex.exam_id}_${mode === 'answer_key' ? 'Answer_Key' : 'Question_Paper'}.html`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+  } catch (e) {
+    alert('⚠️ ' + (e.message || 'வினாத்தாள் உருவாக்குவதில் பிழை ஏற்பட்டுள்ளது.'));
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+  }
+}
+
 </script>
 
 <!-- SEAMLESS CEO EMBEDDED EXAM OVERLAY (Address bar stays cg.ceosvg.in!) -->
 <div id="ceoExamOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#0f172a;flex-direction:column;">
-  <iframe id="ceoExamFrame" src="about:blank" allow="camera; microphone; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;background:#f8fafc;"></iframe>
+  <iframe id="ceoExamFrame" src="about:blank" allow="camera 'self' https://exam.ceosvg.in; microphone 'self' https://exam.ceosvg.in; fullscreen 'self' https://exam.ceosvg.in" allowfullscreen style="width:100%;height:100%;border:none;background:#f8fafc;"></iframe>
 </div>
 
 
