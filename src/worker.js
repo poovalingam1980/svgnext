@@ -4440,6 +4440,218 @@ async function handleSchoolSyncPortalTeachers(request, env) {
   return jsonResponse({ ok: true, subject: subjectFilter, ...res });
 }
 
+
+// ============================================================================
+// v5.67: Admin 1-Click School & Teacher Email Sync from portal.ceosvg.in (PORTAL_DB)
+// ============================================================================
+function extractCleanEmailV567(val) {
+  const s = String(val || "").trim().toLowerCase();
+  if (!s || s.length > 160) return "";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) ? s : "";
+}
+
+function findEmailDeepV567(obj, depth = 0) {
+  if (!obj || typeof obj !== "object" || depth > 3) return "";
+  const priorityKeys = [
+    "schoolEmail", "school_email", "School_Gmail_Old", "schoolGmail", "school_gmail",
+    "officialEmail", "official_email", "hmEmail", "hm_email",
+    "teacherEmail", "teacher_email", "email", "emailId", "email_id", "gmail", "mail", "eMail"
+  ];
+  for (const k of priorityKeys) {
+    if (k in obj) {
+      const e = extractCleanEmailV567(obj[k]);
+      if (e) return e;
+    }
+  }
+  for (const [k, v] of Object.entries(obj)) {
+    if (/mail/i.test(k) && typeof v === "string") {
+      const e = extractCleanEmailV567(v);
+      if (e) return e;
+    }
+  }
+  for (const sub of ["profile", "basic", "schoolInfo", "contact", "hm"]) {
+    if (obj[sub] && typeof obj[sub] === "object") {
+      const e = findEmailDeepV567(obj[sub], depth + 1);
+      if (e) return e;
+    }
+  }
+  return "";
+}
+
+async function handleAdminSyncPortalEmails(request, env) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "POST required." }, 405);
+  if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
+  const adminKey = getAdminKey(env);
+  const reqKey = request.headers.get("x-admin-key") || new URL(request.url).searchParams.get("key") || "";
+  if (!adminKey || !safeEqual(reqKey, adminKey)) return jsonResponse({ ok: false, error: "Unauthorized admin key." }, 401);
+
+  await ensureExtendedSchema(env.DB);
+  await env.DB.prepare("ALTER TABLE section_subject_teachers ADD COLUMN teacher_email TEXT DEFAULT ''").run().catch(() => {});
+
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const action = String(body.action || "sync").trim().toLowerCase();
+
+  async function getCoverage() {
+    const [schTot, schHas, sstTot, sstHas, puTot, puHas] = await Promise.all([
+      env.DB.prepare("SELECT COUNT(*) AS c FROM schools").first().catch(() => ({ c: 0 })),
+      env.DB.prepare("SELECT COUNT(*) AS c FROM schools WHERE TRIM(COALESCE(school_email,'')) LIKE '%@%.%'").first().catch(() => ({ c: 0 })),
+      env.DB.prepare("SELECT COUNT(*) AS c FROM section_subject_teachers").first().catch(() => ({ c: 0 })),
+      env.DB.prepare("SELECT COUNT(*) AS c FROM section_subject_teachers WHERE TRIM(COALESCE(teacher_email,'')) LIKE '%@%.%'").first().catch(() => ({ c: 0 })),
+      env.DB.prepare("SELECT COUNT(*) AS c FROM portal_users WHERE role = 'teacher'").first().catch(() => ({ c: 0 })),
+      env.DB.prepare("SELECT COUNT(*) AS c FROM portal_users WHERE role = 'teacher' AND TRIM(COALESCE(email,'')) LIKE '%@%.%'").first().catch(() => ({ c: 0 }))
+    ]);
+    return {
+      schools_total: Number((schTot && schTot.c) || 0),
+      schools_with_email: Number((schHas && schHas.c) || 0),
+      subject_teachers_total: Number((sstTot && sstTot.c) || 0),
+      subject_teachers_with_email: Number((sstHas && sstHas.c) || 0),
+      portal_teachers_total: Number((puTot && puTot.c) || 0),
+      portal_teachers_with_email: Number((puHas && puHas.c) || 0)
+    };
+  }
+
+  if (action === "status") {
+    return jsonResponse({ ok: true, coverage: await getCoverage() });
+  }
+
+  const offset = Math.max(0, Number(body.offset || 0));
+  const limit = Math.min(25, Math.max(5, Number(body.limit || 20)));
+
+  const totalRow = await env.DB.prepare("SELECT COUNT(*) AS c FROM schools").first().catch(() => ({ c: 0 }));
+  const totalSchools = Number((totalRow && totalRow.c) || 0);
+  const schoolRows = (await env.DB.prepare(
+    "SELECT uno, udise, school_name_en, school_email FROM schools ORDER BY uno ASC LIMIT ? OFFSET ?"
+  ).bind(limit, offset).all().catch(() => ({ results: [] }))).results || [];
+
+  let schoolsUpdated = 0;
+  let teachersUpdated = 0;
+  let portalUsersUpdated = 0;
+
+  for (const sch of schoolRows) {
+    const uNo = String(sch.uno || "").trim();
+    const udise = String(sch.udise || "").trim();
+    if (!uNo && !udise) continue;
+
+    let foundSchoolEmail = extractCleanEmailV567(sch.school_email || "");
+    const staffEmailById = new Map();
+    const staffEmailByMobile = new Map();
+    const staffEmailByName = new Map();
+
+    const indexStaffObj = (st, fallbackId = "") => {
+      if (!st || typeof st !== "object") return;
+      const em = findEmailDeepV567(st);
+      if (!em) return;
+      const sid = String(st.emisId || st.staffId || st.id || fallbackId || "").trim();
+      const mob = String(st.mobile || st.phone || st.mobileNo || st.wa || "").replace(/\D+/g, "").slice(-10);
+      const nm = String(st.name || st.nameEn || st.staffName || "").trim().toLowerCase();
+      if (sid && !staffEmailById.has(sid)) staffEmailById.set(sid, em);
+      if (mob && mob.length === 10 && !staffEmailByMobile.has(mob)) staffEmailByMobile.set(mob, em);
+      if (nm && !staffEmailByName.has(nm)) staffEmailByName.set(nm, em);
+    };
+
+    if (uNo) {
+      const [exRow, msRow, authRow, stRow] = await Promise.all([
+        env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/school_extra/" + uNo).first().catch(() => null),
+        env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/master_schools_by_uno/" + uNo).first().catch(() => null),
+        env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/school_auth/" + uNo).first().catch(() => null),
+        env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind("ceosvg_live/emis_staff_by_uno/" + uNo).first().catch(() => null)
+      ]);
+
+      if (exRow && exRow.v) {
+        try {
+          const exObj = JSON.parse(await resolvePortalChunkedVal(env.PORTAL_DB, "ceosvg_live/school_extra/" + uNo, exRow.v));
+          if (!foundSchoolEmail) foundSchoolEmail = findEmailDeepV567(exObj);
+          if (exObj && exObj.ebs2026 && exObj.ebs2026.staffProfiles && typeof exObj.ebs2026.staffProfiles === "object") {
+            for (const [kId, prof] of Object.entries(exObj.ebs2026.staffProfiles)) {
+              indexStaffObj(prof, kId);
+            }
+          }
+        } catch {}
+      }
+      if (!foundSchoolEmail && msRow && msRow.v) {
+        try { foundSchoolEmail = findEmailDeepV567(JSON.parse(msRow.v)); } catch {}
+      }
+      if (!foundSchoolEmail && authRow && authRow.v) {
+        try { foundSchoolEmail = findEmailDeepV567(JSON.parse(authRow.v)); } catch {}
+      }
+      if (stRow && stRow.v) {
+        try {
+          const parsed = JSON.parse(await resolvePortalChunkedVal(env.PORTAL_DB, "ceosvg_live/emis_staff_by_uno/" + uNo, stRow.v));
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed && parsed.rows) ? parsed.rows : (parsed && typeof parsed === "object" ? Object.values(parsed) : []));
+          for (const s of list) indexStaffObj(s);
+        } catch {}
+      }
+    }
+
+    // Update schools.school_email if found & changed
+    if (foundSchoolEmail && foundSchoolEmail !== extractCleanEmailV567(sch.school_email || "")) {
+      await env.DB.prepare("UPDATE schools SET school_email = ? WHERE udise = ?").bind(foundSchoolEmail, udise).run().catch(() => {});
+      schoolsUpdated++;
+    }
+
+    // Update section_subject_teachers.teacher_email for this school
+    if (udise) {
+      const sstRows = (await env.DB.prepare(
+        "SELECT std, section, subject_code, teacher_name, teacher_mobile, staff_id, teacher_email FROM section_subject_teachers WHERE school_udise = ?"
+      ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
+
+      for (const t of sstRows) {
+        const curEm = extractCleanEmailV567(t.teacher_email || "");
+        const sid = String(t.staff_id || "").trim();
+        const mob = String(t.teacher_mobile || "").replace(/\D+/g, "").slice(-10);
+        const nm = String(t.teacher_name || "").trim().toLowerCase();
+        let foundTch = (sid && staffEmailById.get(sid)) || (mob && staffEmailByMobile.get(mob)) || (nm && staffEmailByName.get(nm)) || "";
+        if (!foundTch && sid) {
+          try {
+            const ctKey = "ceosvg_live/class_teacher_auth/" + sid;
+            const ctRow = await env.PORTAL_DB.prepare("SELECT v FROM portal_kv_store WHERE k = ?").bind(ctKey).first().catch(() => null);
+            if (ctRow && ctRow.v) {
+              const ctObj = JSON.parse(await resolvePortalChunkedVal(env.PORTAL_DB, ctKey, ctRow.v));
+              foundTch = findEmailDeepV567(ctObj);
+            }
+          } catch {}
+        }
+        if (foundTch && foundTch !== curEm) {
+          await env.DB.prepare(
+            "UPDATE section_subject_teachers SET teacher_email = ?, updated_at = datetime('now') WHERE school_udise = ? AND std = ? AND section = ? AND subject_code = ?"
+          ).bind(foundTch, udise, t.std, t.section, t.subject_code).run().catch(() => {});
+          teachersUpdated++;
+        }
+      }
+
+      // Also enrich portal_users (teacher accounts) where email is blank
+      if (staffEmailByMobile.size > 0) {
+        const puRows = (await env.DB.prepare(
+          "SELECT id, mobile, email FROM portal_users WHERE role = 'teacher' AND school_udise = ? AND TRIM(COALESCE(email,'')) = ''"
+        ).bind(udise).all().catch(() => ({ results: [] }))).results || [];
+        for (const pu of puRows) {
+          const pm = String(pu.mobile || "").replace(/\D+/g, "").slice(-10);
+          const em = staffEmailByMobile.get(pm);
+          if (em) {
+            await env.DB.prepare("UPDATE portal_users SET email = ? WHERE id = ?").bind(em, pu.id).run().catch(() => {});
+            portalUsersUpdated++;
+          }
+        }
+      }
+    }
+  }
+
+  const nextOffset = offset + schoolRows.length;
+  const done = nextOffset >= totalSchools || schoolRows.length === 0;
+  return jsonResponse({
+    ok: true,
+    done,
+    processed: schoolRows.length,
+    next_offset: nextOffset,
+    total_schools: totalSchools,
+    schools_updated: schoolsUpdated,
+    teachers_updated: teachersUpdated,
+    portal_users_updated: portalUsersUpdated,
+    coverage: done ? await getCoverage() : null
+  });
+}
+
 async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
   if (!env.DB || !env.PORTAL_DB) return jsonResponse({ ok: false, error: "DB / PORTAL_DB இணைக்கப்படவில்லை." }, 503);
   if (mode === "admin") {
@@ -7570,6 +7782,7 @@ export default {
         if (p === "/api/school/sync-portal-teachers") return await handleSchoolSyncPortalTeachers(request, env);
         if (p === "/api/ceo/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "ceo");
         if (p === "/api/admin/sync-portal-teachers") return await handleBulkSyncPortalTeachers(request, env, "admin");
+        if (p === "/api/admin/sync-portal-emails") return await handleAdminSyncPortalEmails(request, env);
         if (p === "/api/admin/cleanup-r2-duplicates") return await handleAdminCleanupR2Duplicates(request, env);
         if (p === "/api/admin/cleanup-test-exams") return await handleAdminCleanupTestExams(request, env);
         if (p === "/api/admin/migrate-pyq-to-r2") return await handleAdminMigratePyqToR2(request, env);

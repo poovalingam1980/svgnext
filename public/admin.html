@@ -435,6 +435,44 @@
         <div id="portalSyncMsg" class="msg" style="color:#1e3a8a;"></div>
       </div>
 
+      
+      <div class="upload-card" style="background:#f0fdf4;border-color:#86efac;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <h3 style="margin:0;color:#14532d;">📧 மின்னஞ்சல் இறக்குமதி &amp; சோதனை (exam.ceosvg.in AI மறுஆய்வு அறிவிப்பு)</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span id="admEmailSchBadge" class="badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">பள்ளிகள்: --</span>
+            <span id="admEmailTchBadge" class="badge" style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;">பாட ஆசிரியர்கள்: --</span>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;background:#fff;color:#14532d;border:1px solid #86efac;" onclick="loadAdminEmailCoverage()">🔄 நிலை</button>
+          </div>
+        </div>
+        <p style="font-size:12.5px;color:#334155;margin:0 0 10px;line-height:1.5;">
+          <code>portal.ceosvg.in</code> தரவுத்தளத்திலிருந்து அனைத்துப் பள்ளிகள் மற்றும் பாட ஆசிரியர்களின் மின்னஞ்சல் முகவரிகளை <code>cg_ceosvg_db</code>-இல் இறக்குமதி செய்யலாம்; மேலும் <b>alerts@exam.ceosvg.in</b> (Cloudflare Email Service) வழியாக சோதனை மின்னஞ்சல் அனுப்பி உடனே சரிபார்க்கலாம்.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+          <button type="button" class="btn btn-green" id="btnAdmSyncPortalEmails" style="background:#15803d;" onclick="runAdminPortalEmailSync()">📥 portal.ceosvg.in பள்ளி &amp; ஆசிரியர் மின்னஞ்சல்கள் இறக்குமதி</button>
+        </div>
+        <div id="admEmailSyncBox" style="display:none;background:#fff;border:1.5px solid #16a34a;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+            <strong id="admEmailSyncTitle" style="color:#14532d;font-size:12.5px;">⏳ மின்னஞ்சல்கள் இறக்குமதி செய்யப்படுகின்றன...</strong>
+            <span id="admEmailSyncPct" style="font-size:12px;font-weight:900;color:#14532d;">0%</span>
+          </div>
+          <div style="width:100%;height:8px;background:#dcfce7;border-radius:999px;overflow:hidden;margin-bottom:5px;">
+            <div id="admEmailSyncBar" style="width:0%;height:100%;background:linear-gradient(90deg,#16a34a,#0d9488);transition:width 0.25s;"></div>
+          </div>
+          <div id="admEmailSyncStats" style="font-size:12px;color:#334155;font-weight:700;">தொடங்குகிறது...</div>
+        </div>
+        <div id="admEmailSyncMsg" class="msg" style="color:#14532d;margin-bottom:10px;"></div>
+
+        <div style="border-top:1px dashed #86efac;padding-top:10px;margin-top:6px;">
+          <div style="font-size:12.5px;font-weight:700;color:#14532d;margin-bottom:6px;">✉️ சோதனை மின்னஞ்சல் அனுப்புதல் (Cloudflare Email Service — alerts@exam.ceosvg.in)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input type="email" id="admTestEmailInput" class="inp" placeholder="சோதனை மின்னஞ்சல் முகவரி (உதா: poovalingam1980@gmail.com)" style="flex:1;min-width:240px;max-width:380px;margin:0;background:#fff;" />
+            <button type="button" class="btn btn-primary" id="btnAdmSendTestEmail" style="background:#0f766e;" onclick="sendAdminTestEmail()">✉️ சோதனை மின்னஞ்சல் அனுப்பு</button>
+          </div>
+          <div id="admTestEmailMsg" class="msg" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
       <div class="upload-card" style="background:#fff7ed;border-color:#fdba74;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
           <h3 style="margin:0;color:#9a3412;">🧹 R2 இரட்டைப் படக் கோப்புகள் சுத்திகரிப்பு (PDF கோப்புகள் பாதுகாக்கப்படும்)</h3>
@@ -1858,6 +1896,127 @@ async function deleteNotif(id) {
   loadNotificationsAndLogs();
 }
 
+
+
+// ============================================================================
+// v5.67: Admin Portal Email Sync & Cloudflare Test Email
+// ============================================================================
+async function loadAdminEmailCoverage() {
+  const schB = document.getElementById('admEmailSchBadge');
+  const tchB = document.getElementById('admEmailTchBadge');
+  if (!schB || !tchB || !getKey()) return;
+  try {
+    const res = await fetch('/api/admin/sync-portal-emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ action: 'status' })
+    });
+    const d = await res.json();
+    if (d.ok && d.coverage) {
+      schB.textContent = `பள்ளிகள்: ${d.coverage.schools_with_email} / ${d.coverage.schools_total}`;
+      tchB.textContent = `பாட ஆசிரியர்கள்: ${d.coverage.subject_teachers_with_email} / ${d.coverage.subject_teachers_total}`;
+    }
+  } catch (e) {}
+}
+
+async function runAdminPortalEmailSync() {
+  const btn = document.getElementById('btnAdmSyncPortalEmails');
+  const box = document.getElementById('admEmailSyncBox');
+  const title = document.getElementById('admEmailSyncTitle');
+  const pctEl = document.getElementById('admEmailSyncPct');
+  const bar = document.getElementById('admEmailSyncBar');
+  const stats = document.getElementById('admEmailSyncStats');
+  const msg = document.getElementById('admEmailSyncMsg');
+  if (!confirm('portal.ceosvg.in (ceosvg-portal-db) தரவுத்தளத்திலிருந்து அனைத்துப் பள்ளிகள் மற்றும் பாட ஆசிரியர்களின் மின்னஞ்சல் முகவரிகளை இறக்குமதி செய்யலாமா?')) return;
+
+  btn.disabled = true;
+  box.style.display = 'block';
+  msg.textContent = '';
+  bar.style.width = '5%';
+  pctEl.textContent = '5%';
+  title.textContent = '⏳ பள்ளி & ஆசிரியர் மின்னஞ்சல்கள் இறக்குமதி...';
+  stats.textContent = 'portal.ceosvg.in தரவுகள் படிக்கப்படுகின்றன...';
+
+  let offset = 0;
+  let totSchUpd = 0;
+  let totTchUpd = 0;
+  let totPuUpd = 0;
+  let finalCov = null;
+
+  try {
+    while (true) {
+      const res = await fetch('/api/admin/sync-portal-emails', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+        body: JSON.stringify({ action: 'sync', offset, limit: 20 })
+      });
+      const d = await res.json();
+      if (!d.ok) throw new Error(d.error || 'இறக்குமதி தோல்வியடைந்தது.');
+      totSchUpd += Number(d.schools_updated || 0);
+      totTchUpd += Number(d.teachers_updated || 0);
+      totPuUpd += Number(d.portal_users_updated || 0);
+      offset = Number(d.next_offset || 0);
+      const tot = Math.max(1, Number(d.total_schools || 1));
+      const pct = d.done ? 100 : Math.min(98, Math.round((offset / tot) * 100));
+      bar.style.width = pct + '%';
+      pctEl.textContent = pct + '%';
+      stats.textContent = `பள்ளிகள் ஆய்வு: ${Math.min(offset, tot)} / ${tot} • புதிய பள்ளி மின்னஞ்சல்கள்: ${totSchUpd} • பாட ஆசிரியர் மின்னஞ்சல்கள்: ${totTchUpd} • ஆசிரியர் கணக்குகள்: ${totPuUpd}`;
+      if (d.coverage) finalCov = d.coverage;
+      if (d.done) break;
+    }
+    title.textContent = '✅ மின்னஞ்சல் இறக்குமதி நிறைவடைந்தது!';
+    msg.style.color = '#15803d';
+    msg.textContent = `✅ வெற்றிகரமாக ஒத்திசைக்கப்பட்டது! புதுப்பிக்கப்பட்டவை — பள்ளிகள்: ${totSchUpd}, பாட ஆசிரியர்கள்: ${totTchUpd}, ஆசிரியர் கணக்குகள்: ${totPuUpd}.`;
+    if (finalCov) {
+      const schB = document.getElementById('admEmailSchBadge');
+      const tchB = document.getElementById('admEmailTchBadge');
+      if (schB) schB.textContent = `பள்ளிகள்: ${finalCov.schools_with_email} / ${finalCov.schools_total}`;
+      if (tchB) tchB.textContent = `பாட ஆசிரியர்கள்: ${finalCov.subject_teachers_with_email} / ${finalCov.subject_teachers_total}`;
+    }
+  } catch (err) {
+    title.textContent = '❌ இறக்குமதி பிழை';
+    msg.style.color = '#dc2626';
+    msg.textContent = '❌ ' + (err && err.message ? err.message : String(err));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendAdminTestEmail() {
+  const inp = document.getElementById('admTestEmailInput');
+  const btn = document.getElementById('btnAdmSendTestEmail');
+  const msg = document.getElementById('admTestEmailMsg');
+  const toAddr = String((inp && inp.value) || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(toAddr)) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '⚠️ சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.';
+    if (inp) inp.focus();
+    return;
+  }
+  btn.disabled = true;
+  msg.style.color = '#1e3a8a';
+  msg.textContent = '⏳ alerts@exam.ceosvg.in வழியாக சோதனை மின்னஞ்சல் அனுப்பப்படுகிறது...';
+  try {
+    const res = await fetch('https://exam.ceosvg.in/api/edesc/admin/test-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': getKey() },
+      body: JSON.stringify({ to: toAddr })
+    });
+    const d = await res.json();
+    if (!d.ok) {
+      msg.style.color = '#dc2626';
+      msg.textContent = '❌ அனுப்ப இயலவில்லை: ' + (d.error || 'Unknown error');
+    } else {
+      msg.style.color = '#15803d';
+      msg.textContent = `✅ சோதனை மின்னஞ்சல் வெற்றிகரமாக அனுப்பப்பட்டது! (${d.from || 'alerts@exam.ceosvg.in'} → ${d.to}${d.messageId ? ' • ID: ' + d.messageId : ''})`;
+    }
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '❌ இணைப்புப் பிழை (exam.ceosvg.in v1.80-live பதிவேற்றப்பட்டதா எனச் சரிபார்க்கவும்): ' + (err && err.message ? err.message : String(err));
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 async function syncFromPortalDb() {
   const btn = document.getElementById('btnSyncPortalDb');
