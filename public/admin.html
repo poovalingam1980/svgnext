@@ -145,8 +145,8 @@
       <div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1.5px solid #f59e0b;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <div>
-            <div style="font-weight:900;color:#92400e;font-size:15px;">🔐 மின்-விரிவுரைத் தேர்வு அனுமதி கட்டுப்பாடு (Management × HS/HSS &amp; School-wise Permission)</div>
-            <div style="font-size:12.5px;color:#78350f;margin-top:2px;">ஒவ்வொரு நிர்வாக வகையிலும் <strong>உயர்நிலை (HS)</strong> மற்றும் <strong>மேல்நிலை (HSS)</strong> பள்ளிகளைத் தனித்தனியாகவோ, இருவகைக்கும் சேர்த்தோ அல்லது குறிப்பிட்ட பள்ளிக்கு மட்டும் அனுமதி வழங்கலாம்.</div>
+            <div style="font-weight:900;color:#92400e;font-size:15px;">🔐 மின்-விரிவுரைத் தேர்வு அனுமதி கட்டுப்பாடு — தமிழ்நாடு மாநிலப் பாடத்திட்டப் பள்ளிகள் (சிவகங்கை மாவட்டம்)</div>
+            <div style="font-size:12.5px;color:#78350f;margin-top:2px;">சிவகங்கை மாவட்ட <strong>தமிழ்நாடு மாநிலப் பாடத்திட்ட (TN State Board)</strong> உயர்நிலை (HS) &amp; மேல்நிலை (HSS) பள்ளிகளுக்கு மட்டும் (<span id="edPermSbSummary">260 பள்ளிகள் • CBSE / ICSE / KV / MS விலக்கப்பட்டுள்ளன</span>). நிர்வாக வகை, உயர்நிலை/மேல்நிலை, ஒன்றியம் மற்றும் குறிப்பிட்ட பள்ளி வாரியாக அனுமதி வழங்கலாம்.</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;" onclick="applyEdescPermPreset('govt_both')">அரசு HS+HSS</button>
@@ -198,7 +198,7 @@
 
           <div style="background:#fff;border:1.5px solid #d8b4fe;border-radius:11px;padding:10px 12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <strong style="font-size:13px;color:#6b21a8;">🏢 தனியார் / மெட்ரிக் / CBSE</strong>
+              <strong style="font-size:13px;color:#6b21a8;">🏢 தனியார் / மெட்ரிக் (State Board)</strong>
               <span id="edPermCnt_private" style="background:#f3e8ff;color:#6b21a8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">0</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -214,25 +214,22 @@
               </label>
             </div>
           </div>
+        </div>
 
-          <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <strong style="font-size:13px;color:#334155;">📋 பிற நிர்வாகங்கள் (Other)</strong>
-              <span id="edPermCnt_other" style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">0</span>
+        <!-- v5.77: Block-wise Permission Control (12 Blocks) -->
+        <div style="background:#fff;border:1px solid #93c5fd;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <div>
+              <span style="font-size:12.5px;font-weight:800;color:#1e3a8a;">📍 ஒன்றியம் வாரியான அனுமதி (Block-wise Permission)</span>
+              <span id="edPermBlockModeBadge" style="margin-left:6px;font-size:11px;font-weight:800;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;">அனைத்து 12 ஒன்றியங்களும் அனுமதி</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
-                <input type="checkbox" id="edPermML_other_HS" value="other:HS" />
-                <span>உயர்நிலை (HS)</span>
-                <span id="edPermCnt_other_HS" style="margin-left:auto;color:#475569;font-weight:900;">0</span>
-              </label>
-              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
-                <input type="checkbox" id="edPermML_other_HSS" value="other:HSS" />
-                <span>மேல்நிலை (HSS)</span>
-                <span id="edPermCnt_other_HSS" style="margin-left:auto;color:#475569;font-weight:900;">0</span>
-              </label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:11.5px;" onclick="setEdescPermBlocksAll(true)">✅ அனைத்து ஒன்றியங்கள்</button>
+              <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:11.5px;" onclick="setEdescPermBlocksAll(false)">✖ தேர்வு நீக்கு</button>
             </div>
           </div>
+          <div id="edPermBlocksGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;"></div>
+          <div style="font-size:11.5px;color:#64748b;margin-top:6px;">குறிப்பு: அனைத்து ஒன்றியங்களும் தேர்ந்தெடுக்கப்பட்டிருந்தால் (அல்லது எதுவும் தேர்ந்தெடுக்கப்படாமல் இருந்தால்) 12 ஒன்றியங்களுக்கும் அனுமதி இருக்கும். குறிப்பிட்ட ஒன்றியங்களை மட்டும் தேர்ந்தெடுத்தால் அந்த ஒன்றியப் பள்ளிகள் மட்டுமே எழுத முடியும்.</div>
         </div>
 
         <div style="background:#fff;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;">
@@ -2509,14 +2506,54 @@ async function openAdminEdescPortal() {
 // =========================================================================
 // v5.76: Admin E-Descriptive Management x Level (HS/HSS) & School-wise Permission
 // =========================================================================
-let _edPermState = { allowed_mgmt_levels: ['govt:HS', 'govt:HSS'], allowed_schools: [], blocked_schools: [] };
-const _ED_PERM_KEYS = ['govt:HS', 'govt:HSS', 'aided:HS', 'aided:HSS', 'private:HS', 'private:HSS', 'other:HS', 'other:HSS'];
+let _edPermState = { allowed_mgmt_levels: ['govt:HS', 'govt:HSS'], allowed_blocks: [], allowed_schools: [], blocked_schools: [] };
+let _edPermAllBlocks = [];
+
+function updateEdescBlockModeBadge() {
+  const badge = document.getElementById('edPermBlockModeBadge');
+  if (!badge) return;
+  const total = _edPermAllBlocks.length || 12;
+  const checked = Array.from(document.querySelectorAll('.ed-perm-blk-cb:checked')).map(c => c.value);
+  if (checked.length === 0 || checked.length === total) {
+    badge.style.background = '#dcfce7';
+    badge.style.color = '#166534';
+    badge.textContent = `அனைத்து ${total} ஒன்றியங்களும் அனுமதி`;
+  } else {
+    badge.style.background = '#fef3c7';
+    badge.style.color = '#92400e';
+    badge.textContent = `தேர்ந்தெடுக்கப்பட்ட ${checked.length} / ${total} ஒன்றியங்கள் மட்டும்`;
+  }
+}
+
+function setEdescPermBlocksAll(checkAll) {
+  document.querySelectorAll('.ed-perm-blk-cb').forEach(cb => { cb.checked = Boolean(checkAll); });
+  updateEdescBlockModeBadge();
+}
+
+function renderEdescPermBlocksGrid(blocks, allowedBlocks) {
+  _edPermAllBlocks = Array.isArray(blocks) ? blocks : [];
+  const grid = document.getElementById('edPermBlocksGrid');
+  if (!grid) return;
+  const allAllowed = !allowedBlocks || allowedBlocks.length === 0;
+  const set = new Set((allowedBlocks || []).map(x => String(x || '').trim()));
+  grid.innerHTML = _edPermAllBlocks.map(b => {
+    const isChk = allAllowed || set.has(b.name);
+    return `<label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:12px;font-weight:700;color:#0f172a;">
+      <input type="checkbox" class="ed-perm-blk-cb" value="${esc(b.name)}" ${isChk ? 'checked' : ''} onchange="updateEdescBlockModeBadge()" />
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.name)}</span>
+      <span style="margin-left:auto;background:#e0e7ff;color:#1e40af;padding:1px 6px;border-radius:999px;font-size:10.5px;">${b.count}</span>
+    </label>`;
+  }).join('');
+  updateEdescBlockModeBadge();
+}
+const _ED_PERM_KEYS = ['govt:HS', 'govt:HSS', 'aided:HS', 'aided:HSS', 'private:HS', 'private:HSS'];
+let _edPermSbSchools = [];
 
 function applyEdescPermPreset(mode) {
   let sel = [];
   if (mode === 'govt_both') sel = ['govt:HS', 'govt:HSS'];
-  else if (mode === 'all_hs') sel = ['govt:HS', 'aided:HS', 'private:HS', 'other:HS'];
-  else if (mode === 'all_hss') sel = ['govt:HSS', 'aided:HSS', 'private:HSS', 'other:HSS'];
+  else if (mode === 'all_hs') sel = ['govt:HS', 'aided:HS', 'private:HS'];
+  else if (mode === 'all_hss') sel = ['govt:HSS', 'aided:HSS', 'private:HSS'];
   else if (mode === 'all') sel = [..._ED_PERM_KEYS];
   _ED_PERM_KEYS.forEach(k => {
     const cb = document.getElementById('edPermML_' + k.replace(':', '_'));
@@ -2525,7 +2562,7 @@ function applyEdescPermPreset(mode) {
 }
 
 function _lookupSchoolLabelByUdise(u) {
-  const schools = (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.schools)) ? DATA.schools : [];
+  const schools = (_edPermSbSchools && _edPermSbSchools.length) ? _edPermSbSchools : ((typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.schools)) ? DATA.schools : []);
   const hit = schools.find(s => String(s.udise || '').trim() === String(u || '').trim());
   if (!hit) return String(u || '');
   return `${hit.school_name_en || hit.udise} (${hit.level || ''} • ${hit.block_name || ''})`;
@@ -2535,7 +2572,7 @@ function filterEdescPermSchoolPicker() {
   const sel = document.getElementById('edPermSchoolPicker');
   if (!sel) return;
   const q = (document.getElementById('edPermSchoolSearch')?.value || '').trim().toLowerCase();
-  const schools = (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.schools)) ? DATA.schools : [];
+  const schools = (_edPermSbSchools && _edPermSbSchools.length) ? _edPermSbSchools : ((typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.schools)) ? DATA.schools : []);
   const matched = schools.filter(s => !q || [s.school_name_en, s.school_name_ta, s.udise, s.uno, s.block_name, s.management, s.level].some(v => String(v || '').toLowerCase().includes(q))).slice(0, 150);
   sel.innerHTML = `<option value="">— பள்ளியைத் தேர்ந்தெடு (${matched.length}) —</option>` +
     matched.map(s => `<option value="${esc(s.udise)}">${esc(s.school_name_en || s.udise)} [${esc(s.level || '-')} • ${esc(s.block_name || '-')}] (${esc(s.udise)})</option>`).join('');
@@ -2584,11 +2621,18 @@ async function loadAdminEdescPermissions() {
     if (!r.ok || !d.ok) return;
     _edPermState = {
       allowed_mgmt_levels: Array.isArray(d.config?.allowed_mgmt_levels) ? d.config.allowed_mgmt_levels : ['govt:HS', 'govt:HSS'],
+      allowed_blocks: Array.isArray(d.config?.allowed_blocks) ? d.config.allowed_blocks : [],
       allowed_schools: Array.isArray(d.config?.allowed_schools) ? d.config.allowed_schools : [],
       blocked_schools: Array.isArray(d.config?.blocked_schools) ? d.config.blocked_schools : []
     };
+    _edPermSbSchools = Array.isArray(d.state_board_schools) ? d.state_board_schools : [];
+    const sbSum = document.getElementById('edPermSbSummary');
+    if (sbSum && d.total_state_board != null) {
+      sbSum.textContent = `${d.total_state_board} மாநிலப் பாடத்திட்டப் பள்ளிகள் • ${d.excluded_non_state_board || 0} CBSE/ICSE/KV/MS விலக்கப்பட்டுள்ளன`;
+    }
+    renderEdescPermBlocksGrid(d.blocks || [], _edPermState.allowed_blocks);
     const mat = d.mgmt_level_counts || {};
-    ['govt', 'aided', 'private', 'other'].forEach(g => {
+    ['govt', 'aided', 'private'].forEach(g => {
       const m = mat[g] || { HS: 0, HSS: 0, total: 0 };
       const totEl = document.getElementById('edPermCnt_' + g);
       if (totEl) totEl.textContent = String(m.total || 0);
@@ -2611,7 +2655,10 @@ async function saveAdminEdescPermissions() {
   const btn = document.getElementById('btnSaveEdescPerm');
   const msg = document.getElementById('edPermStatusMsg');
   const allowed_mgmt_levels = _ED_PERM_KEYS.filter(k => document.getElementById('edPermML_' + k.replace(':', '_'))?.checked);
+  const checkedBlks = Array.from(document.querySelectorAll('.ed-perm-blk-cb:checked')).map(c => c.value);
+  const allowed_blocks = (checkedBlks.length === 0 || checkedBlks.length >= (_edPermAllBlocks.length || 12)) ? [] : checkedBlks;
   _edPermState.allowed_mgmt_levels = allowed_mgmt_levels;
+  _edPermState.allowed_blocks = allowed_blocks;
   if (btn) btn.disabled = true;
   if (msg) { msg.style.color = '#1e40af'; msg.textContent = '⏳ சேமிக்கப்படுகிறது...'; }
   try {
@@ -2620,6 +2667,7 @@ async function saveAdminEdescPermissions() {
       headers: { 'Content-Type': 'application/json', 'x-admin-key': k },
       body: JSON.stringify({
         allowed_mgmt_levels: _edPermState.allowed_mgmt_levels,
+        allowed_blocks: _edPermState.allowed_blocks,
         allowed_schools: _edPermState.allowed_schools,
         blocked_schools: _edPermState.blocked_schools
       })

@@ -969,50 +969,75 @@ function isClass10Value(rawCls) {
   return /(^|\b|CLASS\s*|STD\s*)(10|10TH|X|SSLC)(\b|\s|[-_A-Z]|$)/.test(s);
 }
 
+const MASTER_SCHOOL_META_V577 = {"33231106101":"1G|HS","33231000112":"1G|HS","33231000114":"1G|HS","33231000213":"1G|HS","33231001703":"1G|HS","33231000307":"1G|HS","33231001103":"1G|HS","33231001003":"1G|HS","33230900206":"1G|HS","33230901907":"1G|HS","33230900303":"1G|HS","33230903902":"1G|HS","33230904901":"1G|HS","33230902403":"1G|HS","33231200502":"1G|HS","33231200104":"1G|HS","33231202104":"1G|HS","33230801502":"1G|HS","33230802703":"1G|HS","33230802401":"1G|HS","33230802503":"1G|HS","33230802003":"1G|HS","33230802106":"1G|HS","33230802210":"1G|HS","33230803103":"1G|HS","33230800304":"1G|HS","33230700404":"1G|HS","33230700703":"1G|HS","33230701802":"1G|HS","33230601205":"1G|HS","33230600905":"1G|HS","33230211102":"1G|HS","33230212302":"1G|HS","33230212502":"1G|HS","33230213002":"1G|HS","33230212602":"1G|HS","33230505414":"1G|HS","33230502901":"1G|HS","33230501605":"1G|HS","33230302207":"1G|HS","33230301303":"1G|HS","33230301505":"1G|HS","33230301605":"1G|HS","33230301208":"1G|HS","33230302405":"1G|HS","33230302902":"1G|HS","33230300705":"1G|HS","33230402002":"1G|HS","33230401907":"1G|HS","33230400603":"1G|HS","33230404305":"1G|HS","33230402303":"1G|HS","33230403709":"1G|HS","33230401702":"1G|HS","33230400702":"1G|HS","33230402903":"1G|HS","33230100702":"1G|HS","33230101002":"1G|HS","33230104202":"1G|HS","33230101506":"1G|HS","33230103505":"1G|HS","33230102503":"1G|HS","33230103102":"1G|HS","33230101803":"1G|HS","33230801161":"1G|HS","33230801162":"1G|HS","33230602902":"1G|HS","33231203607":"1G|HS","33230700203":"1G|HS","33231105402":"1G|HSS","33231105801":"1G|HSS","33231100802":"1G|HSS","33231104602":"1G|HSS","33231105901":"1G|HSS","33231106001":"1G|HSS","33231106201":"1G|HSS","33231001903":"1G|HSS","33231000702":"1G|HSS","33231001402":"1G|HSS","33231000110":"1G|HSS","33231000111":"1G|HSS","33231001204":"1G|HSS","33230901602":"1G|HSS","33230903805":"1G|HSS","33230903302":"1G|HSS","33230901505":"1G|HSS","33230902503":"1G|HSS","33230904802":"1G|HSS","33230904302":"1G|HSS","33231203502":"1G|HSS","33231204202":"1G|HSS","33231204004":"1G|HSS","33230801120":"1G|HSS","33230801119":"1G|HSS","33230800804":"1G|HSS","33230802207":"1G|HSS","33230803203":"1G|HSS","33230800202":"1G|HSS","33230801402":"1G|HSS","33230700104":"1G|HSS","33230700803":"1G|HSS","33230607002":"1G|HSS","33230600105":"1G|HSS","33230605402":"1G|HSS","33230201302":"1G|HSS","33230209902":"1G|HSS","33230202302":"1G|HSS","33230201602":"1G|HSS","33230211103":"1G|HSS","33230501501":"1G|HSS","33230503404":"1G|HSS","33230504002":"1G|HSS","33230303609":"1G|HSS","33230300304":"1G|HSS","33230300405":"1G|HSS","33230300602":"1G|HSS","33230302603":"1G|HSS","33230301903":"1G|HSS","33230303002":"1G|HSS","33230400303":"1G|HSS","33230400109":"1G|HSS","33230401603":"1G|HSS","33230403505":"1G|HSS","33230403302":"1G|HSS","33230400503":"1G|HSS","33230104407":"1G|HSS","33230104405":"1G|HSS","33230101402":"1G|HSS","33230103902":"1G|HSS","33230100602":"1G|HSS","33230100102":"1G|HSS","33230103808":"1G|HSS","33230100804":"1G|HSS","33230102401":"1G|HSS","33230100207":"1G|HSS","33230101905":"1G|HSS","33230210902":"1G|HSS","33230902302":"2A|HS","33231204303":"2A|HS","33231204302":"2A|HS","33231201902":"2A|HS","33231202602":"2A|HS","33231202402":"2A|HS","33231201602":"2A|HS","33230801702":"2A|HS","33230800705":"2A|HS","33230800604":"2A|HS","33230602004":"2A|HS","33230604103":"2A|HS","33230607102":"2A|HS","33230606703":"2A|HS","33230501003":"2A|HS","33230502601":"2A|HS","33230303606":"2A|HS","33230404306":"2A|HS","33230103702":"2A|HS","33230104411":"2A|HS","33230104413":"2A|HS","33230303616":"2A|HS","33231000907":"2A|HSS","33230902303":"2A|HSS","33230900506":"2A|HSS","33231200110":"2A|HSS","33231200105":"2A|HSS","33231201702":"2A|HSS","33230801121":"2A|HSS","33230801122":"2A|HSS","33230801124":"2A|HSS","33230800803":"2A|HSS","33230800704":"2A|HSS","33230801903":"2A|HSS","33230801303":"2A|HSS","33230800502":"2A|HSS","33230801202":"2A|HSS","33230801905":"2A|HSS","33230604501":"2A|HSS","33230604601":"2A|HSS","33230604602":"2A|HSS","33230602203":"2A|HSS","33230603502":"2A|HSS","33230606802":"2A|HSS","33230211303":"2A|HSS","33230211304":"2A|HSS","33230213702":"2A|HSS","33230505413":"2A|HSS","33230505408":"2A|HSS","33230505412":"2A|HSS","33230505411":"2A|HSS","33230502503":"2A|HSS","33230303601":"2A|HSS","33230303204":"2A|HSS","33230104417":"2A|HSS","33230104429":"2A|HSS","33230102802":"2A|HSS","33230104402":"2A|HSS","33230104424":"2A|HSS","33231000117":"3P|MS","33230900507":"3P|MS","33230904902":"3P|MS","33230801305":"3P|MS","33230801404":"3P|MS","33230801008":"3P|MS","33230801508":"3P|MS","33230602005":"3P|MS","33230209905":"3P|MS","33230505418":"3P|MS","33230505504":"3P|MS","33230502505":"3P|MS","33230503406":"3P|MS","33230303603":"3P|MS","33230300704":"3P|MS","33230301904":"3P|MS","33230400704":"3P|MS","33230400108":"3P|MS","33230103005":"3P|MS","33230103602":"3P|MS","33230100808":"3P|MS","33230402403":"3P|HSS","33230201308":"3P|HS","33230604603":"3P|HS","33231000505":"3P|MS","33231000113":"3P|HSS","33231000210":"3P|HSS","33230904402":"3P|HSS","33230901405":"3P|MS","33230903303":"3P|HSS","33230904803":"3P|HSS","33230904603":"3P|HSS","33230903903":"3P|HSS","33231200106":"3P|HSS","33231201405":"3P|HSS","33231202105":"3P|HSS","33230801403":"3P|HSS","33230801513":"3P|HSS","33230801512":"3P|HSS","33230801505":"3P|HSS","33230801135":"3P|HSS","33230801140":"3P|HSS","33230801141":"3P|HSS","33230801205":"3P|HSS","33230801144":"3P|HSS","33230801151":"3P|HSS","33230801164":"3P|HSS","33230800806":"3P|HSS","33230800807":"3P|HSS","33230802110":"3P|HSS","33230802109":"3P|HSS","33230801129":"3P|HSS","33230800506":"3P|HSS","33230603602":"3P|HSS","33230604003":"3P|HSS","33230601905":"3P|HSS","33230601204":"3P|HSS","33230201309":"3P|HSS","33230213402":"3P|HSS","33230213602":"3P|HSS","33230202502":"3P|HSS","33230202604":"3P|HSS","33230505409":"3P|HSS","33230301003":"3P|HSS","33230303503":"3P|HSS","33230303604":"3P|HSS","33230400304":"3P|HSS","33230401703":"3P|HSS","33230400202":"3P|HSS","33230400203":"3P|HSS","33230400204":"3P|HSS","33230104310":"3P|HSS","33230102405":"3P|HSS","33230101305":"3P|HSS","33230104443":"3P|HSS","33230104430":"3P|HSS","33230104442":"3P|HSS","33230101304":"3P|HSS","33230211802":"3P|HS","33230500505":"3P|HS","33230504703":"3P|HS","33230101103":"3P|HS","33230213802":"3P|HSS","33230202602":"3P|HSS","33230103706":"3P|HSS","33230801148":"3P|HSS","33230104204":"1G|HSS","33230104441":"4CG|HS","33230801507":"4CG|HS","33230100703":"4CG|HS","33230604604":"5IC|HS","33230700204":"5IC|HS","33230801511":"6CB|HS","33230501606":"6CB|HS","33230602103":"6CB|HS","33230201603":"6CB|HS","33230800205":"6CB|HS","33231203204":"6CB|HS","33231001905":"6CB|HS","33230505422":"6CB|HS","33230101204":"6CB|HS","33230100907":"6CB|HS","33231201206":"6CB|HS","33230100810":"6CB|HS","33230203302":"6CB|HS","33230104203":"6CB|HS","33230801307":"6CB|HS","33230904704":"6CB|HS","33231203205":"6CB|HS","33230600804":"6CB|HS","33230103202":"6CB|HS","33230801009":"6CB|HS","33230403708":"6CB|HS"};
 const EDESC_MGMT_LABELS_TA = {
   govt: "அரசுப் பள்ளிகள் (Govt)",
   aided: "அரசு உதவிபெறும் பள்ளிகள் (Aided)",
-  private: "தனியார் / மெட்ரிக் / CBSE (Private)",
-  other: "பிற நிர்வாகப் பள்ளிகள் (Other)"
+  private: "தனியார் / மெட்ரிக் (State Board)"
 };
 
 const EDESC_VALID_MGMT_LEVELS = new Set([
   "govt:HS", "govt:HSS",
   "aided:HS", "aided:HSS",
-  "private:HS", "private:HSS",
-  "other:HS", "other:HSS"
+  "private:HS", "private:HSS"
 ]);
 
-function resolveSchoolMgmtGroupV576(sc) {
-  const base = normalizeMgmtGroup(sc && sc.management);
-  if (base !== "other") return base;
-  const nm = (String((sc && sc.school_name_en) || "") + " " + String((sc && sc.school_name_ta) || "")).toUpperCase();
-  if (/(GOVT|GOVERNMENT|MUNICIPAL|ADW|ADTW|GHSS|GHS|G\.H\.S|G\.G\.H\.S|MODEL SCHOOL|KGBV|PANCHAYAT)/.test(nm) || nm.includes("அரசு") || nm.includes("நகராட்சி")) {
-    return "govt";
+// v5.78: Strict Tamil Nadu State Board HS & HSS classifier (Sivagangai District)
+// Excludes 4CG (KV/Central Govt), 5IC (ICSE), 6CB (CBSE), and MS (Middle Schools)
+function resolveTnStateBoardSchoolV578(sc) {
+  if (!sc) return { isStateBoardHsHss: false, mgmt: "", level: "", rawMgmt: "", rawLevel: "" };
+  const u = String(sc.udise || "").trim();
+  const masterHit = u ? MASTER_SCHOOL_META_V577[u] : "";
+  let mCode = String(sc.management || "").trim().toUpperCase();
+  let lvCode = String(sc.level || "").trim().toUpperCase();
+  if (masterHit) {
+    const [mm, ml] = masterHit.split("|");
+    if (mm) mCode = mm.toUpperCase();
+    if (ml) lvCode = ml.toUpperCase();
   }
-  if (/(MATRIC|CBSE|ICSE|PUBLIC SCHOOL|VIDYALAYA|VIDHYALAYA|ACADEMY|INTERNATIONAL|MONTESSORI|NURSERY|CONVENT|GLOBAL|SR\.?\s*SEC)/.test(nm) || nm.includes("மெட்ரிக்") || nm.includes("தனியார்")) {
-    return "private";
-  }
-  if (/(AIDED|R\.?C\.?|C\.?S\.?I\.?|TELC|ST\.|SAINT|SACRED HEART|LOURDES|DE BRITTO|SMS|S\.M\.S|SSV|S\.S\.V|NATIONAL|HINDU|MUSLIM|DEVAKOTTAI|RAMANATHAN)/.test(nm) || nm.includes("உதவிபெறும்")) {
-    return "aided";
-  }
-  return "other";
-}
 
-function resolveSchoolLevelV576(sc) {
-  const lv = String((sc && sc.level) || "").trim().toUpperCase();
-  if (lv === "HSS" || lv.includes("HIGHER")) return "HSS";
-  if (lv === "HS" || lv === "HIGH" || lv.includes("HIGH SCHOOL")) return "HS";
-  const nm = (String((sc && sc.school_name_en) || "") + " " + String((sc && sc.school_name_ta) || "")).toUpperCase();
-  if (/(HSS|HR\.?\s*SEC|HIGHER\s*SEC|GHSS|GGHSS|GBHSS)/.test(nm) || nm.includes("மேல்நிலை")) return "HSS";
-  if (/(HS|HIGH\s*SCHOOL|GHS|GGHS|GBHS|MUNICIPAL\s*HS)/.test(nm) || nm.includes("உயர்நிலை")) return "HS";
-  return "HS";
+  // Strictly exclude CBSE / ICSE / Central Govt (KV) and Middle Schools (MS)
+  const nm = (String(sc.school_name_en || "") + " " + String(sc.school_name_ta || "")).toUpperCase();
+  if (["4CG", "5IC", "6CB"].includes(mCode)) {
+    return { isStateBoardHsHss: false, mgmt: "", level: lvCode, rawMgmt: mCode, rawLevel: lvCode };
+  }
+  if (/\b(CBSE|ICSE|KENDRIYA VIDYALAYA|JAWAHAR NAVODAYA|KV )\b/.test(nm)) {
+    return { isStateBoardHsHss: false, mgmt: "", level: lvCode, rawMgmt: mCode, rawLevel: lvCode };
+  }
+  if (lvCode === "MS" || lvCode === "PS" || lvCode === "UPS" || /\b(MIDDLE SCHOOL|PRIMARY SCHOOL|\bMS\b)\b/.test(nm)) {
+    return { isStateBoardHsHss: false, mgmt: "", level: "MS", rawMgmt: mCode, rawLevel: lvCode || "MS" };
+  }
+
+  let level = "";
+  if (lvCode === "HSS" || lvCode.includes("HIGHER") || /\b(HSS|HR\.?\s*SEC|HIGHER\s*SEC|GHSS|GGHSS|GBHSS)\b/.test(nm) || nm.includes("மேல்நிலை")) {
+    level = "HSS";
+  } else if (lvCode === "HS" || lvCode === "HIGH" || /\b(HS|HIGH\s*SCHOOL|GHS|GGHS|GBHS|MUNICIPAL\s*HS)\b/.test(nm) || nm.includes("உயர்நிலை")) {
+    level = "HS";
+  }
+  if (!level) {
+    return { isStateBoardHsHss: false, mgmt: "", level: "", rawMgmt: mCode, rawLevel: lvCode };
+  }
+
+  let mgmt = "";
+  if (mCode === "1G" || mCode.includes("GOVT") || mCode.includes("GOVERNMENT")) mgmt = "govt";
+  else if (mCode === "2A" || mCode.includes("AIDED")) mgmt = "aided";
+  else if (mCode === "3P" || mCode.includes("MATRIC") || mCode.includes("PRIV")) mgmt = "private";
+  else {
+    if (/\b(GOVT|GOVERNMENT|MUNICIPAL|ADW|ADTW|GHSS|GHS|G\.H\.S|G\.G\.H\.S|MODEL SCHOOL|KGBV)\b/.test(nm) || nm.includes("அரசு") || nm.includes("நகராட்சி")) mgmt = "govt";
+    else if (/\b(MATRIC|METRIC)\b/.test(nm) || nm.includes("மெட்ரிக்")) mgmt = "private";
+    else if (/\b(AIDED|R\.?C\.?|C\.?S\.?I\.?|TELC|ST\.|SAINT|SACRED HEART|LOURDES|DE BRITTO)\b/.test(nm) || nm.includes("உதவிபெறும்")) mgmt = "aided";
+  }
+  if (!mgmt) {
+    return { isStateBoardHsHss: false, mgmt: "", level, rawMgmt: mCode, rawLevel: lvCode };
+  }
+  return { isStateBoardHsHss: true, mgmt, level, rawMgmt: mCode, rawLevel: lvCode };
 }
 
 async function getEdescAccessConfig(db) {
   const defCfg = {
     allowed_mgmt_levels: ["govt:HS", "govt:HSS"],
     allowed_managements: ["govt"],
+    allowed_blocks: [],
     allowed_schools: [],
     blocked_schools: [],
     updated_at: "",
@@ -1024,7 +1049,7 @@ async function getEdescAccessConfig(db) {
     const row = await db.prepare(`SELECT config_json, updated_at, updated_by FROM edesc_access_config WHERE id = 'default' LIMIT 1`).first().catch(() => null);
     if (!row || !row.config_json) return defCfg;
     const parsed = JSON.parse(row.config_json);
-    const validMgmts = new Set(["govt", "aided", "private", "other"]);
+    const validMgmts = new Set(["govt", "aided", "private"]);
     let aml = [];
     if (Array.isArray(parsed.allowed_mgmt_levels)) {
       aml = Array.from(new Set(parsed.allowed_mgmt_levels.map(x => String(x || "").trim()).filter(x => EDESC_VALID_MGMT_LEVELS.has(x))));
@@ -1038,6 +1063,9 @@ async function getEdescAccessConfig(db) {
       aml = ["govt:HS", "govt:HSS"];
     }
     const am = Array.from(new Set(aml.map(x => x.split(":")[0]).filter(x => validMgmts.has(x))));
+    const ablk = Array.isArray(parsed.allowed_blocks)
+      ? Array.from(new Set(parsed.allowed_blocks.map(x => String(x || "").trim()).filter(Boolean)))
+      : [];
     const asch = Array.isArray(parsed.allowed_schools)
       ? Array.from(new Set(parsed.allowed_schools.map(x => String(x || "").trim()).filter(Boolean)))
       : [];
@@ -1047,6 +1075,7 @@ async function getEdescAccessConfig(db) {
     return {
       allowed_mgmt_levels: aml,
       allowed_managements: am,
+      allowed_blocks: ablk,
       allowed_schools: asch,
       blocked_schools: bsch,
       updated_at: row.updated_at || "",
@@ -1068,23 +1097,71 @@ async function handleAdminEdescPermissions(request, env) {
     const scRows = (await env.DB.prepare(
       `SELECT udise, uno, school_name_en, school_name_ta, block_name, management, level FROM schools ORDER BY school_name_en ASC`
     ).all().catch(() => ({ results: [] }))).results || [];
-    const counts = { govt: 0, aided: 0, private: 0, other: 0 };
+
+    // Auto-backfill missing management/level codes in D1 from authoritative Sivagangai 309-school master map
+    const backfillStmts = [];
+    for (const s of scRows) {
+      const u = String(s.udise || "").trim();
+      if (u && MASTER_SCHOOL_META_V577[u]) {
+        const [mCode, mLv] = MASTER_SCHOOL_META_V577[u].split("|");
+        if ((!String(s.management || "").trim() && mCode) || (!String(s.level || "").trim() && mLv)) {
+          if (mCode) s.management = mCode;
+          if (mLv) s.level = mLv;
+          backfillStmts.push(
+            env.DB.prepare(`UPDATE schools SET management = COALESCE(NULLIF(management, ''), ?), level = COALESCE(NULLIF(level, ''), ?) WHERE udise = ?`).bind(mCode || "", mLv || "", u)
+          );
+        }
+      }
+    }
+    if (backfillStmts.length > 0) {
+      for (let i = 0; i < backfillStmts.length; i += 40) {
+        await env.DB.batch(backfillStmts.slice(i, i + 40)).catch(() => {});
+      }
+    }
+
     const matrix = {
       govt: { HS: 0, HSS: 0, total: 0 },
       aided: { HS: 0, HSS: 0, total: 0 },
-      private: { HS: 0, HSS: 0, total: 0 },
-      other: { HS: 0, HSS: 0, total: 0 }
+      private: { HS: 0, HSS: 0, total: 0 }
     };
+    const blockCountsMap = {};
+    const stateBoardSchools = [];
+    let excludedCount = 0;
+
     for (const s of scRows) {
-      const g = resolveSchoolMgmtGroupV576(s);
-      const lv = resolveSchoolLevelV576(s);
-      counts[g] = (counts[g] || 0) + 1;
-      if (matrix[g]) {
-        matrix[g][lv] = (matrix[g][lv] || 0) + 1;
-        matrix[g].total += 1;
+      const info = resolveTnStateBoardSchoolV578(s);
+      if (!info.isStateBoardHsHss) {
+        excludedCount++;
+        continue;
       }
+      matrix[info.mgmt][info.level] += 1;
+      matrix[info.mgmt].total += 1;
+      const blk = String(s.block_name || "").trim();
+      if (blk) blockCountsMap[blk] = (blockCountsMap[blk] || 0) + 1;
+      stateBoardSchools.push({
+        udise: s.udise,
+        uno: s.uno || "",
+        school_name_en: s.school_name_en || "",
+        block_name: blk,
+        mgmt: info.mgmt,
+        level: info.level
+      });
     }
-    return jsonResponse({ ok: true, config: cfg, mgmt_counts: counts, mgmt_level_counts: matrix, total_schools: scRows.length });
+    const blocks = Object.entries(blockCountsMap)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count }));
+
+    return jsonResponse({
+      ok: true,
+      config: cfg,
+      mgmt_level_counts: matrix,
+      blocks,
+      state_board_schools: stateBoardSchools,
+      total_state_board: stateBoardSchools.length,
+      excluded_non_state_board: excludedCount,
+      backfilled_mgmt_count: backfillStmts.length,
+      total_schools: scRows.length
+    });
   }
 
   if (request.method === "POST") {
@@ -1094,13 +1171,16 @@ async function handleAdminEdescPermissions(request, env) {
       ? Array.from(new Set(body.allowed_mgmt_levels.map(x => String(x || "").trim()).filter(x => EDESC_VALID_MGMT_LEVELS.has(x))))
       : [];
     const allowed_managements = Array.from(new Set(allowed_mgmt_levels.map(x => x.split(":")[0])));
+    const allowed_blocks = Array.isArray(body.allowed_blocks)
+      ? Array.from(new Set(body.allowed_blocks.map(x => String(x || "").trim()).filter(Boolean)))
+      : [];
     const allowed_schools = Array.isArray(body.allowed_schools)
       ? Array.from(new Set(body.allowed_schools.map(x => String(x || "").trim()).filter(Boolean)))
       : [];
     const blocked_schools = Array.isArray(body.blocked_schools)
       ? Array.from(new Set(body.blocked_schools.map(x => String(x || "").trim()).filter(Boolean)))
       : [];
-    const cfgJson = JSON.stringify({ allowed_mgmt_levels, allowed_managements, allowed_schools, blocked_schools });
+    const cfgJson = JSON.stringify({ allowed_mgmt_levels, allowed_managements, allowed_blocks, allowed_schools, blocked_schools });
     await env.DB.prepare(
       `INSERT INTO edesc_access_config (id, config_json, updated_at, updated_by)
        VALUES ('default', ?, datetime('now'), 'ADMIN')
@@ -1119,7 +1199,7 @@ async function checkSchoolStateBoardEligibility(db, udise) {
       eligible: false,
       school: null,
       reason_code: "NO_STATE_BOARD_SCHOOL",
-      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது அனுமதிக்கப்பட்ட பள்ளிகளுக்கு மட்டுமே திறக்கப்பட்டுள்ளது."
+      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) சிவகங்கை மாவட்ட தமிழ்நாடு மாநிலப் பாடத்திட்ட உயர்நிலை / மேல்நிலைப்பள்ளிகளுக்கு மட்டுமே அனுமதிக்கப்பட்டுள்ளது."
     };
   }
   const sc = await db.prepare(
@@ -1130,16 +1210,19 @@ async function checkSchoolStateBoardEligibility(db, udise) {
       eligible: false,
       school: null,
       reason_code: "SCHOOL_NOT_FOUND",
-      message_ta: "ℹ️ உங்கள் பள்ளி விவரம் மாவட்டப் பட்டியலில் கண்டறியப்படவில்லை. நிர்வாகியைத் தொடர்பு கொள்ளவும்."
+      message_ta: "ℹ️ உங்கள் பள்ளி விவரம் சிவகங்கை மாவட்டப் பட்டியலில் கண்டறியப்படவில்லை. நிர்வாகியைத் தொடர்பு கொள்ளவும்."
     };
   }
 
+  const info = resolveTnStateBoardSchoolV578(sc);
   const cfg = await getEdescAccessConfig(db);
   const scUdise = String(sc.udise || "").trim();
   const scUno = String(sc.uno || "").trim();
   const blockedSet = new Set(cfg.blocked_schools || []);
   const allowedSchSet = new Set(cfg.allowed_schools || []);
   const allowedMlSet = new Set(cfg.allowed_mgmt_levels || []);
+  const allowedBlkArr = Array.isArray(cfg.allowed_blocks) ? cfg.allowed_blocks : [];
+  const allowedBlkSet = new Set(allowedBlkArr.map(b => b.toLowerCase()));
 
   // 1. Explicit School Block overrides everything
   if (blockedSet.has(scUdise) || (scUno && blockedSet.has(scUno))) {
@@ -1151,15 +1234,39 @@ async function checkSchoolStateBoardEligibility(db, udise) {
     };
   }
 
-  // 2. Explicit School Allow overrides management/level restriction
+  // 2. Strictly enforce Tamil Nadu State Board HS / HSS (unless explicitly whitelisted by Admin)
+  if (!info.isStateBoardHsHss) {
+    if (allowedSchSet.has(scUdise) || (scUno && allowedSchSet.has(scUno))) {
+      return { eligible: true, school: sc, reason_code: "OK_SCHOOL_ALLOW", message_ta: "" };
+    }
+    return {
+      eligible: false,
+      school: sc,
+      reason_code: "NOT_TN_STATE_BOARD_HS_HSS",
+      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) சிவகங்கை மாவட்ட தமிழ்நாடு மாநிலப் பாடத்திட்ட (TN State Board) உயர்நிலை & மேல்நிலைப்பள்ளிகளுக்கு மட்டுமே ஏற்படுத்தப்பட்டுள்ளது (CBSE / ICSE / KV / நடுநிலைப்பள்ளிகளுக்கு அல்ல)."
+    };
+  }
+
+  // 3. Explicit School Allow overrides block & management/level restrictions
   if (allowedSchSet.has(scUdise) || (scUno && allowedSchSet.has(scUno))) {
     return { eligible: true, school: sc, reason_code: "OK_SCHOOL_ALLOW", message_ta: "" };
   }
 
-  // 3. Management x Level (HS / HSS) Permission check
-  const mgmtGroup = resolveSchoolMgmtGroupV576(sc);
-  const levelKey = resolveSchoolLevelV576(sc);
-  if (allowedMlSet.has(`${mgmtGroup}:${levelKey}`)) {
+  // 4. Block-wise Permission check (empty allowed_blocks = All 12 Sivagangai blocks allowed)
+  if (allowedBlkSet.size > 0) {
+    const scBlk = String(sc.block_name || "").trim().toLowerCase();
+    if (!scBlk || !allowedBlkSet.has(scBlk)) {
+      return {
+        eligible: false,
+        school: sc,
+        reason_code: "BLOCK_NOT_PERMITTED",
+        message_ta: `ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது தேர்ந்தெடுக்கப்பட்ட ஒன்றியப் பள்ளிகளுக்கு மட்டுமே (${allowedBlkArr.join(", ")}) திறக்கப்பட்டுள்ளது.`
+      };
+    }
+  }
+
+  // 5. Management x Level (HS / HSS) Permission check
+  if (allowedMlSet.has(`${info.mgmt}:${info.level}`)) {
     return { eligible: true, school: sc, reason_code: "OK_MGMT_LEVEL_ALLOW", message_ta: "" };
   }
 
