@@ -29,7 +29,7 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
     "July", "August", "September", "October", "November", "December"
   ];
 
-  window.PORTAL_LAST_UPDATED = { day: 31, month: 12, year: 2026 };
+  window.PORTAL_LAST_UPDATED = { day: 2, month: 0, year: 2027 };
 
   function getCurrentPortalDateParts() {
     return window.PORTAL_LAST_UPDATED;
@@ -53,14 +53,14 @@ if (!window.__ceosvgDateInit) { window.__ceosvgDateInit = true;
       } catch (e) {}
     }
     var formattedDate = isEn
-      ? (d.day + " " + ENGLISH_MONTHS[d.month] + " " + d.year)
-      : (d.day + " " + TAMIL_MONTHS[d.month] + " " + d.year);
+      ? (d.day + " " + ENGLISH_MONTHS[Math.max(0, Math.min(11, Number(d.month) || 0))] + " " + d.year)
+      : (d.day + " " + TAMIL_MONTHS[Math.max(0, Math.min(11, Number(d.month) || 0))] + " " + d.year);
 
     var dateNodes = document.querySelectorAll("#portalLastUpdatedDate, [data-auto-last-updated='date']");
     for (var i = 0; i < dateNodes.length; i++) {
       dateNodes[i].textContent = formattedDate;
-      dateNodes[i].setAttribute("data-ta-date", d.day + " " + TAMIL_MONTHS[d.month] + " " + d.year);
-      dateNodes[i].setAttribute("data-en-date", d.day + " " + ENGLISH_MONTHS[d.month] + " " + d.year);
+      dateNodes[i].setAttribute("data-ta-date", d.day + " " + TAMIL_MONTHS[Math.max(0, Math.min(11, Number(d.month) || 0))] + " " + d.year);
+      dateNodes[i].setAttribute("data-en-date", d.day + " " + ENGLISH_MONTHS[Math.max(0, Math.min(11, Number(d.month) || 0))] + " " + d.year);
     }
 
     var labelNodes = document.querySelectorAll(".auto-last-updated-label");
@@ -1829,4 +1829,30 @@ if (!window.__ceosvgCreatorInit) { window.__ceosvgCreatorInit = true;
       }, 450);
     }
   } catch (e) {}
+})();
+
+
+/* v5.84: Auto-deduplicate any repeated sidebar navigation links */
+(function dedupSidebarLinksV584() {
+  function run() {
+    var nav = document.querySelector('.sidebar-nav-body');
+    if (!nav) return;
+    var seen = Object.create(null);
+    var links = nav.querySelectorAll('a.sidebar-main-btn');
+    for (var i = 0; i < links.length; i++) {
+      var href = (links[i].getAttribute('href') || '').trim().toLowerCase();
+      if (!href) continue;
+      if (seen[href]) {
+        links[i].remove();
+      } else {
+        seen[href] = true;
+      }
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+  setTimeout(run, 600);
 })();

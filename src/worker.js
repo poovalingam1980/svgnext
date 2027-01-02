@@ -8484,6 +8484,17 @@ function extractJsonArrayFromText(raw) {
       if (Array.isArray(sliced)) return sliced;
     } catch (e) {}
   }
+  // Recover complete JSON objects even if output was truncated mid-array
+  if (s !== -1) {
+    const body = cleaned.slice(s);
+    const lastClose = body.lastIndexOf("}");
+    if (lastClose > 0) {
+      try {
+        const recovered = JSON.parse(body.slice(0, lastClose + 1) + "]");
+        if (Array.isArray(recovered)) return recovered;
+      } catch (e) {}
+    }
+  }
   return [];
 }
 
@@ -8507,7 +8518,7 @@ async function callGeminiTextV580(apiKey, { systemInstruction, userPrompt, useSe
   for (const att of attempts) {
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(att.model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const genCfg = { maxOutputTokens: 2048 };
+      const genCfg = { maxOutputTokens: 4096 };
       // Omit temperature on 3.6/3.8+ where temperature is deprecated
       if (!/^gemini-3\.[68]/.test(att.model) && typeof temperature === "number") {
         genCfg.temperature = temperature;
