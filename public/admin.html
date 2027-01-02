@@ -124,41 +124,6 @@
 
     <!-- TAB: E-DESCRIPTIVE EXAM APPROVALS & MARKS (v5.28 — Admin Cleanup Tool Included) -->
     <section id="tab_edescAdmin" class="panel">
-      <!-- ADMIN-ONLY PILOT CLEANUP TOOLBOX -->
-      <div style="background:linear-gradient(135deg,#fff7ed,#fef2f2);border:1.5px solid #fca5a5;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
-          <div>
-            <div style="font-weight:900;color:#991b1b;font-size:15px;">🧹 E-Descriptive சோதனை முயற்சிகள் சுத்தப்படுத்தும் கருவி (Admin Only)</div>
-            <div style="font-size:12.5px;color:#7f1d1d;margin-top:3px;">
-              முதல் கட்ட சோதனை முயற்சிகள் மற்றும் இன்றைய / நாளைய சோதனைப் பதிவுகளை (D1 தேர்வு முயற்சிகள் + Private R2 விடைத்தாள்கள்) பாதுகாப்பாக நீக்கலாம்.
-              <strong>மாணவர், பள்ளி, ஆசிரியர் கணக்குகள், வினாத்தாள் மற்றும் MCQ பதிவுகள் எதுவும் பாதிக்கப்படாது.</strong>
-            </div>
-          </div>
-          <div id="edCleanStatsBadge" style="font-size:12px;font-weight:800;background:#fff;border:1px solid #fecaca;color:#991b1b;padding:6px 10px;border-radius:10px;">
-            ⏳ தரவு எண்ணிக்கை ஏற்றப்படுகிறது...
-          </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;">
-          <button type="button" id="btnCleanAllEdesc" class="btn" style="background:#dc2626;color:#fff;font-weight:800;" onclick="runAdminEdescCleanup('all')">
-            🗑️ அனைத்து சோதனை முயற்சிகளையும் சுத்தப்படுத்து (D1 + R2)
-          </button>
-          <span style="color:#94a3b8;font-weight:700;">|</span>
-          <label style="font-size:12.5px;font-weight:700;color:#334155;">தேதி முதல்:
-            <input type="date" id="edCleanFrom" class="inp" style="padding:5px 8px;font-size:12.5px;width:auto;"/>
-          </label>
-          <label style="font-size:12.5px;font-weight:700;color:#334155;">தேதி வரை:
-            <input type="date" id="edCleanTo" class="inp" style="padding:5px 8px;font-size:12.5px;width:auto;"/>
-          </label>
-          <button type="button" id="btnCleanTodayEdesc" class="btn" style="background:#ea580c;color:#fff;font-weight:800;" onclick="runAdminEdescCleanup('today')">
-            📅 இன்றைய சோதனை மட்டும் நீக்கு
-          </button>
-          <button type="button" id="btnCleanRangeEdesc" class="btn" style="background:#b45309;color:#fff;font-weight:800;" onclick="runAdminEdescCleanup('date_range')">
-            📆 தேர்ந்தெடுக்கப்பட்ட தேதி வரம்பு நீக்கு
-          </button>
-        </div>
-        <div id="edCleanStatusMsg" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#0f766e;display:none;"></div>
-      </div>
-
             <!-- v5.52: DATE-WISE EXAM TAKERS REPORT & CSV DOWNLOAD -->
       <div style="background:linear-gradient(135deg,#eff6ff,#f0fdfa);border:1.5px solid #93c5fd;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -176,37 +141,98 @@
         <div id="edDailySummaryBox" style="margin-top:10px;display:none;"></div>
       </div>
 
-      <!-- v5.75: E-Descriptive Management-wise & School-wise Permission Control -->
+      <!-- v5.76: E-Descriptive Management x Level (HS / HSS) & School-wise Permission Control -->
       <div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1.5px solid #f59e0b;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <div>
-            <div style="font-weight:900;color:#92400e;font-size:15px;">🔐 மின்-விரிவுரைத் தேர்வு அனுமதி கட்டுப்பாடு (Management &amp; School-wise Permission)</div>
-            <div style="font-size:12.5px;color:#78350f;margin-top:2px;">எந்த நிர்வாக வகைப் பள்ளிகள் (அரசு / உதவிபெறும் / தனியார்) அல்லது குறிப்பிட்ட பள்ளிகள் மட்டும் E-Descriptive தேர்வு எழுதலாம் என்பதை இங்கிருந்து உடனடியாகக் கட்டுப்படுத்தலாம்.</div>
+            <div style="font-weight:900;color:#92400e;font-size:15px;">🔐 மின்-விரிவுரைத் தேர்வு அனுமதி கட்டுப்பாடு (Management × HS/HSS &amp; School-wise Permission)</div>
+            <div style="font-size:12.5px;color:#78350f;margin-top:2px;">ஒவ்வொரு நிர்வாக வகையிலும் <strong>உயர்நிலை (HS)</strong> மற்றும் <strong>மேல்நிலை (HSS)</strong> பள்ளிகளைத் தனித்தனியாகவோ, இருவகைக்கும் சேர்த்தோ அல்லது குறிப்பிட்ட பள்ளிக்கு மட்டும் அனுமதி வழங்கலாம்.</div>
           </div>
-          <button type="button" class="btn btn-primary" id="btnSaveEdescPerm" onclick="saveAdminEdescPermissions()">💾 அனுமதி அமைப்பைச் சேமி</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;" onclick="applyEdescPermPreset('govt_both')">அரசு HS+HSS</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;" onclick="applyEdescPermPreset('all_hs')">அனைத்து HS</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;" onclick="applyEdescPermPreset('all_hss')">அனைத்து HSS</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;" onclick="applyEdescPermPreset('all')">அனைத்தும்</button>
+            <button type="button" class="btn btn-primary" id="btnSaveEdescPerm" onclick="saveAdminEdescPermissions()">💾 அனுமதி அமைப்பைச் சேமி</button>
+          </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
-          <label style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:800;font-size:13px;color:#0f172a;">
-            <input type="checkbox" id="edPermMgmt_govt" value="govt" style="width:17px;height:17px;" />
-            <span>🏛️ அரசுப் பள்ளிகள் (Govt)</span>
-            <span id="edPermCnt_govt" style="margin-left:auto;background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:999px;font-size:11px;">0</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:800;font-size:13px;color:#0f172a;">
-            <input type="checkbox" id="edPermMgmt_aided" value="aided" style="width:17px;height:17px;" />
-            <span>🏫 அரசு உதவிபெறும் (Aided)</span>
-            <span id="edPermCnt_aided" style="margin-left:auto;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;">0</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:800;font-size:13px;color:#0f172a;">
-            <input type="checkbox" id="edPermMgmt_private" value="private" style="width:17px;height:17px;" />
-            <span>🏢 தனியார் / மெட்ரிக் / CBSE</span>
-            <span id="edPermCnt_private" style="margin-left:auto;background:#f3e8ff;color:#6b21a8;padding:2px 8px;border-radius:999px;font-size:11px;">0</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:800;font-size:13px;color:#0f172a;">
-            <input type="checkbox" id="edPermMgmt_other" value="other" style="width:17px;height:17px;" />
-            <span>📋 பிற நிர்வாகங்கள் (Other)</span>
-            <span id="edPermCnt_other" style="margin-left:auto;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:11px;">0</span>
-          </label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
+          <div style="background:#fff;border:1.5px solid #93c5fd;border-radius:11px;padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;color:#1e3a8a;">🏛️ அரசுப் பள்ளிகள் (Govt)</strong>
+              <span id="edPermCnt_govt" style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">0</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_govt_HS" value="govt:HS" />
+                <span>உயர்நிலை (HS)</span>
+                <span id="edPermCnt_govt_HS" style="margin-left:auto;color:#1d4ed8;font-weight:900;">0</span>
+              </label>
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_govt_HSS" value="govt:HSS" />
+                <span>மேல்நிலை (HSS)</span>
+                <span id="edPermCnt_govt_HSS" style="margin-left:auto;color:#1d4ed8;font-weight:900;">0</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1.5px solid #86efac;border-radius:11px;padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;color:#166534;">🏫 அரசு உதவிபெறும் (Aided)</strong>
+              <span id="edPermCnt_aided" style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">0</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_aided_HS" value="aided:HS" />
+                <span>உயர்நிலை (HS)</span>
+                <span id="edPermCnt_aided_HS" style="margin-left:auto;color:#15803d;font-weight:900;">0</span>
+              </label>
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_aided_HSS" value="aided:HSS" />
+                <span>மேல்நிலை (HSS)</span>
+                <span id="edPermCnt_aided_HSS" style="margin-left:auto;color:#15803d;font-weight:900;">0</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1.5px solid #d8b4fe;border-radius:11px;padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;color:#6b21a8;">🏢 தனியார் / மெட்ரிக் / CBSE</strong>
+              <span id="edPermCnt_private" style="background:#f3e8ff;color:#6b21a8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">0</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_private_HS" value="private:HS" />
+                <span>உயர்நிலை (HS)</span>
+                <span id="edPermCnt_private_HS" style="margin-left:auto;color:#7e22ce;font-weight:900;">0</span>
+              </label>
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_private_HSS" value="private:HSS" />
+                <span>மேல்நிலை (HSS)</span>
+                <span id="edPermCnt_private_HSS" style="margin-left:auto;color:#7e22ce;font-weight:900;">0</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;color:#334155;">📋 பிற நிர்வாகங்கள் (Other)</strong>
+              <span id="edPermCnt_other" style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">0</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_other_HS" value="other:HS" />
+                <span>உயர்நிலை (HS)</span>
+                <span id="edPermCnt_other_HS" style="margin-left:auto;color:#475569;font-weight:900;">0</span>
+              </label>
+              <label style="flex:1;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:700;">
+                <input type="checkbox" id="edPermML_other_HSS" value="other:HSS" />
+                <span>மேல்நிலை (HSS)</span>
+                <span id="edPermCnt_other_HSS" style="margin-left:auto;color:#475569;font-weight:900;">0</span>
+              </label>
+            </div>
+          </div>
         </div>
 
         <div style="background:#fff;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;">
@@ -2481,15 +2507,28 @@ async function openAdminEdescPortal() {
 
 
 // =========================================================================
-// v5.75: Admin E-Descriptive Management-wise & School-wise Permission Control
+// v5.76: Admin E-Descriptive Management x Level (HS/HSS) & School-wise Permission
 // =========================================================================
-let _edPermState = { allowed_managements: ['govt'], allowed_schools: [], blocked_schools: [] };
+let _edPermState = { allowed_mgmt_levels: ['govt:HS', 'govt:HSS'], allowed_schools: [], blocked_schools: [] };
+const _ED_PERM_KEYS = ['govt:HS', 'govt:HSS', 'aided:HS', 'aided:HSS', 'private:HS', 'private:HSS', 'other:HS', 'other:HSS'];
+
+function applyEdescPermPreset(mode) {
+  let sel = [];
+  if (mode === 'govt_both') sel = ['govt:HS', 'govt:HSS'];
+  else if (mode === 'all_hs') sel = ['govt:HS', 'aided:HS', 'private:HS', 'other:HS'];
+  else if (mode === 'all_hss') sel = ['govt:HSS', 'aided:HSS', 'private:HSS', 'other:HSS'];
+  else if (mode === 'all') sel = [..._ED_PERM_KEYS];
+  _ED_PERM_KEYS.forEach(k => {
+    const cb = document.getElementById('edPermML_' + k.replace(':', '_'));
+    if (cb) cb.checked = sel.includes(k);
+  });
+}
 
 function _lookupSchoolLabelByUdise(u) {
   const schools = (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.schools)) ? DATA.schools : [];
   const hit = schools.find(s => String(s.udise || '').trim() === String(u || '').trim());
   if (!hit) return String(u || '');
-  return `${hit.school_name_en || hit.udise} (${hit.block_name || ''} • ${hit.management || ''})`;
+  return `${hit.school_name_en || hit.udise} (${hit.level || ''} • ${hit.block_name || ''})`;
 }
 
 function filterEdescPermSchoolPicker() {
@@ -2497,9 +2536,9 @@ function filterEdescPermSchoolPicker() {
   if (!sel) return;
   const q = (document.getElementById('edPermSchoolSearch')?.value || '').trim().toLowerCase();
   const schools = (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.schools)) ? DATA.schools : [];
-  const matched = schools.filter(s => !q || [s.school_name_en, s.school_name_ta, s.udise, s.uno, s.block_name, s.management].some(v => String(v || '').toLowerCase().includes(q))).slice(0, 120);
+  const matched = schools.filter(s => !q || [s.school_name_en, s.school_name_ta, s.udise, s.uno, s.block_name, s.management, s.level].some(v => String(v || '').toLowerCase().includes(q))).slice(0, 150);
   sel.innerHTML = `<option value="">— பள்ளியைத் தேர்ந்தெடு (${matched.length}) —</option>` +
-    matched.map(s => `<option value="${esc(s.udise)}">${esc(s.school_name_en || s.udise)} [${esc(s.management || '-')} • ${esc(s.block_name || '-')}] (${esc(s.udise)})</option>`).join('');
+    matched.map(s => `<option value="${esc(s.udise)}">${esc(s.school_name_en || s.udise)} [${esc(s.level || '-')} • ${esc(s.block_name || '-')}] (${esc(s.udise)})</option>`).join('');
 }
 
 function renderEdescPermChips() {
@@ -2544,15 +2583,21 @@ async function loadAdminEdescPermissions() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) return;
     _edPermState = {
-      allowed_managements: Array.isArray(d.config?.allowed_managements) ? d.config.allowed_managements : ['govt'],
+      allowed_mgmt_levels: Array.isArray(d.config?.allowed_mgmt_levels) ? d.config.allowed_mgmt_levels : ['govt:HS', 'govt:HSS'],
       allowed_schools: Array.isArray(d.config?.allowed_schools) ? d.config.allowed_schools : [],
       blocked_schools: Array.isArray(d.config?.blocked_schools) ? d.config.blocked_schools : []
     };
+    const mat = d.mgmt_level_counts || {};
     ['govt', 'aided', 'private', 'other'].forEach(g => {
-      const cb = document.getElementById('edPermMgmt_' + g);
-      if (cb) cb.checked = _edPermState.allowed_managements.includes(g);
-      const cnt = document.getElementById('edPermCnt_' + g);
-      if (cnt && d.mgmt_counts) cnt.textContent = String(d.mgmt_counts[g] || 0);
+      const m = mat[g] || { HS: 0, HSS: 0, total: 0 };
+      const totEl = document.getElementById('edPermCnt_' + g);
+      if (totEl) totEl.textContent = String(m.total || 0);
+      ['HS', 'HSS'].forEach(lv => {
+        const cb = document.getElementById(`edPermML_${g}_${lv}`);
+        if (cb) cb.checked = _edPermState.allowed_mgmt_levels.includes(`${g}:${lv}`);
+        const cEl = document.getElementById(`edPermCnt_${g}_${lv}`);
+        if (cEl) cEl.textContent = String(m[lv] || 0);
+      });
     });
     filterEdescPermSchoolPicker();
     renderEdescPermChips();
@@ -2565,8 +2610,8 @@ async function saveAdminEdescPermissions() {
   if (!k) return;
   const btn = document.getElementById('btnSaveEdescPerm');
   const msg = document.getElementById('edPermStatusMsg');
-  const allowed_managements = ['govt', 'aided', 'private', 'other'].filter(g => document.getElementById('edPermMgmt_' + g)?.checked);
-  _edPermState.allowed_managements = allowed_managements;
+  const allowed_mgmt_levels = _ED_PERM_KEYS.filter(k => document.getElementById('edPermML_' + k.replace(':', '_'))?.checked);
+  _edPermState.allowed_mgmt_levels = allowed_mgmt_levels;
   if (btn) btn.disabled = true;
   if (msg) { msg.style.color = '#1e40af'; msg.textContent = '⏳ சேமிக்கப்படுகிறது...'; }
   try {
@@ -2574,14 +2619,14 @@ async function saveAdminEdescPermissions() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-admin-key': k },
       body: JSON.stringify({
-        allowed_managements: _edPermState.allowed_managements,
+        allowed_mgmt_levels: _edPermState.allowed_mgmt_levels,
         allowed_schools: _edPermState.allowed_schools,
         blocked_schools: _edPermState.blocked_schools
       })
     });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d && d.ok) {
-      if (msg) { msg.style.color = '#15803d'; msg.textContent = '✅ E-Descriptive அனுமதி அமைப்புகள் வெற்றிகரமாகச் சேமிக்கப்பட்டு உடனே அமலுக்கு வந்தன!'; }
+      if (msg) { msg.style.color = '#15803d'; msg.textContent = '✅ E-Descriptive அனுமதி அமைப்புகள் (HS/HSS உட்பிரிவுடன்) வெற்றிகரமாகச் சேமிக்கப்பட்டு உடனே அமலுக்கு வந்தன!'; }
     } else {
       if (msg) { msg.style.color = '#dc2626'; msg.textContent = '❌ பிழை: ' + ((d && d.error) || 'சேமிக்க இயலவில்லை.'); }
     }
@@ -2595,7 +2640,6 @@ async function saveAdminEdescPermissions() {
 async function loadAdminEdesc() {
   const tb = document.getElementById('edAdmBody');
   if (tb) tb.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:18px;color:#64748b;">ஏற்றப்படுகிறது...</td></tr>';
-  loadAdminEdescCleanupStats();
   loadAdminEdescPermissions();
   try {
     const r = await fetch('/api/edesc/attempts');

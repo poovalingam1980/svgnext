@@ -972,12 +972,46 @@ function isClass10Value(rawCls) {
 const EDESC_MGMT_LABELS_TA = {
   govt: "அரசுப் பள்ளிகள் (Govt)",
   aided: "அரசு உதவிபெறும் பள்ளிகள் (Aided)",
-  private: "தனியார் / மெட்ரிக் / CBSE பள்ளிகள் (Private)",
+  private: "தனியார் / மெட்ரிக் / CBSE (Private)",
   other: "பிற நிர்வாகப் பள்ளிகள் (Other)"
 };
 
+const EDESC_VALID_MGMT_LEVELS = new Set([
+  "govt:HS", "govt:HSS",
+  "aided:HS", "aided:HSS",
+  "private:HS", "private:HSS",
+  "other:HS", "other:HSS"
+]);
+
+function resolveSchoolMgmtGroupV576(sc) {
+  const base = normalizeMgmtGroup(sc && sc.management);
+  if (base !== "other") return base;
+  const nm = (String((sc && sc.school_name_en) || "") + " " + String((sc && sc.school_name_ta) || "")).toUpperCase();
+  if (/(GOVT|GOVERNMENT|MUNICIPAL|ADW|ADTW|GHSS|GHS|G\.H\.S|G\.G\.H\.S|MODEL SCHOOL|KGBV|PANCHAYAT)/.test(nm) || nm.includes("அரசு") || nm.includes("நகராட்சி")) {
+    return "govt";
+  }
+  if (/(MATRIC|CBSE|ICSE|PUBLIC SCHOOL|VIDYALAYA|VIDHYALAYA|ACADEMY|INTERNATIONAL|MONTESSORI|NURSERY|CONVENT|GLOBAL|SR\.?\s*SEC)/.test(nm) || nm.includes("மெட்ரிக்") || nm.includes("தனியார்")) {
+    return "private";
+  }
+  if (/(AIDED|R\.?C\.?|C\.?S\.?I\.?|TELC|ST\.|SAINT|SACRED HEART|LOURDES|DE BRITTO|SMS|S\.M\.S|SSV|S\.S\.V|NATIONAL|HINDU|MUSLIM|DEVAKOTTAI|RAMANATHAN)/.test(nm) || nm.includes("உதவிபெறும்")) {
+    return "aided";
+  }
+  return "other";
+}
+
+function resolveSchoolLevelV576(sc) {
+  const lv = String((sc && sc.level) || "").trim().toUpperCase();
+  if (lv === "HSS" || lv.includes("HIGHER")) return "HSS";
+  if (lv === "HS" || lv === "HIGH" || lv.includes("HIGH SCHOOL")) return "HS";
+  const nm = (String((sc && sc.school_name_en) || "") + " " + String((sc && sc.school_name_ta) || "")).toUpperCase();
+  if (/(HSS|HR\.?\s*SEC|HIGHER\s*SEC|GHSS|GGHSS|GBHSS)/.test(nm) || nm.includes("மேல்நிலை")) return "HSS";
+  if (/(HS|HIGH\s*SCHOOL|GHS|GGHS|GBHS|MUNICIPAL\s*HS)/.test(nm) || nm.includes("உயர்நிலை")) return "HS";
+  return "HS";
+}
+
 async function getEdescAccessConfig(db) {
   const defCfg = {
+    allowed_mgmt_levels: ["govt:HS", "govt:HSS"],
     allowed_managements: ["govt"],
     allowed_schools: [],
     blocked_schools: [],
@@ -991,9 +1025,19 @@ async function getEdescAccessConfig(db) {
     if (!row || !row.config_json) return defCfg;
     const parsed = JSON.parse(row.config_json);
     const validMgmts = new Set(["govt", "aided", "private", "other"]);
-    const am = Array.isArray(parsed.allowed_managements)
-      ? Array.from(new Set(parsed.allowed_managements.map(x => String(x || "").trim().toLowerCase()).filter(x => validMgmts.has(x))))
-      : ["govt"];
+    let aml = [];
+    if (Array.isArray(parsed.allowed_mgmt_levels)) {
+      aml = Array.from(new Set(parsed.allowed_mgmt_levels.map(x => String(x || "").trim()).filter(x => EDESC_VALID_MGMT_LEVELS.has(x))));
+    } else if (Array.isArray(parsed.allowed_managements)) {
+      for (const m of parsed.allowed_managements) {
+        const mk = String(m || "").trim().toLowerCase();
+        if (validMgmts.has(mk)) { aml.push(`${mk}:HS`, `${mk}:HSS`); }
+      }
+      aml = Array.from(new Set(aml));
+    } else {
+      aml = ["govt:HS", "govt:HSS"];
+    }
+    const am = Array.from(new Set(aml.map(x => x.split(":")[0]).filter(x => validMgmts.has(x))));
     const asch = Array.isArray(parsed.allowed_schools)
       ? Array.from(new Set(parsed.allowed_schools.map(x => String(x || "").trim()).filter(Boolean)))
       : [];
@@ -1001,6 +1045,7 @@ async function getEdescAccessConfig(db) {
       ? Array.from(new Set(parsed.blocked_schools.map(x => String(x || "").trim()).filter(Boolean)))
       : [];
     return {
+      allowed_mgmt_levels: aml,
       allowed_managements: am,
       allowed_schools: asch,
       blocked_schools: bsch,
@@ -1021,30 +1066,41 @@ async function handleAdminEdescPermissions(request, env) {
   if (request.method === "GET") {
     const cfg = await getEdescAccessConfig(env.DB);
     const scRows = (await env.DB.prepare(
-      `SELECT udise, uno, school_name_en, block_name, management, level FROM schools ORDER BY school_name_en ASC`
+      `SELECT udise, uno, school_name_en, school_name_ta, block_name, management, level FROM schools ORDER BY school_name_en ASC`
     ).all().catch(() => ({ results: [] }))).results || [];
     const counts = { govt: 0, aided: 0, private: 0, other: 0 };
+    const matrix = {
+      govt: { HS: 0, HSS: 0, total: 0 },
+      aided: { HS: 0, HSS: 0, total: 0 },
+      private: { HS: 0, HSS: 0, total: 0 },
+      other: { HS: 0, HSS: 0, total: 0 }
+    };
     for (const s of scRows) {
-      const g = normalizeMgmtGroup(s.management);
+      const g = resolveSchoolMgmtGroupV576(s);
+      const lv = resolveSchoolLevelV576(s);
       counts[g] = (counts[g] || 0) + 1;
+      if (matrix[g]) {
+        matrix[g][lv] = (matrix[g][lv] || 0) + 1;
+        matrix[g].total += 1;
+      }
     }
-    return jsonResponse({ ok: true, config: cfg, mgmt_counts: counts, total_schools: scRows.length });
+    return jsonResponse({ ok: true, config: cfg, mgmt_counts: counts, mgmt_level_counts: matrix, total_schools: scRows.length });
   }
 
   if (request.method === "POST") {
     let body = {};
     try { body = await request.json(); } catch (e) { return jsonResponse({ ok: false, error: "Invalid JSON" }, 400); }
-    const validMgmts = new Set(["govt", "aided", "private", "other"]);
-    const allowed_managements = Array.isArray(body.allowed_managements)
-      ? Array.from(new Set(body.allowed_managements.map(x => String(x || "").trim().toLowerCase()).filter(x => validMgmts.has(x))))
+    const allowed_mgmt_levels = Array.isArray(body.allowed_mgmt_levels)
+      ? Array.from(new Set(body.allowed_mgmt_levels.map(x => String(x || "").trim()).filter(x => EDESC_VALID_MGMT_LEVELS.has(x))))
       : [];
+    const allowed_managements = Array.from(new Set(allowed_mgmt_levels.map(x => x.split(":")[0])));
     const allowed_schools = Array.isArray(body.allowed_schools)
       ? Array.from(new Set(body.allowed_schools.map(x => String(x || "").trim()).filter(Boolean)))
       : [];
     const blocked_schools = Array.isArray(body.blocked_schools)
       ? Array.from(new Set(body.blocked_schools.map(x => String(x || "").trim()).filter(Boolean)))
       : [];
-    const cfgJson = JSON.stringify({ allowed_managements, allowed_schools, blocked_schools });
+    const cfgJson = JSON.stringify({ allowed_mgmt_levels, allowed_managements, allowed_schools, blocked_schools });
     await env.DB.prepare(
       `INSERT INTO edesc_access_config (id, config_json, updated_at, updated_by)
        VALUES ('default', ?, datetime('now'), 'ADMIN')
@@ -1083,7 +1139,7 @@ async function checkSchoolStateBoardEligibility(db, udise) {
   const scUno = String(sc.uno || "").trim();
   const blockedSet = new Set(cfg.blocked_schools || []);
   const allowedSchSet = new Set(cfg.allowed_schools || []);
-  const allowedMgmtSet = new Set(cfg.allowed_managements || []);
+  const allowedMlSet = new Set(cfg.allowed_mgmt_levels || []);
 
   // 1. Explicit School Block overrides everything
   if (blockedSet.has(scUdise) || (scUno && blockedSet.has(scUno))) {
@@ -1095,25 +1151,29 @@ async function checkSchoolStateBoardEligibility(db, udise) {
     };
   }
 
-  // 2. Explicit School Allow overrides management restriction (enables specific individual school!)
+  // 2. Explicit School Allow overrides management/level restriction
   if (allowedSchSet.has(scUdise) || (scUno && allowedSchSet.has(scUno))) {
     return { eligible: true, school: sc, reason_code: "OK_SCHOOL_ALLOW", message_ta: "" };
   }
 
-  // 3. Management-wise Permission check
-  const mgmtGroup = normalizeMgmtGroup(sc.management);
-  if (allowedMgmtSet.has(mgmtGroup)) {
-    return { eligible: true, school: sc, reason_code: "OK_MGMT_ALLOW", message_ta: "" };
+  // 3. Management x Level (HS / HSS) Permission check
+  const mgmtGroup = resolveSchoolMgmtGroupV576(sc);
+  const levelKey = resolveSchoolLevelV576(sc);
+  if (allowedMlSet.has(`${mgmtGroup}:${levelKey}`)) {
+    return { eligible: true, school: sc, reason_code: "OK_MGMT_LEVEL_ALLOW", message_ta: "" };
   }
 
-  const enabledNames = (cfg.allowed_managements || []).map(k => EDESC_MGMT_LABELS_TA[k] || k);
-  const scopeMsg = enabledNames.length
-    ? `தற்போது ${enabledNames.join(", ")} மாணவர்களுக்கு மட்டுமே`
+  const lbls = (cfg.allowed_mgmt_levels || []).map(k => {
+    const [m, lv] = k.split(":");
+    return `${EDESC_MGMT_LABELS_TA[m] || m} - ${lv === "HSS" ? "மேல்நிலை (HSS)" : "உயர்நிலை (HS)"}`;
+  });
+  const scopeMsg = lbls.length
+    ? `தற்போது ${lbls.join(", ")} மாணவர்களுக்கு மட்டுமே`
     : `தற்போது தேர்ந்தெடுக்கப்பட்ட சிறப்புப் பள்ளிகளுக்கு மட்டுமே`;
   return {
     eligible: false,
     school: sc,
-    reason_code: "MGMT_NOT_PERMITTED",
+    reason_code: "MGMT_LEVEL_NOT_PERMITTED",
     message_ta: `ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) ${scopeMsg} அனுமதிக்கப்பட்டுள்ளது. உங்கள் பள்ளிக்கு அனுமதி பெற மாவட்ட நிர்வாகியைத் தொடர்பு கொள்ளவும்.`
   };
 }
