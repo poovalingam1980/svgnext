@@ -220,7 +220,7 @@
         <select id="dwStatusFilter" onchange="renderDaywiseSchoolsTable()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.82rem;background:#fff;">
           <option value="ALL">All Status</option>
           <option value="PENDING_TCH">Teacher Review Pending</option>
-          <option value="HAS_DROP">Has Dropped / Reset</option>
+          <option value="HAS_DROP">Has Dropped</option>
           <option value="HIGH_AVG">Avg ≥ 60%</option>
           <option value="LOW_AVG">Avg &lt; 40%</option>
         </select>
@@ -486,7 +486,7 @@ const CEO_I18N = {
     col_sno: 'S.No', col_block: 'Block', col_school: 'School Name (Click for Student Marks)',
     col_stu: 'Student Name & EMIS', col_cls: 'Class', col_mcq: 'MCQ', col_desc: 'Desc.',
     col_tot_marks: 'Total / Max', col_status: 'Status',
-    k_app: 'Total Appeared', k_ai: 'AI Accepted', k_tch: 'Tch Approved / Review', k_drop: 'Dropped / Reset', k_avg: 'Overall Avg %'
+    k_app: 'Total Appeared', k_ai: 'AI Accepted', k_tch: 'Tch Approved / Review', k_drop: 'Dropped', k_avg: 'Overall Avg %'
   },
   ta: {
     ceo_sub: 'முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட தேர்வு & உயர்கல்வி மேற்பார்வைப் பலகை',
@@ -505,7 +505,7 @@ const CEO_I18N = {
     col_sno: 'வ.எண்', col_block: 'ஒன்றியம்', col_school: 'பள்ளிப் பெயர் (மாணவர் மதிப்பெண் பார்க்க கிளிக் செய்க)',
     col_stu: 'மாணவர் பெயர் & EMIS', col_cls: 'வகுப்பு', col_mcq: 'MCQ', col_desc: 'விரிவரை',
     col_tot_marks: 'மொத்தம் / உச்சம்', col_status: 'நிலை',
-    k_app: 'மொத்தம் எழுதியவர்', k_ai: 'AI ஒப்புதல்', k_tch: 'ஆசிரியர் ஒப்புதல்/ஆய்வு', k_drop: 'இடைநின்ற / Reset', k_avg: 'மொத்த சராசரி %'
+    k_app: 'மொத்தம் எழுதியவர்', k_ai: 'AI ஒப்புதல்', k_tch: 'ஆசிரியர் ஒப்புதல்/ஆய்வு', k_drop: 'இடைநின்றவர்கள்', k_avg: 'மொத்த சராசரி %'
   }
 };
 
@@ -618,12 +618,11 @@ function renderCeoDaywiseTable(d) {
     const c = palette[idx % palette.length];
     const bg = bgPal[idx % bgPal.length];
     const sLbl = _ceoLang === 'ta' ? (s.labelTa || s.labelEn) : (s.labelEn || s.labelTa);
-    h1 += `<th colspan="5" style="background:${c};color:#fff;text-align:center;border:1px solid #cbd5e1;font-size:0.82rem;">${esc(sLbl)}</th>`;
+    h1 += `<th colspan="4" style="background:${c};color:#fff;text-align:center;border:1px solid #cbd5e1;font-size:0.82rem;">${esc(sLbl)}</th>`;
     h2 += `
       <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_appeared'))}</th>
       <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_ai'))}</th>
       <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_tch'))}</th>
-      <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_drop'))}</th>
       <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_avg'))}</th>
     `;
   });
@@ -632,7 +631,7 @@ function renderCeoDaywiseTable(d) {
   if (thead) thead.innerHTML = h1 + h2;
 
   if (!dates.length) {
-    if (tbody) tbody.innerHTML = `<tr><td colspan="${1 + subjects.length * 5}" style="text-align:center;padding:24px;color:#64748b;">No E-Descriptive exam records yet.</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="${1 + subjects.length * 4}" style="text-align:center;padding:24px;color:#64748b;">No E-Descriptive exam records yet.</td></tr>`;
     if (tfoot) tfoot.innerHTML = '';
     return;
   }
@@ -649,7 +648,6 @@ function renderCeoDaywiseTable(d) {
         <td style="text-align:center;border:1px solid #e2e8f0;">${appBtn}</td>
         <td style="text-align:center;border:1px solid #e2e8f0;color:#15803d;font-weight:700;">${m.ai_accepted || 0}</td>
         <td style="text-align:center;border:1px solid #e2e8f0;">${fmtTchRatioV572(m.teacher_approved, m.teacher_escalated)}</td>
-        <td style="text-align:center;border:1px solid #e2e8f0;">${fmtDropResetV572(m.dropped, m.reset_count)}</td>
         <td style="text-align:center;border:1px solid #e2e8f0;">${fmtPctV570(m.avg_pct)}</td>
       `;
     });
@@ -667,7 +665,6 @@ function renderCeoDaywiseTable(d) {
       <td style="text-align:center;border:1px solid #cbd5e1;">${appBtn}</td>
       <td style="text-align:center;border:1px solid #cbd5e1;color:#15803d;">${m.ai_accepted || 0}</td>
       <td style="text-align:center;border:1px solid #cbd5e1;">${fmtTchRatioV572(m.teacher_approved, m.teacher_escalated)}</td>
-      <td style="text-align:center;border:1px solid #cbd5e1;">${fmtDropResetV572(m.dropped, m.reset_count)}</td>
       <td style="text-align:center;border:1px solid #cbd5e1;">${fmtPctV570(m.avg_pct)}</td>
     `;
   });
@@ -731,7 +728,6 @@ function renderDaywiseSchoolsTable() {
       <th style="text-align:center;">${br(tCeo('col_appeared'))}</th>
       <th style="text-align:center;">${br(tCeo('col_ai'))}</th>
       <th style="text-align:center;">${br(tCeo('col_tch'))}</th>
-      <th style="text-align:center;">${br(tCeo('col_drop'))}</th>
       <th style="text-align:center;">${br(tCeo('col_avg'))}</th>
     </tr>`;
   }
@@ -758,7 +754,7 @@ function renderDaywiseSchoolsTable() {
 
   if (badge) badge.textContent = `${list.length} Schools`;
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">No matching schools found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">No matching schools found.</td></tr>';
     if (tfoot) tfoot.innerHTML = '';
     return;
   }
@@ -785,7 +781,6 @@ function renderDaywiseSchoolsTable() {
       <td style="text-align:center;font-weight:800;color:#1d4ed8;">${s.appeared}</td>
       <td style="text-align:center;font-weight:700;color:#15803d;">${s.ai_accepted}</td>
       <td style="text-align:center;">${fmtTchRatioV572(s.teacher_approved, s.teacher_escalated)}</td>
-      <td style="text-align:center;">${fmtDropResetV572(s.dropped, s.reset_count)}</td>
       <td style="text-align:center;">${fmtPctV570(s.avg_pct)}</td>
     </tr>`;
   }).join('');
@@ -797,7 +792,6 @@ function renderDaywiseSchoolsTable() {
       <td style="text-align:center;color:#1d4ed8;">${tApp}</td>
       <td style="text-align:center;color:#15803d;">${tAi}</td>
       <td style="text-align:center;">${fmtTchRatioV572(tTchA, tTchE)}</td>
-      <td style="text-align:center;">${fmtDropResetV572(tDrop, tRst)}</td>
       <td style="text-align:center;">${fmtPctV570(avgAll)}</td>
     </tr>`;
   }
@@ -919,7 +913,7 @@ function exportDaywiseSummaryCsv() {
   const subjs = _ceoDaywiseData.subjects || [];
   const hdr = ['Date'];
   subjs.forEach(s => {
-    hdr.push(`${s.labelEn} - Appeared`, `${s.labelEn} - AI Accepted`, `${s.labelEn} - Tch Appr/Review`, `${s.labelEn} - Drop/Reset`, `${s.labelEn} - Avg %`);
+    hdr.push(`${s.labelEn} - Appeared`, `${s.labelEn} - AI Accepted`, `${s.labelEn} - Tch Appr/Review`, `${s.labelEn} - Avg %`);
   });
   const rows = [hdr];
   (_ceoDaywiseData.dates || []).forEach(r => {
@@ -936,7 +930,7 @@ function exportDaywiseSummaryCsv() {
 function exportDaywiseSchoolsCsv() {
   if (!_ceoDwSchoolsData) return;
   const d = _ceoDwSchoolsData;
-  const rows = [['S.No', 'Block', 'U.No', 'UDISE', 'School Name', 'Appeared', 'AI Accepted', 'Tch Appr/Review', 'Drop/Reset', 'Avg %']];
+  const rows = [['S.No', 'Block', 'U.No', 'UDISE', 'School Name', 'Appeared', 'AI Accepted', 'Tch Appr/Review', 'Avg %']];
   (d.schools || []).forEach((s, i) => {
     rows.push([i + 1, s.block_name, s.uno, s.udise, s.school_name_en, s.appeared, s.ai_accepted, `${s.teacher_approved}/${s.teacher_escalated}`, `${s.dropped}/${s.reset_count}`, s.avg_pct != null ? s.avg_pct + '%' : '-']);
   });

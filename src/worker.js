@@ -183,7 +183,13 @@ async function ensureExtendedSchema(db) {
     ]) {
       try { await db.prepare(`ALTER TABLE schools ADD COLUMN ${col}`).run(); } catch {}
     }
-    _schemaReady = true;
+    await db.prepare(`CREATE TABLE IF NOT EXISTS edesc_access_config (
+    id TEXT PRIMARY KEY,
+    config_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_by TEXT DEFAULT 'ADMIN'
+  )`).run().catch(() => {});
+  _schemaReady = true;
   } catch (e) {
     // Non-fatal if already initialized
   }
@@ -963,6 +969,93 @@ function isClass10Value(rawCls) {
   return /(^|\b|CLASS\s*|STD\s*)(10|10TH|X|SSLC)(\b|\s|[-_A-Z]|$)/.test(s);
 }
 
+const EDESC_MGMT_LABELS_TA = {
+  govt: "அரசுப் பள்ளிகள் (Govt)",
+  aided: "அரசு உதவிபெறும் பள்ளிகள் (Aided)",
+  private: "தனியார் / மெட்ரிக் / CBSE பள்ளிகள் (Private)",
+  other: "பிற நிர்வாகப் பள்ளிகள் (Other)"
+};
+
+async function getEdescAccessConfig(db) {
+  const defCfg = {
+    allowed_managements: ["govt"],
+    allowed_schools: [],
+    blocked_schools: [],
+    updated_at: "",
+    updated_by: "SYSTEM_DEFAULT"
+  };
+  if (!db) return defCfg;
+  try {
+    await ensureExtendedSchema(db);
+    const row = await db.prepare(`SELECT config_json, updated_at, updated_by FROM edesc_access_config WHERE id = 'default' LIMIT 1`).first().catch(() => null);
+    if (!row || !row.config_json) return defCfg;
+    const parsed = JSON.parse(row.config_json);
+    const validMgmts = new Set(["govt", "aided", "private", "other"]);
+    const am = Array.isArray(parsed.allowed_managements)
+      ? Array.from(new Set(parsed.allowed_managements.map(x => String(x || "").trim().toLowerCase()).filter(x => validMgmts.has(x))))
+      : ["govt"];
+    const asch = Array.isArray(parsed.allowed_schools)
+      ? Array.from(new Set(parsed.allowed_schools.map(x => String(x || "").trim()).filter(Boolean)))
+      : [];
+    const bsch = Array.isArray(parsed.blocked_schools)
+      ? Array.from(new Set(parsed.blocked_schools.map(x => String(x || "").trim()).filter(Boolean)))
+      : [];
+    return {
+      allowed_managements: am,
+      allowed_schools: asch,
+      blocked_schools: bsch,
+      updated_at: row.updated_at || "",
+      updated_by: row.updated_by || "ADMIN"
+    };
+  } catch (e) {
+    return defCfg;
+  }
+}
+
+async function handleAdminEdescPermissions(request, env) {
+  const auth = checkAdminKey(request, env);
+  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status);
+  if (!env.DB) return jsonResponse({ ok: false, error: "D1 database (DB) is not bound." }, 503);
+  await ensureExtendedSchema(env.DB);
+
+  if (request.method === "GET") {
+    const cfg = await getEdescAccessConfig(env.DB);
+    const scRows = (await env.DB.prepare(
+      `SELECT udise, uno, school_name_en, block_name, management, level FROM schools ORDER BY school_name_en ASC`
+    ).all().catch(() => ({ results: [] }))).results || [];
+    const counts = { govt: 0, aided: 0, private: 0, other: 0 };
+    for (const s of scRows) {
+      const g = normalizeMgmtGroup(s.management);
+      counts[g] = (counts[g] || 0) + 1;
+    }
+    return jsonResponse({ ok: true, config: cfg, mgmt_counts: counts, total_schools: scRows.length });
+  }
+
+  if (request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (e) { return jsonResponse({ ok: false, error: "Invalid JSON" }, 400); }
+    const validMgmts = new Set(["govt", "aided", "private", "other"]);
+    const allowed_managements = Array.isArray(body.allowed_managements)
+      ? Array.from(new Set(body.allowed_managements.map(x => String(x || "").trim().toLowerCase()).filter(x => validMgmts.has(x))))
+      : [];
+    const allowed_schools = Array.isArray(body.allowed_schools)
+      ? Array.from(new Set(body.allowed_schools.map(x => String(x || "").trim()).filter(Boolean)))
+      : [];
+    const blocked_schools = Array.isArray(body.blocked_schools)
+      ? Array.from(new Set(body.blocked_schools.map(x => String(x || "").trim()).filter(Boolean)))
+      : [];
+    const cfgJson = JSON.stringify({ allowed_managements, allowed_schools, blocked_schools });
+    await env.DB.prepare(
+      `INSERT INTO edesc_access_config (id, config_json, updated_at, updated_by)
+       VALUES ('default', ?, datetime('now'), 'ADMIN')
+       ON CONFLICT(id) DO UPDATE SET config_json = excluded.config_json, updated_at = datetime('now'), updated_by = 'ADMIN'`
+    ).bind(cfgJson).run();
+    const saved = await getEdescAccessConfig(env.DB);
+    return jsonResponse({ ok: true, config: saved });
+  }
+  return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+}
+
 async function checkSchoolStateBoardEligibility(db, udise) {
   const u = String(udise || "").trim();
   if (!u || !db) {
@@ -970,21 +1063,59 @@ async function checkSchoolStateBoardEligibility(db, udise) {
       eligible: false,
       school: null,
       reason_code: "NO_STATE_BOARD_SCHOOL",
-      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது சிவகங்கை மாவட்டத்தில் தமிழ்நாடு மாநிலப் பாடத்திட்டத்தின் கீழ் பட்டியலிடப்பட்டுள்ள உயர்நிலை / மேல்நிலைப்பள்ளிகளுக்கு (State Board HS/HSS) மட்டுமே அனுமதிக்கப்பட்டுள்ளது."
+      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது அனுமதிக்கப்பட்ட பள்ளிகளுக்கு மட்டுமே திறக்கப்பட்டுள்ளது."
     };
   }
   const sc = await db.prepare(
-    "SELECT udise, school_name_en, school_name_ta, block_name, management, level FROM schools WHERE TRIM(udise) = ? OR TRIM(uno) = ? LIMIT 1"
+    "SELECT udise, uno, school_name_en, school_name_ta, block_name, management, level FROM schools WHERE TRIM(udise) = ? OR TRIM(uno) = ? LIMIT 1"
   ).bind(u, u).first().catch(() => null);
-  if (!sc || !isStateBoardSchoolRow(sc)) {
+  if (!sc) {
     return {
       eligible: false,
-      school: sc || null,
-      reason_code: "NOT_STATE_BOARD_SCHOOL",
-      message_ta: "ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) தற்போது சிவகங்கை மாவட்டத்தில் தமிழ்நாடு மாநிலப் பாடத்திட்டத்தின் கீழ் பட்டியலிடப்பட்டுள்ள அரசு, அரசு உதவிபெறும் மற்றும் மெட்ரிக் உயர்நிலை / மேல்நிலைப்பள்ளிகளின் (State Board HS/HSS) 10-ஆம் வகுப்பு மாணவர்கள் மற்றும் ஆசிரியர்களுக்கு மட்டுமே அனுமதிக்கப்பட்டுள்ளது."
+      school: null,
+      reason_code: "SCHOOL_NOT_FOUND",
+      message_ta: "ℹ️ உங்கள் பள்ளி விவரம் மாவட்டப் பட்டியலில் கண்டறியப்படவில்லை. நிர்வாகியைத் தொடர்பு கொள்ளவும்."
     };
   }
-  return { eligible: true, school: sc, reason_code: "OK", message_ta: "" };
+
+  const cfg = await getEdescAccessConfig(db);
+  const scUdise = String(sc.udise || "").trim();
+  const scUno = String(sc.uno || "").trim();
+  const blockedSet = new Set(cfg.blocked_schools || []);
+  const allowedSchSet = new Set(cfg.allowed_schools || []);
+  const allowedMgmtSet = new Set(cfg.allowed_managements || []);
+
+  // 1. Explicit School Block overrides everything
+  if (blockedSet.has(scUdise) || (scUno && blockedSet.has(scUno))) {
+    return {
+      eligible: false,
+      school: sc,
+      reason_code: "SCHOOL_BLOCKED_BY_ADMIN",
+      message_ta: "ℹ️ உங்கள் பள்ளிக்கு E-Descriptive (மின்-விரிவுரைத் தேர்வு) வசதி தற்போது நிர்வாகியால் தற்காலிகமாக நிறுத்தி வைக்கப்பட்டுள்ளது."
+    };
+  }
+
+  // 2. Explicit School Allow overrides management restriction (enables specific individual school!)
+  if (allowedSchSet.has(scUdise) || (scUno && allowedSchSet.has(scUno))) {
+    return { eligible: true, school: sc, reason_code: "OK_SCHOOL_ALLOW", message_ta: "" };
+  }
+
+  // 3. Management-wise Permission check
+  const mgmtGroup = normalizeMgmtGroup(sc.management);
+  if (allowedMgmtSet.has(mgmtGroup)) {
+    return { eligible: true, school: sc, reason_code: "OK_MGMT_ALLOW", message_ta: "" };
+  }
+
+  const enabledNames = (cfg.allowed_managements || []).map(k => EDESC_MGMT_LABELS_TA[k] || k);
+  const scopeMsg = enabledNames.length
+    ? `தற்போது ${enabledNames.join(", ")} மாணவர்களுக்கு மட்டுமே`
+    : `தற்போது தேர்ந்தெடுக்கப்பட்ட சிறப்புப் பள்ளிகளுக்கு மட்டுமே`;
+  return {
+    eligible: false,
+    school: sc,
+    reason_code: "MGMT_NOT_PERMITTED",
+    message_ta: `ℹ️ E-Descriptive (மின்-விரிவுரைத் தேர்வு) ${scopeMsg} அனுமதிக்கப்பட்டுள்ளது. உங்கள் பள்ளிக்கு அனுமதி பெற மாவட்ட நிர்வாகியைத் தொடர்பு கொள்ளவும்.`
+  };
 }
 
 async function checkStudentEdescEligibility(db, stuRow, fallbackClass = "") {
@@ -1302,7 +1433,7 @@ async function handleExamSsoHandoff(request, env) {
 
   const payload = {
     type: "exam_sso",
-    role: roleUp === "ADMIN" ? "CEO" : roleUp,
+    role: roleUp,
     display_name: dispName,
     emis: emisVal,
     mobile: String(sess.mobile || sess.username || ""),
@@ -8182,7 +8313,8 @@ export default {
     if (p === "/api/admin-export") return await handleAdminExport(request, env);    
     if (p === "/api/admin-data") return await handleAdminData(request, env);    
     if (p === "/api/admin/accounts") return await handleAdminAccounts(request, env);
-    if (p === "/api/admin/edesc-cleanup") return await handleAdminEdescCleanup(request, env);    
+    if (p === "/api/admin/edesc-cleanup") return await handleAdminEdescCleanup(request, env);
+      if (p === "/api/admin/edesc-permissions") return await handleAdminEdescPermissions(request, env);    
     if (p === "/api/notifications") return await handlePublicNotifications(request, env);    
     if (p === "/api/admin/notifications") return await handleAdminNotifications(request, env);
         if (p === "/api/admin/schools-upload" || p === "/api/admin/school") return await handleAdminSchoolsUpload(request, env);
