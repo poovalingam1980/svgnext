@@ -8672,15 +8672,104 @@ const VERIFIED_OPEN_ADDITIONS_V587 = [
   }
 ];
 
+const VERIFIED_TAMIL_META_V591 = {
+  "jee-main-2027-session-1": { nameTa: "JEE Main 2027 (அமர்வு 1) — பொறியியல் நுழைவுத் தேர்வு", body: "NTA (தேசியத் தேர்வு முகமை)" },
+  "jee-main-2027-session-2": { nameTa: "JEE Main 2027 (அமர்வு 2) — NIT / IIIT / IIT பொறியியல்", body: "NTA (தேசியத் தேர்வு முகமை)" },
+  "jee-main-paper-2-2027":   { nameTa: "JEE Main தாள் 2 (B.Arch & B.Plan) 2027", body: "NTA (தேசியத் தேர்வு முகமை)" },
+  "viteee-2027":             { nameTa: "VITEEE 2027 — வி.ஐ.டி பொறியியல் நுழைவுத் தேர்வு", body: "VIT University" },
+  "srmjeee-2027":            { nameTa: "SRMJEEE 2027 — எஸ்.ஆர்.எம் பொறியியல் நுழைவுத் தேர்வு", body: "SRM Institute of Science & Technology" },
+  "aeee-2027":               { nameTa: "AEEE 2027 — அமிர்தா பொறியியல் நுழைவுத் தேர்வு", body: "Amrita Vishwa Vidyapeetham" },
+  "met-2027":                { nameTa: "MET 2027 — மணிப்பால் நுழைவுத் தேர்வு", body: "Manipal Academy of Higher Education" },
+  "bitsat-2027":             { nameTa: "BITSAT 2027 — பிட்ஸ் பிலானி நுழைவுத் தேர்வு", body: "BITS Pilani" },
+  "comedk-2027":             { nameTa: "COMEDK UGET 2027 — பொறியியல் நுழைவுத் தேர்வு", body: "COMEDK" },
+  "slat-2027":               { nameTa: "SLAT 2027 — சிம்பயாசிஸ் சட்ட நுழைவுத் தேர்வு", body: "Symbiosis International University" },
+  "set-2027":                { nameTa: "SET 2027 — சிம்பயாசிஸ் பொது நுழைவுத் தேர்வு", body: "Symbiosis International University" },
+  "clat-2027":               { nameTa: "CLAT 2027 — தேசிய சட்டப் பல்கலைக்கழகத் தேர்வு", body: "Consortium of NLUs" },
+  "ailet-2027":              { nameTa: "AILET 2027 — NLU டெல்லி சட்ட நுழைவுத் தேர்வு", body: "NLU Delhi" },
+  "nift-2027":               { nameTa: "NIFT 2027 — தேசிய ஆடை வடிவமைப்பு நுழைவுத் தேர்வு", body: "NTA / NIFT" },
+  "nid-2027":                { nameTa: "NID DAT 2027 — தேசிய வடிவமைப்பு நுழைவுத் தேர்வு", body: "National Institute of Design" },
+  "uceed-2027":              { nameTa: "IIT UCEED 2027 — ஐஐடி இளங்கலை வடிவமைப்பு (B.Des)", body: "IIT Bombay" },
+  "nata-2027":               { nameTa: "NATA 2027 — கட்டிடக்கலை நுழைவுத் தேர்வு (B.Arch)", body: "Council of Architecture" },
+  "upsc-nda-1-2027":         { nameTa: "UPSC NDA & NA (I) 2027 — முப்படை அதிகாரிகள் தேர்வு", body: "UPSC" },
+  "ipmat-indore-2027":       { nameTa: "IPMAT Indore 2027 — IIM ஒருங்கிணைந்த மேலாண்மை", body: "IIM Indore" },
+  "ipmat-rohtak-2027":       { nameTa: "IPMAT Rohtak 2027 — IIM ஒருங்கிணைந்த மேலாண்மை", body: "IIM Rohtak" },
+  "jipmat-2027":             { nameTa: "JIPMAT 2027 — IIM மேலாண்மை நுழைவுத் தேர்வு", body: "NTA" },
+  "npat-2027":               { nameTa: "NMIMS NPAT 2027 — மேலாண்மை & வணிக நுழைவுத் தேர்வு", body: "NMIMS University" },
+  "ca-foundation-2027":      { nameTa: "ICAI CA Foundation 2027 — பட்டயக் கணக்காளர் தேர்வு", body: "ICAI" },
+  "cseet-2027":              { nameTa: "ICSI CSEET 2027 — நிறுவனச் செயலர் நுழைவுத் தேர்வு", body: "ICSI" },
+  "cma-foundation-2027":     { nameTa: "ICMAI CMA Foundation 2027 — அடக்கவிலைக் கணக்காளர்", body: "ICMAI" },
+  "nchmct-jee-2027":         { nameTa: "NCHMCT JEE 2027 — உணவக மேலாண்மை நுழைவுத் தேர்வு", body: "NTA" },
+  "imu-cet-2027":            { nameTa: "IMU-CET 2027 — இந்திய கடல்சார் பல்கலைக்கழகத் தேர்வு", body: "Indian Maritime University" },
+  "iiser-iat-2027":          { nameTa: "IISER IAT 2027 — அறிவியல் ஆராய்ச்சி நுழைவுத் தேர்வு", body: "IISER" },
+  "nest-2027":               { nameTa: "NEST 2027 — NISER அறிவியல் ஆராய்ச்சித் தேர்வு", body: "NISER / UM-DAE CEBS" },
+  "nfsu-nfat-2027":          { nameTa: "NFSU NFAT 2027 — தேசிய தடய அறிவியல் பல்கலைக்கழகம்", body: "NFSU" },
+  "neet-ug-2027":            { nameTa: "NEET UG 2027 — மருத்துவ நுழைவுத் தேர்வு (MBBS / BDS)", body: "NTA (தேசியத் தேர்வு முகமை)" },
+  "cuet-ug-2027":            { nameTa: "CUET UG 2027 — மத்தியப் பல்கலைக்கழக நுழைவுத் தேர்வு", body: "NTA (தேசியத் தேர்வு முகமை)" }
+};
+
+function sanitizeTamilTextV591(txt) {
+  return String(txt || "")
+    .replace(/சிம்பாேயாசிஸ்|சிம்பாயோசிஸ்|சிம்பாெயாசிஸ்/g, "சிம்பயாசிஸ்")
+    .replace(/அம்மா விஸ்வா?/g, "அமிர்தா விஸ்வ")
+    .replace(/விஐடிஇஇ\b/g, "வி.ஐ.டி பொறியியல்")
+    .replace(/([\u0BBE-\u0BCC])[\u0BBE-\u0BCC]+/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function canonicalExamKeyV591(it) {
+  const s = (String(it.id || "") + " " + String(it.nameTa || "")).toLowerCase();
+  if (/jee[\s-]*main.*(paper[\s-]*2|b\.?arch|b\.?plan)/.test(s)) return "jee-main-paper-2-2027";
+  if (/jee[\s-]*main.*(s2|session[\s-]*2|april|அமர்வு\s*2)/.test(s)) return "jee-main-2027-session-2";
+  if (/jee[\s-]*main/.test(s)) return "jee-main-2027-session-1";
+  if (/viteee|\bvit\b.*2027/.test(s)) return "viteee-2027";
+  if (/srmjeee|\bsrm\b.*2027/.test(s)) return "srmjeee-2027";
+  if (/\baeee\b|amrita|அமிர்தா|அம்மா/.test(s)) return "aeee-2027";
+  if (/\bmet[\s-]*2027\b|manipal|மணிப்பால்/.test(s)) return "met-2027";
+  if (/bitsat|bits\s*pilani/.test(s)) return "bitsat-2027";
+  if (/comedk/.test(s)) return "comedk-2027";
+  if (/\bslat\b|symbiosis.*law/.test(s)) return "slat-2027";
+  if (/\bset[\s-]*2027\b|symbiosis.*(entrance|\bset\b)/.test(s)) return "set-2027";
+  if (/\bclat\b/.test(s)) return "clat-2027";
+  if (/ailet/.test(s)) return "ailet-2027";
+  if (/nift/.test(s)) return "nift-2027";
+  if (/\bnid\b/.test(s)) return "nid-2027";
+  if (/uceed/.test(s)) return "uceed-2027";
+  if (/\bnata\b/.test(s)) return "nata-2027";
+  if (/\bnda\b/.test(s)) return "upsc-nda-1-2027";
+  if (/ipmat.*indore/.test(s)) return "ipmat-indore-2027";
+  if (/ipmat.*rohtak/.test(s)) return "ipmat-rohtak-2027";
+  if (/jipmat/.test(s)) return "jipmat-2027";
+  if (/\bnpat\b|nmims/.test(s)) return "npat-2027";
+  if (/ca[\s-]*foundation|icai/.test(s)) return "ca-foundation-2027";
+  if (/cseet|icsi/.test(s)) return "cseet-2027";
+  if (/cma[\s-]*foundation|icmai/.test(s)) return "cma-foundation-2027";
+  if (/nchmct/.test(s)) return "nchmct-jee-2027";
+  if (/imu[\s-]*cet/.test(s)) return "imu-cet-2027";
+  if (/iiser|\biat[\s-]*2027\b/.test(s)) return "iiser-iat-2027";
+  if (/\bnest[\s-]*2027\b|niser/.test(s)) return "nest-2027";
+  if (/nfsu|nfat/.test(s)) return "nfsu-nfat-2027";
+  if (/\bneet\b/.test(s)) return "neet-ug-2027";
+  if (/\bcuet\b/.test(s)) return "cuet-ug-2027";
+  return String(it.id || "").toLowerCase().replace(/-(phase|session)-?[12]$/i, "").replace(/[^a-z0-9-]+/g, "-");
+}
+
 function applyVerified2027OverridesV587(items, todayIso) {
   const map = new Map();
   for (const it of (items || [])) {
     if (!it || !it.id) continue;
-    const slug = String(it.id).toLowerCase();
-    const ov = VERIFIED_2027_EXAM_OVERRIDES_V587[slug]
-      || (/jee-?main.*(s1|session-?1|paper-?2)/.test(slug) ? VERIFIED_2027_EXAM_OVERRIDES_V587["jee-main-2027-session-1"] : null)
-      || (/^nift/.test(slug) ? VERIFIED_2027_EXAM_OVERRIDES_V587["nift-2027"] : null);
-    const merged = ov ? { ...it, ...ov } : it;
+    const canonKey = canonicalExamKeyV591(it);
+    const ov = VERIFIED_2027_EXAM_OVERRIDES_V587[canonKey]
+      || VERIFIED_2027_EXAM_OVERRIDES_V587[String(it.id).toLowerCase()]
+      || null;
+    const taMeta = VERIFIED_TAMIL_META_V591[canonKey] || null;
+    const merged = {
+      ...it,
+      ...(ov || {}),
+      id: canonKey,
+      nameTa: taMeta ? taMeta.nameTa : sanitizeTamilTextV591((ov && ov.nameTa) || it.nameTa),
+      body: (taMeta && taMeta.body) ? taMeta.body : sanitizeTamilTextV591(it.body)
+    };
     const st = String(merged.appStartDate || "").trim();
     const en = String(merged.appEndDate || "").trim();
     const ex = String(merged.examDate || "").trim();
@@ -8688,11 +8777,15 @@ function applyVerified2027OverridesV587(items, todayIso) {
     // STRICT GATE: Never show unannounced/future notifications whose registration hasn't started yet!
     if (st > todayIso) continue;
     if (en < todayIso && ex < todayIso) continue;
-    map.set(slug, merged);
+    if (!map.has(canonKey)) {
+      map.set(canonKey, merged);
+    }
   }
   for (const add of VERIFIED_OPEN_ADDITIONS_V587) {
-    if (!map.has(add.id) && add.appStartDate <= todayIso && add.appEndDate >= todayIso) {
-      map.set(add.id, add);
+    const ck = canonicalExamKeyV591(add);
+    if (!map.has(ck) && add.appStartDate <= todayIso && add.appEndDate >= todayIso) {
+      const taMeta = VERIFIED_TAMIL_META_V591[ck];
+      map.set(ck, taMeta ? { ...add, id: ck, nameTa: taMeta.nameTa, body: taMeta.body } : { ...add, id: ck });
     }
   }
   return Array.from(map.values()).sort((a, b) => String(a.appEndDate || "").localeCompare(String(b.appEndDate || "")));
