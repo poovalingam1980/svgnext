@@ -146,7 +146,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <div>
             <div style="font-weight:900;color:#92400e;font-size:15px;">🔐 மின்-விரிவுரைத் தேர்வு அனுமதி கட்டுப்பாடு — தமிழ்நாடு மாநிலப் பாடத்திட்டப் பள்ளிகள் (சிவகங்கை மாவட்டம்)</div>
-            <div style="font-size:12.5px;color:#78350f;margin-top:2px;">சிவகங்கை மாவட்ட <strong>தமிழ்நாடு மாநிலப் பாடத்திட்ட (TN State Board)</strong> உயர்நிலை (HS) &amp; மேல்நிலை (HSS) பள்ளிகளுக்கு மட்டும் (<span id="edPermSbSummary">260 பள்ளிகள் • CBSE / ICSE / KV / MS விலக்கப்பட்டுள்ளன</span>). நிர்வாக வகை, உயர்நிலை/மேல்நிலை, ஒன்றியம் மற்றும் குறிப்பிட்ட பள்ளி வாரியாக அனுமதி வழங்கலாம்.</div>
+            <div style="font-size:12.5px;color:#78350f;margin-top:2px;">சிவகங்கை மாவட்ட <strong>தமிழ்நாடு மாநிலப் பாடத்திட்ட (TN State Board)</strong> உயர்நிலை (HS) &amp; மேல்நிலை (HSS) பள்ளிகளுக்கு மட்டும் (<span id="edPermSbSummary">283 பள்ளிகள் • 26 CBSE / ICSE / KV விலக்கப்பட்டுள்ளன</span>). நிர்வாக வகை, உயர்நிலை/மேல்நிலை, ஒன்றியம் மற்றும் குறிப்பிட்ட பள்ளி வாரியாக அனுமதி வழங்கலாம்.</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-soft" style="padding:5px 9px;font-size:11.5px;" onclick="applyEdescPermPreset('govt_both')">அரசு HS+HSS</button>
@@ -2628,7 +2628,7 @@ async function loadAdminEdescPermissions() {
     _edPermSbSchools = Array.isArray(d.state_board_schools) ? d.state_board_schools : [];
     const sbSum = document.getElementById('edPermSbSummary');
     if (sbSum && d.total_state_board != null) {
-      sbSum.textContent = `${d.total_state_board} மாநிலப் பாடத்திட்டப் பள்ளிகள் • ${d.excluded_non_state_board || 0} CBSE/ICSE/KV/MS விலக்கப்பட்டுள்ளன`;
+      sbSum.textContent = `${d.total_state_board} மாநிலப் பாடத்திட்டப் பள்ளிகள் • ${d.excluded_non_state_board || 0} CBSE / ICSE / KV விலக்கப்பட்டுள்ளன`;
     }
     renderEdescPermBlocksGrid(d.blocks || [], _edPermState.allowed_blocks);
     const mat = d.mgmt_level_counts || {};

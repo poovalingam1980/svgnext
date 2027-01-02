@@ -996,7 +996,8 @@ function resolveTnStateBoardSchoolV578(sc) {
     if (ml) lvCode = ml.toUpperCase();
   }
 
-  // Strictly exclude CBSE / ICSE / Central Govt (KV) and Middle Schools (MS)
+  // Strictly exclude CBSE / ICSE / Central Govt (KV) & Primary/Upper Primary schools
+  // Note: In Sivagangai master data, management='3P' with level='MS' represents TN State Board Matriculation Schools (High School level, 23 schools) -> Total 283 TN State Board schools
   const nm = (String(sc.school_name_en || "") + " " + String(sc.school_name_ta || "")).toUpperCase();
   if (["4CG", "5IC", "6CB"].includes(mCode)) {
     return { isStateBoardHsHss: false, mgmt: "", level: lvCode, rawMgmt: mCode, rawLevel: lvCode };
@@ -1004,14 +1005,15 @@ function resolveTnStateBoardSchoolV578(sc) {
   if (/\b(CBSE|ICSE|KENDRIYA VIDYALAYA|JAWAHAR NAVODAYA|KV )\b/.test(nm)) {
     return { isStateBoardHsHss: false, mgmt: "", level: lvCode, rawMgmt: mCode, rawLevel: lvCode };
   }
-  if (lvCode === "MS" || lvCode === "PS" || lvCode === "UPS" || /\b(MIDDLE SCHOOL|PRIMARY SCHOOL|\bMS\b)\b/.test(nm)) {
-    return { isStateBoardHsHss: false, mgmt: "", level: "MS", rawMgmt: mCode, rawLevel: lvCode || "MS" };
+  const isMatricStateBoard = (mCode === "3P" && lvCode === "MS") || /\bMATRIC(ULATION)?\b/.test(nm);
+  if (!isMatricStateBoard && (lvCode === "MS" || lvCode === "PS" || lvCode === "UPS" || /\b(MIDDLE SCHOOL|PRIMARY SCHOOL)\b/.test(nm))) {
+    return { isStateBoardHsHss: false, mgmt: "", level: lvCode || "MS", rawMgmt: mCode, rawLevel: lvCode || "MS" };
   }
 
   let level = "";
   if (lvCode === "HSS" || lvCode.includes("HIGHER") || /\b(HSS|HR\.?\s*SEC|HIGHER\s*SEC|GHSS|GGHSS|GBHSS)\b/.test(nm) || nm.includes("மேல்நிலை")) {
     level = "HSS";
-  } else if (lvCode === "HS" || lvCode === "HIGH" || /\b(HS|HIGH\s*SCHOOL|GHS|GGHS|GBHS|MUNICIPAL\s*HS)\b/.test(nm) || nm.includes("உயர்நிலை")) {
+  } else if (lvCode === "HS" || lvCode === "HIGH" || isMatricStateBoard || /\b(HS|HIGH\s*SCHOOL|GHS|GGHS|GBHS|MUNICIPAL\s*HS)\b/.test(nm) || nm.includes("உயர்நிலை")) {
     level = "HS";
   }
   if (!level) {
