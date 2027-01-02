@@ -8427,6 +8427,423 @@ async function handleAdminMigratePyqToR2(request, env) {
   });
 }
 
+
+// ============================================================================
+// v5.80: DEDICATED GEMINI BACKEND FOR 2027 FLASH NEWS & STUDENT DOUBT REPLIES
+// Secrets:
+//   - GEMINI_FLASH_NEWS_API_KEY : Dedicated key for 2027 Flash News live updates
+//   - GEMINI_SUPPORT_API_KEY    : Dedicated key for automated student doubt email replies
+// ============================================================================
+
+async function ensureV580SupportSchemas(db) {
+  if (!db) return;
+  try {
+    await db.prepare(`CREATE TABLE IF NOT EXISTS flash_news_ai_cache (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      items_json TEXT NOT NULL DEFAULT '[]',
+      updated_at INTEGER NOT NULL DEFAULT 0,
+      model_used TEXT DEFAULT ''
+    )`).run();
+    await db.prepare(`CREATE TABLE IF NOT EXISTS student_queries_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ticket_id TEXT NOT NULL,
+      student_name TEXT NOT NULL,
+      student_class TEXT DEFAULT '',
+      school_type TEXT DEFAULT '',
+      district TEXT DEFAULT '',
+      phone TEXT DEFAULT '',
+      email TEXT NOT NULL,
+      category TEXT DEFAULT '',
+      query_text TEXT NOT NULL,
+      reply_text TEXT DEFAULT '',
+      email_sent INTEGER NOT NULL DEFAULT 0,
+      email_transport TEXT DEFAULT '',
+      email_error TEXT DEFAULT '',
+      created_at INTEGER NOT NULL
+    )`).run();
+  } catch (e) {}
+}
+
+function extractJsonArrayFromText(raw) {
+  const txt = String(raw || "").trim();
+  if (!txt) return [];
+  try {
+    const direct = JSON.parse(txt);
+    if (Array.isArray(direct)) return direct;
+  } catch (e) {}
+  const cleaned = txt.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (Array.isArray(parsed)) return parsed;
+  } catch (e) {}
+  const s = cleaned.indexOf("[");
+  const eIdx = cleaned.lastIndexOf("]");
+  if (s !== -1 && eIdx > s) {
+    try {
+      const sliced = JSON.parse(cleaned.slice(s, eIdx + 1));
+      if (Array.isArray(sliced)) return sliced;
+    } catch (e) {}
+  }
+  return [];
+}
+
+async function callGeminiTextV580(apiKey, { systemInstruction, userPrompt, useSearch = false, temperature = 0.25, jsonMode = false }) {
+  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  let lastErr = "";
+  for (const model of models) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature,
+          maxOutputTokens: 2048
+        }
+      };
+      if (systemInstruction) {
+        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+      if (jsonMode && !useSearch) {
+        payload.generationConfig.responseMimeType = "application/json";
+      }
+      if (useSearch) {
+        payload.tools = [{ google_search: {} }];
+      }
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) {
+        const errBody = await r.text().catch(() => "");
+        lastErr = `${model} HTTP ${r.status}: ${errBody.slice(0, 160)}`;
+        continue;
+      }
+      const data = await r.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const text = parts.map((p) => (p && typeof p.text === "string" ? p.text : "")).join("").trim();
+      if (text) return { ok: true, text, model };
+      lastErr = `${model} returned empty text`;
+    } catch (err) {
+      lastErr = `${model} error: ${err?.message || String(err)}`;
+    }
+  }
+  return { ok: false, error: lastErr || "Generation service unavailable." };
+}
+
+async function handleFlashNewsLive(request, env) {
+  if (request.method !== "GET") {
+    return jsonResponse({ ok: false, error: "GET required." }, 405);
+  }
+  const url = new URL(request.url);
+  const forceRefresh = url.searchParams.get("refresh") === "1";
+  const nowSec = Math.floor(Date.now() / 1000);
+  const CACHE_TTL_SEC = 6 * 3600;       // 6 hours normal cache
+  const REFRESH_COOLDOWN_SEC = 300;     // 5 min cooldown on manual refresh to protect free tier
+
+  if (env.DB) await ensureV580SupportSchemas(env.DB);
+
+  let cachedItems = [];
+  let cachedUpdatedAt = 0;
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare("SELECT items_json, updated_at FROM flash_news_ai_cache WHERE id = 1").first();
+      if (row && row.items_json) {
+        cachedItems = JSON.parse(row.items_json);
+        cachedUpdatedAt = Number(row.updated_at || 0);
+      }
+    } catch (e) {}
+  }
+
+  const ageSec = nowSec - cachedUpdatedAt;
+  const cacheFresh = cachedItems.length > 0 && ageSec < CACHE_TTL_SEC;
+  const withinCooldown = cachedItems.length > 0 && ageSec < REFRESH_COOLDOWN_SEC;
+
+  if ((!forceRefresh && cacheFresh) || (forceRefresh && withinCooldown)) {
+    return jsonResponse({
+      ok: true,
+      source: "cache",
+      updated_at: cachedUpdatedAt,
+      items: cachedItems
+    });
+  }
+
+  const apiKey = String(env.GEMINI_FLASH_NEWS_API_KEY || env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) {
+    return jsonResponse({
+      ok: true,
+      source: cachedItems.length ? "cache" : "static_fallback",
+      configured: false,
+      items: cachedItems
+    });
+  }
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const prompt = [
+    `Today's date is ${todayIso}.`,
+    `Find officially announced 2027 Indian UG higher education entrance exam & admission notifications (after Class 12) whose online application registration is currently open or opening soon (such as JEE Main 2027, NEET UG 2027, CUET UG 2027, IISER IAT 2027, NEST 2027, NIFT 2027, NID DAT 2027, UCEED 2027, CLAT 2027, AILET 2027, VITEEE 2027, NDA 2027, NCHMCT JEE 2027, IMU-CET 2027, TNEA 2027, TNGASA 2027).`,
+    `Return ONLY a valid JSON array (no markdown fences, no commentary) of up to 12 objects with exact fields:`,
+    `id (short lowercase slug like "jee-main-2027-s1"),`,
+    `nameTa (concise Tamil + English title, e.g., "JEE Main 2027 (Session 1) — பொறியியல் நுழைவுத்தேர்வு"),`,
+    `body (conducting authority, e.g., "NTA"),`,
+    `appStartDate (YYYY-MM-DD),`,
+    `appEndDate (YYYY-MM-DD),`,
+    `examDate (YYYY-MM-DD),`,
+    `officialUrl (verified https official website URL),`,
+    `guideUrl (matching portal guide page like "01_02_medical_neet_ug.html", "01_03_engineering_jee.html", "01_05_central_universities_cuet.html", or "01_00_entrance_main.html"),`,
+    `isNewRelease (boolean).`,
+    `Include ONLY exams with confirmed dates where appEndDate >= "${todayIso}".`
+  ].join(" ");
+
+  const res = await callGeminiTextV580(apiKey, {
+    userPrompt: prompt,
+    useSearch: true,
+    temperature: 0.1,
+    jsonMode: false
+  });
+
+  if (res.ok) {
+    const parsed = extractJsonArrayFromText(res.text);
+    const valid = parsed
+      .filter((x) => x && x.id && x.nameTa && /^\d{4}-\d{2}-\d{2}$/.test(String(x.appEndDate || "")) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.examDate || "")))
+      .slice(0, 15)
+      .map((x) => ({
+        id: String(x.id).trim().slice(0, 64),
+        nameTa: String(x.nameTa).trim().slice(0, 180),
+        body: String(x.body || "Official").trim().slice(0, 80),
+        appStartDate: /^\d{4}-\d{2}-\d{2}$/.test(String(x.appStartDate || "")) ? String(x.appStartDate) : todayIso,
+        appEndDate: String(x.appEndDate),
+        examDate: String(x.examDate),
+        officialUrl: /^https?:\/\//i.test(String(x.officialUrl || "")) ? String(x.officialUrl) : "https://cg.ceosvg.in/01_00_entrance_main.html",
+        guideUrl: String(x.guideUrl || "01_00_entrance_main.html").trim(),
+        isNewRelease: Boolean(x.isNewRelease)
+      }));
+
+    if (valid.length > 0) {
+      if (env.DB) {
+        try {
+          await env.DB.prepare(
+            "INSERT INTO flash_news_ai_cache (id, items_json, updated_at, model_used) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET items_json = excluded.items_json, updated_at = excluded.updated_at, model_used = excluded.model_used"
+          ).bind(JSON.stringify(valid), nowSec, res.model || "").run();
+        } catch (e) {}
+      }
+      return jsonResponse({ ok: true, source: "live", updated_at: nowSec, items: valid });
+    }
+  }
+
+  return jsonResponse({
+    ok: true,
+    source: cachedItems.length ? "cache_fallback" : "static_fallback",
+    items: cachedItems
+  });
+}
+
+function sanitizeOfficialGuidanceReply(text) {
+  let out = String(text || "").trim();
+  // Strip any markdown code fences if accidentally returned
+  out = out.replace(/^```(?:text|markdown)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  // Strictly ensure zero mention of Gemini / AI / automated bot
+  out = out.replace(/\b(Google\s+)?Gemini\b/gi, "Higher Education Guidance Centre");
+  out = out.replace(/\b(AI[- ]?generated|auto[- ]?generated|automated\s+(?:AI\s+)?reply|artificial\s+intelligence|language\s+model|chatbot)\b/gi, "official guidance");
+  return out;
+}
+
+function buildOfficialGuidanceEmailHtml(studentName, ticketId, category, bodyText) {
+  const esc = (s) => String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+  const formattedBody = esc(bodyText).replace(/\r\n/g, "\n").replace(/\n/g, "<br>");
+  return `<!DOCTYPE html>
+<html lang="ta">
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;">
+  <div style="max-width:660px;margin:20px auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:20px 24px;">
+      <div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#bae6fd;font-weight:700;">Chief Educational Office • Sivagangai District</div>
+      <div style="font-size:18px;font-weight:800;margin-top:4px;">Higher Education Guidance Centre | உயர்கல்வி வழிகாட்டல் மையம்</div>
+      <div style="font-size:12px;color:#e2e8f0;margin-top:6px;">Reference ID: <b>${esc(ticketId)}</b> &nbsp;|&nbsp; ${esc(category)}</div>
+    </div>
+    <div style="padding:22px 24px;font-size:14.5px;line-height:1.7;color:#1e293b;">
+      ${formattedBody}
+    </div>
+    <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 24px;font-size:13px;line-height:1.65;color:#334155;">
+      <div style="font-weight:800;color:#0f172a;margin-bottom:6px;">📞 கூடுதல் கேள்விகளுக்கு நேரடித் தொடர்பு எண்கள் / Direct Contact Helpline Numbers:</div>
+      <div>• <b>மாவட்ட உயர்கல்வி வழிகாட்டல் மையம் (District Guidance Centre, Sivagangai):</b> 04575-246233</div>
+      <div>• <b>முதன்மைக் கல்வி அலுவலகம், சிவகங்கை (CEO Office, Sivagangai):</b> 04575-240408</div>
+      <div>• <b>மாணவர் கட்டணமில்லா உதவி எண் (TN School Education Helpline):</b> 14417</div>
+      <div style="margin-top:8px;font-weight:700;color:#1e3a8a;">மாவட்ட ஒருங்கிணைப்பாளர் &amp; வழிகாட்டும் ஆசிரியர்கள் குழு (Guide Teachers Team):</div>
+      <div>• திரு. சந்திரசேகரன் (மாவட்ட ஒருங்கிணைப்பாளர், சிவகங்கை) — <b>99439 82695</b></div>
+      <div>• திருமதி. உஷா (விரிவுரையாளர், DIET, காளையார்கோவில்) — <b>88387 55505</b></div>
+      <div>• திரு. முத்துராமலிங்கம் (முதுகலை ஆசிரியர், அ.மே.நி.பள்ளி, பீர்க்கலைக்காடு) — <b>98434 37037</b></div>
+      <div>• திரு. சிங்காரவேலு (முதுகலை ஆசிரியர், அ.மே.நி.பள்ளி, ஒ.சிறுவயல்) — <b>94438 30044</b></div>
+      <div>• திரு. ராஜபாண்டி (முதுகலை ஆசிரியர், அ.மே.நி.பள்ளி, இடைக்காட்டூர்) — <b>88839 45240</b></div>
+      <div style="margin-top:10px;font-size:12px;color:#64748b;">Official Portal: <a href="https://cg.ceosvg.in" style="color:#1d4ed8;text-decoration:none;font-weight:700;">https://cg.ceosvg.in</a></div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+async function handleStudentQuerySubmit(request, env) {
+  if (request.method !== "POST") {
+    return jsonResponse({ ok: false, error: "POST required." }, 405);
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+  }
+
+  const studentName = String(body.name || "").trim().slice(0, 120);
+  const studentClass = String(body.studentClass || "").trim().slice(0, 80);
+  const schoolType = String(body.schoolType || "").trim().slice(0, 100);
+  const district = String(body.district || "Sivagangai").trim().slice(0, 80);
+  const phone = String(body.phone || "").trim().slice(0, 20);
+  const email = String(body.email || "").trim().slice(0, 140);
+  const category = String(body.category || "Higher Education Guidance").trim().slice(0, 140);
+  const queryText = String(body.query || "").trim().slice(0, 2000);
+  const ticketId = String(body.ticketId || ("TN-CG-2027-" + Math.floor(1000 + Math.random() * 9000))).trim().slice(0, 40);
+
+  if (!studentName || !email || !EMAIL_RE.test(email) || !queryText) {
+    return jsonResponse({ ok: false, error: "Valid student name, email, and question are required." }, 400);
+  }
+
+  if (env.DB) await ensureV580SupportSchemas(env.DB);
+
+  const apiKey = String(env.GEMINI_SUPPORT_API_KEY || env.GEMINI_API_KEY || "").trim();
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  const helplinePlainFooter = [
+    "",
+    "========================================",
+    "For further queries / Direct Contact Numbers (கூடுதல் கேள்விகளுக்கு நேரடித் தொடர்பு எண்கள்):",
+    "- District Higher Education Guidance Centre, Sivagangai: 04575-246233",
+    "- Chief Educational Office, Sivagangai: 04575-240408",
+    "- TN School Education Toll-Free Helpline: 14417",
+    "- Mr. Chandrasekaran (District Coordinator, Sivagangai): 99439 82695",
+    "- Mrs. Usha (Lecturer, DIET Kalayarkoil): 88387 55505",
+    "- Mr. Muthuramalingam (PG Asst, GHSS Peerkalaikadu): 98434 37037",
+    "- Mr. Singaravelu (PG Asst, GHSS O.Siruvayal): 94438 30044",
+    "- Mr. Rajapandi (PG Asst, GHSS Idaikattur): 88839 45240",
+    "Official Guidance Portal: https://cg.ceosvg.in"
+  ].join("\n");
+
+  const systemPrompt = [
+    "You are a senior Higher Education Career Guidance Officer at the Chief Educational Office - Higher Education Guidance Centre, Sivagangai District, Tamil Nadu School Education Department.",
+    "Write a warm, authoritative, deeply helpful, accurate, bilingual (English first, then Tamil) email reply directly to the student.",
+    "STRICT RULES:",
+    "1. NEVER mention Gemini, Google, AI, Artificial Intelligence, automated reply, bot, or LLM anywhere. Write naturally as the Higher Education Guidance Centre, Chief Educational Office, Sivagangai District.",
+    "2. Follow this exact bilingual structure:",
+    "   - Start with: Dear <Student Name>,",
+    "   - Thank the student for contacting the Chief Educational Office - Higher Education Guidance Centre, Sivagangai District.",
+    "   - Answer their question clearly with numbered points (1., 2., a), b)) covering exact Tamil Nadu Higher Education rules (e.g., 7.5% TN Govt School Quota Class 6-12 continuous study & fee waiver rules, NEET UG / TN Medical Selection, TNEA, TNGASA, TNAU, TANUVAS, Pudhumai Penn, Tamil Pudhalvan, Bonafide Certificate, First Graduate, Counselling & Documents checklist as relevant).",
+    "   - Include practical 'Important Points to Remember' so the student avoids common mistakes.",
+    "   - Add a clean separator line: ----------------------------------------",
+    "   - Then provide the complete Tamil response starting with: அன்புள்ள <Student Name>,",
+    "   - Thank them in Tamil: 'சிவகங்கை மாவட்ட முதன்மைக் கல்வி அலுவலகம் - உயர்கல்வி வழிகாட்டல் மையத்தை தொடர்பு கொண்டமைக்கு நன்றி.'",
+    "   - Provide clear numbered points in natural, respectful Tamil matching the English explanation.",
+    "   - End with warm wishes and the Tamil sign-off:",
+    "     இப்படிக்கு,",
+    "     உயர்கல்வி வழிகாட்டல் மையம்,",
+    "     முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம்.",
+    "3. Output plain clean text only (no markdown asterisks ** or # headers). Do not invent fake dates or URLs; if an official counselling schedule is pending, advise checking cg.ceosvg.in or calling the Guidance Centre directly."
+  ].join("\n");
+
+  const userPrompt = [
+    `Student Name: ${studentName}`,
+    `Class: ${studentClass || "Not specified"}`,
+    `School Type: ${schoolType || "Not specified"}`,
+    `District: ${district}`,
+    `Category: ${category}`,
+    `Reference Ticket ID: ${ticketId}`,
+    `Student Question: ${queryText}`
+  ].join("\n");
+
+  let replyBody = "";
+  if (apiKey) {
+    const gen = await callGeminiTextV580(apiKey, {
+      systemInstruction: systemPrompt,
+      userPrompt,
+      useSearch: false,
+      temperature: 0.25,
+      jsonMode: false
+    });
+    if (gen.ok && gen.text) {
+      replyBody = sanitizeOfficialGuidanceReply(gen.text);
+    }
+  }
+
+  // Graceful fallback reply if API key not set or temporarily unreachable
+  if (!replyBody) {
+    replyBody = [
+      `Dear ${studentName},`,
+      "",
+      `Thank you for contacting the Chief Educational Office - Higher Education Guidance Centre, Sivagangai District (Reference ID: ${ticketId}).`,
+      "",
+      `We have received your query under "${category}". Our District Guidance Team is reviewing your details and will provide personalized counselling support. For immediate assistance regarding admissions, cut-off, 7.5% Government School Quota, or scholarships, please feel free to contact our Guidance Centre or Guide Teachers directly using the numbers below.`,
+      "",
+      "----------------------------------------",
+      "",
+      `அன்புள்ள ${studentName},`,
+      "",
+      `சிவகங்கை மாவட்ட முதன்மைக் கல்வி அலுவலகம் - உயர்கல்வி வழிகாட்டல் மையத்தை தொடர்பு கொண்டமைக்கு நன்றி (குறிப்பு எண்: ${ticketId}).`,
+      "",
+      `"${category}" பிரிவின் கீழ் தாங்கள் பதிவு செய்த சந்தேகம் எங்களிடம் பாதுகாப்பாகப் பெறப்பட்டுள்ளது. உடனடி ஆலோசனை மற்றும் வழிகாட்டலுக்கு கீழே உள்ள எங்கள் மாவட்ட வழிகாட்டல் மைய எண்கள் அல்லது வழிகாட்டும் ஆசிரியர்களை நேரடியாகத் தொடர்பு கொள்ளலாம்.`,
+      "",
+      "இப்படிக்கு,",
+      "உயர்கல்வி வழிகாட்டல் மையம்,",
+      "முதன்மைக் கல்வி அலுவலகம், சிவகங்கை மாவட்டம்."
+    ].join("\n");
+  }
+
+  const fullPlainBody = replyBody + "\n" + helplinePlainFooter;
+  const fullHtmlBody = buildOfficialGuidanceEmailHtml(studentName, ticketId, category, replyBody);
+  const subject = `Higher Education Guidance Reply (${ticketId}) — CEO Office, Sivagangai District`;
+
+  const mailRes = await sendViaConfiguredTransport(env, {
+    to: email,
+    subject,
+    textBody: fullPlainBody,
+    htmlBody: fullHtmlBody,
+    udise: ticketId,
+    schoolName: `${studentName} (${district})`
+  });
+
+  if (env.DB) {
+    try {
+      await logMailAttempt(
+        env.DB,
+        email,
+        ticketId,
+        `${studentName} (${district})`,
+        subject,
+        mailRes.sent_via || "none",
+        mailRes.ok ? "sent" : "failed",
+        mailRes.ok ? "" : (mailRes.error || "")
+      );
+      await env.DB.prepare(
+        `INSERT INTO student_queries_log
+         (ticket_id, student_name, student_class, school_type, district, phone, email, category, query_text, reply_text, email_sent, email_transport, email_error, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(
+        ticketId, studentName, studentClass, schoolType, district, phone, email, category, queryText,
+        replyBody, mailRes.ok ? 1 : 0, String(mailRes.sent_via || "none"), String(mailRes.error || ""), nowSec
+      ).run();
+    } catch (e) {}
+  }
+
+  return jsonResponse({
+    ok: true,
+    ticketId,
+    email_sent: Boolean(mailRes.ok),
+    sent_via: mailRes.sent_via || "none"
+  });
+}
+
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -8442,6 +8859,8 @@ export default {
     if (p.startsWith("/api/")) {
       const apiResp = await (async () => {
       try {
+        if (p === "/api/flash-news/live") return await handleFlashNewsLive(request, env);
+        if (p === "/api/student-queries/submit") return await handleStudentQuerySubmit(request, env);
         if (p === "/api/schools") return await handleSchoolsPublic(request, env);    
     if (p === "/api/auth") return await handleAuth(request, env);    
     if (p === "/api/public-auth") return await handlePublicAuth(request, env);

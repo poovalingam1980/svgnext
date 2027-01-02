@@ -282,7 +282,7 @@ async function handleQuerySubmit(e) {
   btn.disabled = true;
   btn.innerHTML = '⏳ சமர்ப்பிக்கப்படுகிறது...';
 
-  const ticketId = 'TN-CG-2026-' + Math.floor(1000 + Math.random() * 9000);
+  const ticketId = 'TN-CG-2027-' + Math.floor(1000 + Math.random() * 9000);
   const payload = {
     formType: 'student_query',
     ticketId: ticketId,
@@ -305,30 +305,53 @@ async function handleQuerySubmit(e) {
     localStorage.setItem('student_query_records', JSON.stringify(list));
   } catch(err){}
 
-  try {
-    await fetch(SCRIPT_URL, {
+  // Save to Google Sheet & trigger official bilingual guidance reply email in parallel
+  let emailDelivered = false;
+  await Promise.allSettled([
+    fetch(SCRIPT_URL, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    });
-  } catch(err){}
+    }),
+    fetch('/api/student-queries/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+      if (d && d.email_sent) emailDelivered = true;
+    })
+  ]);
 
   document.getElementById('standaloneQueryForm').style.display = 'none';
   const statusBox = document.getElementById('sSqStatusBox');
   statusBox.style.display = 'block';
+  const escHtml = function(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  };
+  const mailNote = emailDelivered
+    ? `தங்களது <b>${escHtml(payload.email)}</b> மின்னஞ்சல் முகவரிக்கு விரிவான வழிகாட்டல் பதில் (ஆங்கிலம் &amp; தமிழ்) அனுப்பப்பட்டுள்ளது.`
+    : `எங்களது வழிகாட்டல் குழுவினர் தங்களுக்கு <b>${escHtml(payload.email)}</b> மின்னஞ்சல் அல்லது செல்பேசி வாயிலாக விரைவில் பதில் அளிப்பார்கள்.`;
+
   statusBox.innerHTML = `
-    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 2.5px solid #10b981; border-radius: 16px; padding: 24px 20px; text-align: center;">
-      <div style="font-size: 2.4rem; line-height: 1; margin-bottom: 6px;">🎓 ✅ 📞</div>
-      <h3 style="color: #065f46; font-size: 1.30rem; font-weight: 900; line-height: 1.45; margin-bottom: 10px;">
-        தங்களது வினா பதிவு செய்யப்பட்டது. எங்களது வழிகாட்டுதல் குழுவினர் தங்களுக்கு மின்னஞ்சல் அல்லது செல்பேசி வாயிலாக தொடர்பு கொள்வர்!
+    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 2px solid #10b981; border-radius: 16px; padding: 22px 18px; text-align: center;">
+      <div style="font-size: 2.2rem; line-height: 1; margin-bottom: 8px;">🎓 ✅ ✉️</div>
+      <h3 style="color: #065f46; font-size: 1.22rem; font-weight: 900; line-height: 1.45; margin-bottom: 10px;">
+        தங்களது வினா வெற்றிகரமாகப் பதிவு செய்யப்பட்டது!
       </h3>
-      <p style="font-size: 0.95rem; color: #1e293b; margin-bottom: 12px; font-weight: 700;">
-        தங்களின் கண்காணிப்பு குறிப்பு எண்: <b style="color: #0284c7; background: #ffffff; padding: 4px 14px; border-radius: 6px; border: 1.5px solid #38bdf8;">${ticketId}</b>
+      <p style="font-size: 0.94rem; color: #0f172a; margin-bottom: 10px; line-height: 1.55;">
+        ${mailNote}
       </p>
-      <p style="font-size: 0.88rem; color: #475569; margin-bottom: 16px;">
-        தகவல்கள் <b>Student_Queries</b> Google Sheet-ல் உடனுக்குடன் சேமிக்கப்பட்டுள்ளன.
+      <p style="font-size: 0.92rem; color: #1e293b; margin-bottom: 14px; font-weight: 700;">
+        கண்காணிப்பு குறிப்பு எண்: <b style="color: #0284c7; background: #ffffff; padding: 4px 12px; border-radius: 6px; border: 1.5px solid #38bdf8;">${escHtml(ticketId)}</b>
       </p>
+      <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; margin: 0 auto 16px auto; max-width: 560px; text-align: left; font-size: 0.84rem; color: #334155; line-height: 1.65;">
+        <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">📞 கூடுதல் கேள்விகளுக்கு நேரடித் தொடர்பு எண்கள்:</div>
+        <div>• மாவட்ட உயர்கல்வி வழிகாட்டல் மையம், சிவகங்கை: <b>04575-246233</b></div>
+        <div>• முதன்மைக் கல்வி அலுவலகம், சிவகங்கை: <b>04575-240408</b> • உதவி எண்: <b>14417</b></div>
+        <div>• மாவட்ட ஒருங்கிணைப்பாளர் (திரு. சந்திரசேகரன்): <b>99439 82695</b></div>
+        <div>• வழிகாட்டும் ஆசிரியர்கள்: <b>88387 55505</b> • <b>98434 37037</b> • <b>94438 30044</b> • <b>88839 45240</b></div>
+      </div>
       <a href="index.html" style="display: inline-block; background: #065f46; color: #ffffff; padding: 9px 24px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.92rem;">
         🏠 முதன்மை முகப்பிற்குச் செல்க
       </a>
