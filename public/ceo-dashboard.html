@@ -95,6 +95,25 @@
     .no-print { display: none !important; }
     .panel { display: block !important; break-inside: avoid; }
   }
+
+  /* v5.72 Mobile-friendly wrapped headers & English/Tamil toggle */
+  .lang-toggle { display:inline-flex; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); border-radius:999px; padding:2px; gap:2px; }
+  .lang-toggle button { border:none; background:transparent; color:#e2e8f0; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:999px; cursor:pointer; font-family:inherit; }
+  .lang-toggle button.active { background:#ffffff; color:#1e3a8a; }
+  #ceoDaywiseTable th { white-space:normal !important; word-break:break-word; line-height:1.2; padding:6px 5px; font-size:0.72rem; }
+  #ceoDaywiseTable td { padding:6px 5px; font-size:0.8rem; }
+  #ceoDaywiseTable .sticky-date { position:sticky; left:0; z-index:2; background:#f8fafc; }
+  #ceoDaywiseTable thead .sticky-date { background:#0f172a; z-index:3; }
+  #ceoDaywiseTable tfoot .sticky-date { background:#e2e8f0; z-index:2; }
+  .dw-sch-link { background:none; border:none; padding:0; text-align:left; cursor:pointer; color:#1e3a8a; font-weight:800; font-size:0.85rem; font-family:inherit; }
+  .dw-sch-link:hover { color:#2563eb; text-decoration:underline; }
+  @media (max-width: 768px) {
+    #ceoDaywiseTable { min-width:640px !important; }
+    #ceoDaywiseTable th { font-size:0.66rem; padding:5px 3px; }
+    #ceoDaywiseTable td { font-size:0.74rem; padding:5px 3px; }
+    .dw-filter-row { flex-direction:column; align-items:stretch !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -102,12 +121,12 @@
   <header class="topbar">
     <div>
       <h1>🏛️ CEO Executive Dashboard — Sivagangai District</h1>
-      <div class="sub" id="ceoSub">முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட உயர்கல்வி &amp; NCERT MCQ மேற்பார்வைப் பலகை</div>
+      <div class="sub" id="ceoSub"><span data-i18n="ceo_sub">Office of the Chief Educational Officer, Sivagangai • District Exam &amp; Higher Education Analytics</span></div>
     </div>
     <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
-      <a href="index.html" class="btn btn-ghost">🏠 Home / முகப்பு</a>
-      <button type="button" id="btnPrint" class="btn btn-ghost" style="display:none;" onclick="window.print()">🖨️ Print Report / அச்சிடு</button>
-      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutCeo()">Logout / வெளியேறு</button>
+      <a href="index.html" class="btn btn-ghost"><span data-i18n="btn_home">🏠 Home</span></a>
+      <button type="button" id="btnPrint" class="btn btn-ghost" style="display:none;" onclick="window.print()"><span data-i18n="btn_print">🖨️ Print</span></button>
+      <button type="button" id="btnLogout" class="btn btn-amber" style="display:none;" onclick="logoutCeo()"><span data-i18n="btn_logout">Logout</span></button>
     </div>
   </header>
 
@@ -130,48 +149,131 @@
 
   <section id="dashView" style="display:none;">
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-val" id="kTotalSchools">0</div><div class="kpi-lbl">State Board HSS • மேல்நிலைப்பள்ளிகள்</div></div>
-      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kActiveSchools">0</div><div class="kpi-lbl">Active Schools • செயலில் உள்ளவை</div></div>
-      <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val" id="kZeroSchools">0</div><div class="kpi-lbl">Zero-Registration Schools • தொடங்காதவை</div></div>
-      <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl">Registered Students • மாணவர்கள்</div></div>
-      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl">Total MCQ Attempts • முயற்சிகள்</div></div>
-      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl">District Avg Score • மாவட்ட சராசரி</div></div>
+      <div class="kpi"><div class="kpi-val" id="kTotalSchools">0</div><div class="kpi-lbl"><span data-i18n="kpi_hss">State Board HSS</span></div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val" id="kActiveSchools">0</div><div class="kpi-lbl"><span data-i18n="kpi_active">Active Schools</span></div></div>
+      <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val" id="kZeroSchools">0</div><div class="kpi-lbl"><span data-i18n="kpi_zero">Not Started</span></div></div>
+      <div class="kpi" style="border-top-color:#4f46e5;"><div class="kpi-val" id="kStudents">0</div><div class="kpi-lbl"><span data-i18n="kpi_students">Students</span></div></div>
+      <div class="kpi" style="border-top-color:#0284c7;"><div class="kpi-val" id="kAttempts">0</div><div class="kpi-lbl"><span data-i18n="kpi_mcq">MCQ Attempts</span></div></div>
+      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val" id="kAvg">0%</div><div class="kpi-lbl"><span data-i18n="kpi_avg">District Avg</span></div></div>
     </div>
 
     <div class="tabs no-print">
-      <button type="button" class="tab-btn active" id="tabBtnDaywise" onclick="switchTab('daywise', this); loadCeoDaywiseSummary();">📅 நாள் வாரியான மின்-விரிவரை அறிக்கை</button>
-      <button type="button" class="tab-btn" onclick="switchTab('edesc', this); loadCeoEdescData();">📝 மின்-விரிவரை விடைத்தாள்கள்</button>
-      <button type="button" class="tab-btn" onclick="switchTab('schools', this)">🏫 மேல்நிலைப்பள்ளிகள்</button>
-      <button type="button" class="tab-btn" onclick="switchTab('blocks', this)">📍 ஒன்றியங்கள்</button>
-      <button type="button" class="tab-btn" onclick="switchTab('subjects', this)">📊 NCERT பாடங்கள்</button>
-      <button type="button" class="tab-btn" onclick="switchTab('teachers', this); loadCeoTeachersDirectory();">👩‍🏫 ஆசிரியர்கள்</button>
+      <button type="button" class="tab-btn active" id="tabBtnDaywise" onclick="switchTab('daywise', this); loadCeoDaywiseSummary();" data-i18n="tab_daywise">📅 Day-wise E-Descriptive Summary</button>
+      <button type="button" class="tab-btn" id="tabBtnEdesc" onclick="switchTab('edesc', this); loadCeoEdescData();" data-i18n="tab_edesc">📝 Scripts &amp; Approvals</button>
+      <button type="button" class="tab-btn" id="tabBtnSchools" onclick="switchTab('schools', this)" data-i18n="tab_schools">🏫 HSS Schools</button>
+      <button type="button" class="tab-btn" id="tabBtnBlocks" onclick="switchTab('blocks', this)" data-i18n="tab_blocks">📍 Blocks</button>
+      <button type="button" class="tab-btn" id="tabBtnSubjects" onclick="switchTab('subjects', this)" data-i18n="tab_subjects">📊 NCERT Subjects</button>
+      <button type="button" class="tab-btn" id="tabBtnDwSchools" style="display:none;background:#eff6ff;color:#1d4ed8;border:1.5px solid #93c5fd;" onclick="switchTab('daywise_schools', this)">🏫 School-wise Report</button>
+      <button type="button" class="tab-btn" id="tabBtnDwStudents" style="display:none;background:#f0fdf4;color:#15803d;border:1.5px solid #86efac;" onclick="switchTab('daywise_students', this)">👨‍🎓 Student Marks</button>
     </div>
 
     <!-- TAB 0 (DEFAULT): DAY-WISE MULTI-SUBJECT E-DESCRIPTIVE SUMMARY -->
     <div id="panel_daywise" class="panel active">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <div>
-          <h3 style="margin:0;color:#1e3a8a;">📅 நாள் வாரியான மின்-விரிவரைத்தேர்வு சுருக்க அறிக்கை</h3>
-          <div style="font-size:0.78rem;color:#475569;margin-top:3px;">
-            எந்த நாளிலும் <b>தேர்வு எழுதியவர்கள்</b> எண்ணிக்கையின் மீது கிளிக் செய்தால், அந்நாளின் <b>பள்ளி வாரியான சுருக்க அட்டவணை</b> திறக்கும்.
+          <h3 style="margin:0;color:#1e3a8a;" data-i18n="dw_title">📅 Day-wise E-Descriptive Exam Summary</h3>
+          <div style="font-size:0.78rem;color:#475569;margin-top:3px;" data-i18n="dw_hint">
+            Tap any <b>Appeared</b> count to open the full School-wise Report. Tap a School to view Student-wise marks.
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-          <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoDaywiseSummary()">🔄 புதுப்பி</button>
-          <button type="button" class="btn btn-green btn-sm" onclick="exportDaywiseSummaryCsv()">📥 நாள் அறிக்கை CSV</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openCeoEmbeddedExam()">🚀 E-Descriptive திற</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoDaywiseSummary()" data-i18n="btn_refresh">🔄 Refresh</button>
+          <button type="button" class="btn btn-green btn-sm" onclick="exportDaywiseSummaryCsv()" data-i18n="btn_csv">📥 Export CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCeoEmbeddedExam()" data-i18n="btn_open_edesc">🚀 Open E-Descriptive</button>
         </div>
       </div>
 
-      <div id="daywiseKpiStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;"></div>
+      <div id="daywiseKpiStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px;"></div>
 
-      <div class="tbl-wrap" style="overflow-x:auto;">
-        <table id="ceoDaywiseTable" style="min-width:920px;border-collapse:collapse;">
+      <div class="tbl-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table id="ceoDaywiseTable" style="width:100%;min-width:740px;border-collapse:collapse;">
           <thead id="ceoDaywiseHead"></thead>
           <tbody id="ceoDaywiseBody">
-            <tr><td colspan="11" style="text-align:center;padding:24px;color:#64748b;">⏳ நாள் வாரியான தரவுகள் ஏற்றப்படுகின்றன...</td></tr>
+            <tr><td colspan="11" style="text-align:center;padding:24px;color:#64748b;">⏳ Loading day-wise summary...</td></tr>
           </tbody>
           <tfoot id="ceoDaywiseFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEDICATED FULL-WIDTH TAB: SCHOOL-WISE REPORT (NO POPUP!) -->
+    <div id="panel_daywise_schools" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1.5px solid #e2e8f0;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft btn-sm no-print" onclick="closeDaywiseSchoolTab()" data-i18n="btn_back_summary">← Back to Summary</button>
+          <div>
+            <h3 id="dwSchoolTabTitle" style="margin:0;color:#1e3a8a;">🏫 School-wise E-Descriptive Summary</h3>
+            <div id="dwSchoolTabSub" style="font-size:0.78rem;color:#475569;margin-top:2px;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="no-print">
+          <span id="dwSchoolCountBadge" style="font-size:0.8rem;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:5px 12px;border-radius:999px;border:1px solid #bfdbfe;">0 Schools</span>
+          <button type="button" class="btn btn-green btn-sm" onclick="exportDaywiseSchoolsCsv()" data-i18n="btn_school_csv">📥 Export Schools CSV</button>
+        </div>
+      </div>
+
+      <div class="dw-filter-row no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;background:#f8fafc;padding:10px 12px;border-radius:10px;border:1px solid #e2e8f0;">
+        <input id="dwSchoolSearch" type="text" placeholder="🔍 Search School / UDISE / U.No..." oninput="renderDaywiseSchoolsTable()" style="flex:1.4;min-width:200px;padding:7px 11px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.83rem;" />
+        <select id="dwBlockFilter" onchange="renderDaywiseSchoolsTable()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.82rem;background:#fff;">
+          <option value="ALL">All Blocks</option>
+        </select>
+        <select id="dwStatusFilter" onchange="renderDaywiseSchoolsTable()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.82rem;background:#fff;">
+          <option value="ALL">All Status</option>
+          <option value="PENDING_TCH">Teacher Review Pending</option>
+          <option value="HAS_DROP">Has Dropped / Reset</option>
+          <option value="HIGH_AVG">Avg ≥ 60%</option>
+          <option value="LOW_AVG">Avg &lt; 40%</option>
+        </select>
+        <select id="dwSortBy" onchange="renderDaywiseSchoolsTable()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.82rem;background:#fff;">
+          <option value="APPEARED_DESC">Sort: Appeared ↓</option>
+          <option value="AVG_DESC">Sort: Avg % ↓</option>
+          <option value="AVG_ASC">Sort: Avg % ↑</option>
+          <option value="NAME_ASC">Sort: School A→Z</option>
+        </select>
+      </div>
+
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <table style="width:100%;min-width:860px;border-collapse:collapse;">
+          <thead id="dwSchoolTableHead"></thead>
+          <tbody id="dwSchoolTableBody"></tbody>
+          <tfoot id="dwSchoolTableFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEDICATED FULL-WIDTH TAB: STUDENT-WISE MARKS DRILL-DOWN -->
+    <div id="panel_daywise_students" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1.5px solid #e2e8f0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft btn-sm no-print" onclick="backToDaywiseSchools()" data-i18n="btn_back_schools">← Back to Schools</button>
+          <button type="button" class="btn btn-soft btn-sm no-print" onclick="closeDaywiseSchoolTab()" data-i18n="btn_back_summary">🏠 Summary</button>
+          <div>
+            <h3 id="dwStuTabTitle" style="margin:0;color:#14532d;">👨‍🎓 Student-wise Marks</h3>
+            <div id="dwStuTabSub" style="font-size:0.78rem;color:#475569;margin-top:2px;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="no-print">
+          <span id="dwStuCountBadge" style="font-size:0.8rem;font-weight:800;color:#14532d;background:#f0fdf4;padding:5px 12px;border-radius:999px;border:1px solid #86efac;">0 Students</span>
+          <button type="button" class="btn btn-green btn-sm" onclick="exportDaywiseStudentsCsv()" data-i18n="btn_stu_csv">📥 Export Students CSV</button>
+        </div>
+      </div>
+
+      <div class="dw-filter-row no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="dwStuSearch" type="text" placeholder="🔍 Search Student Name / EMIS..." oninput="renderDaywiseStudentsTable()" style="flex:1;min-width:220px;padding:7px 11px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.83rem;" />
+        <select id="dwStuStatusFilter" onchange="renderDaywiseStudentsTable()" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.82rem;background:#fff;">
+          <option value="ALL">All Status</option>
+          <option value="AI_ACCEPTED">AI Accepted</option>
+          <option value="TEACHER_APPROVED">Teacher Approved</option>
+          <option value="TEACHER_PENDING">Teacher Pending</option>
+          <option value="DROPPED">Dropped</option>
+          <option value="RESET">Reset</option>
+        </select>
+      </div>
+
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <table style="width:100%;min-width:780px;border-collapse:collapse;">
+          <thead id="dwStuTableHead"></thead>
+          <tbody id="dwStuTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -334,42 +436,7 @@
   </section>
 
     <!-- TAB 5: TEACHERS DIRECTORY (ID & PIN) & SUBJECT-WISE IMPORT (v5.53) -->
-    <div id="panel_teachers" class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <h3 style="margin:0;color:#1e3a8a;">👩‍🏫 பாட ஆசிரியர்கள் பட்டியல் &amp; உள்நுழைவு விவரங்கள் (Login ID &amp; PIN)</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <select id="ceoDirSubjFilter" class="inp" style="width:auto;font-weight:800;" onchange="loadCeoTeachersDirectory()">
-            <option value="ALL">அனைத்துப் பாடங்களும்</option>
-            <option value="MAT">📐 கணிதம் (Mathematics)</option>
-            <option value="SOC">🌍 சமூக அறிவியல் (Social Science)</option>
-            <option value="SCI">🔬 அறிவியல் (Science)</option>
-            <option value="TAM">📖 தமிழ் (Tamil)</option>
-            <option value="ENG">🔤 ஆங்கிலம் (English)</option>
-          </select>
-          <input type="search" id="ceoDirSearch" class="inp" placeholder="🔍 பெயர் / அலைபேசி / பள்ளி / ஒன்றியம்..." oninput="renderCeoTeachersTable()" style="width:220px;"/>
-          <button type="button" class="btn btn-soft btn-sm" onclick="loadCeoTeachersDirectory()">🔄 புதுப்பி</button>
-          <button type="button" class="btn btn-green btn-sm" onclick="downloadCeoTeachersCsv()">📥 ID &amp; PIN CSV பதிவிறக்கம்</button>
-        </div>
-      </div>
-      <div id="ceoDirMeta" style="font-size:0.82rem;font-weight:800;color:#0f766e;margin-bottom:8px;"></div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>வ.எண்</th>
-              <th>ஆசிரியர் பெயர்</th>
-              <th>பாடம் (Subject)</th>
-              <th>Login ID (Mobile)</th>
-              <th>PIN / கடவுச்சொல்</th>
-              <th>பள்ளி &amp; UDISE</th>
-              <th>ஒன்றியம்</th>
-              <th>உள்நுழைவுகள்</th>
-            </tr>
-          </thead>
-          <tbody id="ceoDirBody"><tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">ஏற்றப்படுகிறது...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
+    
 
 </div>
 
@@ -394,13 +461,77 @@ function logoutCeo() { saveSess(null); location.reload(); }
 
 
 // ============================================================================
-// v5.70: CEO Day-wise Multi-Subject E-Descriptive Summary & School Drill-Down
+// v5.72: CEO Dashboard i18n (Default EN + Tamil Toggle) & Day-wise Drill-Down
 // ============================================================================
+let _ceoLang = (typeof localStorage !== 'undefined' && localStorage.getItem('ceosvg_ceo_lang')) || 'en';
 let _ceoDaywiseData = null;
-let _ceoDwModalData = null;
+let _ceoDwSchoolsData = null;
+let _ceoDwStudentsData = null;
 
-function fmtDateTaV570(dStr) {
-  if (!dStr || dStr === 'ALL') return 'அனைத்து நாட்கள்';
+const CEO_I18N = {
+  en: {
+    ceo_sub: 'Office of the Chief Educational Officer, Sivagangai • District Exam & Higher Education Analytics',
+    btn_home: '🏠 Home', btn_print: '🖨️ Print', btn_logout: 'Logout',
+    kpi_hss: 'State Board HSS', kpi_active: 'Active Schools', kpi_zero: 'Not Started',
+    kpi_students: 'Students', kpi_mcq: 'MCQ Attempts', kpi_avg: 'District Avg',
+    tab_daywise: '📅 Day-wise E-Descriptive Summary', tab_edesc: '📝 Scripts & Approvals',
+    tab_schools: '🏫 HSS Schools', tab_blocks: '📍 Blocks', tab_subjects: '📊 NCERT Subjects',
+    dw_title: '📅 Day-wise E-Descriptive Exam Summary',
+    dw_hint: 'Tap any <b>Appeared</b> count to open the full School-wise Report. Tap a School to view Student-wise marks.',
+    btn_refresh: '🔄 Refresh', btn_csv: '📥 Export CSV', btn_open_edesc: '🚀 Open E-Descriptive',
+    btn_back_summary: '← Back to Summary', btn_back_schools: '← Back to Schools',
+    btn_school_csv: '📥 Export Schools CSV', btn_stu_csv: '📥 Export Students CSV',
+    col_date: 'Date', col_appeared: 'Appeared', col_ai: 'AI\nAccepted', col_tch: 'Tch Appr/\nReview',
+    col_drop: 'Drop/\nReset', col_avg: 'Avg\n%', col_total: 'Total',
+    col_sno: 'S.No', col_block: 'Block', col_school: 'School Name (Click for Student Marks)',
+    col_stu: 'Student Name & EMIS', col_cls: 'Class', col_mcq: 'MCQ', col_desc: 'Desc.',
+    col_tot_marks: 'Total / Max', col_status: 'Status',
+    k_app: 'Total Appeared', k_ai: 'AI Accepted', k_tch: 'Tch Approved / Review', k_drop: 'Dropped / Reset', k_avg: 'Overall Avg %'
+  },
+  ta: {
+    ceo_sub: 'முதன்மைக் கல்வி அலுவலகம், சிவகங்கை • மாவட்ட தேர்வு & உயர்கல்வி மேற்பார்வைப் பலகை',
+    btn_home: '🏠 முகப்பு', btn_print: '🖨️ அச்சிடு', btn_logout: 'வெளியேறு',
+    kpi_hss: 'மேல்நிலைப்பள்ளிகள்', kpi_active: 'செயலில் உள்ளவை', kpi_zero: 'தொடங்காதவை',
+    kpi_students: 'மாணவர்கள்', kpi_mcq: 'MCQ முயற்சிகள்', kpi_avg: 'மாவட்ட சராசரி',
+    tab_daywise: '📅 நாள் வாரியான மின்-விரிவரை அறிக்கை', tab_edesc: '📝 விடைத்தாள்கள்',
+    tab_schools: '🏫 மேல்நிலைப்பள்ளிகள்', tab_blocks: '📍 ஒன்றியங்கள்', tab_subjects: '📊 NCERT பாடங்கள்',
+    dw_title: '📅 நாள் வாரியான மின்-விரிவரைத்தேர்வு சுருக்க அறிக்கை',
+    dw_hint: 'எந்த நாளிலும் <b>தேர்வு எழுதியவர்கள்</b> எண்ணிக்கையை கிளிக் செய்தால் பள்ளி வாரியான அறிக்கை திறக்கும். பள்ளியை கிளிக் செய்தால் மாணவர் மதிப்பெண்கள் தோன்றும்.',
+    btn_refresh: '🔄 புதுப்பி', btn_csv: '📥 CSV பதிவிறக்கு', btn_open_edesc: '🚀 E-Descriptive திற',
+    btn_back_summary: '← முகப்பு அறிக்கை', btn_back_schools: '← பள்ளிகள் பட்டியல்',
+    btn_school_csv: '📥 பள்ளிகள் CSV', btn_stu_csv: '📥 மாணவர்கள் CSV',
+    col_date: 'நாள்', col_appeared: 'எழுதியவர்', col_ai: 'AI\nஒப்புதல்', col_tch: 'ஆசிரியர்\nஒப்புதல்/ஆய்வு',
+    col_drop: 'இடைநின்ற/\nReset', col_avg: 'சராசரி\n%', col_total: 'மொத்தம்',
+    col_sno: 'வ.எண்', col_block: 'ஒன்றியம்', col_school: 'பள்ளிப் பெயர் (மாணவர் மதிப்பெண் பார்க்க கிளிக் செய்க)',
+    col_stu: 'மாணவர் பெயர் & EMIS', col_cls: 'வகுப்பு', col_mcq: 'MCQ', col_desc: 'விரிவரை',
+    col_tot_marks: 'மொத்தம் / உச்சம்', col_status: 'நிலை',
+    k_app: 'மொத்தம் எழுதியவர்', k_ai: 'AI ஒப்புதல்', k_tch: 'ஆசிரியர் ஒப்புதல்/ஆய்வு', k_drop: 'இடைநின்ற / Reset', k_avg: 'மொத்த சராசரி %'
+  }
+};
+
+function tCeo(key) {
+  const dict = CEO_I18N[_ceoLang] || CEO_I18N.en;
+  return dict[key] || CEO_I18N.en[key] || key;
+}
+
+function setCeoLang(lang) {
+  _ceoLang = (lang === 'ta') ? 'ta' : 'en';
+  try { localStorage.setItem('ceosvg_ceo_lang', _ceoLang); } catch {}
+  const bEn = document.getElementById('ceoLangEn');
+  const bTa = document.getElementById('ceoLangTa');
+  if (bEn) bEn.classList.toggle('active', _ceoLang === 'en');
+  if (bTa) bTa.classList.toggle('active', _ceoLang === 'ta');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (k) el.innerHTML = tCeo(k);
+  });
+  if (_ceoDaywiseData) renderCeoDaywiseTable(_ceoDaywiseData);
+  if (_ceoDwSchoolsData) renderDaywiseSchoolsTable();
+  if (_ceoDwStudentsData) renderDaywiseStudentsTable();
+}
+
+function fmtDateV572(dStr) {
+  if (!dStr || dStr === 'ALL') return _ceoLang === 'ta' ? 'அனைத்து நாட்கள்' : 'All Dates';
   const p = String(dStr).split('-');
   return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : dStr;
 }
@@ -412,17 +543,30 @@ function fmtPctV570(v) {
   return `<strong style="color:${col};">${n.toFixed(1)}%</strong>`;
 }
 
+function fmtTchRatioV572(appr, escCnt) {
+  const a = Number(appr || 0), e = Number(escCnt || 0);
+  if (e === 0) return '<span style="color:#94a3b8;">0/0</span>';
+  const col = a >= e ? '#15803d' : '#b45309';
+  return `<strong style="color:${col};">${a}/${e}</strong>`;
+}
+
+function fmtDropResetV572(drop, rst) {
+  const d = Number(drop || 0), r = Number(rst || 0);
+  if (d === 0 && r === 0) return '<span style="color:#94a3b8;">0/0</span>';
+  return `<strong style="color:#dc2626;">${d}/${r}</strong>`;
+}
+
 async function loadCeoDaywiseSummary() {
   const sess = getSess();
   if (!sess || !sess.token) return;
   const tbody = document.getElementById('ceoDaywiseBody');
-  if (tbody) tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:22px;color:#64748b;">⏳ நாள் வாரியான மின்-விரிவரைத் தரவுகள் ஏற்றப்படுகின்றன...</td></tr>';
+  if (tbody) tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:22px;color:#64748b;">⏳ Loading day-wise data...</td></tr>';
   try {
     const r = await fetch('/api/ceo/edesc-daywise-summary', {
       headers: { 'Authorization': 'Bearer ' + sess.token }
     });
     const d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'தரவு ஏற்றப் பிழை');
+    if (!d.ok) throw new Error(d.error || 'Failed to load summary');
     _ceoDaywiseData = d;
     renderCeoDaywiseTable(d);
   } catch (err) {
@@ -439,39 +583,48 @@ function renderCeoDaywiseTable(d) {
   const tfoot = document.getElementById('ceoDaywiseFoot');
   const kpiStrip = document.getElementById('daywiseKpiStrip');
 
-  // Render compact top KPI strip for E-Descriptive
-  let gApp = 0, gAi = 0, gTch = 0, gDrop = 0;
+  let gApp = 0, gAi = 0, gTchEsc = 0, gTchAppr = 0, gDrop = 0, gRst = 0, pctW = 0, pctC = 0;
   subjects.forEach(s => {
     const t = totals[s.key] || {};
     gApp += Number(t.appeared || 0);
     gAi += Number(t.ai_accepted || 0);
-    gTch += Number(t.teacher_escalated || 0);
+    gTchEsc += Number(t.teacher_escalated || 0);
+    gTchAppr += Number(t.teacher_approved || 0);
     gDrop += Number(t.dropped || 0);
+    gRst += Number(t.reset_count || 0);
+    if (t.avg_pct !== null && t.avg_pct !== undefined && t.appeared > 0) {
+      pctW += Number(t.avg_pct) * Number(t.appeared);
+      pctC += Number(t.appeared);
+    }
   });
+  const overallAvg = pctC > 0 ? (pctW / pctC).toFixed(1) + '%' : '—';
   if (kpiStrip) {
     kpiStrip.innerHTML = `
-      <div class="kpi" style="border-top-color:#1d4ed8;"><div class="kpi-val">${gApp}</div><div class="kpi-lbl">மொத்தம் தேர்வு எழுதியவர்கள்</div></div>
-      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val">${gAi}</div><div class="kpi-lbl">AI மதிப்பீடு ஏற்றுக்கொண்டவர்கள்</div></div>
-      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val">${gTch}</div><div class="kpi-lbl">ஆசிரியர் மறுஆய்வுக்கு அனுப்பியவர்கள்</div></div>
-      <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val">${gDrop}</div><div class="kpi-lbl">இடைநின்றவர்கள்</div></div>
+      <div class="kpi" style="border-top-color:#1d4ed8;"><div class="kpi-val">${gApp}</div><div class="kpi-lbl">${tCeo('k_app')}</div></div>
+      <div class="kpi" style="border-top-color:#059669;"><div class="kpi-val">${gAi}</div><div class="kpi-lbl">${tCeo('k_ai')}</div></div>
+      <div class="kpi" style="border-top-color:#d97706;"><div class="kpi-val">${gTchAppr}/${gTchEsc}</div><div class="kpi-lbl">${tCeo('k_tch')}</div></div>
+      <div class="kpi" style="border-top-color:#dc2626;"><div class="kpi-val">${gDrop}/${gRst}</div><div class="kpi-lbl">${tCeo('k_drop')}</div></div>
+      <div class="kpi" style="border-top-color:#7c3aed;"><div class="kpi-val">${overallAvg}</div><div class="kpi-lbl">${tCeo('k_avg')}</div></div>
     `;
   }
 
   const palette = ['#1e3a8a', '#0f766e', '#6d28d9', '#b45309', '#be123c'];
   const bgPal = ['#eff6ff', '#f0fdfa', '#f5f3ff', '#fffbeb', '#fff1f2'];
+  const br = (s) => esc(s).replace(/\n/g, '<br/>');
 
-  let h1 = `<tr><th rowspan="2" style="background:#0f172a;color:#fff;text-align:center;min-width:110px;border:1px solid #334155;">நாள்</th>`;
+  let h1 = `<tr><th rowspan="2" class="sticky-date" style="color:#fff;text-align:center;min-width:86px;border:1px solid #334155;">${esc(tCeo('col_date'))}</th>`;
   let h2 = `<tr>`;
   subjects.forEach((s, idx) => {
     const c = palette[idx % palette.length];
     const bg = bgPal[idx % bgPal.length];
-    h1 += `<th colspan="5" style="background:${c};color:#fff;text-align:center;border:1px solid #cbd5e1;font-size:0.86rem;">${esc(s.labelTa)}</th>`;
+    const sLbl = _ceoLang === 'ta' ? (s.labelTa || s.labelEn) : (s.labelEn || s.labelTa);
+    h1 += `<th colspan="5" style="background:${c};color:#fff;text-align:center;border:1px solid #cbd5e1;font-size:0.82rem;">${esc(sLbl)}</th>`;
     h2 += `
-      <th style="background:${bg};color:${c};text-align:center;font-size:0.74rem;border:1px solid #cbd5e1;">தேர்வு எழுதியவர்கள்</th>
-      <th style="background:${bg};color:${c};text-align:center;font-size:0.74rem;border:1px solid #cbd5e1;">AI ஏற்றுக்கொண்டவர்கள்</th>
-      <th style="background:${bg};color:${c};text-align:center;font-size:0.74rem;border:1px solid #cbd5e1;">ஆசிரியர் மறுஆய்வு</th>
-      <th style="background:${bg};color:${c};text-align:center;font-size:0.74rem;border:1px solid #cbd5e1;">இடைநின்றவர்கள்</th>
-      <th style="background:${bg};color:${c};text-align:center;font-size:0.74rem;border:1px solid #cbd5e1;">மதிப்பெண் %</th>
+      <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_appeared'))}</th>
+      <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_ai'))}</th>
+      <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_tch'))}</th>
+      <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_drop'))}</th>
+      <th style="background:${bg};color:${c};text-align:center;border:1px solid #cbd5e1;">${br(tCeo('col_avg'))}</th>
     `;
   });
   h1 += `</tr>`;
@@ -479,24 +632,24 @@ function renderCeoDaywiseTable(d) {
   if (thead) thead.innerHTML = h1 + h2;
 
   if (!dates.length) {
-    if (tbody) tbody.innerHTML = `<tr><td colspan="${1 + subjects.length * 5}" style="text-align:center;padding:24px;color:#64748b;">இதுவரை மின்-விரிவரைத்தேர்வு பதிவுகள் எதுவும் இல்லை.</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="${1 + subjects.length * 5}" style="text-align:center;padding:24px;color:#64748b;">No E-Descriptive exam records yet.</td></tr>`;
     if (tfoot) tfoot.innerHTML = '';
     return;
   }
 
   let bodyHtml = '';
   dates.forEach(row => {
-    bodyHtml += `<tr><td style="font-weight:800;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;white-space:nowrap;">${esc(fmtDateTaV570(row.date))}</td>`;
+    bodyHtml += `<tr><td class="sticky-date" style="font-weight:800;text-align:center;border:1px solid #e2e8f0;white-space:nowrap;">${esc(fmtDateV572(row.date))}</td>`;
     subjects.forEach(s => {
-      const m = (row.subjects && row.subjects[s.key]) || { appeared: 0, ai_accepted: 0, teacher_escalated: 0, dropped: 0, avg_pct: null };
-      const appBtn = m.appeared > 0
-        ? `<button type="button" onclick="openDaywiseSchoolDrill('${esc(row.date)}','${esc(s.key)}')" title="பள்ளி வாரியான விவரம் பார்க்க கிளிக் செய்க" style="background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;padding:3px 11px;font-weight:800;cursor:pointer;font-size:0.82rem;text-decoration:underline;">${m.appeared}</button>`
+      const m = (row.subjects && row.subjects[s.key]) || {};
+      const appBtn = (m.appeared || 0) > 0
+        ? `<button type="button" onclick="openDaywiseSchoolTab('${esc(row.date)}','${esc(s.key)}')" title="Open School-wise Report" style="background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;padding:2px 10px;font-weight:800;cursor:pointer;font-size:0.78rem;text-decoration:underline;">${m.appeared}</button>`
         : `<span style="color:#94a3b8;">0</span>`;
       bodyHtml += `
         <td style="text-align:center;border:1px solid #e2e8f0;">${appBtn}</td>
         <td style="text-align:center;border:1px solid #e2e8f0;color:#15803d;font-weight:700;">${m.ai_accepted || 0}</td>
-        <td style="text-align:center;border:1px solid #e2e8f0;color:#b45309;font-weight:700;">${m.teacher_escalated || 0}</td>
-        <td style="text-align:center;border:1px solid #e2e8f0;color:#dc2626;font-weight:700;">${m.dropped || 0}</td>
+        <td style="text-align:center;border:1px solid #e2e8f0;">${fmtTchRatioV572(m.teacher_approved, m.teacher_escalated)}</td>
+        <td style="text-align:center;border:1px solid #e2e8f0;">${fmtDropResetV572(m.dropped, m.reset_count)}</td>
         <td style="text-align:center;border:1px solid #e2e8f0;">${fmtPctV570(m.avg_pct)}</td>
       `;
     });
@@ -504,17 +657,17 @@ function renderCeoDaywiseTable(d) {
   });
   if (tbody) tbody.innerHTML = bodyHtml;
 
-  let footHtml = `<tr style="background:#f1f5f9;font-weight:800;"><td style="text-align:center;border:1px solid #cbd5e1;color:#0f172a;">மொத்தம்</td>`;
+  let footHtml = `<tr style="background:#f1f5f9;font-weight:800;"><td class="sticky-date" style="text-align:center;border:1px solid #cbd5e1;color:#0f172a;">${esc(tCeo('col_total'))}</td>`;
   subjects.forEach(s => {
-    const m = totals[s.key] || { appeared: 0, ai_accepted: 0, teacher_escalated: 0, dropped: 0, avg_pct: null };
-    const appBtn = m.appeared > 0
-      ? `<button type="button" onclick="openDaywiseSchoolDrill('ALL','${esc(s.key)}')" title="அனைத்து நாட்களின் பள்ளி வாரியான விவரம் பார்க்க கிளிக் செய்க" style="background:#1d4ed8;color:#fff;border:none;border-radius:999px;padding:3px 12px;font-weight:800;cursor:pointer;font-size:0.82rem;">${m.appeared}</button>`
+    const m = totals[s.key] || {};
+    const appBtn = (m.appeared || 0) > 0
+      ? `<button type="button" onclick="openDaywiseSchoolTab('ALL','${esc(s.key)}')" title="Open School-wise Report (All Dates)" style="background:#1d4ed8;color:#fff;border:none;border-radius:999px;padding:2px 11px;font-weight:800;cursor:pointer;font-size:0.78rem;">${m.appeared}</button>`
       : `<span style="color:#94a3b8;">0</span>`;
     footHtml += `
       <td style="text-align:center;border:1px solid #cbd5e1;">${appBtn}</td>
       <td style="text-align:center;border:1px solid #cbd5e1;color:#15803d;">${m.ai_accepted || 0}</td>
-      <td style="text-align:center;border:1px solid #cbd5e1;color:#b45309;">${m.teacher_escalated || 0}</td>
-      <td style="text-align:center;border:1px solid #cbd5e1;color:#dc2626;">${m.dropped || 0}</td>
+      <td style="text-align:center;border:1px solid #cbd5e1;">${fmtTchRatioV572(m.teacher_approved, m.teacher_escalated)}</td>
+      <td style="text-align:center;border:1px solid #cbd5e1;">${fmtDropResetV572(m.dropped, m.reset_count)}</td>
       <td style="text-align:center;border:1px solid #cbd5e1;">${fmtPctV570(m.avg_pct)}</td>
     `;
   });
@@ -522,20 +675,20 @@ function renderCeoDaywiseTable(d) {
   if (tfoot) tfoot.innerHTML = footHtml;
 }
 
-async function openDaywiseSchoolDrill(dateStr, subjectKey) {
+async function openDaywiseSchoolTab(dateStr, subjectKey) {
   const sess = getSess();
   if (!sess || !sess.token) return;
-  const modal = document.getElementById('ceoDaywiseSchoolModal');
-  const titleEl = document.getElementById('dwModalTitle');
-  const subEl = document.getElementById('dwModalSub');
+  const tabBtn = document.getElementById('tabBtnDwSchools');
+  if (tabBtn) {
+    tabBtn.style.display = 'inline-flex';
+    switchTab('daywise_schools', tabBtn);
+  }
   const tbody = document.getElementById('dwSchoolTableBody');
   const tfoot = document.getElementById('dwSchoolTableFoot');
-  const searchEl = document.getElementById('dwSchoolSearch');
-  if (searchEl) searchEl.value = '';
-  if (modal) modal.style.display = 'flex';
-  if (titleEl) titleEl.textContent = '🏫 பள்ளி வாரியான மின்-விரிவரை சுருக்க அறிக்கை';
-  if (subEl) subEl.textContent = `நாள்: ${fmtDateTaV570(dateStr)} • தரவுகள் ஏற்றப்படுகின்றன...`;
-  if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">⏳ பள்ளி வாரியான விவரங்கள் ஏற்றப்படுகின்றன...</td></tr>';
+  const sInp = document.getElementById('dwSchoolSearch');
+  if (sInp) sInp.value = '';
+  if (document.getElementById('dwStatusFilter')) document.getElementById('dwStatusFilter').value = 'ALL';
+  if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">⏳ Loading school-wise report...</td></tr>';
   if (tfoot) tfoot.innerHTML = '';
 
   try {
@@ -543,10 +696,18 @@ async function openDaywiseSchoolDrill(dateStr, subjectKey) {
       headers: { 'Authorization': 'Bearer ' + sess.token }
     });
     const d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'தரவு கிடைக்கவில்லை');
-    _ceoDwModalData = d;
-    if (titleEl) titleEl.textContent = `🏫 ${d.subject ? d.subject.labelTa : subjectKey} — பள்ளி வாரியான சுருக்க அறிக்கை`;
-    if (subEl) subEl.textContent = `நாள்: ${fmtDateTaV570(d.date)} • பங்கேற்ற பள்ளிகள்: ${(d.schools || []).length}`;
+    if (!d.ok) throw new Error(d.error || 'Failed to load schools');
+    _ceoDwSchoolsData = d;
+    const sLbl = d.subject ? (_ceoLang === 'ta' ? d.subject.labelTa : d.subject.labelEn) : subjectKey;
+    if (tabBtn) tabBtn.textContent = `🏫 ${sLbl} (${fmtDateV572(d.date)})`;
+    document.getElementById('dwSchoolTabTitle').textContent = `🏫 ${sLbl} — School-wise Report`;
+    document.getElementById('dwSchoolTabSub').textContent = `Date: ${fmtDateV572(d.date)} • Participating Schools: ${(d.schools || []).length}`;
+
+    const blkSel = document.getElementById('dwBlockFilter');
+    if (blkSel) {
+      const blks = Array.from(new Set((d.schools || []).map(x => x.block_name || '-'))).sort();
+      blkSel.innerHTML = `<option value="ALL">All Blocks (${blks.length})</option>` + blks.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    }
     renderDaywiseSchoolsTable();
   } catch (err) {
     if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:#dc2626;">❌ ${esc(err.message || String(err))}</td></tr>`;
@@ -554,54 +715,194 @@ async function openDaywiseSchoolDrill(dateStr, subjectKey) {
 }
 
 function renderDaywiseSchoolsTable() {
-  const d = _ceoDwModalData;
+  const d = _ceoDwSchoolsData;
+  const thead = document.getElementById('dwSchoolTableHead');
   const tbody = document.getElementById('dwSchoolTableBody');
   const tfoot = document.getElementById('dwSchoolTableFoot');
   const badge = document.getElementById('dwSchoolCountBadge');
   if (!d || !tbody) return;
+
+  const br = (s) => esc(s).replace(/\n/g, '<br/>');
+  if (thead) {
+    thead.innerHTML = `<tr style="background:#0f172a;color:#fff;">
+      <th style="text-align:center;width:48px;">${esc(tCeo('col_sno'))}</th>
+      <th style="min-width:120px;">${esc(tCeo('col_block'))}</th>
+      <th style="min-width:290px;width:36%;">${esc(tCeo('col_school'))}</th>
+      <th style="text-align:center;">${br(tCeo('col_appeared'))}</th>
+      <th style="text-align:center;">${br(tCeo('col_ai'))}</th>
+      <th style="text-align:center;">${br(tCeo('col_tch'))}</th>
+      <th style="text-align:center;">${br(tCeo('col_drop'))}</th>
+      <th style="text-align:center;">${br(tCeo('col_avg'))}</th>
+    </tr>`;
+  }
+
   const q = String((document.getElementById('dwSchoolSearch') && document.getElementById('dwSchoolSearch').value) || '').trim().toLowerCase();
-  const list = (d.schools || []).filter(s => {
-    if (!q) return true;
-    return (`${s.school_name_en} ${s.school_name_ta} ${s.block_name} ${s.udise} ${s.uno}`).toLowerCase().includes(q);
+  const blk = String((document.getElementById('dwBlockFilter') && document.getElementById('dwBlockFilter').value) || 'ALL');
+  const stf = String((document.getElementById('dwStatusFilter') && document.getElementById('dwStatusFilter').value) || 'ALL');
+  const srt = String((document.getElementById('dwSortBy') && document.getElementById('dwSortBy').value) || 'APPEARED_DESC');
+
+  let list = (d.schools || []).filter(s => {
+    if (blk !== 'ALL' && (s.block_name || '-') !== blk) return false;
+    if (q && !(`${s.school_name_en} ${s.school_name_ta} ${s.block_name} ${s.udise} ${s.uno}`).toLowerCase().includes(q)) return false;
+    if (stf === 'PENDING_TCH' && !((s.teacher_escalated || 0) > (s.teacher_approved || 0))) return false;
+    if (stf === 'HAS_DROP' && !((s.dropped || 0) > 0 || (s.reset_count || 0) > 0)) return false;
+    if (stf === 'HIGH_AVG' && !(s.avg_pct !== null && Number(s.avg_pct) >= 60)) return false;
+    if (stf === 'LOW_AVG' && !(s.avg_pct !== null && Number(s.avg_pct) < 40)) return false;
+    return true;
   });
-  if (badge) badge.textContent = `${list.length} பள்ளிகள்`;
+
+  if (srt === 'AVG_DESC') list.sort((a, b) => ((b.avg_pct ?? -1) - (a.avg_pct ?? -1)) || (b.appeared - a.appeared));
+  else if (srt === 'AVG_ASC') list.sort((a, b) => ((a.avg_pct ?? 999) - (b.avg_pct ?? 999)) || (b.appeared - a.appeared));
+  else if (srt === 'NAME_ASC') list.sort((a, b) => a.school_name_en.localeCompare(b.school_name_en));
+  else list.sort((a, b) => (b.appeared - a.appeared) || ((b.avg_pct ?? -1) - (a.avg_pct ?? -1)));
+
+  if (badge) badge.textContent = `${list.length} Schools`;
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">பொருந்தும் பள்ளிகள் இல்லை.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">No matching schools found.</td></tr>';
     if (tfoot) tfoot.innerHTML = '';
     return;
   }
-  let tApp = 0, tAi = 0, tTch = 0, tDrop = 0;
+
+  let tApp = 0, tAi = 0, tTchA = 0, tTchE = 0, tDrop = 0, tRst = 0, wSum = 0, wCnt = 0;
   tbody.innerHTML = list.map((s, i) => {
     tApp += Number(s.appeared || 0);
     tAi += Number(s.ai_accepted || 0);
-    tTch += Number(s.teacher_escalated || 0);
+    tTchA += Number(s.teacher_approved || 0);
+    tTchE += Number(s.teacher_escalated || 0);
     tDrop += Number(s.dropped || 0);
+    tRst += Number(s.reset_count || 0);
+    if (s.avg_pct !== null && s.avg_pct !== undefined && s.appeared > 0) {
+      wSum += Number(s.avg_pct) * Number(s.appeared);
+      wCnt += Number(s.appeared);
+    }
     return `<tr>
       <td style="text-align:center;">${i + 1}</td>
-      <td>${esc(s.block_name || '-')}</td>
-      <td><strong>${esc(s.school_name_en || s.udise)}</strong>${s.school_name_ta ? `<div style="font-size:0.75rem;color:#475569;">${esc(s.school_name_ta)}</div>` : ''}<div style="font-size:0.72rem;color:#64748b;">UDISE: ${esc(s.udise)}${s.uno ? ' • U.No: ' + esc(s.uno) : ''}</div></td>
+      <td style="white-space:nowrap;">${esc(s.block_name || '-')}</td>
+      <td>
+        <button type="button" class="dw-sch-link" onclick="openDaywiseStudentTab('${esc(d.date)}','${esc(d.subject.key)}','${esc(s.udise)}')">${esc(s.school_name_en || s.udise)} →</button>
+        <div style="font-size:0.73rem;color:#64748b;margin-top:2px;">UDISE: ${esc(s.udise)}${s.uno ? ' • U.No: ' + esc(s.uno) : ''}</div>
+      </td>
       <td style="text-align:center;font-weight:800;color:#1d4ed8;">${s.appeared}</td>
       <td style="text-align:center;font-weight:700;color:#15803d;">${s.ai_accepted}</td>
-      <td style="text-align:center;font-weight:700;color:#b45309;">${s.teacher_escalated}</td>
-      <td style="text-align:center;font-weight:700;color:#dc2626;">${s.dropped}</td>
+      <td style="text-align:center;">${fmtTchRatioV572(s.teacher_approved, s.teacher_escalated)}</td>
+      <td style="text-align:center;">${fmtDropResetV572(s.dropped, s.reset_count)}</td>
       <td style="text-align:center;">${fmtPctV570(s.avg_pct)}</td>
     </tr>`;
   }).join('');
-  if (tfoot && d.summary) {
+
+  const avgAll = wCnt > 0 ? Number((wSum / wCnt).toFixed(1)) : null;
+  if (tfoot) {
     tfoot.innerHTML = `<tr style="background:#f1f5f9;font-weight:800;">
-      <td colspan="3" style="text-align:right;">மொத்தம் (${list.length} பள்ளிகள்)</td>
+      <td colspan="3" style="text-align:right;">${esc(tCeo('col_total'))} (${list.length} Schools)</td>
       <td style="text-align:center;color:#1d4ed8;">${tApp}</td>
       <td style="text-align:center;color:#15803d;">${tAi}</td>
-      <td style="text-align:center;color:#b45309;">${tTch}</td>
-      <td style="text-align:center;color:#dc2626;">${tDrop}</td>
-      <td style="text-align:center;">${fmtPctV570(d.summary.avg_pct)}</td>
+      <td style="text-align:center;">${fmtTchRatioV572(tTchA, tTchE)}</td>
+      <td style="text-align:center;">${fmtDropResetV572(tDrop, tRst)}</td>
+      <td style="text-align:center;">${fmtPctV570(avgAll)}</td>
     </tr>`;
   }
 }
 
-function closeDaywiseSchoolModal() {
-  const m = document.getElementById('ceoDaywiseSchoolModal');
-  if (m) m.style.display = 'none';
+async function openDaywiseStudentTab(dateStr, subjectKey, schoolUdise) {
+  const sess = getSess();
+  if (!sess || !sess.token) return;
+  const tabBtn = document.getElementById('tabBtnDwStudents');
+  if (tabBtn) {
+    tabBtn.style.display = 'inline-flex';
+    switchTab('daywise_students', tabBtn);
+  }
+  const tbody = document.getElementById('dwStuTableBody');
+  if (document.getElementById('dwStuSearch')) document.getElementById('dwStuSearch').value = '';
+  if (document.getElementById('dwStuStatusFilter')) document.getElementById('dwStuStatusFilter').value = 'ALL';
+  if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:#64748b;">⏳ Loading student marks...</td></tr>';
+
+  try {
+    const r = await fetch(`/api/ceo/edesc-daywise-summary?date=${encodeURIComponent(dateStr)}&subject=${encodeURIComponent(subjectKey)}&school_udise=${encodeURIComponent(schoolUdise)}`, {
+      headers: { 'Authorization': 'Bearer ' + sess.token }
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Failed to load students');
+    _ceoDwStudentsData = d;
+    const sLbl = d.subject ? (_ceoLang === 'ta' ? d.subject.labelTa : d.subject.labelEn) : subjectKey;
+    const schName = (d.school && d.school.school_name_en) || schoolUdise;
+    if (tabBtn) tabBtn.textContent = `👨‍🎓 ${schName.slice(0, 22)}...`;
+    document.getElementById('dwStuTabTitle').textContent = `👨‍🎓 ${schName}`;
+    document.getElementById('dwStuTabSub').textContent = `${sLbl} • Date: ${fmtDateV572(d.date)} • Block: ${(d.school && d.school.block_name) || '-'} • UDISE: ${schoolUdise}`;
+    renderDaywiseStudentsTable();
+  } catch (err) {
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#dc2626;">❌ ${esc(err.message || String(err))}</td></tr>`;
+  }
+}
+
+function renderDaywiseStudentsTable() {
+  const d = _ceoDwStudentsData;
+  const thead = document.getElementById('dwStuTableHead');
+  const tbody = document.getElementById('dwStuTableBody');
+  const badge = document.getElementById('dwStuCountBadge');
+  if (!d || !tbody) return;
+
+  if (thead) {
+    thead.innerHTML = `<tr style="background:#14532d;color:#fff;">
+      <th style="text-align:center;width:48px;">${esc(tCeo('col_sno'))}</th>
+      <th style="min-width:220px;">${esc(tCeo('col_stu'))}</th>
+      <th style="text-align:center;">${esc(tCeo('col_cls'))}</th>
+      <th style="text-align:center;">${esc(tCeo('col_mcq'))}</th>
+      <th style="text-align:center;">${esc(tCeo('col_desc'))}</th>
+      <th style="text-align:center;">${esc(tCeo('col_tot_marks'))}</th>
+      <th style="text-align:center;">${esc(tCeo('col_status'))}</th>
+    </tr>`;
+  }
+
+  const q = String((document.getElementById('dwStuSearch') && document.getElementById('dwStuSearch').value) || '').trim().toLowerCase();
+  const stf = String((document.getElementById('dwStuStatusFilter') && document.getElementById('dwStuStatusFilter').value) || 'ALL');
+  const list = (d.students || []).filter(s => {
+    if (stf !== 'ALL' && s.status_code !== stf) return false;
+    if (q && !(`${s.student_name} ${s.student_emis} ${s.class_group}`).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (badge) badge.textContent = `${list.length} Students`;
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">No matching students found.</td></tr>';
+    return;
+  }
+
+  const stBadge = (code) => {
+    const map = {
+      AI_ACCEPTED: ['#dcfce7', '#166534', 'AI Accepted'],
+      TEACHER_APPROVED: ['#dbeafe', '#1e40af', 'Teacher Approved'],
+      TEACHER_PENDING: ['#fef3c7', '#92400e', 'Teacher Pending'],
+      DROPPED: ['#fee2e2', '#991b1b', 'Dropped'],
+      RESET: ['#f3e8ff', '#6b21a8', 'Reset']
+    };
+    const [bg, fg, lbl] = map[code] || ['#f1f5f9', '#334155', code];
+    return `<span style="background:${bg};color:${fg};padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:800;white-space:nowrap;">${lbl}</span>`;
+  };
+
+  tbody.innerHTML = list.map((s, i) => `<tr>
+    <td style="text-align:center;">${i + 1}</td>
+    <td><strong>${esc(s.student_name)}</strong><div style="font-size:0.73rem;color:#64748b;">EMIS: ${esc(s.student_emis)} • ${esc(fmtDateV572(s.date))}</div></td>
+    <td style="text-align:center;">${esc(s.class_group || '10')}</td>
+    <td style="text-align:center;font-weight:700;">${s.mcq_score}</td>
+    <td style="text-align:center;font-weight:700;">${s.desc_score}</td>
+    <td style="text-align:center;"><strong>${s.total_score} / ${s.max_score}</strong> (${fmtPctV570(s.pct)})</td>
+    <td style="text-align:center;">${stBadge(s.status_code)}</td>
+  </tr>`).join('');
+}
+
+function backToDaywiseSchools() {
+  const stuTab = document.getElementById('tabBtnDwStudents');
+  if (stuTab) stuTab.style.display = 'none';
+  const schTab = document.getElementById('tabBtnDwSchools');
+  if (schTab) switchTab('daywise_schools', schTab);
+}
+
+function closeDaywiseSchoolTab() {
+  const schTab = document.getElementById('tabBtnDwSchools');
+  const stuTab = document.getElementById('tabBtnDwStudents');
+  if (schTab) schTab.style.display = 'none';
+  if (stuTab) stuTab.style.display = 'none';
+  const mainTab = document.getElementById('tabBtnDaywise');
+  if (mainTab) switchTab('daywise', mainTab);
 }
 
 function downloadCsvLinesV570(filename, rows) {
@@ -616,16 +917,16 @@ function downloadCsvLinesV570(filename, rows) {
 function exportDaywiseSummaryCsv() {
   if (!_ceoDaywiseData) return;
   const subjs = _ceoDaywiseData.subjects || [];
-  const hdr = ['நாள் (Date)'];
+  const hdr = ['Date'];
   subjs.forEach(s => {
-    hdr.push(`${s.labelTa} - தேர்வு எழுதியவர்கள்`, `${s.labelTa} - AI ஏற்றுக்கொண்டவர்கள்`, `${s.labelTa} - ஆசிரியர் மறுஆய்வு`, `${s.labelTa} - இடைநின்றவர்கள்`, `${s.labelTa} - மதிப்பெண் %`);
+    hdr.push(`${s.labelEn} - Appeared`, `${s.labelEn} - AI Accepted`, `${s.labelEn} - Tch Appr/Review`, `${s.labelEn} - Drop/Reset`, `${s.labelEn} - Avg %`);
   });
   const rows = [hdr];
   (_ceoDaywiseData.dates || []).forEach(r => {
-    const line = [fmtDateTaV570(r.date)];
+    const line = [fmtDateV572(r.date)];
     subjs.forEach(s => {
       const m = (r.subjects && r.subjects[s.key]) || {};
-      line.push(m.appeared || 0, m.ai_accepted || 0, m.teacher_escalated || 0, m.dropped || 0, m.avg_pct != null ? m.avg_pct + '%' : '-');
+      line.push(m.appeared || 0, m.ai_accepted || 0, `${m.teacher_approved || 0}/${m.teacher_escalated || 0}`, `${m.dropped || 0}/${m.reset_count || 0}`, m.avg_pct != null ? m.avg_pct + '%' : '-');
     });
     rows.push(line);
   });
@@ -633,15 +934,26 @@ function exportDaywiseSummaryCsv() {
 }
 
 function exportDaywiseSchoolsCsv() {
-  if (!_ceoDwModalData) return;
-  const d = _ceoDwModalData;
-  const rows = [['வ.எண்', 'ஒன்றியம்', 'U.No', 'UDISE', 'பள்ளிப் பெயர்', 'தேர்வு எழுதியவர்கள்', 'AI ஏற்றுக்கொண்டவர்கள்', 'ஆசிரியர் மறுஆய்வு', 'இடைநின்றவர்கள்', 'மதிப்பெண் %']];
+  if (!_ceoDwSchoolsData) return;
+  const d = _ceoDwSchoolsData;
+  const rows = [['S.No', 'Block', 'U.No', 'UDISE', 'School Name', 'Appeared', 'AI Accepted', 'Tch Appr/Review', 'Drop/Reset', 'Avg %']];
   (d.schools || []).forEach((s, i) => {
-    rows.push([i + 1, s.block_name, s.uno, s.udise, s.school_name_en, s.appeared, s.ai_accepted, s.teacher_escalated, s.dropped, s.avg_pct != null ? s.avg_pct + '%' : '-']);
+    rows.push([i + 1, s.block_name, s.uno, s.udise, s.school_name_en, s.appeared, s.ai_accepted, `${s.teacher_approved}/${s.teacher_escalated}`, `${s.dropped}/${s.reset_count}`, s.avg_pct != null ? s.avg_pct + '%' : '-']);
   });
-  const fn = `Sivagangai_${(d.subject && d.subject.key) || 'EDesc'}_${d.date || 'ALL'}_Schools.csv`;
-  downloadCsvLinesV570(fn, rows);
+  downloadCsvLinesV570(`Sivagangai_${(d.subject && d.subject.key) || 'EDesc'}_${d.date || 'ALL'}_Schools.csv`, rows);
 }
+
+function exportDaywiseStudentsCsv() {
+  if (!_ceoDwStudentsData) return;
+  const d = _ceoDwStudentsData;
+  const rows = [['S.No', 'Student Name', 'EMIS', 'Class', 'Date', 'MCQ', 'Descriptive', 'Total', 'Max', 'Percentage', 'Status']];
+  (d.students || []).forEach((s, i) => {
+    rows.push([i + 1, s.student_name, s.student_emis, s.class_group, fmtDateV572(s.date), s.mcq_score, s.desc_score, s.total_score, s.max_score, s.pct != null ? s.pct + '%' : '-', s.status_code]);
+  });
+  downloadCsvLinesV570(`Sivagangai_${(d.school && d.school.udise) || 'School'}_Students.csv`, rows);
+}
+
+document.addEventListener('DOMContentLoaded', () => { try { setCeoLang(_ceoLang); } catch(e){} });
 
 function switchTab(name, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1353,45 +1665,6 @@ function downloadCeoTeachersCsv() {
   <iframe id="ceoExamFrame" src="about:blank" allow="camera; microphone; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;background:#f8fafc;"></iframe>
 </div>
 
-<!-- DAY-WISE SCHOOL DRILL-DOWN MODAL (v5.70) -->
-<div id="ceoDaywiseSchoolModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.68);z-index:9999;padding:14px;overflow:auto;align-items:flex-start;justify-content:center;">
-  <div style="background:#fff;border-radius:16px;max-width:1100px;width:100%;margin:16px auto;box-shadow:0 24px 60px rgba(0,0,0,0.35);overflow:hidden;">
-    <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-      <div>
-        <div id="dwModalTitle" style="font-size:1rem;font-weight:800;">🏫 பள்ளி வாரியான மின்-விரிவரை சுருக்க அறிக்கை</div>
-        <div id="dwModalSub" style="font-size:0.78rem;opacity:0.9;margin-top:2px;"></div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" class="btn btn-green btn-sm" onclick="exportDaywiseSchoolsCsv()">📥 பள்ளி அறிக்கை CSV</button>
-        <button type="button" class="btn btn-soft btn-sm" style="background:#fff;color:#0f172a;" onclick="closeDaywiseSchoolModal()">✕ மூடு</button>
-      </div>
-    </div>
-    <div style="padding:14px 18px;">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-        <input id="dwSchoolSearch" type="text" placeholder="🔍 பள்ளி பெயர் / ஒன்றியம் / UDISE தேடுக..." oninput="renderDaywiseSchoolsTable()" style="flex:1;min-width:220px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.85rem;" />
-        <span id="dwSchoolCountBadge" style="font-size:0.8rem;font-weight:700;color:#1e3a8a;background:#eff6ff;padding:6px 12px;border-radius:999px;border:1px solid #bfdbfe;">0 பள்ளிகள்</span>
-      </div>
-      <div class="tbl-wrap" style="max-height:65vh;overflow:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>வ.எண்</th>
-              <th>ஒன்றியம்</th>
-              <th>பள்ளிப் பெயர் (UDISE)</th>
-              <th style="text-align:center;">தேர்வு எழுதியவர்கள்</th>
-              <th style="text-align:center;">AI ஏற்றுக்கொண்டவர்கள்</th>
-              <th style="text-align:center;">ஆசிரியர் மறுஆய்வு</th>
-              <th style="text-align:center;">இடைநின்றவர்கள்</th>
-              <th style="text-align:center;">மதிப்பெண் %</th>
-            </tr>
-          </thead>
-          <tbody id="dwSchoolTableBody"></tbody>
-          <tfoot id="dwSchoolTableFoot"></tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>

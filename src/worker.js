@@ -4732,38 +4732,38 @@ async function handleBulkSyncPortalTeachers(request, env, mode = "ceo") {
 // v5.53: CEO Teachers Directory (ID & PIN) + CSV Export
 
 // ============================================================================
-// v5.70: CEO Day-wise Multi-Subject E-Descriptive Summary & School Drill-Down
+// v5.72: CEO Day-wise Multi-Subject E-Descriptive Summary, School & Student Drill-Down
 // ============================================================================
 function classifyEdescSubjectV570(examId, examTitle) {
   const raw = `${String(examId || "")} ${String(examTitle || "")}`.toUpperCase();
   const is12 = /\b12\b|CLASS[\s_-]*12|HSC|\+2/.test(raw);
   const stdPrefix = is12 ? "12" : "10";
   if (/MATH|MAT_|_MAT\b|கணிதம்/.test(raw)) {
-    return { key: `${stdPrefix}_MAT`, labelTa: `${stdPrefix} கணிதம்`, labelEn: `Class ${stdPrefix} Maths`, order: is12 ? 11 : 1 };
+    return { key: `${stdPrefix}_MAT`, labelTa: `${stdPrefix} கணிதம்`, labelEn: `${stdPrefix} Maths`, order: is12 ? 11 : 1 };
   }
   if (/SOC|SOCIAL|சமூக/.test(raw)) {
-    return { key: `${stdPrefix}_SOC`, labelTa: `${stdPrefix} சமூக அறிவியல்`, labelEn: `Class ${stdPrefix} Social`, order: is12 ? 12 : 2 };
+    return { key: `${stdPrefix}_SOC`, labelTa: `${stdPrefix} சமூக அறிவியல்`, labelEn: `${stdPrefix} Social`, order: is12 ? 12 : 2 };
   }
   if (/SCI|SCIENCE|அறிவியல்/.test(raw)) {
-    return { key: `${stdPrefix}_SCI`, labelTa: `${stdPrefix} அறிவியல்`, labelEn: `Class ${stdPrefix} Science`, order: is12 ? 13 : 3 };
+    return { key: `${stdPrefix}_SCI`, labelTa: `${stdPrefix} அறிவியல்`, labelEn: `${stdPrefix} Science`, order: is12 ? 13 : 3 };
   }
   if (/TAM|TAMIL|தமிழ்/.test(raw)) {
-    return { key: `${stdPrefix}_TAM`, labelTa: `${stdPrefix} தமிழ்`, labelEn: `Class ${stdPrefix} Tamil`, order: is12 ? 14 : 4 };
+    return { key: `${stdPrefix}_TAM`, labelTa: `${stdPrefix} தமிழ்`, labelEn: `${stdPrefix} Tamil`, order: is12 ? 14 : 4 };
   }
   if (/ENG|ENGLISH|ஆங்கிலம்/.test(raw)) {
-    return { key: `${stdPrefix}_ENG`, labelTa: `${stdPrefix} ஆங்கிலம்`, labelEn: `Class ${stdPrefix} English`, order: is12 ? 15 : 5 };
+    return { key: `${stdPrefix}_ENG`, labelTa: `${stdPrefix} ஆங்கிலம்`, labelEn: `${stdPrefix} English`, order: is12 ? 15 : 5 };
   }
   if (/PHY|PHYSICS|இயற்பியல்/.test(raw)) {
-    return { key: `${stdPrefix}_PHY`, labelTa: `${stdPrefix} இயற்பியல்`, labelEn: `Class ${stdPrefix} Physics`, order: 16 };
+    return { key: `${stdPrefix}_PHY`, labelTa: `${stdPrefix} இயற்பியல்`, labelEn: `${stdPrefix} Physics`, order: 16 };
   }
   if (/CHEM|CHEMISTRY|வேதியியல்/.test(raw)) {
-    return { key: `${stdPrefix}_CHEM`, labelTa: `${stdPrefix} வேதியியல்`, labelEn: `Class ${stdPrefix} Chemistry`, order: 17 };
+    return { key: `${stdPrefix}_CHEM`, labelTa: `${stdPrefix} வேதியியல்`, labelEn: `${stdPrefix} Chemistry`, order: 17 };
   }
   if (/BIO|BIOLOGY|உயிரியல்/.test(raw)) {
-    return { key: `${stdPrefix}_BIO`, labelTa: `${stdPrefix} உயிரியல்`, labelEn: `Class ${stdPrefix} Biology`, order: 18 };
+    return { key: `${stdPrefix}_BIO`, labelTa: `${stdPrefix} உயிரியல்`, labelEn: `${stdPrefix} Biology`, order: 18 };
   }
   const cleanKey = String(examId || "OTHER").toUpperCase().replace(/[^A-Z0-9_]/g, "_").slice(0, 24);
-  const cleanLbl = String(examTitle || examId || "பிற பாடம்").trim().slice(0, 32);
+  const cleanLbl = String(examTitle || examId || "Other").trim().slice(0, 28);
   return { key: cleanKey, labelTa: cleanLbl, labelEn: cleanLbl, order: 99 };
 }
 
@@ -4783,29 +4783,54 @@ function toIstDateStrV570(tsStr) {
 }
 
 function emptyStatBucketV570() {
-  return { appeared: 0, ai_accepted: 0, teacher_escalated: 0, dropped: 0, eval_count: 0, pct_sum: 0 };
+  return { appeared: 0, ai_accepted: 0, teacher_escalated: 0, teacher_approved: 0, dropped: 0, reset_count: 0, eval_count: 0, pct_sum: 0 };
 }
 
-function addAttemptToBucketV570(b, row) {
-  b.appeared++;
+function computeAttemptMetricsV572(row, examMaxMap, escalatedIdSet, resetIdSet) {
   const st = String(row.status || "").toUpperCase();
   const rev = String(row.student_review_status || "").toUpperCase();
-  const isDropped = (st === "IN_PROGRESS" || st === "PAUSED" || st === "ABANDONED" || st === "");
-  const isEscalated = (st === "ESCALATED_TO_TEACHER" || rev === "ESCALATED_TO_TEACHER");
-  const isAiAccepted = (!isEscalated && !isDropped && (rev === "ACCEPTED_AI" || st === "PUBLISHED"));
+  const verBy = String(row.verified_by || "").trim().toUpperCase();
+  const attId = String(row.attempt_id || "");
 
-  if (isDropped) b.dropped++;
-  else if (isEscalated) b.teacher_escalated++;
-  else if (isAiAccepted) b.ai_accepted++;
+  const isReset = (st === "RESET" || resetIdSet.has(attId));
+  const isDropped = (!isReset && (st === "IN_PROGRESS" || st === "PAUSED" || st === "ABANDONED" || st === ""));
+  const wasEscalated = (st === "ESCALATED_TO_TEACHER" || rev === "ESCALATED_TO_TEACHER" || escalatedIdSet.has(attId));
+  const isTeacherApproved = (wasEscalated && st === "PUBLISHED") || (!isDropped && !isReset && st === "PUBLISHED" && verBy !== "" && !verBy.startsWith("AI") && verBy !== "AUTO_AI_ACCEPT" && rev !== "ACCEPTED_AI" && rev !== "AUTO_ACCEPTED_AI");
+  const isAiAccepted = (!wasEscalated && !isTeacherApproved && !isDropped && !isReset && (rev === "ACCEPTED_AI" || rev === "AUTO_ACCEPTED_AI" || st === "PUBLISHED" || st === "AI_EVALUATED"));
 
-  if (!isDropped) {
-    const maxS = Number(row.max_score || 0);
-    const totS = Number(row.total_score || 0);
-    if (maxS > 0 && (totS > 0 || st === "PUBLISHED" || st === "AI_EVALUATED" || st === "ESCALATED_TO_TEACHER")) {
-      const pct = Math.min(100, Math.max(0, (totS / maxS) * 100));
-      b.eval_count++;
-      b.pct_sum += pct;
-    }
+  const mcqS = Number(row.mcq_score || 0);
+  const descFinal = Number(row.descriptive_final_score || 0);
+  const descAi = Number(row.descriptive_ai_score || 0);
+  const descS = descFinal > 0 ? descFinal : descAi;
+  const totRaw = Number(row.total_score || 0);
+  const totS = totRaw > 0 ? totRaw : (mcqS + descS);
+  const maxS = Number(row.max_score || examMaxMap.get(String(row.exam_id || "")) || 100);
+  const pct = (!isDropped && !isReset && maxS > 0) ? Math.min(100, Math.max(0, (totS / maxS) * 100)) : null;
+
+  let statusCode = "IN_PROGRESS";
+  if (isReset) statusCode = "RESET";
+  else if (isDropped) statusCode = "DROPPED";
+  else if (isTeacherApproved) statusCode = "TEACHER_APPROVED";
+  else if (wasEscalated) statusCode = "TEACHER_PENDING";
+  else if (isAiAccepted) statusCode = "AI_ACCEPTED";
+  else statusCode = st || "SUBMITTED";
+
+  return { isReset, isDropped, wasEscalated: wasEscalated || isTeacherApproved, isTeacherApproved, isAiAccepted, mcqS, descS, totS, maxS, pct, statusCode };
+}
+
+function addAttemptToBucketV570(b, m) {
+  b.appeared++;
+  if (m.isReset) b.reset_count++;
+  if (m.isDropped) b.dropped++;
+  if (m.wasEscalated) {
+    b.teacher_escalated++;
+    if (m.isTeacherApproved) b.teacher_approved++;
+  } else if (m.isAiAccepted) {
+    b.ai_accepted++;
+  }
+  if (m.pct !== null) {
+    b.eval_count++;
+    b.pct_sum += m.pct;
   }
 }
 
@@ -4814,7 +4839,9 @@ function finalizeBucketV570(b) {
     appeared: b.appeared,
     ai_accepted: b.ai_accepted,
     teacher_escalated: b.teacher_escalated,
+    teacher_approved: b.teacher_approved,
     dropped: b.dropped,
+    reset_count: b.reset_count,
     avg_pct: b.eval_count > 0 ? Number((b.pct_sum / b.eval_count).toFixed(1)) : null
   };
 }
@@ -4837,31 +4864,101 @@ async function handleCeoEdescDaywiseSummary(request, env) {
     const url = new URL(request.url);
     const filterDate = String(url.searchParams.get("date") || "").trim();
     const filterSubject = String(url.searchParams.get("subject") || "").trim().toUpperCase();
+    const filterSchool = String(url.searchParams.get("school_udise") || "").trim();
 
-    // Ensure baseline subjects (10 Maths & 10 Social) always appear + any future exam subjects dynamically
     const subjMap = new Map();
-    subjMap.set("10_MAT", { key: "10_MAT", labelTa: "10 கணிதம்", labelEn: "Class 10 Maths", order: 1 });
-    subjMap.set("10_SOC", { key: "10_SOC", labelTa: "10 சமூக அறிவியல்", labelEn: "Class 10 Social", order: 2 });
+    subjMap.set("10_MAT", { key: "10_MAT", labelTa: "10 கணிதம்", labelEn: "10 Maths", order: 1 });
+    subjMap.set("10_SOC", { key: "10_SOC", labelTa: "10 சமூக அறிவியல்", labelEn: "10 Social", order: 2 });
 
-    const examRows = (await env.DB.prepare("SELECT * FROM edesc_exams").all().catch(() => ({ results: [] }))).results || [];
+    const [examRes, auditRes, attRes] = await Promise.all([
+      env.DB.prepare("SELECT * FROM edesc_exams").all().catch(() => ({ results: [] })),
+      env.DB.prepare(
+        `SELECT target_id, action FROM edesc_audit_logs
+         WHERE action IN ('ESCALATE_TO_TEACHER', 'RESET_ATTEMPT', 'TEACHER_RESET_ATTEMPT', 'APPROVE_RETAKE')`
+      ).all().catch(() => ({ results: [] })),
+      env.DB.prepare(
+        `SELECT a.*,
+                COALESCE(NULLIF(sc.uno,''), '') AS uno,
+                COALESCE(NULLIF(sc.school_name_en,''), NULLIF(a.school_name,''), a.school_udise) AS school_name_en,
+                COALESCE(NULLIF(sc.school_name_ta,''), '') AS school_name_ta,
+                COALESCE(NULLIF(sc.block_name,''), NULLIF(a.block_name,''), '-') AS block_name,
+                COALESCE(st.class_group, '') AS class_group
+         FROM edesc_attempts a
+         LEFT JOIN schools sc ON sc.udise = a.school_udise
+         LEFT JOIN students st ON st.emis_id = a.student_emis`
+      ).all()
+    ]);
+
     const examTitleMap = new Map();
-    for (const ex of examRows) {
+    const examMaxMap = new Map();
+    for (const ex of (examRes.results || [])) {
+      const exId = String(ex.exam_id || "");
       const exTitle = String(ex.title || ex.exam_title || ex.name || "");
-      examTitleMap.set(String(ex.exam_id || ""), exTitle);
-      const meta = classifyEdescSubjectV570(ex.exam_id, exTitle);
+      const exMax = Number(ex.max_marks || ex.max_score || 100);
+      examTitleMap.set(exId, exTitle);
+      examMaxMap.set(exId, exMax > 0 ? exMax : 100);
+      const meta = classifyEdescSubjectV570(exId, exTitle);
       if (!subjMap.has(meta.key)) subjMap.set(meta.key, meta);
     }
 
-    const attRes = await env.DB.prepare(
-      `SELECT a.*,
-              COALESCE(NULLIF(sc.uno,''), '') AS uno,
-              COALESCE(NULLIF(sc.school_name_en,''), NULLIF(a.school_name,''), a.school_udise) AS school_name_en,
-              COALESCE(NULLIF(sc.school_name_ta,''), '') AS school_name_ta,
-              COALESCE(NULLIF(sc.block_name,''), NULLIF(a.block_name,''), '-') AS block_name
-       FROM edesc_attempts a
-       LEFT JOIN schools sc ON sc.udise = a.school_udise`
-    ).all();
+    const escalatedIdSet = new Set();
+    const resetIdSet = new Set();
+    for (const lg of (auditRes.results || [])) {
+      const tid = String(lg.target_id || "");
+      const act = String(lg.action || "").toUpperCase();
+      if (act === "ESCALATE_TO_TEACHER") escalatedIdSet.add(tid);
+      if (act === "RESET_ATTEMPT" || act === "TEACHER_RESET_ATTEMPT" || act === "APPROVE_RETAKE") resetIdSet.add(tid);
+    }
+
     const attRows = (attRes && attRes.results) || [];
+
+    // Mode C: Student-wise Drill-Down for a specific School (+ Date + Subject)
+    if (filterSubject && filterSchool) {
+      const students = [];
+      const totalB = emptyStatBucketV570();
+      let schMeta = { udise: filterSchool, uno: "", block_name: "-", school_name_en: filterSchool, school_name_ta: "" };
+      for (const r of attRows) {
+        if (String(r.school_udise || "").trim() !== filterSchool) continue;
+        const meta = classifyEdescSubjectV570(r.exam_id, examTitleMap.get(String(r.exam_id || "")) || "");
+        if (meta.key !== filterSubject) continue;
+        const dStr = toIstDateStrV570(r.submitted_at || r.started_at);
+        if (filterDate && filterDate !== "ALL" && dStr !== filterDate) continue;
+
+        schMeta = {
+          udise: filterSchool,
+          uno: String(r.uno || ""),
+          block_name: String(r.block_name || "-"),
+          school_name_en: String(r.school_name_en || filterSchool),
+          school_name_ta: String(r.school_name_ta || "")
+        };
+        const m = computeAttemptMetricsV572(r, examMaxMap, escalatedIdSet, resetIdSet);
+        addAttemptToBucketV570(totalB, m);
+        students.push({
+          attempt_id: String(r.attempt_id || ""),
+          student_emis: String(r.student_emis || ""),
+          student_name: String(r.student_name || r.student_emis || "-"),
+          class_group: String(r.class_group || "10"),
+          date: dStr,
+          mcq_score: Number(m.mcqS.toFixed(1)),
+          desc_score: Number(m.descS.toFixed(1)),
+          total_score: Number(m.totS.toFixed(1)),
+          max_score: m.maxS,
+          pct: m.pct !== null ? Number(m.pct.toFixed(1)) : null,
+          status_code: m.statusCode,
+          verified_by: String(r.verified_by || "")
+        });
+      }
+      students.sort((a, b) => ((b.pct ?? -1) - (a.pct ?? -1)) || a.student_name.localeCompare(b.student_name));
+      const sMeta = subjMap.get(filterSubject) || { key: filterSubject, labelTa: filterSubject, labelEn: filterSubject };
+      return jsonResponse({
+        ok: true,
+        date: filterDate || "ALL",
+        subject: sMeta,
+        school: schMeta,
+        summary: finalizeBucketV570(totalB),
+        students
+      });
+    }
 
     // Mode B: School-wise Drill-Down for a specific Date (or ALL) + Subject
     if (filterSubject) {
@@ -4883,8 +4980,9 @@ async function handleCeoEdescDaywiseSummary(request, env) {
             bucket: emptyStatBucketV570()
           });
         }
-        addAttemptToBucketV570(schBuckets.get(ud).bucket, r);
-        addAttemptToBucketV570(totalB, r);
+        const m = computeAttemptMetricsV572(r, examMaxMap, escalatedIdSet, resetIdSet);
+        addAttemptToBucketV570(schBuckets.get(ud).bucket, m);
+        addAttemptToBucketV570(totalB, m);
       }
 
       const schools = Array.from(schBuckets.values())
@@ -4921,13 +5019,15 @@ async function handleCeoEdescDaywiseSummary(request, env) {
       if (!dateMap.has(dStr)) dateMap.set(dStr, new Map());
       const dSubj = dateMap.get(dStr);
       if (!dSubj.has(meta.key)) dSubj.set(meta.key, emptyStatBucketV570());
-      addAttemptToBucketV570(dSubj.get(meta.key), r);
+
+      const m = computeAttemptMetricsV572(r, examMaxMap, escalatedIdSet, resetIdSet);
+      addAttemptToBucketV570(dSubj.get(meta.key), m);
 
       if (!totalsMap.has(meta.key)) totalsMap.set(meta.key, emptyStatBucketV570());
-      addAttemptToBucketV570(totalsMap.get(meta.key), r);
+      addAttemptToBucketV570(totalsMap.get(meta.key), m);
     }
 
-    const subjects = Array.from(subjMap.values()).sort((a, b) => (a.order - b.order) || a.labelTa.localeCompare(b.labelTa));
+    const subjects = Array.from(subjMap.values()).sort((a, b) => (a.order - b.order) || a.labelEn.localeCompare(b.labelEn));
     const sortedDates = Array.from(dateMap.keys()).sort((a, b) => b.localeCompare(a));
 
     const dates = sortedDates.map(dStr => {
@@ -4944,12 +5044,7 @@ async function handleCeoEdescDaywiseSummary(request, env) {
       totals[s.key] = finalizeBucketV570(totalsMap.get(s.key) || emptyStatBucketV570());
     }
 
-    return jsonResponse({
-      ok: true,
-      subjects,
-      dates,
-      totals
-    });
+    return jsonResponse({ ok: true, subjects, dates, totals });
   } catch (err) {
     return jsonResponse({ ok: false, error: "Daywise summary error: " + (err && err.message ? err.message : String(err)) }, 500);
   }
